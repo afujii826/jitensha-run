@@ -413,7 +413,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v19.1"; // ばんごう
+const BAN = "v19.2"; // ばんごう
 </script>
 <style>
 /*
@@ -1282,7 +1282,7 @@ function ridge(par, base, amp, freq, seed, c1, c2, snow) {
 
 const PAL = {
   yuugata: { sky: ["#1b3a6b", "#4f7fb0", "#e9b48a", "#f7d9a8"], sun: [250, "255,245,210", "255,190,120"], cloud: "255,236,220,.45", m1: ["#6e7fa6", "#b9a7a8"], m2: ["#4e6185", "#8d8a95"], tree: "#26384a", haze: "240,200,160" },
-  hiru: { sky: ["#2a64b8", "#5d9ee0", "#a9d2f0", "#e3f1fa"], sun: [110, "255,255,250", "255,250,220"], cloud: "255,255,255,.7", m1: ["#7d95b8", "#b8c8d8"], m2: ["#5a7a6a", "#8fa89a"], tree: "#2c4a38", haze: "220,235,245" },
+  hiru: { sky: ["#1677e6", "#3fa6f5", "#8fd4ff", "#e2f7ff"], sun: [90, "255,255,252", "255,252,230"], cloud: "255,255,255,.9", m1: ["#6fa6dc", "#d2ecfa"], m2: ["#3f9a58", "#9ad38a"], tree: "#2f8a4c", haze: "225,248,255" },
   asa: { sky: ["#3b4a8c", "#b07aa8", "#f2a38a", "#ffe0b8"], sun: [330, "255,250,225", "255,170,140"], cloud: "255,210,220,.5", m1: ["#8a7aa8", "#d0a0a8"], m2: ["#5c5a80", "#9a7f90"], tree: "#2e2a44", haze: "255,200,190" },
   kazan: { sky: ["#140806", "#3a120c", "#8a2c12", "#d9612a"], sun: [380, "255,200,120", "255,90,30"], cloud: "90,60,60,.35", m1: ["#2a1512", "#5a2418"], m2: ["#1c0e0c", "#3a1a14"], tree: "#120806", haze: "255,110,50" },
   yoru: { sky: ["#03061a", "#0d1638", "#1f2a58", "#3a3f72"], sun: [120, "235,240,255", "150,170,255"], cloud: "120,130,180,.18", m1: ["#1e2546", "#2f3866"], m2: ["#161c38", "#252c52"], tree: "#0a1020", haze: "80,90,150" },
@@ -1385,7 +1385,7 @@ function drawKeshiki(ks, pl) {
 }
 
 let soilG = null, soilFor = -1;
-const SOIL = { mori: ["#5b4532", "#241a12"], iwa: ["#6a6058", "#2a2420"], gake: ["#6b5040", "#2a1c14"], kougen: ["#3e4a36", "#161c14"], kazan: ["#3a2420", "#120a08"] };
+const SOIL = { mori: ["#7d6040", "#33261a"], iwa: ["#6a6058", "#2a2420"], gake: ["#6b5040", "#2a1c14"], kougen: ["#3e4a36", "#161c14"], kazan: ["#3a2420", "#120a08"] };
 function drawGround() {
   if (!soilG || soilFor !== STG) { const sc2 = SOIL[STAGES[STG].keshiki] || SOIL.mori; soilFor = STG; soilG = ctx.createLinearGradient(0, GROUND_Y, 0, VIEW_H + 200); soilG.addColorStop(0, sc2[0]); soilG.addColorStop(1, sc2[1]); }
   const i0 = Math.floor(camX / B) - 1, i1 = Math.ceil((camX + viewW) / B) + 1;
