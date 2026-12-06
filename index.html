@@ -76,13 +76,14 @@ const GATES = {
 //   |  てつの かべ（「かべやぶり」が ないと とおれない）
 //   ooooo（5〜6マス）は「にだんジャンプ」、ooooooooo（9マス〜）は「グライダー」が ないと こえられない
 //   A〜Z  ゲート（うえの GATES で きめる）
-//   sora：そらの いろ "yuugata" "hiru" "asa" "yoru" "kazan"
+//   sora：そらの いろ "hiru" "yuugata" "asa"（たそがれ） "yoru" "kazan"
+//   keshiki：けしき "mori"（もり） "iwa"（いわば） "gake"（がけ） "kougen"（こうげん） "kazan"（かざん）
 //   ooki：おおきい クリスタル（*）1こで なんこ ぶんか（0 だと ふつうの クリスタルに なる）
 //   1つの ステージは マップの「エリア」。なかで KUGIRI こ（1-1〜1-4）に わかれて じゅんばんに ひらく
 //   "/" だけの ぎょう ＝ くぎり（1-1 と 1-2 の さかいめ）。くぎりが KUGIRI こ ぶん ないと、じどうで おなじ ながさに わける
 //   つぎの エリアは、まえの エリアの さいごを クリアして、レベルが エリアの ばんごうに なると ひらく
 const STAGES = [
-  { namae: "やまみち", hayasa: 300, sora: "yuugata", ooki: 0, course: [
+  { namae: "やまみち", hayasa: 300, sora: "hiru", keshiki: "mori", ooki: 0, course: [
     "------c-c-c-c-c---c---------c-",
     "-----c-------C------c-c-c-----",
     "--D------c-c-------A------c-c-",
@@ -130,7 +131,7 @@ const STAGES = [
     "c-------A------c-c--------A---",
     "---c-c------",
   ]},
-  { namae: "いわの たに", hayasa: 320, sora: "hiru", ooki: 2, course: [
+  { namae: "いわの たに", hayasa: 320, sora: "yuugata", keshiki: "iwa", ooki: 2, course: [
     "------c-c-c-c-c--------c-c-c--",
     "------F--------c-c-c---------c",
     "-c-c-c-------c-c-c---------*--",
@@ -180,7 +181,7 @@ const STAGES = [
     "----------c-c-----K-------c---",
     "---------ooooo--------",
   ]},
-  { namae: "あさやけの がけ", hayasa: 340, sora: "asa", ooki: 3, course: [
+  { namae: "たそがれの がけ", hayasa: 340, sora: "asa", keshiki: "gake", ooki: 3, course: [
     "------c-c-c-c-c---c-----------",
     "-ooooo----------F------c-c-c--",
     "-------^-^-^--------c-c-c-----",
@@ -233,7 +234,7 @@ const STAGES = [
     "--------c------------ooooo----",
     "------F------c-c------",
   ]},
-  { namae: "よるの こうげん", hayasa: 360, sora: "yoru", ooki: 4, course: [
+  { namae: "よるの こうげん", hayasa: 360, sora: "yoru", keshiki: "kougen", ooki: 4, course: [
     "------c-c-c-c-c--------c-c-c--",
     "-------o-----c^c---------D----",
     "--c-c----c-c-c------------|---",
@@ -290,7 +291,7 @@ const STAGES = [
     "-c-c--------K---c------------|",
     "---------",
   ]},
-  { namae: "かざんの みち", hayasa: 380, sora: "kazan", ooki: 5, course: [
+  { namae: "かざんの みち", hayasa: 380, sora: "kazan", keshiki: "kazan", ooki: 5, course: [
     "------c-c-c-c-c---------c-c-c-",
     "-----------c-c-c---------c-c-c",
     "-c-----------c^c---------^-^-^",
@@ -412,7 +413,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v18.1"; // ばんごう
+const BAN = "v19.1"; // ばんごう
 </script>
 <style>
 /*
@@ -626,7 +627,29 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 #spReset{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(10,18,32,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.6);
   font:700 12px "Zen Kaku Gothic New",sans-serif;padding:7px 12px;border-radius:10px;cursor:pointer}
 #spReset.arm{color:#fff;background:rgba(200,40,40,.85);border-color:#ff8a8a}
+/* メニュー */
+#start{background:linear-gradient(90deg,rgba(5,10,24,.78),rgba(5,10,24,.35) 70%,rgba(5,10,24,.15))}
+.menu{width:min(560px,100%);margin:auto;display:flex;flex-direction:column;gap:10px}
+.mHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mLogo{font:900 clamp(28px,5vw,44px)/1 "Zen Kaku Gothic New",sans-serif;transform:skewX(-8deg);white-space:nowrap;
+  background:linear-gradient(180deg,#fff 30%,#9fe9ff 75%,#38b6ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(56,214,255,.4))}
+.mWallet{display:flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:14px;font:900 22px "Zen Kaku Gothic New",sans-serif;color:#fff}.mWallet svg{width:22px;height:22px}
+.mLv .lv{margin:0 0 6px;text-align:left}.mLv .bar{margin:0}
+.mt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;border-radius:16px;padding:14px 16px;cursor:pointer;color:#fff;
+  font-family:"Zen Kaku Gothic New",sans-serif;background:linear-gradient(150deg,rgba(60,120,220,.28),rgba(15,25,50,.72));border:1px solid rgba(160,210,255,.22);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .08s}
+.mt:active{transform:scale(.97)}
+.mt b{font-size:19px;font-weight:900;letter-spacing:.04em}.mt small{font-size:12px;font-weight:700;opacity:.7}
+.mt.big{padding:18px 20px;background:linear-gradient(120deg,#38b6ff,#1d5fd0 60%,#173a8a);border-color:rgba(255,255,255,.35);box-shadow:0 8px 26px rgba(29,111,224,.45)}
+.mt.big b{font-size:26px}.mt.big small{font-size:15px;opacity:.9}
+.mGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.mGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt b{font-size:17px}.mt.big b{font-size:22px}}
+@media(max-height:500px){.menu{gap:6px}.mt{padding:9px 12px}.mt.big{padding:10px 16px}.mt.big b{font-size:20px}.mt b{font-size:16px}.mt small{font-size:11px}.mLogo{font-size:26px}}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:700;text-align:left}
+.setRow .btn2{margin:0;min-width:110px}
+.setRow .danger.arm{background:rgba(200,40,40,.9);border-color:#ff8a8a;color:#fff}
 body.demo #kazu{visibility:hidden}
+body.menuOn #topR{display:none} /* メニューでは せってい から */
 </style>
 </head>
 <body>
@@ -637,6 +660,7 @@ body.demo #kazu{visibility:hidden}
   <div id="tag"></div>
 </div>
 
+
 <div id="splash">
   <img id="spMon" alt="">
   <div class="spLogo">
@@ -646,18 +670,24 @@ body.demo #kazu{visibility:hidden}
     <div class="spSub">ROAD × MONSTER</div>
   </div>
   <div class="spTap">タップして スタート</div>
-  <button id="spReset">きろくを けして はじめから</button>
 </div>
 
-<div class="over" id="start"><div class="card glass">
-  <h1>じてんしゃ ラン</h1>
-  <p class="small">（かりの なまえ）</p>
-  <div class="lv" id="startLv"></div>
-  <div class="bar"><i id="startBar"></i></div>
-  <p>タップで ジャンプ</p>
-  <p class="small">クリスタルを あつめて ゴールへ。あお ゲートで ふえ、あか ゲートで へる（あかは ジャンプで かわせる）。<br>クリスタルで たまごを かえし、モンスターを そだてる。</p>
-  <div class="stg" id="titleStages"></div>
-  <button class="btn2" id="toRoom0">たまごの へや</button>
+<div class="over" id="start"><div class="menu">
+  <div class="mHead">
+    <div class="mLogo">じてんしゃ ラン</div>
+    <div class="mWallet glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="mWalletN">0</span></div>
+  </div>
+  <div class="mLv"><div class="lv" id="startLv"></div><div class="bar"><i id="startBar"></i></div></div>
+  <button class="mt big" id="mStage"><b>ステージ マップ</b><small id="mNext"></small></button>
+  <div class="mGrid">
+    <button class="mt" id="mRoom"><b>たまごの へや</b><small>かえす・しんか・あいぼう</small></button>
+    <button class="mt" id="mShop"><b>ショップ</b><small>たまご</small></button>
+    <button class="mt" id="mDex"><b>ずかん</b><small id="mDexN"></small></button>
+    <button class="mt" id="mStat"><b>ステータス</b><small>きろく</small></button>
+    <button class="mt" id="mNou"><b>のうりょく</b><small id="mNouN"></small></button>
+    <button class="mt" id="mSet"><b>せってい</b><small>がめん・おと・きろく</small></button>
+  </div>
+  <div id="titleStages" style="display:none"></div>
 </div></div>
 
 <div class="over" id="pause"><div class="card glass">
@@ -693,9 +723,10 @@ body.demo #kazu{visibility:hidden}
   <div class="roomBtns">
     <button class="btn2" id="shopBtn">ショップ</button>
     <button class="btn2" id="dexBtn">ずかん</button>
-    <button class="btn2" id="jimanBtn">じまんカード</button>
+    <button class="btn2" id="jimanBtn">ステータス</button>
     <button class="btn2" id="nouBtn">のうりょく</button>
     <span style="flex:1"></span>
+    <button class="btn2" id="menuBtn">メニュー</button>
     <button class="btn" id="nextStageBtn"></button>
     <button class="btn2" id="stageSelBtn">ステージを えらぶ</button>
   </div>
@@ -708,7 +739,7 @@ body.demo #kazu{visibility:hidden}
 </div>
 
 <div id="jiman">
-  <div class="roomTop"><h2>じまんカード</h2><button class="btn2" id="jimanClose" style="margin:0">もどる</button></div>
+  <div class="roomTop"><h2>ステータス</h2><button class="btn2" id="jimanClose" style="margin:0">もどる</button></div>
   <div class="jcard glass">
     <input class="jname" id="jname" maxlength="12" placeholder="なまえ">
     <div class="jtop"><canvas id="jpartner"></canvas><div class="jstats" id="jstats"></div></div>
@@ -738,7 +769,8 @@ const KZ_KEY = "jr_kaizou";
 const ORIG = JSON.parse(JSON.stringify({ SETTINGS, GATES, STAGES, TAMAGO, MONSTERS }));
 const KZ = {
   shiki: ["+", "-", "×", "÷"],
-  sora: ["yuugata", "hiru", "asa", "yoru", "kazan"],
+  sora: ["hiru", "yuugata", "asa", "yoru", "kazan"],
+  keshiki: ["mori", "iwa", "gake", "kougen", "kazan"],
   atama: ["mimi", "tsuno", "ha", "hire", "tosaka"],
   shippo: ["honoo", "sakana", "inazuma", "ha", "kori", "iwa", "kage", "hane"],
   num: v => typeof v === "number" && isFinite(v),
@@ -778,6 +810,7 @@ function applyKaizou(k) {
     if (n(f.hayasa) && f.hayasa >= 50 && f.hayasa <= 2000) s.hayasa = f.hayasa;
     if (n(f.ooki) && f.ooki >= 0 && f.ooki <= 999) s.ooki = f.ooki;
     if (KZ.sora.includes(f.sora)) s.sora = f.sora;
+    if (KZ.keshiki.includes(f.keshiki)) s.keshiki = f.keshiki;
     if (Array.isArray(f.course) && f.course.every(str) && f.course.join("").replace(/\s/g, "").length >= 10) s.course = f.course.map(x => x.replace(/\s/g, "")).filter(Boolean);
   }
   // たまご
@@ -1277,11 +1310,14 @@ function drawSky() {
   }
   ridge(0.05, 330, 170, 0.006, 1.3 + STG * 2, pl.m1[0], pl.m1[1], true);
   ridge(0.15, 370, 120, 0.009, 4.1 + STG, pl.m2[0], pl.m2[1], false);
-  // もりの シルエット
-  const par = 0.45, sp = 22, off = camX * par;
-  const i0 = Math.floor(off / sp) - 2, i1 = i0 + Math.ceil(viewW / sp) + 4;
+  // てまえの けしき（エリアで かわる）
+  const ks = STAGES[STG].keshiki || "mori";
   ctx.fillStyle = pl.tree;
   ctx.fillRect(0, GROUND_Y - 34, viewW, 40);
+  if (ks !== "mori") { drawKeshiki(ks, pl); }
+  else {
+  const par = 0.45, sp = 22, off = camX * par;
+  const i0 = Math.floor(off / sp) - 2, i1 = i0 + Math.ceil(viewW / sp) + 4;
   for (let i = i0; i <= i1; i++) {
     const x = i * sp - off + hash(i) * 10, h = 50 + hash(i + 3) * 70 + Math.sin(i * 0.15) * 20, w = 14 + hash(i + 5) * 8;
     ctx.beginPath(); ctx.moveTo(x, GROUND_Y - 30 - h);
@@ -1290,15 +1326,68 @@ function drawSky() {
     for (let k = 3; k >= 1; k--) { const yy = GROUND_Y - 30 - h + h * k / 4; ctx.lineTo(x - w * k / 4 + 2, yy - 4); ctx.lineTo(x - w * k / 4 - 3, yy); }
     ctx.fill();
   }
+  }
   // かすみ
   const hz = ctx.createLinearGradient(0, GROUND_Y - 140, 0, GROUND_Y);
   hz.addColorStop(0, `rgba(${pl.haze},0)`); hz.addColorStop(1, `rgba(${pl.haze},.25)`);
   ctx.fillStyle = hz; ctx.fillRect(0, GROUND_Y - 140, viewW, 140);
 }
 
-let soilG = null;
+// いわば・がけ・こうげん・かざん の シルエット
+function pine(x, h, w) {
+  ctx.beginPath(); ctx.moveTo(x, GROUND_Y - 30 - h);
+  for (let k = 1; k <= 4; k++) { const yy = GROUND_Y - 30 - h + h * k / 4; ctx.lineTo(x + w * k / 4 + 3, yy); ctx.lineTo(x + w * k / 4 - 2, yy - 4); }
+  ctx.lineTo(x - w - 3, GROUND_Y - 30);
+  for (let k = 3; k >= 1; k--) { const yy = GROUND_Y - 30 - h + h * k / 4; ctx.lineTo(x - w * k / 4 + 2, yy - 4); ctx.lineTo(x - w * k / 4 - 3, yy); }
+  ctx.fill();
+}
+function crag(x, h, w, seed) { // ぎざぎざの いわ
+  ctx.beginPath(); ctx.moveTo(x - w, GROUND_Y - 28);
+  const n = 5;
+  for (let k = 0; k <= n; k++) {
+    const u = k / n, px = x - w + u * w * 2, top = Math.sin(u * Math.PI) ** 0.7;
+    ctx.lineTo(px + (hash(seed + k) - 0.5) * 10, GROUND_Y - 30 - h * top * (0.75 + hash(seed * 3 + k) * 0.35));
+  }
+  ctx.lineTo(x + w, GROUND_Y - 28); ctx.closePath(); ctx.fill();
+}
+function drawKeshiki(ks, pl) {
+  const par = 0.45, off = camX * par;
+  if (ks === "iwa" || ks === "kazan") {
+    const sp = 70, i0 = Math.floor(off / sp) - 2, i1 = i0 + Math.ceil(viewW / sp) + 4;
+    for (let i = i0; i <= i1; i++) {
+      const x = i * sp - off + hash(i) * 30, big = hash(i + 11) > 0.6;
+      crag(x, big ? 90 + hash(i + 3) * 80 : 30 + hash(i + 3) * 40, big ? 34 + hash(i + 5) * 20 : 26 + hash(i + 5) * 16, i * 13);
+      if (ks === "kazan" && hash(i + 21) > 0.7) { // かれき
+        const tx = x + 30, th = 40 + hash(i + 4) * 30; ctx.strokeStyle = pl.tree; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tx, GROUND_Y - 30); ctx.lineTo(tx, GROUND_Y - 30 - th); ctx.moveTo(tx, GROUND_Y - 30 - th * 0.6); ctx.lineTo(tx + 12, GROUND_Y - 40 - th * 0.8);
+        ctx.moveTo(tx, GROUND_Y - 30 - th * 0.45); ctx.lineTo(tx - 10, GROUND_Y - 36 - th * 0.6); ctx.stroke();
+      }
+    }
+    if (ks === "kazan") { // ようがんの あかり
+      const lg = ctx.createLinearGradient(0, GROUND_Y - 60, 0, GROUND_Y); lg.addColorStop(0, "rgba(255,90,30,0)"); lg.addColorStop(1, "rgba(255,90,30,.28)");
+      ctx.fillStyle = lg; ctx.fillRect(0, GROUND_Y - 60, viewW, 60);
+    }
+  } else if (ks === "gake") {
+    const sp = 46, i0 = Math.floor(off / sp) - 2, i1 = i0 + Math.ceil(viewW / sp) + 4;
+    for (let i = i0; i <= i1; i++) {
+      const x = i * sp - off + hash(i) * 16;
+      if (hash(i + 7) > 0.45) crag(x, 40 + hash(i + 3) * 60, 22 + hash(i + 5) * 14, i * 7);
+      else pine(x, 40 + hash(i + 3) * 50, 10 + hash(i + 5) * 6);
+    }
+  } else if (ks === "kougen") {
+    // なだらかな くさはら と ぽつんと たつ き
+    ctx.beginPath(); ctx.moveTo(0, GROUND_Y - 28);
+    for (let x = 0; x <= viewW + 20; x += 20) ctx.lineTo(x, GROUND_Y - 34 - (Math.sin((x + off) * 0.008) * 0.5 + 0.5) * 30 - (Math.sin((x + off) * 0.021) * 0.5 + 0.5) * 10);
+    ctx.lineTo(viewW + 20, GROUND_Y - 28); ctx.closePath(); ctx.fill();
+    const sp = 130, i0 = Math.floor(off / sp) - 2, i1 = i0 + Math.ceil(viewW / sp) + 4;
+    for (let i = i0; i <= i1; i++) if (hash(i + 2) > 0.55) pine(i * sp - off + hash(i) * 60, 30 + hash(i + 3) * 40, 9 + hash(i + 5) * 5);
+  }
+}
+
+let soilG = null, soilFor = -1;
+const SOIL = { mori: ["#5b4532", "#241a12"], iwa: ["#6a6058", "#2a2420"], gake: ["#6b5040", "#2a1c14"], kougen: ["#3e4a36", "#161c14"], kazan: ["#3a2420", "#120a08"] };
 function drawGround() {
-  if (!soilG) { soilG = ctx.createLinearGradient(0, GROUND_Y, 0, VIEW_H + 200); soilG.addColorStop(0, "#5b4532"); soilG.addColorStop(1, "#241a12"); }
+  if (!soilG || soilFor !== STG) { const sc2 = SOIL[STAGES[STG].keshiki] || SOIL.mori; soilFor = STG; soilG = ctx.createLinearGradient(0, GROUND_Y, 0, VIEW_H + 200); soilG.addColorStop(0, sc2[0]); soilG.addColorStop(1, sc2[1]); }
   const i0 = Math.floor(camX / B) - 1, i1 = Math.ceil((camX + viewW) / B) + 1;
   for (let i = i0; i <= i1; i++) {
     const x = i * B - camX, hole = MAP[i] === "o";
@@ -1950,6 +2039,7 @@ function stageBtns(box, small) { // マップ
 }
 
 function openRoom() {
+  document.body.classList.remove("menuOn");
   DEMO = false; document.body.classList.remove("demo");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   state = "room"; $("room").classList.add("show");
@@ -2041,7 +2131,7 @@ function showModal(drawFn, title, html, btns) {
   const tick = () => { paint($("mcv"), c => drawFn(c), 1.2, 0.88); modalAnim = requestAnimationFrame(tick); };
   tick();
 }
-function closeModal() { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; }
+function closeModal() { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; if ($("start").classList.contains("show")) showMenu(); }
 
 $("shopBtn").onclick = () => {
   showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "ショップ", "", [["とじる", closeModal]]);
@@ -2120,8 +2210,8 @@ $("jimanBtn").onclick = () => {
     requestAnimationFrame(() => paint(cv2, c => drawMon(c, MONSTERS[mon.sp], mon.st, 0), 0.95));
   });
 };
-$("jimanClose").onclick = () => $("jiman").classList.remove("show");
-$("dexClose").onclick = () => $("dex").classList.remove("show");
+$("jimanClose").onclick = () => { $("jiman").classList.remove("show"); if ($("start").classList.contains("show")) showMenu(); };
+$("dexClose").onclick = () => { $("dex").classList.remove("show"); if ($("start").classList.contains("show")) showMenu(); };
 $("stageSelBtn").onclick = () => {
   showModal(() => {}, "ステージを えらぶ", "", [["もどる", closeModal]]);
   const box = document.createElement("div"); box.className = "stg"; stageBtns(box);
@@ -2129,7 +2219,53 @@ $("stageSelBtn").onclick = () => {
   $("mText").appendChild(box);
   $("mcv").style.display = "none";
 };
-["toRoom0", "toRoom1", "toRoom2"].forEach(id => $(id).onclick = openRoom);
+["toRoom1", "toRoom2"].forEach(id => $(id).onclick = openRoom);
+
+// ---------- メニュー ----------
+function showMenu() {
+  ["over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
+  ["room", "dex", "jiman"].forEach(id => $(id).classList.remove("show"));
+  if (!DEMO) startDemo();
+  $("start").classList.add("show"); document.body.classList.add("menuOn");
+  showLv("startLv", "startBar");
+  $("mWalletN").textContent = SAVE.wallet;
+  const [a, k] = playable(); $("mNext").textContent = `つぎ　${stName(a, k)}　${STAGES[a].namae}`;
+  const found = MONSTERS.reduce((n, _, i) => n + (SAVE.dex[i] || 0), 0);
+  $("mDexN").textContent = `${found} / ${MONSTERS.length * 3}`;
+  $("mNouN").textContent = `${Math.min(nouKazu(), NOURYOKU.length)} / ${NOURYOKU.length}`;
+}
+$("mStage").onclick = () => $("stageSelBtn").onclick();
+$("mRoom").onclick = openRoom;
+$("mShop").onclick = () => $("shopBtn").onclick();
+$("mDex").onclick = () => $("dexBtn").onclick();
+$("mStat").onclick = () => $("jimanBtn").onclick();
+$("mNou").onclick = () => $("nouBtn").onclick();
+$("menuBtn").onclick = showMenu;
+$("mSet").onclick = () => {
+  showModal(() => {}, "せってい", "", [["とじる", closeModal]]);
+  $("mcv").style.display = "none";
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="setRow"><span>ぜんがめん</span><button class="btn2" id="setFs"></button></div>
+    <div class="setRow"><span>おと</span><button class="btn2" id="setOto"></button></div>
+    <div class="setRow"><span>きろくを けして はじめから<br><small style="opacity:.6;font-weight:500">レベル・クリスタル・モンスター・ずかんが きえる</small></span><button class="btn2 danger" id="setReset">けす</button></div>`;
+  $("mText").appendChild(box);
+  const upd = () => { $("setFs").textContent = fsEl() ? "オン" : "オフ"; $("setOto").textContent = otoOn ? "オン" : "オフ"; };
+  upd();
+  $("setFs").onclick = () => { $("fsBtn").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); setTimeout(upd, 400); };
+  $("setOto").onclick = () => { $("oto").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); upd(); };
+  let armT = 0;
+  $("setReset").onclick = () => {
+    const b = $("setReset");
+    if (!b.classList.contains("arm")) {
+      b.classList.add("arm"); b.textContent = "もう1かい おす";
+      clearTimeout(armT); armT = setTimeout(() => { b.classList.remove("arm"); b.textContent = "けす"; }, 4000);
+      return;
+    }
+    // レベル・クリスタル・モンスター・ベストを けす（おとの せってい と かんり がめんの かいぞう は のこす）
+    ["jr_save", "jr_exp", "jr_best"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+    location.reload();
+  };
+};
 
 // はじめの がめん
 (function splash() {
@@ -2137,23 +2273,9 @@ $("stageSelBtn").onclick = () => {
   if (fin.length) $("spMon").src = fin[Math.floor(Math.random() * fin.length)];
   startDemo();
   sp.addEventListener("pointerdown", e => {
-    if (e.target.id === "spReset") return;
-    e.preventDefault(); sp.classList.add("hide"); $("start").classList.add("show");
+    e.preventDefault(); sp.classList.add("hide"); showMenu();
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (er) {}
     setTimeout(() => sp.remove(), 600);
-  });
-  let armT = 0;
-  $("spReset").addEventListener("pointerdown", e => {
-    e.stopPropagation(); e.preventDefault();
-    const b = $("spReset");
-    if (!b.classList.contains("arm")) {
-      b.classList.add("arm"); b.textContent = "もう1かい おすと ぜんぶ きえる";
-      clearTimeout(armT); armT = setTimeout(() => { b.classList.remove("arm"); b.textContent = "きろくを けして はじめから"; }, 4000);
-      return;
-    }
-    // レベル・クリスタル・モンスター・ベストを けす（おとの せってい と かんり がめんの かいぞう は のこす）
-    ["jr_save", "jr_exp", "jr_best"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
-    location.reload();
   });
 })();
 stageBtns($("titleStages"));
@@ -2207,7 +2329,7 @@ function kanriRender() {
   <div class="bx">たまごの へや<small>かえす・しんか・あいぼう</small></div><span class="ar">→</span>
   <div class="bx">つぎの ステージ</div></div>
   <div class="flow"><div class="bx">たまごの へや</div><span class="ar">→</span><div class="bx">うりば<small>たまごを かう</small></div>
-  <div class="bx">ずかん<small>みつけた すがた</small></div><div class="bx">じまんカード<small>ともだちに みせる</small></div></div>
+  <div class="bx">ずかん<small>みつけた すがた</small></div><div class="bx">ステータス<small>ともだちに みせる</small></div></div>
   <table class="ktab"><tr><th>かえたい こと</th><th>コードの ばしょ（いちばん うえ）</th></tr>
   <tr><td>ジャンプ・じゅうりょく・ねだん・しんかの クリスタル</td><td><code class="k">SETTINGS</code></td></tr>
   <tr><td>ゲートの しゅるい（+5、×2 など）</td><td><code class="k">GATES</code></td></tr>
@@ -2288,7 +2410,8 @@ const SET_SETSUMEI = {
   KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）", PERFECT_BONUS: "クリスタル ぜんぶ＋ゲート ぜんぶ あお の ときの ボーナス（× エリアの ばんごう）",
   AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_WARIAI: "かえす・しんか ＝ いちばん さきの めんの さいこうてん × これ", SHINKA_HIYOU_OLD: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
 };
-const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
+const KESHIKI_NAME = { mori: "もり", iwa: "いわば", gake: "がけ", kougen: "こうげん", kazan: "かざん" };
+const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "たそがれ", yoru: "よる", kazan: "かざん" };
 let WORK = null, kResetArm = false;
 const kCopy = o => JSON.parse(JSON.stringify(o));
 const kGet = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
@@ -2366,7 +2489,7 @@ function kEditRender() {
   h += `<h4>ステージ</h4><p class="note">コースの もじ：<code class="k">-</code> みち <code class="k">c</code> クリスタル <code class="k">^</code> たかい クリスタル <code class="k">*</code> おおきい クリスタル <code class="k">o</code> あな <code class="k">#</code> いわ <code class="k">=</code> ジャンプだい <code class="k">|</code> てつの かべ <code class="k">A〜Z</code> ゲート <code class="k">/</code> くぎり（1-1／1-2 の さかい）。ぎょうの ながさは じゆう。</p>`;
   WORK.STAGES.forEach((s, i) => {
     const p = "STAGES." + i, c = courseCheck(s.course);
-    h += `<div class="kst"><div class="kstTop"><b>ステージ ${i + 1}</b> なまえ ${txtIn(p + ".namae", 9)} はやさ ${numIn(p + ".hayasa", 10)} おおきい クリスタル ${numIn(p + ".ooki", 1)}こぶん そら ${sel(p + ".sora", KZ.sora, SORA_NAME)}</div>
+    h += `<div class="kst"><div class="kstTop"><b>ステージ ${i + 1}</b> なまえ ${txtIn(p + ".namae", 9)} はやさ ${numIn(p + ".hayasa", 10)} おおきい クリスタル ${numIn(p + ".ooki", 1)}こぶん そら ${sel(p + ".sora", KZ.sora, SORA_NAME)} けしき ${sel(p + ".keshiki", KZ.keshiki, KESHIKI_NAME)}</div>
     <textarea data-p="${p}.course" data-t="lines" spellcheck="false" rows="${Math.min(14, s.course.length + 1)}">${esc(s.course.join("\n"))}</textarea>
     <div class="kchk" data-chk="${i}">${c.len}マス${c.w.map(x => "　⚠ " + esc(x)).join("")}</div></div>`;
   });
@@ -2477,7 +2600,7 @@ function demoTick() {
   if (P.x > GOAL_X - 60 * B) startDemo();
 }
 function start(i = STG, k = SUB) {
-  DEMO = false; document.body.classList.remove("demo");
+  DEMO = false; document.body.classList.remove("demo", "menuOn");
   ["start", "over", "goal"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(i, k); state = "play";
