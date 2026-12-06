@@ -43,7 +43,7 @@ const SETTINGS = {
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
-  SHINKA_HIYOU: [[100, 140], [220, 280], [420, 520]],
+  SHINKA_HIYOU: [[80, 110], [110, 150], [150, 200]],
 };
 
 // ゲートの しゅるい（コースに かく もじ → なにが おきるか）
@@ -412,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v17"; // ばんごう
+const BAN = "v18"; // ばんごう
 </script>
 <style>
 /*
@@ -603,6 +603,30 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .nouRow{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
 .nouRow .lvl{min-width:74px;font-weight:900;color:#ffd54a}.nouRow.lock{opacity:.45}.nouRow b{display:block;font-size:17px}
 #pause{z-index:15}
+/* はじめの がめん */
+#splash{position:fixed;inset:0;z-index:17;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;
+  background:radial-gradient(ellipse at 50% 42%,rgba(5,10,24,.15),rgba(5,10,24,.72) 75%),linear-gradient(rgba(5,10,24,.55),rgba(5,10,24,0) 45%,rgba(5,10,24,.6));transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#spMon{position:absolute;left:50%;top:44%;width:min(70vw,620px,105vh);transform:translate(-50%,-58%);opacity:0;filter:drop-shadow(0 0 30px rgba(127,240,255,.35)) brightness(.95);
+  animation:spMonIn 1.6s .2s ease-out forwards;pointer-events:none}
+@keyframes spMonIn{from{opacity:0;transform:translate(-46%,-58%) scale(.96)}to{opacity:.32;transform:translate(-50%,-58%) scale(1)}}
+.spLogo{position:relative;text-align:center;transform:skewX(-8deg);animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spIn{from{opacity:0;transform:skewX(-8deg) translateX(-60px)}to{opacity:1;transform:skewX(-8deg) translateX(0)}}
+.spEn{font:800 clamp(12px,1.8vw,18px)/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.6em;color:#7ff0ff;margin-bottom:10px;padding-left:.6em;text-shadow:0 0 12px rgba(127,240,255,.6)}
+#splash h1{margin:0;white-space:nowrap;font:900 clamp(34px,11vw,128px)/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.04em;
+  background:linear-gradient(180deg,#ffffff 30%,#9fe9ff 75%,#38b6ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(0,20,50,.6)) drop-shadow(0 0 24px rgba(56,214,255,.45))}
+.spStreak{height:3px;margin:14px auto 0;width:min(80vw,640px);background:linear-gradient(90deg,transparent,#7ff0ff 40%,#fff 50%,#7ff0ff 60%,transparent);
+  background-size:200% 100%;animation:spStreak 2.4s linear infinite;box-shadow:0 0 14px rgba(127,240,255,.8)}
+@keyframes spStreak{from{background-position:100% 0}to{background-position:-100% 0}}
+.spSub{margin-top:12px;font:700 clamp(11px,1.5vw,15px)/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.45em;color:rgba(255,255,255,.75);padding-left:.45em}
+.spTap{position:absolute;bottom:16%;font:900 clamp(18px,2.6vw,26px)/1 "Zen Kaku Gothic New",sans-serif;color:#fff;letter-spacing:.2em;padding-left:.2em;
+  text-shadow:0 0 14px rgba(127,240,255,.9);animation:spTap 1.6s ease-in-out infinite}
+@keyframes spTap{0%,100%{opacity:.35}50%{opacity:1}}
+#spReset{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:rgba(10,18,32,.55);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.6);
+  font:700 12px "Zen Kaku Gothic New",sans-serif;padding:7px 12px;border-radius:10px;cursor:pointer}
+#spReset.arm{color:#fff;background:rgba(200,40,40,.85);border-color:#ff8a8a}
+body.demo #kazu{visibility:hidden}
 </style>
 </head>
 <body>
@@ -613,7 +637,19 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   <div id="tag"></div>
 </div>
 
-<div class="over show" id="start"><div class="card glass">
+<div id="splash">
+  <img id="spMon" alt="">
+  <div class="spLogo">
+    <div class="spEn">JITENSHA&nbsp;RUN</div>
+    <h1>じてんしゃ ラン</h1>
+    <div class="spStreak"></div>
+    <div class="spSub">ROAD × MONSTER</div>
+  </div>
+  <div class="spTap">タップして スタート</div>
+  <button id="spReset">きろくを けして はじめから</button>
+</div>
+
+<div class="over" id="start"><div class="card glass">
   <h1>じてんしゃ ラン</h1>
   <p class="small">（かりの なまえ）</p>
   <div class="lv" id="startLv"></div>
@@ -785,7 +821,7 @@ function riderImg() {
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
 Object.values(GAZOU.monster).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
-let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300;
+let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false; // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
@@ -808,7 +844,7 @@ function updOto() { $("oto").textContent = otoOn ? "おと：オン" : "おと�
 updOto();
 $("oto").addEventListener("pointerdown", e => { e.stopPropagation(); otoOn = !otoOn; localStorage.setItem("jr_oto", otoOn ? "on" : "off"); updOto(); });
 function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
-  if (!otoOn) return;
+  if (!otoOn || DEMO) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
@@ -888,9 +924,9 @@ function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "ゴー�
 let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：あかを とおった・あおを とばした かず（パーフェクトの はんてい）
 
 let SUB = 0;
-function reset(i = STG, k = SUB) {
+function reset(i = STG, k = SUB, demoMap = null) {
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
-  MAP = subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa;
+  MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
   items = []; gates = []; pops = []; parts = []; rocks = []; flash = null; gateMiss = 0; lastCell = -1; gliding = false;
   for (let i = 0; i < MAP.length; i++) {
@@ -976,7 +1012,8 @@ $("quitBtn").onclick = () => { $("pause").classList.remove("show"); openRoom(); 
 $("retryBtn").onclick = () => { $("pause").classList.remove("show"); start(STG, SUB); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
 
-function pop(x, h, text, color, size = 40) { pops.push({ x, h, text, color, size, life: 1.2 }); }
+function pop(x, h, text, color, size = 40) {
+  if (DEMO) return; pops.push({ x, h, text, color, size, life: 1.2 }); }
 // もじを つかわない えんしゅつ：ひろがる わ（ring）と がめんの ひかり（flash）
 function ring(x, h, col, r = 60, life = 0.45, w = 5) { parts.push({ x, h, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
 function doFlash(col, a = 0.35) { flash = { col, a }; }
@@ -1079,7 +1116,7 @@ function goal() {
 
 // ---------- うごかす ----------
 function update(dt) {
-  t += dt;
+  t += dt; demoTick();
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
     if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : 1);
@@ -1460,6 +1497,7 @@ function drawGlider() {
 }
 
 function drawProgress() {
+  if (DEMO) return;
   ctx.setTransform(sc, 0, 0, sc, 0, 0);
   const narrow = innerWidth < 700;
   const w = Math.min(340, viewW * (narrow ? 0.5 : 0.36)), x = (viewW - w) / 2, y = narrow ? (innerWidth < 480 ? 66 : 60) * Math.min(devicePixelRatio || 1, 2) / sc : 26;
@@ -1519,7 +1557,7 @@ let last = performance.now(), pauseVis = false;
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   if (state !== "pause") update(dt); draw();
-  const pv = state === "play";
+  const pv = state === "play" && !DEMO;
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
   requestAnimationFrame(loop);
 }
@@ -1893,6 +1931,7 @@ function stageBtns(box, small) { // マップ
 }
 
 function openRoom() {
+  DEMO = false; document.body.classList.remove("demo");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   state = "room"; $("room").classList.add("show");
   renderRoom();
@@ -2072,6 +2111,32 @@ $("stageSelBtn").onclick = () => {
   $("mcv").style.display = "none";
 };
 ["toRoom0", "toRoom1", "toRoom2"].forEach(id => $(id).onclick = openRoom);
+
+// はじめの がめん
+(function splash() {
+  const sp = $("splash"), fin = [1, 2, 3, 4, 5, 6, 7, 8].map(n => GAZOU.monster[n + "-3"]).filter(Boolean);
+  if (fin.length) $("spMon").src = fin[Math.floor(Math.random() * fin.length)];
+  startDemo();
+  sp.addEventListener("pointerdown", e => {
+    if (e.target.id === "spReset") return;
+    e.preventDefault(); sp.classList.add("hide"); $("start").classList.add("show");
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (er) {}
+    setTimeout(() => sp.remove(), 600);
+  });
+  let armT = 0;
+  $("spReset").addEventListener("pointerdown", e => {
+    e.stopPropagation(); e.preventDefault();
+    const b = $("spReset");
+    if (!b.classList.contains("arm")) {
+      b.classList.add("arm"); b.textContent = "もう1かい おすと ぜんぶ きえる";
+      clearTimeout(armT); armT = setTimeout(() => { b.classList.remove("arm"); b.textContent = "きろくを けして はじめから"; }, 4000);
+      return;
+    }
+    // レベル・クリスタル・モンスター・ベストを けす（おとの せってい と かんり がめんの かいぞう は のこす）
+    ["jr_save", "jr_exp", "jr_best"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+    location.reload();
+  });
+})();
 stageBtns($("titleStages"));
 
 // はしる ときの あいぼう
@@ -2383,7 +2448,19 @@ function kanriCheck() {
 $("kanriClose").onclick = () => { location.hash = ""; $("kanri").classList.remove("show"); };
 addEventListener("hashchange", kanriCheck); kanriCheck();
 
+// はじめの がめん：うしろで じてんしゃと あいぼうが かってに はしる
+function startDemo() {
+  const unit = "--------c-c-c-c-c--------^-^-^----------c-c-c---------=-------c^c-------c-c-c-c--------";
+  DEMO = true; document.body.classList.add("demo");
+  reset(0, 0, unit.repeat(40)); HAYASA = 260; state = "play";
+}
+function demoTick() {
+  if (!DEMO || state !== "play") return;
+  if (P.onGround) for (let d = 30; d < 80; d += 10) if (MAP[Math.floor((P.x + d) / B)] === "^") { tryJump(); break; }
+  if (P.x > GOAL_X - 60 * B) startDemo();
+}
 function start(i = STG, k = SUB) {
+  DEMO = false; document.body.classList.remove("demo");
   ["start", "over", "goal"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(i, k); state = "play";
