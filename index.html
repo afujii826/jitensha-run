@@ -43,7 +43,7 @@ const SETTINGS = {
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
-  SHINKA_HIYOU: [[40, 60], [60, 80], [80, 100]],
+  SHINKA_HIYOU: [[100, 140], [220, 280], [420, 520]],
 };
 
 // ゲートの しゅるい（コースに かく もじ → なにが おきるか）
@@ -370,10 +370,10 @@ const MONSTERS = [
 //   nouryoku を かくと、その のうりょくを もらうまで うりばに でない
 //   waribiki：しんかに いる クリスタルが なんばいに なるか（0.5 なら はんぶん）
 const TAMAGO = [
-  { namae: "ふつうの たまご",        nedan: 30,  sp: [0, 1, 2, 3] },
-  { namae: "こおりと いわの たまご", nedan: 60,  sp: [4, 5],       nouryoku: "tamago2" },
-  { namae: "やみと そらの たまご",   nedan: 90,  sp: [6, 7],       nouryoku: "tamago3" },
-  { namae: "きんの たまご",          nedan: 150, sp: [0, 1, 2, 3, 4, 5, 6, 7], nouryoku: "kin", waribiki: 0.5 },
+  { namae: "ふつうの たまご",        nedan: 100, sp: [0, 1, 2, 3] },
+  { namae: "こおりと いわの たまご", nedan: 200, sp: [4, 5],       nouryoku: "tamago2" },
+  { namae: "やみと そらの たまご",   nedan: 300, sp: [6, 7],       nouryoku: "tamago3" },
+  { namae: "きんの たまご",          nedan: 500, sp: [0, 1, 2, 3, 4, 5, 6, 7], nouryoku: "kin", waribiki: 0.5 },
 ];
 
 // のうりょく：レベルが NOURYOKU_GOTO（1）あがるごとに うえから じゅんばんに もらえる
@@ -412,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v16.2"; // ばんごう
+const BAN = "v17"; // ばんごう
 </script>
 <style>
 /*
