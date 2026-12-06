@@ -38,7 +38,7 @@ const SETTINGS = {
   MAGNET_HIROSA: 95,  // マグネットで クリスタルを すいよせる ひろさ（ふつうは 42）
   KUGIRI: 4,          // 1つの エリアを いくつの ステージに わけるか（1-1, 1-2 …）
   HAJIME_BONUS: 30,   // はじめて クリアした ときの ボーナス（× エリアの ばんごう）
-  PERFECT_BONUS: 25,  // クリスタルを ぜんぶ とって ゴールした ときの ボーナス（× エリアの ばんごう。なんかいでも もらえる）
+  PERFECT_BONUS: 25,  // クリスタルを ぜんぶ とって、ゲートも ぜんぶ あおで ゴールした ときの ボーナス（× エリアの ばんごう。なんかいでも もらえる）
   AIBOU_KYORI: 110,   // あいぼうが うしろを はしる きょり（いちばん ちかい とき。おおきい すがたは じどうで はなれる）
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
@@ -412,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v16.1"; // ばんごう
+const BAN = "v16.2"; // ばんごう
 </script>
 <style>
 /*
@@ -885,14 +885,14 @@ function bonusRitsu() {
 function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "ゴールボーナス +10%"; }
 
 // ---------- ゲームの なかみ ----------
-let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null;
+let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：あかを とおった・あおを とばした かず（パーフェクトの はんてい）
 
 let SUB = 0;
 function reset(i = STG, k = SUB) {
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
   MAP = subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
-  items = []; gates = []; pops = []; parts = []; rocks = []; flash = null; lastCell = -1; gliding = false;
+  items = []; gates = []; pops = []; parts = []; rocks = []; flash = null; gateMiss = 0; lastCell = -1; gliding = false;
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     if (ch === "c") items.push({ x: cx, h: 40, got: false });
@@ -993,6 +993,7 @@ function hitGate(gt, g = gt.g) {
     return;
   }
   // わるい ゲート
+  gateMiss++;
   if (bariaLeft > 0) {
     bariaLeft--; beep(900, 1400, 0.25, "triangle", 0.12);
     ring(P.x, 50, "127,240,255", 95, 0.5, 7); ring(P.x, 50, "255,255,255", 60, 0.35, 3); doFlash("127,240,255", 0.25);
@@ -1032,7 +1033,7 @@ function goal() {
   if (bonus > 0) { pop(P.x, 190, "ボーナス +" + bonus, "#ffd54a", 44); crystals += bonus; setKazu(crystals, "pop"); }
   const first = !isDone(STG, SUB), hb = first ? Math.round(S.HAJIME_BONUS * (STG + 1)) : 0;
   if (hb > 0) { pop(P.x, 250, "★ +" + hb, "#ffd54a", 48); crystals += hb; setKazu(crystals, "pop"); }
-  const perfect = items.length > 0 && items.every(it => it.got), pb = perfect ? Math.round(S.PERFECT_BONUS * (STG + 1)) : 0;
+  const perfect = items.length > 0 && items.every(it => it.got) && gateMiss === 0, pb = perfect ? Math.round(S.PERFECT_BONUS * (STG + 1)) : 0;
   if (perfect) {
     pop(P.x, 310, "PERFECT +" + pb, "#7ff0ff", 50); ring(P.x, 120, "127,240,255", 160, 0.7, 8); ring(P.x, 120, "255,255,255", 100, 0.5, 4); doFlash("127,240,255", 0.3);
     crystals += pb; setKazu(crystals, "pop"); SAVE.perfect = SAVE.perfect || {}; SAVE.perfect[STG + "-" + SUB] = true;
@@ -1060,7 +1061,7 @@ function goal() {
   if (crystals > best) localStorage.setItem("jr_best", crystals);
   $("goalKazu").textContent = "クリスタル +" + crystals + (bonus > 0 ? "（ボーナス +" + bonus + " こみ）" : "") + "　もっている クリスタル " + SAVE.wallet;
   const gotN = items.filter(it => it.got).length;
-  $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}`;
+  $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}` + (gateMiss ? `　ゲート ミス ${gateMiss}` : "");
   $("goalGot").classList.toggle("pf", perfect);
   $("goalBest").textContent = crystals > best ? "ベスト こうしん" : "ベスト " + best;
   const up = lvOf(after) - lvOf(before);
@@ -1124,7 +1125,7 @@ function update(dt) {
           if (P.falling) continue;
           if (P.y < S.GATE_TAKASA - 5) { gt.hit = true; hitGate(gt); if (P.crashed) break; }
           else if (gt.g.ue) { gt.hit = true; hitGate(gt, gt.g.ue); if (P.crashed) break; }
-          else ring(gt.x, S.GATE_TAKASA + 20, "255,255,255", 55, 0.4, 3);
+          else { ring(gt.x, S.GATE_TAKASA + 20, "255,255,255", 55, 0.4, 3); if (gt.g.shiki === "+" || gt.g.shiki === "×") gateMiss++; }
         }
       }
       for (const r of rocks) {
@@ -2202,7 +2203,7 @@ const SET_SETSUMEI = {
   KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
   NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる あかゲートの かず",
   MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
-  KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）", PERFECT_BONUS: "クリスタルを ぜんぶ とった ときの ボーナス（× エリアの ばんごう）",
+  KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）", PERFECT_BONUS: "クリスタル ぜんぶ＋ゲート ぜんぶ あお の ときの ボーナス（× エリアの ばんごう）",
   AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
 };
 const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
