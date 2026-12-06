@@ -419,7 +419,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v20.2"; // ばんごう
+const BAN = "v20.3"; // ばんごう
 </script>
 <style>
 /*
@@ -1458,15 +1458,18 @@ function drawGround() {
 function drawCrystal(x, y, s, a = 1, glow = true) {
   ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(s, s);
   if (glow) {
-    const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, 30);
-    gg.addColorStop(0, "rgba(90,220,255,.45)"); gg.addColorStop(1, "rgba(90,220,255,0)");
-    ctx.fillStyle = gg; ctx.fillRect(-30, -30, 60, 60);
+    const gg = ctx.createRadialGradient(0, 0, 0, 0, 0, 34);
+    gg.addColorStop(0, "rgba(255,255,255,.8)"); gg.addColorStop(0.4, "rgba(200,245,255,.5)"); gg.addColorStop(1, "rgba(120,230,255,0)");
+    ctx.fillStyle = gg; ctx.fillRect(-34, -34, 68, 68);
   }
   const T = [0, -19], L = [-13, -7], R = [13, -7], Bm = [0, 20], ML = [-5, -7], MR = [5, -7];
+  // こい ふちどり：みどりや そらの まえでも うきでて みえる
+  ctx.strokeStyle = "rgba(6,22,52,.9)"; ctx.lineWidth = 3.2; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(...T); ctx.lineTo(...L); ctx.lineTo(...Bm); ctx.lineTo(...R); ctx.closePath(); ctx.stroke();
   const tri = (p, c) => { ctx.beginPath(); ctx.moveTo(...p[0]); for (const q of p.slice(1)) ctx.lineTo(...q); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
   tri([T, L, ML], "#bff3ff"); tri([T, ML, MR], "#e9fcff"); tri([T, MR, R], "#7fdcff");
   tri([L, ML, Bm], "#2aa8e0"); tri([ML, MR, Bm], "#4cc8f2"); tri([MR, R, Bm], "#0f6fb0");
-  ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(...T); ctx.lineTo(...L); ctx.lineTo(...Bm); ctx.lineTo(...R); ctx.closePath(); ctx.stroke();
   const tw = (Math.sin(t * 3 + x * 0.05) + 1) / 2;
   if (glow && tw > 0.7) {
@@ -1651,7 +1654,7 @@ function draw() {
   for (const it of items) {
     if (it.got) continue;
     const x = it.x - camX; if (x < -40 || x > viewW + 40) continue;
-    drawCrystal(x, sy(it.h) + Math.sin(t * 3 + it.x) * 3, it.big ? 1.3 + STAGES[STG].ooki * 0.12 : 1.1);
+    drawCrystal(x, sy(it.h) + Math.sin(t * 3 + it.x) * 3, it.big ? 1.4 + STAGES[STG].ooki * 0.12 : 1.2);
   }
   for (const p of parts) if (p.kind === "dust") { ctx.fillStyle = `rgba(200,180,150,${p.life * 0.5})`; ctx.beginPath(); ctx.arc(p.x - camX, sy(p.h), 3 + (1 - p.life) * 8, 0, 7); ctx.fill(); }
   for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) drawKabe(x); }
