@@ -414,12 +414,20 @@ const GAZOU = {
     "7-1": "img/mon7_1.webp", "7-2": "img/mon7_2.webp", "7-3": "img/mon7_3.webp",
     "8-1": "img/mon8_1.webp", "8-2": "img/mon8_2.webp", "8-3": "img/mon8_3.webp",
   },
+  // hashiru：はしる ときの パラパラ え（よこに 6コマ ならんだ え。ない ものは うえの え の あしを うごかす）
+  hashiru: {
+    "6-1": "img/run6_1.webp", "6-2": "img/run6_2.webp", "6-3": "img/run6_3.webp",
+    "7-1": "img/run7_1.webp", "7-2": "img/run7_2.webp", "7-3": "img/run7_3.webp",
+    "8-1": "img/run8_1.webp", "8-2": "img/run8_2.webp",
+  },
+  hashiru_koma: 6,    // 1まいの え に ならんで いる コマの かず
+  hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v20.3"; // ばんごう
+const BAN = "v21"; // ばんごう
 </script>
 <style>
 /*
@@ -867,6 +875,10 @@ function monImg(m, st) {
   const i = MONSTERS.indexOf(m); if (i < 0) return null;
   const im = loadImg(GAZOU.monster[(i + 1) + "-" + st]); return imgOK(im) ? im : null;
 }
+function runImg(m, st) {
+  const i = MONSTERS.indexOf(m); if (i < 0 || !GAZOU.hashiru) return null;
+  const im = loadImg(GAZOU.hashiru[(i + 1) + "-" + st]); return imgOK(im) ? im : null;
+}
 function riderImg() {
   const R = GAZOU.rider;
   if (!P.onGround || P.y > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
@@ -874,7 +886,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.monster).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -1845,6 +1857,13 @@ function drawRig(c, rig, w, run) {
 // run：はしる とき { ph: あしの うごき, sora: くうちゅう } （かげは よぶ ほうで かく）
 function drawMon(c, m, st, anim = 0, run = null) {
   if (st <= 0) return drawEgg(c, m, anim);
+  const sp = run ? runImg(m, st) : null;
+  if (sp) { // パラパラ え：すすんだ きょりで コマを かえる
+    const n = GAZOU.hashiru_koma || 6, fw = sp.naturalWidth / n, fh = sp.naturalHeight;
+    const w = GAZOU.ookisa.monster[st] || 150, h = w * fh / fw;
+    const k = run.sora ? (GAZOU.hashiru_jump || 0) % n : Math.floor((((run.ph / (Math.PI * 2)) % 1) + 1) % 1 * n) % n;
+    c.drawImage(sp, k * fw, 0, fw, fh, -w / 2, -h, w, h); return;
+  }
   const im = monImg(m, st);
   if (im) { // え（がぞう）
     const w = GAZOU.ookisa.monster[st] || 150, Hh = w * im.naturalHeight / im.naturalWidth;
