@@ -413,7 +413,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v19.2"; // ばんごう
+const BAN = "v19.3"; // ばんごう
 </script>
 <style>
 /*
@@ -475,10 +475,13 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #jiman{z-index:25}
 #room.show,#dex.show,#jiman.show{display:block}
 .roomTop{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:1100px;margin:0 auto}
-.roomTop h2{margin:0;font-size:32px;font-weight:900;flex:1}
+.roomTop h2{margin:0;font-size:32px;font-weight:900;flex:1;white-space:nowrap}
 .wallet{display:flex;align-items:center;gap:8px;border-radius:14px;padding:6px 16px;font-size:28px;font-weight:900}
 .wallet svg{width:28px;height:28px}
 .roomBtns{display:flex;flex-wrap:wrap;gap:10px;max-width:1100px;margin:10px auto 0;align-items:center}
+.roomHide{display:none}
+.backBtn{margin:0!important;padding:8px 14px!important;font-size:16px!important}
+#nextStageBtn{margin:0 0 0 auto}
 .roomBtns .btn,.roomBtns .btn2{margin:0}
 .roomBtns .btn{font-size:22px;padding:12px 26px}
 #monGrid,#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1100px;margin:16px auto 0}
@@ -514,7 +517,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
   .card{padding:18px 16px}.card h1{font-size:32px}.card p{font-size:17px}.card .small{font-size:14px}
   .btn{font-size:22px;padding:12px 32px}.stg .btn,.stg .btn2{min-width:0;width:100%;font-size:18px}
   #kazu{font-size:24px;padding:4px 12px 4px 8px}#kazu svg{width:26px;height:26px}#oto,#pauseBtn,#fsBtn{font-size:14px;padding:8px 12px}
-  .roomTop h2{font-size:24px}.wallet{font-size:22px}.roomBtns .btn2{font-size:16px;padding:8px 12px}.roomBtns .btn{font-size:17px;padding:10px 16px;width:100%;order:9}
+  .roomTop h2{font-size:21px}.wallet{font-size:22px}.roomBtns .btn2{font-size:16px;padding:8px 12px}.roomBtns .btn{font-size:17px;padding:10px 16px;width:100%;order:9}
   #monGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mon canvas{height:110px}.mon .nm{font-size:17px}.mon .btn{font-size:16px;padding:8px}.mon .btn2{font-size:13px;padding:6px 4px}
   #dexGrid{grid-template-columns:minmax(0,1fr)}.jname{font-size:24px}.jstats b{font-size:22px}#mcv{width:220px;height:180px}
 }
@@ -717,18 +720,14 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div id="room">
   <div class="roomTop">
+    <button class="btn2 backBtn" id="menuBtn">‹ メニュー</button>
     <h2>たまごの へや</h2>
     <div class="wallet glass">GEM<span id="walletN">0</span></div>
   </div>
   <div class="roomBtns">
-    <button class="btn2" id="shopBtn">ショップ</button>
-    <button class="btn2" id="dexBtn">ずかん</button>
-    <button class="btn2" id="jimanBtn">ステータス</button>
-    <button class="btn2" id="nouBtn">のうりょく</button>
-    <span style="flex:1"></span>
-    <button class="btn2" id="menuBtn">メニュー</button>
+    <!-- ショップ・ずかん・ステータス・のうりょく・ステージ えらびは メニューから（ボタンは うごきの ために かくして のこす） -->
+    <span class="roomHide"><button id="shopBtn"></button><button id="dexBtn"></button><button id="jimanBtn"></button><button id="nouBtn"></button><button id="stageSelBtn"></button></span>
     <button class="btn" id="nextStageBtn"></button>
-    <button class="btn2" id="stageSelBtn">ステージを えらぶ</button>
   </div>
   <div id="monGrid"></div>
 </div>
@@ -2223,6 +2222,7 @@ $("stageSelBtn").onclick = () => {
 
 // ---------- メニュー ----------
 function showMenu() {
+  if ($("splash")) $("splash").remove();
   ["over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   ["room", "dex", "jiman"].forEach(id => $(id).classList.remove("show"));
   if (!DEMO) startDemo();
