@@ -236,7 +236,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v10"; // ばんごう
+const BAN = "v11"; // ばんごう
 </script>
 <style>
 /*
@@ -639,6 +639,8 @@ const SND = {
 const getExp = () => +(localStorage.getItem("jr_exp") || 0);
 const lvNeed = L => S.LEVEL_HAJIME + S.LEVEL_FUERU * (L - 1);   // L → L+1 に いる かず
 const lvStart = L => { let s = 0; for (let k = 1; k < L; k++) s += lvNeed(k); return s; }; // レベル L に なる ときの ごうけい
+// ステージは レベルで ひらく（レベル2 で ステージ2、レベル3 で ステージ3 …）
+const openKazu = (e = getExp()) => Math.max(1, Math.min(STAGES.length, lvOf(e)));
 function lvOf(e) { let L = 1, s = 0; while (L < 999 && s + lvNeed(L) <= e) { s += lvNeed(L); L++; } return L; }
 function showLv(lvEl, barEl) {
   const e = getExp(), L = lvOf(e), r = e - lvStart(L), n = lvNeed(L);
@@ -802,10 +804,11 @@ function goal() {
   const before = getExp(), after = before + crystals;
   localStorage.setItem("jr_exp", after);
   SAVE.wallet += crystals;
-  const opened = STG + 1 > SAVE.clear && STG + 1 < STAGES.length;
   SAVE.clear = Math.max(SAVE.clear, STG + 1); save();
-  $("goalNext").style.display = opened ? "block" : "none";
-  $("goalNext").textContent = opened ? `ステージ ${STG + 2}「${STAGES[STG + 1].namae}」に いけるように なった！` : "";
+  const ob = openKazu(before), oa = openKazu(after), nx = oa; // nx：つぎに ひらく ステージ（0から かぞえる）
+  $("goalNext").style.display = oa > ob || nx < STAGES.length ? "block" : "none";
+  $("goalNext").textContent = oa > ob ? `ステージ ${oa}「${STAGES[oa - 1].namae}」に いけるように なった！`
+    : nx < STAGES.length ? `あと ${lvStart(nx + 1) - after} クリスタルで レベル ${nx + 1}。ステージ ${nx + 1} が ひらくよ` : "";
   stageBtns($("titleStages"));
   const best = +(localStorage.getItem("jr_best") || 0);
   if (crystals > best) localStorage.setItem("jr_best", crystals);
@@ -1588,9 +1591,9 @@ function paint(cvEl, fn, scale = 1, footY = 0.92) {
 function stageBtns(box, small) {
   box.innerHTML = "";
   STAGES.forEach((stg, i) => {
-    const open = i <= SAVE.clear, b = document.createElement("button");
-    b.className = i === Math.min(SAVE.clear, STAGES.length - 1) ? "btn" : "btn2";
-    b.textContent = open ? `ステージ ${i + 1}　${stg.namae}（レベル ${i + 1}〜）` : `ステージ ${i + 1}　？？？`;
+    const ok = openKazu(), open = i < ok, b = document.createElement("button");
+    b.className = i === ok - 1 ? "btn" : "btn2";
+    b.textContent = open ? `ステージ ${i + 1}　${stg.namae}` : `ステージ ${i + 1}　レベル ${i + 1} で ひらく`;
     b.disabled = !open; b.onclick = () => start(i);
     box.appendChild(b);
   });
@@ -1609,7 +1612,7 @@ function openRoom() {
 
 function renderRoom() {
   $("walletN").textContent = SAVE.wallet;
-  const nx = Math.min(SAVE.clear, STAGES.length - 1);
+  const nx = openKazu() - 1;
   $("nextStageBtn").textContent = `ステージ ${nx + 1}　${STAGES[nx].namae} へ`;
   $("nextStageBtn").onclick = () => start(nx);
   const grid = $("monGrid"); grid.innerHTML = "";
@@ -1860,7 +1863,7 @@ function kanriRender() {
     const gs = [...map].filter(x => GATES[x]);
     const cls = ch => ch === "c" ? "c" : ch === "^" ? "h" : ch === "*" ? "y" : ch === "o" ? "o" : ch === "#" ? "r" : ch === "=" ? "p" : ch === "|" ? "k" : GATES[ch] ? (GATES[ch].ue ? "w" : good(GATES[ch]) ? "g" : "b") : "";
     const sec = ((map.length + 1) * B / stg.hayasa).toFixed(0);
-    h += `<h4 style="margin:14px 0 2px">ステージ ${i + 1}「${esc(stg.namae)}」 ${i < SAVE.clear ? "（クリアずみ）" : i === SAVE.clear ? "（いま あそべる）" : "（まだ）"}</h4>
+    h += `<h4 style="margin:14px 0 2px">ステージ ${i + 1}「${esc(stg.namae)}」 ${i < SAVE.clear ? "（クリアずみ）" : i < openKazu() ? "（いま あそべる）" : "（レベル " + (i + 1) + " で ひらく）"}</h4>
     <div class="kgrid"><div>ながさ<b>${map.length}マス</b></div><div>はやさ<b>${stg.hayasa}</b></div><div>じかん<b>やく ${sec}びょう</b></div><div>そら<b>${esc(stg.sora)}</b></div>
     <div>クリスタル<b>${cnt("c") + cnt("^") + cnt("*") * (stg.ooki || 1)}こ（おおきい ${stg.ooki ? cnt("*") + "こ ×" + stg.ooki : "なし"}）</b></div><div>あな<b>${cnt("o")}マス</b></div><div>いわ<b>${cnt("#")}</b></div><div>ジャンプだい<b>${cnt("=")}</b></div><div>てつの かべ<b>${cnt("|")}</b></div><div>2だん ゲート<b>${gs.filter(x => GATES[x].ue).length}</b></div><div>いい ゲート<b>${gs.filter(x => !GATES[x].ue && good(GATES[x])).length}</b></div><div>わるい ゲート<b>${gs.filter(x => !GATES[x].ue && !good(GATES[x])).length}</b></div></div>
     <div class="strip">${[...map].map(ch => `<i class="${cls(ch)}" title="${esc(ch)}"></i>`).join("")}</div>`;
