@@ -43,7 +43,7 @@ const SETTINGS = {
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
-  SHINKA_HIYOU: [[80, 110], [110, 150], [150, 200]],
+  SHINKA_WARIAI: 0.9, // かえす・しんかに いる クリスタル ＝ いま いちばん さきの めんの さいこうてん × これ（0.9 → 9わり とれば 1かいで しんか、5わりなら 2かい）
 };
 
 // ゲートの しゅるい（コースに かく もじ → なにが おきるか）
@@ -412,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v18"; // ばんごう
+const BAN = "v18.1"; // ばんごう
 </script>
 <style>
 /*
@@ -892,6 +892,25 @@ const isDone = (a, k) => !!(SAVE.done && SAVE.done[a + "-" + k]);
 const areaOpen = (a, e = getExp()) => a === 0 || (a < STAGES.length && lvOf(e) >= a + 1 && isDone(a - 1, KU() - 1));
 const subOpen = (a, k, e) => areaOpen(a, e) && (k === 0 || isDone(a, k - 1));
 function nextSub(a, k) { return k + 1 < KU() ? [a, k + 1] : a + 1 < STAGES.length ? [a + 1, 0] : null; }
+// めんの さいこうてん：クリスタルを ぜんぶ とって、ゲートを いちばん よく とおった ときの かず（ボーナス なし）
+const maxCache = {};
+function stageMax(a, k) {
+  const M = subMaps(a)[k], key = a + "-" + k + ":" + M + ":" + STAGES[a].ooki;
+  if (maxCache[key] !== undefined) return maxCache[key];
+  const ok = STAGES[a].ooki, v = (g, c) => g.shiki === "+" ? c + g.kazu : g.shiki === "×" ? c * g.kazu : g.shiki === "-" ? Math.max(0, c - g.kazu) : Math.floor(c / g.kazu);
+  let c = 0;
+  for (const ch of M) {
+    if (ch === "c" || ch === "^") c += 1;
+    else if (ch === "*") c += ok > 0 ? ok : 1;
+    else if (GATES[ch]) { const g = GATES[ch]; c = g.ue ? Math.max(v(g, c), v(g.ue, c)) : (g.shiki === "+" || g.shiki === "×") ? v(g, c) : c; }
+  }
+  return (maxCache[key] = c);
+}
+// かえす・しんかに いる クリスタル：いま いちばん さきの めんの さいこうてん × SHINKA_WARIAI（きんの たまごは はんぶん）
+function monCost(mon) {
+  const [a, k] = playable(), tk = TAMAGO[mon.egg];
+  return Math.max(1, Math.round(stageMax(a, k) * S.SHINKA_WARIAI * ((tk && tk.waribiki) || 1)));
+}
 function playable() { // まだ クリアしてない なかで いちばん さきの ひらいて いる ステージ
   let last = [0, 0];
   for (let a = 0; a < STAGES.length; a++) for (let k = 0; k < KU(); k++) {
@@ -1894,7 +1913,7 @@ function newEgg(kind = 0) {
   const tk = TAMAGO[kind] || TAMAGO[0];
   const pool = tk.sp.filter(i => MONSTERS[i]);
   const sp = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * MONSTERS.length);
-  const mon = { id: SAVE.nextId++, sp, st: 0, egg: kind, costs: S.SHINKA_HIYOU.map(r => Math.max(1, Math.round(rnd(r) * (tk.waribiki || 1)))) };
+  const mon = { id: SAVE.nextId++, sp, st: 0, egg: kind };
   SAVE.mons.push(mon); save(); return mon;
 }
 function monName(mon) { return mon.st === 0 ? ((TAMAGO[mon.egg || 0] || TAMAGO[0]).namae) : MONSTERS[mon.sp].namae[mon.st - 1]; }
@@ -1957,7 +1976,7 @@ function renderRoom() {
     const stx = document.createElement("div"); stx.className = "st";
     stx.textContent = mon.st === 0 ? "たまご" : mon.st === 3 ? "さいしゅう けいたい" : `だい${mon.st} けいたい`; card.appendChild(stx);
     if (mon.st < 3) {
-      const cost = mon.costs[mon.st], b = document.createElement("button");
+      const cost = monCost(mon), b = document.createElement("button");
       b.className = "btn"; b.innerHTML = (mon.st === 0 ? "かえす" : "しんか") + `　${cost}`;
       b.disabled = SAVE.wallet < cost; b.onclick = () => evolve(mon); card.appendChild(b);
       if (SAVE.wallet < cost) { const n = document.createElement("div"); n.className = "st"; n.textContent = `あと ${cost - SAVE.wallet} クリスタル`; card.appendChild(n); }
@@ -1986,7 +2005,7 @@ function nigasu(mon) {
 }
 
 function evolve(mon) {
-  const cost = mon.costs[mon.st];
+  const cost = monCost(mon);
   if (SAVE.wallet < cost) return;
   SAVE.wallet -= cost;
   const m = MONSTERS[mon.sp], from = mon.st, before = monName(mon);
@@ -2206,15 +2225,13 @@ function kanriRender() {
   });
   h += `</table></div>`;
   // しんか
-  const [c1, c2, c3] = S.SHINKA_HIYOU, avg = r => (r[0] + r[1]) / 2;
   h += `<h3 id="k-cost">たまご・しんかの クリスタル</h3><div class="kscroll"><table class="ktab">
   <tr><th>こと</th><th>いる クリスタル</th></tr>
   ${TAMAGO.map(tk => `<tr><td>うりば：${esc(tk.namae)}（${tk.sp.map(i => MONSTERS[i] ? esc(MONSTERS[i].namae[0]) : "?").join("・")}）${tk.nouryoku ? "　※のうりょく " + esc(tk.nouryoku) + " で でる" : ""}${tk.waribiki ? "　しんか ×" + tk.waribiki : ""}</td><td class="n">${tk.nedan}</td></tr>`).join("")}
-  <tr><td>たまご → 1ばんめ（かえす）</td><td class="n">${c1[0]}〜${c1[1]}</td></tr>
-  <tr><td>1ばんめ → 2ばんめ</td><td class="n">${c2[0]}〜${c2[1]}</td></tr>
-  <tr><td>2ばんめ → さいご</td><td class="n">${c3[0]}〜${c3[1]}</td></tr>
-  <tr><th>1ぴきを さいごまで そだてる（へいきん）</th><th class="n">やく ${TAMAGO[0].nedan + avg(c1) + avg(c2) + avg(c3)}</th></tr></table></div>
-  <p class="note">さいしょの 1こは プレゼントなので かう ぶんは いらない。なんクリスタルかは たまごを もらった ときに きまる。</p>`;
+  </table></div>
+  <p class="note">かえす・しんか（3かい とも おなじ）に いる クリスタルは「いま いちばん さきの めん」の さいこうてん × SHINKA_WARIAI（${S.SHINKA_WARIAI}）。さきへ すすむほど たかく なる。いまは ${(() => { const [a, k] = playable(); return stName(a, k) + " → " + Math.round(stageMax(a, k) * S.SHINKA_WARIAI); })()}。</p>
+  <div class="kscroll"><table class="ktab"><tr><th>めん</th>${Array.from({ length: KU() }, (_, k) => `<th>${k + 1}めん さいこう／しんか</th>`).join("")}</tr>
+  ${STAGES.map((stg, a) => `<tr><td>${a + 1} ${esc(stg.namae)}</td>${Array.from({ length: KU() }, (_, k) => { const m = stageMax(a, k); return `<td class="n">${m}／${Math.round(m * S.SHINKA_WARIAI)}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
   // レベル
   h += `<h3 id="k-lv">レベルアップに いる クリスタル</h3><div class="kscroll"><table class="ktab"><tr><th>レベル</th><th>つぎまで</th><th>ごうけい</th><th>もらえる のうりょく</th></tr>
   ${Array.from({ length: 12 }, (_, k) => k + 1).map(L => `<tr><td class="n">${L} → ${L + 1}</td><td class="n">${lvNeed(L)}</td><td class="n">${lvStart(L + 1)}</td><td>${(L % S.NOURYOKU_GOTO === 0) ? esc(nouName(L / S.NOURYOKU_GOTO - 1)) : ""}</td></tr>`).join("")}</table></div>`;
@@ -2252,7 +2269,7 @@ function kanriRender() {
   <div class="kgrid"><div>なまえ<b>${esc(SAVE.name || "—")}</b></div><div>もっている クリスタル<b>${SAVE.wallet}</b></div><div>あつめた クリスタル<b>${getExp()}</b></div><div>レベル<b>${lvOf(getExp())}</b></div>
   <div>クリア<b>${doneKazu()}/${STAGES.length * KU()}</b></div><div>たまご<b>${SAVE.mons.length - hatched}</b></div><div>モンスター<b>${hatched}</b></div></div>
   <div class="kscroll" style="margin-top:8px"><table class="ktab"><tr><th>ID</th><th>しゅるい</th><th>いまの すがた</th><th>かえす</th><th>しんか1</th><th>しんか2</th><th>あいぼう</th></tr>
-  ${SAVE.mons.map(mon => `<tr><td class="n">${mon.id}</td><td>${MONSTERS[mon.sp] ? esc(MONSTERS[mon.sp].namae[0]) + " けい" : "？"}</td><td>${esc(monName(mon))}</td>${mon.costs.map((c, k) => `<td class="n">${mon.st > k ? "ずみ" : c}</td>`).join("")}<td>${SAVE.partner === mon.id ? "★" : ""}</td></tr>`).join("") || '<tr><td colspan="7">まだ ないよ</td></tr>'}</table></div>
+  ${SAVE.mons.map(mon => `<tr><td class="n">${mon.id}</td><td>${MONSTERS[mon.sp] ? esc(MONSTERS[mon.sp].namae[0]) + " けい" : "？"}</td><td>${esc(monName(mon))}</td>${[0, 1, 2].map(k => `<td class="n">${mon.st > k ? "ずみ" : mon.st === k ? monCost(mon) : ""}</td>`).join("")}<td>${SAVE.partner === mon.id ? "★" : ""}</td></tr>`).join("") || '<tr><td colspan="7">まだ ないよ</td></tr>'}</table></div>
   <details><summary>なかみ（JSON）</summary><pre>${esc(JSON.stringify(SAVE, null, 2))}</pre></details>`;
   $("kanriBody").innerHTML = h;
   WORK = null; kEditRender();
@@ -2269,7 +2286,7 @@ const SET_SETSUMEI = {
   NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる あかゲートの かず",
   MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
   KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）", PERFECT_BONUS: "クリスタル ぜんぶ＋ゲート ぜんぶ あお の ときの ボーナス（× エリアの ばんごう）",
-  AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
+  AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_WARIAI: "かえす・しんか ＝ いちばん さきの めんの さいこうてん × これ", SHINKA_HIYOU_OLD: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
 };
 const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
 let WORK = null, kResetArm = false;
