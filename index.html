@@ -419,7 +419,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v20.1"; // ばんごう
+const BAN = "v20.2"; // ばんごう
 </script>
 <style>
 /*
@@ -450,7 +450,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
 #oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
-#tag{position:absolute;left:10px;bottom:6px;font-size:12px;color:rgba(255,255,255,.6);font-weight:700}
+#tag{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;line-height:18px;color:rgba(255,255,255,.6);font-weight:700}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;
   background:rgba(5,10,20,.45);padding:16px}
 .over.show{display:flex}
@@ -487,7 +487,8 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .roomBtns{display:flex;flex-wrap:wrap;gap:10px;max-width:1100px;margin:10px auto 0;align-items:center}
 .roomHide{display:none}
 .backBtn{margin:0!important;padding:8px 14px!important;font-size:16px!important}
-#nextStageBtn{margin:0 0 0 auto}
+#nextStageBtn{margin:0 0 0 auto;flex:1;max-width:520px}
+#shopBtn{font-size:20px;padding:12px 22px}
 .roomBtns .btn,.roomBtns .btn2{margin:0}
 .roomBtns .btn{font-size:22px;padding:12px 26px}
 #monGrid,#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1100px;margin:16px auto 0}
@@ -658,8 +659,9 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .setRow .btn2{margin:0;min-width:110px}
 .setRow .danger.arm{background:rgba(200,40,40,.9);border-color:#ff8a8a;color:#fff}
 body.demo #kazu{visibility:hidden}
-.copy{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
-.mCopy{position:static;margin-top:6px}
+.copy{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom));line-height:18px;left:0;right:0;text-align:center;font:700 13px "Zen Kaku Gothic New",sans-serif;letter-spacing:.18em;color:rgba(255,255,255,.7);text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.mCopy{position:static;margin-top:10px}
+@media (max-width:460px){#splash .copy{text-align:right;padding-right:calc(24px + env(safe-area-inset-right))}}
 /* ぜんがめん（と ホームがめんから ひらいた とき）は、いちばん うえ（カメラの あな）に なにも おかない */
 :root{--st:0px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 body.fs{--st:max(env(safe-area-inset-top,0px),36px)}
@@ -744,8 +746,9 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="wallet glass">GEM<span id="walletN">0</span></div>
   </div>
   <div class="roomBtns">
-    <!-- ショップ・ずかん・ステータス・のうりょく・ステージ えらびは メニューから（ボタンは うごきの ために かくして のこす） -->
-    <span class="roomHide"><button id="shopBtn"></button><button id="dexBtn"></button><button id="jimanBtn"></button><button id="nouBtn"></button><button id="stageSelBtn"></button></span>
+    <!-- ずかん・ステータス・のうりょく・ステージ えらびは メニューから（ボタンは うごきの ために かくして のこす） -->
+    <button class="btn2" id="shopBtn">ショップ</button>
+    <span class="roomHide"><button id="dexBtn"></button><button id="jimanBtn"></button><button id="nouBtn"></button><button id="stageSelBtn"></button></span>
     <button class="btn" id="nextStageBtn"></button>
   </div>
   <div id="monGrid"></div>
