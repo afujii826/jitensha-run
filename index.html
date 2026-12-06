@@ -412,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v16"; // ばんごう
+const BAN = "v16.1"; // ばんごう
 </script>
 <style>
 /*
@@ -428,7 +428,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1726;
   font-family:"Zen Kaku Gothic New",system-ui,sans-serif;color:var(--ink);
   user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
-#hud{position:fixed;inset:0;pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:18} /* ていし・ミス・ゴールの がめんでも うえの ボタンが おせる */
 .glass{background:rgba(10,18,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #kazu{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:10px;
@@ -1518,7 +1518,7 @@ let last = performance.now(), pauseVis = false;
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
   if (state !== "pause") update(dt); draw();
-  const pv = state === "play" || state === "pause";
+  const pv = state === "play";
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
   requestAnimationFrame(loop);
 }
