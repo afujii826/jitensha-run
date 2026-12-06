@@ -242,7 +242,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v12"; // ばんごう
+const BAN = "v13"; // ばんごう
 </script>
 <style>
 /*
@@ -709,14 +709,14 @@ function bonusRitsu() {
 function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "ゴールボーナス +10%"; }
 
 // ---------- ゲームの なかみ ----------
-let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft;
+let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null;
 
 let SUB = 0;
 function reset(i = STG, k = SUB) {
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
   MAP = subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
-  items = []; gates = []; pops = []; parts = []; rocks = []; lastCell = -1; gliding = false;
+  items = []; gates = []; pops = []; parts = []; rocks = []; flash = null; lastCell = -1; gliding = false;
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     if (ch === "c") items.push({ x: cx, h: 40, got: false });
@@ -801,6 +801,9 @@ $("retryBtn").onclick = () => { $("pause").classList.remove("show"); start(STG, 
 document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
 
 function pop(x, h, text, color, size = 40) { pops.push({ x, h, text, color, size, life: 1.2 }); }
+// もじを つかわない えんしゅつ：ひろがる わ（ring）と がめんの ひかり（flash）
+function ring(x, h, col, r = 60, life = 0.45, w = 5) { parts.push({ x, h, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
+function doFlash(col, a = 0.35) { flash = { col, a }; }
 
 function hitGate(gt, g = gt.g) {
   const before = crystals;
@@ -808,14 +811,15 @@ function hitGate(gt, g = gt.g) {
   if (good) {
     crystals = g.shiki === "+" ? crystals + g.kazu : crystals * g.kazu;
     SND.good(); setKazu(crystals, "pop");
-    pop(P.x, 150, g.shiki + g.kazu + "！", "#8fe3ff", g.kazu >= 30 || g.shiki === "×" ? 70 : 54);
+    pop(P.x, 150, g.shiki + g.kazu, "#8fe3ff", g.kazu >= 30 || g.shiki === "×" ? 66 : 52);
+    ring(gt.x, 70, "143,227,255", g.kazu >= 30 || g.shiki === "×" ? 110 : 75);
     for (let i = 0; i < (g.kazu >= 30 || g.shiki === "×" ? 30 : 14); i++) parts.push({ x: gt.x, h: 60 + Math.random() * 60, vx: (Math.random() - .5) * 300, vh: Math.random() * 400, life: 1, kind: "star" });
     return;
   }
   // わるい ゲート
   if (bariaLeft > 0) {
     bariaLeft--; beep(900, 1400, 0.25, "triangle", 0.12);
-    pop(P.x, 150, "バリア！", "#7ff0ff", 54);
+    ring(P.x, 50, "127,240,255", 95, 0.5, 7); ring(P.x, 50, "255,255,255", 60, 0.35, 3); doFlash("127,240,255", 0.25);
     for (let i = 0; i < 20; i++) parts.push({ x: P.x, h: 50 + Math.random() * 60, vx: (Math.random() - .5) * 400, vh: Math.random() * 300, life: 0.8, kind: "star" });
     return;
   }
@@ -823,7 +827,7 @@ function hitGate(gt, g = gt.g) {
   crystals = g.shiki === "-" ? Math.max(0, crystals - g.kazu) : Math.floor(crystals / g.kazu);
   const lost = before - crystals;
   SND.bad(); setKazu(crystals, "ouch"); shake = lost >= 20 ? 0.6 : 0.35;
-  pop(P.x, 150, g.shiki + g.kazu + "…", "#ff7a7a", 54);
+  pop(P.x, 150, g.shiki + g.kazu, "#ff7a7a", 52); doFlash("255,60,60", 0.18);
   for (let i = 0; i < Math.min(lost, 40); i++)
     parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
@@ -838,7 +842,7 @@ function holeHint(x) {
 }
 function crash(why) {
   P.crashed = true; SND.bad(); shake = 0.5;
-  pop(P.x, 160, "ドーン！", "#ff7a7a", 60);
+  doFlash("255,40,40", 0.4); ring(P.x, 30, "255,120,120", 90, 0.5, 6);
   endGame(why);
 }
 function endGame(why) {
@@ -851,7 +855,7 @@ function goal() {
   const br = bonusRitsu(), bonus = Math.round(crystals * br);
   if (bonus > 0) { pop(P.x, 190, "ボーナス +" + bonus, "#ffd54a", 44); crystals += bonus; setKazu(crystals, "pop"); }
   const first = !isDone(STG, SUB), hb = first ? Math.round(S.HAJIME_BONUS * (STG + 1)) : 0;
-  if (hb > 0) { pop(P.x, 250, "はじめて クリア +" + hb, "#7ff0ff", 44); crystals += hb; setKazu(crystals, "pop"); }
+  if (hb > 0) { pop(P.x, 250, "★ +" + hb, "#ffd54a", 48); crystals += hb; setKazu(crystals, "pop"); }
   const before = getExp(), after = before + crystals;
   localStorage.setItem("jr_exp", after);
   SAVE.wallet += crystals;
@@ -896,7 +900,7 @@ function update(dt) {
     if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : 1);
     const cell = Math.floor(P.x / B), cch = MAP[cell];
     if (state === "play" && P.onGround && cell !== lastCell) {
-      if (cch === "=") { P.vy = S.JUMP * S.BANE; P.onGround = false; lastGround = -9; SND.jump(); beep(300, 1200, 0.3, "triangle", 0.1); pop(P.x, 130, "びよーん！", "#ffd54a", 40); }
+      if (cch === "=") { P.vy = S.JUMP * S.BANE; P.onGround = false; lastGround = -9; SND.jump(); beep(300, 1200, 0.3, "triangle", 0.1); ring(P.x, 0, "255,213,74", 70, 0.45, 6); }
     }
     lastCell = cell;
     if (state === "goalrun") { P.y = 0; }
@@ -936,7 +940,7 @@ function update(dt) {
           if (P.falling) continue;
           if (P.y < S.GATE_TAKASA - 5) { gt.hit = true; hitGate(gt); if (P.crashed) break; }
           else if (gt.g.ue) { gt.hit = true; hitGate(gt, gt.g.ue); if (P.crashed) break; }
-          else pop(gt.x, S.GATE_TAKASA + 60, "とびこえた！", "#fff", 26);
+          else ring(gt.x, S.GATE_TAKASA + 20, "255,255,255", 55, 0.4, 3);
         }
       }
       for (const r of rocks) {
@@ -945,7 +949,7 @@ function update(dt) {
         if (r.kabe) {
           if (Math.abs(P.x - r.x) < 26) {
             r.done = true;
-            if (has("kabe")) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); pop(P.x, 180, "バキーン！", "#ffd54a", 56);
+            if (has("kabe")) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
               for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
             else crash("てつの かべに ぶつかっちゃった<br><span class='small'>のうりょく「かべやぶり」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で もらえる）</span>");
           }
@@ -964,11 +968,12 @@ function update(dt) {
       $(state === "end" ? "over" : "goal").classList.add("show");
     }
   }
-  for (const p of pops) { p.life -= dt; p.h += 60 * dt; }
+  for (const p of pops) { p.life -= dt; p.h += 40 * dt; }
+  if (flash) flash.a *= Math.pow(0.02, dt);
   pops = pops.filter(p => p.life > 0);
   for (const p of parts) {
     p.life -= dt; p.x += p.vx * dt; p.h += p.vh * dt;
-    p.vh -= (p.kind === "conf" ? 60 : p.kind === "dust" ? 0 : 1100) * dt; if (p.rot !== undefined) p.rot += dt * 5;
+    p.vh -= (p.kind === "conf" ? 60 : p.kind === "dust" || p.kind === "ring" ? 0 : 1100) * dt; if (p.rot !== undefined) p.rot += dt * 5;
   }
   parts = parts.filter(p => p.life > 0);
 }
@@ -1302,18 +1307,27 @@ function draw() {
   for (const p of parts) {
     const x = p.x - camX, y = sy(p.h);
     if (p.kind === "cry") drawCrystal(x, y, 0.7, Math.min(1, p.life), false);
+    else if (p.kind === "ring") {
+      const k = 1 - p.life / p.max;
+      ctx.strokeStyle = `rgba(${p.col},${(1 - k) * 0.9})`; ctx.lineWidth = p.w * (1 - k * 0.6);
+      ctx.beginPath(); ctx.ellipse(x, y, p.r * (0.3 + k), p.r * (0.3 + k) * 0.75, 0, 0, 7); ctx.stroke();
+    }
     else if (p.kind === "iron") { ctx.fillStyle = `rgba(170,178,188,${Math.min(1, p.life)})`; ctx.fillRect(x - 5, y - 4, 10, 8); }
     else if (p.kind === "star") { ctx.fillStyle = `rgba(150,230,255,${p.life})`; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
     else if (p.kind === "conf") { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-6, -3, 12, 6); ctx.restore(); }
   }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const p of pops) {
-    ctx.globalAlpha = Math.min(1, p.life * 2);
+    const age = 1.2 - p.life, k = age < 0.12 ? 1.25 - age / 0.12 * 0.25 : 1;
+    ctx.globalAlpha = Math.min(1, p.life * 2.5);
+    ctx.save(); ctx.translate(p.x - camX, sy(p.h)); ctx.scale(k, k); ctx.transform(1, 0, -0.12, 1, 0, 0);
     ctx.font = `900 ${p.size}px ${FONT}`;
-    ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(p.text, p.x - camX, sy(p.h));
-    ctx.fillStyle = p.color; ctx.fillText(p.text, p.x - camX, sy(p.h));
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(p.text, 0, 0);
+    ctx.shadowColor = p.color; ctx.shadowBlur = 14; ctx.fillStyle = p.color; ctx.fillText(p.text, 0, 0);
+    ctx.restore();
   }
   ctx.globalAlpha = 1;
+  if (flash && flash.a > 0.01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${flash.col},${flash.a})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   drawProgress();
 }
 let last = performance.now(), pauseVis = false;
@@ -2173,7 +2187,7 @@ function start(i = STG, k = SUB) {
   ["start", "over", "goal"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(i, k); state = "play";
-  pop(P.x + 150, 200, stName(STG, SUB) + " スタート！", "#ffd54a", 48);
+  pop(P.x + 150, 230, stName(STG, SUB), "#ffffff", 72); pop(P.x + 150, 175, STAGES[STG].namae, "#bff3ff", 26);
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
 }
 $("againBtn1").onclick = () => start(STG, SUB);
