@@ -38,6 +38,7 @@ const SETTINGS = {
   MAGNET_HIROSA: 95,  // マグネットで クリスタルを すいよせる ひろさ（ふつうは 42）
   KUGIRI: 4,          // 1つの エリアを いくつの ステージに わけるか（1-1, 1-2 …）
   HAJIME_BONUS: 30,   // はじめて クリアした ときの ボーナス（× エリアの ばんごう）
+  PERFECT_BONUS: 25,  // クリスタルを ぜんぶ とって ゴールした ときの ボーナス（× エリアの ばんごう。なんかいでも もらえる）
   AIBOU_KYORI: 110,   // あいぼうが うしろを はしる きょり（いちばん ちかい とき。おおきい すがたは じどうで はなれる）
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
@@ -411,7 +412,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v15"; // ばんごう
+const BAN = "v16"; // ばんごう
 </script>
 <style>
 /*
@@ -592,6 +593,8 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .node{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#1d6fe0;color:#fff;font:700 15px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.4);padding:0}
 .node.done{background:linear-gradient(#ffd54a,#f0a020);color:#3a2400}
 .node i{position:absolute;top:-12px;left:50%;transform:translateX(-50%);font-style:normal;font-size:16px;color:#ffd54a;text-shadow:0 1px 2px #000}
+.got.pf{color:#7ff0ff;font-weight:900;letter-spacing:.06em;text-shadow:0 0 10px rgba(127,240,255,.7)}
+.node.perfect{border-color:#7ff0ff;box-shadow:0 0 0 3px rgba(127,240,255,.45),0 0 14px rgba(127,240,255,.7)}.node.perfect i{color:#7ff0ff}
 .node.now{animation:pop .9s infinite;box-shadow:0 0 0 4px rgba(56,214,255,.6),0 3px 8px rgba(0,0,0,.4)}
 .node:disabled{background:#3a4152;color:#8a93a6;border-color:#6b7385;cursor:default}
 @media(max-width:600px){.node{width:44px;height:44px;font-size:13px}.anm{flex-basis:6.2em;font-size:12px}}
@@ -636,6 +639,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 <div class="over" id="goal"><div class="card glass">
   <h1>ステージ クリア</h1>
   <p id="goalKazu"></p>
+  <p id="goalGot" class="small got"></p>
   <p id="goalBest" class="small"></p>
   <p id="goalNext" style="color:#ffd54a;display:none"></p>
   <p id="goalLvUp" class="lvup" style="display:none"></p>
@@ -1028,6 +1032,11 @@ function goal() {
   if (bonus > 0) { pop(P.x, 190, "ボーナス +" + bonus, "#ffd54a", 44); crystals += bonus; setKazu(crystals, "pop"); }
   const first = !isDone(STG, SUB), hb = first ? Math.round(S.HAJIME_BONUS * (STG + 1)) : 0;
   if (hb > 0) { pop(P.x, 250, "★ +" + hb, "#ffd54a", 48); crystals += hb; setKazu(crystals, "pop"); }
+  const perfect = items.length > 0 && items.every(it => it.got), pb = perfect ? Math.round(S.PERFECT_BONUS * (STG + 1)) : 0;
+  if (perfect) {
+    pop(P.x, 310, "PERFECT +" + pb, "#7ff0ff", 50); ring(P.x, 120, "127,240,255", 160, 0.7, 8); ring(P.x, 120, "255,255,255", 100, 0.5, 4); doFlash("127,240,255", 0.3);
+    crystals += pb; setKazu(crystals, "pop"); SAVE.perfect = SAVE.perfect || {}; SAVE.perfect[STG + "-" + SUB] = true;
+  }
   const before = getExp(), after = before + crystals;
   localStorage.setItem("jr_exp", after);
   SAVE.wallet += crystals;
@@ -1050,6 +1059,9 @@ function goal() {
   const best = +(localStorage.getItem("jr_best") || 0);
   if (crystals > best) localStorage.setItem("jr_best", crystals);
   $("goalKazu").textContent = "クリスタル +" + crystals + (bonus > 0 ? "（ボーナス +" + bonus + " こみ）" : "") + "　もっている クリスタル " + SAVE.wallet;
+  const gotN = items.filter(it => it.got).length;
+  $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}`;
+  $("goalGot").classList.toggle("pf", perfect);
   $("goalBest").textContent = crystals > best ? "ベスト こうしん" : "ベスト " + best;
   const up = lvOf(after) - lvOf(before);
   $("goalLvUp").style.display = up > 0 ? "block" : "none";
@@ -1869,8 +1881,9 @@ function stageBtns(box, small) { // マップ
     const path = document.createElement("div"); path.className = "path";
     for (let k = 0; k < KU(); k++) {
       const ok = subOpen(a, k), done = isDone(a, k), b = document.createElement("button");
-      b.className = "node" + (done ? " done" : "") + (a === pa && k === pk && !done ? " now" : "");
-      b.innerHTML = (done ? "<i>★</i>" : "") + stName(a, k);
+      const pf = SAVE.perfect && SAVE.perfect[a + "-" + k];
+      b.className = "node" + (done ? " done" : "") + (pf ? " perfect" : "") + (a === pa && k === pk && !done ? " now" : "");
+      b.innerHTML = (pf ? "<i>◆</i>" : done ? "<i>★</i>" : "") + stName(a, k);
       b.disabled = !ok; b.onclick = () => start(a, k);
       path.appendChild(b);
     }
@@ -2189,7 +2202,7 @@ const SET_SETSUMEI = {
   KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
   NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる あかゲートの かず",
   MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
-  KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）",
+  KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）", PERFECT_BONUS: "クリスタルを ぜんぶ とった ときの ボーナス（× エリアの ばんごう）",
   AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
 };
 const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
