@@ -236,7 +236,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v9"; // ばんごう
+const BAN = "v10"; // ばんごう
 </script>
 <style>
 /*
@@ -1293,12 +1293,111 @@ function drawEgg(c, m, anim = 0) {
   c.restore();
 }
 
+// ---------- え の あしを きりわけて うごかす（いぬや うまの ように はしる） ----------
+//   え の したの ほうで あしが わかれて いる ところを みつけて、あし 1ぽんずつ べつの え に する
+const RIG = new Map();
+function rigOf(im) {
+  if (RIG.has(im)) return RIG.get(im);
+  let rig = null;
+  try { rig = makeRig(im); } catch (e) { rig = null; }
+  RIG.set(im, rig); return rig;
+}
+function makeRig(im) {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d"); c.drawImage(im, 0, 0);
+  const img = c.getImageData(0, 0, W, H), d = img.data;
+  const on = (x, y) => d[(y * W + x) * 4 + 3] > 40;
+  const runsAt = y => {
+    const r = []; let s = -1;
+    for (let x = 0; x <= W; x++) {
+      const o = x < W && on(x, y);
+      if (o && s < 0) s = x;
+      if (!o && s >= 0) { if (x - s > W * 0.012) r.push([s, x]); s = -1; }
+    }
+    return r;
+  };
+  // その たかさで きったとき、したに いくつ あしが できるか
+  const legsAt = yc => {
+    const lab = new Int32Array(W * (H - yc)).fill(-1), comps = [];
+    for (const [s, e] of runsAt(yc)) {
+      const seed = Math.floor((s + e) / 2); if (lab[seed] >= 0) continue;
+      const id = comps.length, st = [seed, yc], px = [];
+      lab[seed] = id;
+      while (st.length) {
+        const y = st.pop(), x = st.pop(); px.push(x, y);
+        const nb = [x + 1, y, x - 1, y, x, y + 1, x, y - 1];
+        for (let j = 0; j < 8; j += 2) {
+          const nx = nb[j], ny = nb[j + 1];
+          if (nx < 0 || nx >= W || ny < yc || ny >= H) continue;
+          const k = (ny - yc) * W + nx; if (lab[k] >= 0 || !on(nx, ny)) continue;
+          lab[k] = id; st.push(nx, ny);
+        }
+      }
+      comps.push({ px, s, e });
+    }
+    return comps.filter(cp => cp.px.length / 2 > W * H * 0.002).map(cp => {
+      let x0 = W, x1 = 0, y1 = 0;
+      for (let i = 0; i < cp.px.length; i += 2) { x0 = Math.min(x0, cp.px[i]); x1 = Math.max(x1, cp.px[i]); y1 = Math.max(y1, cp.px[i + 1]); }
+      return { ...cp, x0, x1, y1, pvx: (cp.s + cp.e) / 2 };
+    }).filter(l => l.y1 - yc > H * 0.06);
+  };
+  // あしが いちばん たくさん わかれる たかさ（おなじ なら うえの ほう＝あしが ながい）
+  let legs = [], yc = -1;
+  for (let y = Math.floor(H * 0.58); y < H * 0.86; y += 2) {
+    const L = legsAt(y);
+    if (Math.min(L.length, 4) > Math.min(legs.length, 4)) { legs = L; yc = y; }
+  }
+  if (legs.length < 2) return null;
+  const OV = Math.round(H * 0.025); // うえに すこし かさねる（つなぎめを かくす）
+  legs.forEach(l => {
+    const lw = l.x1 - l.x0 + 1, lh = l.y1 - (yc - OV) + 1, y0 = yc - OV;
+    const lc = document.createElement("canvas"); lc.width = lw; lc.height = lh;
+    const lx = lc.getContext("2d"), ld = lx.createImageData(lw, lh);
+    const put = (x, y) => { const a = (y * W + x) * 4, b = ((y - y0) * lw + (x - l.x0)) * 4; for (let k = 0; k < 4; k++) ld.data[b + k] = d[a + k]; };
+    for (let y = y0; y < yc; y++) for (let x = Math.max(l.x0, l.s - 2); x <= Math.min(l.x1, l.e + 2); x++) put(x, y);
+    for (let i = 0; i < l.px.length; i += 2) put(l.px[i], l.px[i + 1]);
+    lx.putImageData(ld, 0, 0);
+    Object.assign(l, { cv: lc, y0, pvy: yc });
+  });
+  for (const l of legs) for (let i = 0; i < l.px.length; i += 2) d[(l.px[i + 1] * W + l.px[i]) * 4 + 3] = 0;
+  c.putImageData(img, 0, 0);
+  // うしろあし（ひだり）と まえあし（みぎ）に わけて、すこしずつ ずらして うごかす
+  legs.sort((a, b) => a.pvx - b.pvx);
+  const half = Math.ceil(legs.length / 2);
+  legs.forEach((l, i) => { l.mae = i >= half; l.off = l.mae ? 0.5 + (i - half) * 0.12 : i * 0.12; delete l.px; });
+  return { body: cv, legs, W, H };
+}
+function drawRig(c, rig, w, run) {
+  const s = w / rig.W, Hh = rig.H * s, TAU = Math.PI * 2, A = 0.5;
+  const ph = run.ph;
+  const dy = run.sora ? 0 : -(0.5 + 0.5 * Math.sin(ph - 0.6)) * Hh * 0.05;
+  const pitch = run.sora ? -0.08 : Math.sin(ph) * 0.035;
+  const pose = rig.legs.map(l => {
+    const a = run.sora ? (l.mae ? -0.55 : 0.5) : -A * Math.sin(ph + l.off * TAU);
+    const lift = run.sora ? 0.9 : 1 - 0.14 * Math.max(0, Math.cos(ph + l.off * TAU));
+    const fx = (l.x0 + l.x1) / 2 - l.pvx, fy = (l.y1 - l.pvy) * lift;
+    return { a, lift, foot: l.pvy + fx * Math.sin(a) + fy * Math.cos(a) };
+  });
+  const ground = run.sora ? 0 : rig.H - Math.max(...pose.map(q => q.foot)); // いちばん したの あしを じめんに つける
+  c.save(); c.translate(0, dy); c.rotate(pitch); c.scale(s, s); c.translate(-rig.W / 2, -rig.H + ground);
+  c.drawImage(rig.body, 0, 0);
+  for (let i = 0; i < rig.legs.length; i++) {
+    const l = rig.legs[i], { a, lift } = pose[i];
+    c.save(); c.translate(l.pvx, l.pvy); c.rotate(a); c.scale(1, lift);
+    c.drawImage(l.cv, l.x0 - l.pvx, l.y0 - l.pvy); c.restore();
+  }
+  c.restore();
+}
+
 // run：はしる とき { ph: あしの うごき, sora: くうちゅう } （かげは よぶ ほうで かく）
 function drawMon(c, m, st, anim = 0, run = null) {
   if (st <= 0) return drawEgg(c, m, anim);
   const im = monImg(m, st);
   if (im) { // え（がぞう）
     const w = GAZOU.ookisa.monster[st] || 150, Hh = w * im.naturalHeight / im.naturalWidth;
+    const rig = run ? rigOf(im) : null;
+    if (rig) { drawRig(c, rig, w, run); return; }
     c.save();
     if (!run) { c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, w * 0.38, 6, 0, 0, 7); c.fill(); }
     let dy = 0, rot = 0, sq = 1;
@@ -1703,7 +1802,7 @@ function drawPartner() {
     ctx.fillStyle = `rgba(0,0,0,${0.3 * kk})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 34 * k / 0.6 * kk, 5 * kk, 0, 0, 7); ctx.fill();
   }
   ctx.save(); ctx.translate(x, sy(y)); ctx.scale(k, k);
-  drawMon(ctx, m, mon.st, t * 2, { ph: px / 13, sora }); ctx.restore();
+  drawMon(ctx, m, mon.st, t * 2, { ph: px / 18, sora }); ctx.restore();
 }
 
 // ---------- かんり がめん（URL の さいごに #kanri を つけると ひらく） ----------
