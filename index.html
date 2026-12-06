@@ -36,6 +36,8 @@ const SETTINGS = {
   NOURYOKU_GOTO: 1,   // レベルが いくつ あがるごとに あたらしい のうりょくが もらえるか
   BARIA_KAISU: 1,     // バリアで ふせげる わるいゲートの かず（1かいの コースで）
   MAGNET_HIROSA: 95,  // マグネットで クリスタルを すいよせる ひろさ（ふつうは 42）
+  AIBOU_KYORI: 110,   // あいぼうが うしろを はしる きょり（ジャンプは おなじ ばしょで おなじ たかさ）
+  AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
   SHINKA_HIYOU: [[40, 60], [60, 80], [80, 100]],
@@ -219,7 +221,22 @@ const NOURYOKU = [
   { id: "kin",      namae: "きんの たまご",        setsumei: "うりばに しんかが はんぶんの クリスタルで できる たまごが ならぶ" },
 ];
 
-const BAN = "v8"; // ばんごう
+// え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
+//   かいて いない ものは いまの え（プログラムで かいた え）の まま
+//   monster："ばんごう-すがた" ＝ ファイル（れい "1-3": "img/mon1_3.png" ＝ 1ばんめの モンスターの さいごの すがた）
+//   rider：koki ＝ こいでいる え（じゅんばんに ぱらぱら かわる）、jump ＝ ジャンプの え
+//   ookisa：monster は え の よこはば（すがた 1・2・3 の じゅん。しんかすると おおきく なる）、rider は たかさ
+const GAZOU = {
+  monster: {
+    "1-1": "img/mon1_1.webp", "1-2": "img/mon1_2.webp", "1-3": "img/mon1_3.webp",
+    "2-1": "img/mon2_1.webp", "2-2": "img/mon2_2.webp", "2-3": "img/mon2_3.webp",
+  },
+  rider: { koki: [], jump: "" },
+  ookisa: { monster: [0, 125, 170, 215], rider: 105 },
+  koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
+};
+
+const BAN = "v9"; // ばんごう
 </script>
 <style>
 /*
@@ -557,6 +574,26 @@ try { applyKaizou(KAIZOU); } catch (e) { console.warn("かいぞう よみこみ
 const kaizouOn = !!(KAIZOU && Object.keys(KAIZOU).length);
 
 const S = SETTINGS, B = S.MASU;
+// ---------- え（がぞう）の よみこみ ----------
+const IMG = {};
+function loadImg(src) {
+  if (!src) return null;
+  if (!IMG[src]) { const im = new Image(); im.onload = () => { if (state === "room") renderRoom(); }; im.src = src; IMG[src] = im; }
+  return IMG[src];
+}
+const imgOK = im => !!(im && im.complete && im.naturalWidth > 0);
+function monImg(m, st) {
+  const i = MONSTERS.indexOf(m); if (i < 0) return null;
+  const im = loadImg(GAZOU.monster[(i + 1) + "-" + st]); return imgOK(im) ? im : null;
+}
+function riderImg() {
+  const R = GAZOU.rider;
+  if (!P.onGround || P.y > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
+  const ks = (R.koki || []).map(loadImg).filter(Boolean);
+  if (!ks.length || !ks.every(imgOK)) return null;
+  return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
+}
+Object.values(GAZOU.monster).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300;
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -1097,6 +1134,12 @@ function drawBike() {
     const k = Math.max(0.3, 1 - P.y / 250);
     ctx.fillStyle = `rgba(0,0,0,${0.35 * k})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 40 * k, 5 * k, 0, 0, 7); ctx.fill();
   }
+  const rim = riderImg();
+  if (rim) { // え（がぞう）
+    const Hh = GAZOU.ookisa.rider, w = Hh * rim.naturalWidth / rim.naturalHeight;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(P.crashed ? -0.5 : P.tilt);
+    ctx.drawImage(rim, -w / 2, -Hh, w, Hh); ctx.restore(); return;
+  }
   const rot = P.x / 19.5, pedal = P.x / 24;
   ctx.save(); ctx.translate(x, y);
   ctx.rotate(P.crashed ? -0.5 : P.tilt);
@@ -1176,7 +1219,7 @@ function drawProgress() {
 
 function draw() {
   ctx.setTransform(sc, 0, 0, sc, 0, oy * sc);
-  camX = P.x - viewW * (viewW < 800 ? 0.22 : 0.28);
+  camX = P.x - Math.max(viewW * (viewW < 800 ? 0.22 : 0.28), S.AIBOU_KYORI + 85); // あいぼうが がめんに はいるように
   if (shake > 0) ctx.translate((Math.random() - .5) * 14 * shake / .5, (Math.random() - .5) * 10 * shake / .5);
   drawSky();
   drawGround();
@@ -1231,9 +1274,9 @@ function shade(hex, k) {
   return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`;
 }
 const FORM = [null,
-  { bx: 30, by: 27, hr: 26, leg: 9, sz: 0.78 },
-  { bx: 40, by: 27, hr: 22, leg: 15, sz: 0.92 },
-  { bx: 47, by: 31, hr: 23, leg: 21, sz: 1.05 }];
+  { bx: 30, by: 27, hr: 26, leg: 9, sz: 0.72 },
+  { bx: 40, by: 27, hr: 22, leg: 15, sz: 0.95 },
+  { bx: 47, by: 31, hr: 23, leg: 21, sz: 1.18 }];
 
 function drawEgg(c, m, anim = 0) {
   c.save();
@@ -1250,23 +1293,47 @@ function drawEgg(c, m, anim = 0) {
   c.restore();
 }
 
-function drawMon(c, m, st, anim = 0) {
+// run：はしる とき { ph: あしの うごき, sora: くうちゅう } （かげは よぶ ほうで かく）
+function drawMon(c, m, st, anim = 0, run = null) {
   if (st <= 0) return drawEgg(c, m, anim);
+  const im = monImg(m, st);
+  if (im) { // え（がぞう）
+    const w = GAZOU.ookisa.monster[st] || 150, Hh = w * im.naturalHeight / im.naturalWidth;
+    c.save();
+    if (!run) { c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, w * 0.38, 6, 0, 0, 7); c.fill(); }
+    let dy = 0, rot = 0, sq = 1;
+    if (run && run.sora) rot = -0.1;
+    else if (run) { dy = -Math.abs(Math.sin(run.ph)) * Hh * 0.07; rot = Math.sin(run.ph * 2) * 0.025; sq = 1 - Math.abs(Math.cos(run.ph)) * 0.05; }
+    else sq = 1 + Math.sin(anim * 2.5) * 0.012;
+    c.translate(0, dy); c.rotate(rot); c.scale(1 / Math.sqrt(sq), sq);
+    c.drawImage(im, -w / 2, -Hh, w, Hh);
+    c.restore(); return;
+  }
   const F = FORM[st], dark = shade(m.iro, -0.4), light = shade(m.iro, 0.4);
   c.save(); c.scale(F.sz, F.sz);
-  const bob = Math.sin(anim * 4) * 1.5;
-  c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, F.bx * 1.1, 6, 0, 0, 7); c.fill();
+  if (run && !run.sora) c.rotate(0.05);
+  const bob = run ? (run.sora ? -2 : -Math.abs(Math.sin(run.ph)) * 5) : Math.sin(anim * 4) * 1.5;
+  if (!run) { c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, F.bx * 1.1, 6, 0, 0, 7); c.fill(); }
   const by = -(F.leg + F.by * 0.8) + bob;                 // からだの まんなか
   const hx = F.bx * 0.78, hy = by - F.by * 0.7 - F.hr * 0.45; // あたまの まんなか
   c.lineCap = "round"; c.lineJoin = "round";
   drawTail(c, m, st, -F.bx * 0.8, by - 4, dark, light, anim);
   if ((m.hane && st === 3) || (m.shippo === "hane" && st >= 2)) drawWing(c, m, st, -F.bx * 0.15, by - F.by * 0.55, dark, light, anim);
-  const leg = (x, col) => {
+  const leg = (x, col, ph = 0) => {
+    if (run) { // はしる あし：まえ うしろに ふる
+      const a = run.ph + ph, dx = run.sora ? (ph ? -1 : 1) * F.bx * 0.18 : Math.sin(a) * F.bx * 0.24;
+      const lift = run.sora ? 7 : Math.max(0, Math.cos(a)) * 10, fx = x + dx, fy = -3 - lift;
+      c.strokeStyle = col; c.lineWidth = 14; c.lineCap = "round";
+      c.beginPath(); c.moveTo(x, by + F.by * 0.35); c.lineTo(fx, fy - 4); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.ellipse(fx + 3, fy, 10, 5, run.sora ? 0.3 : 0, 0, 7); c.fill();
+      if (st >= 2) { c.fillStyle = "#f3ead2"; for (const k of [0, 5, 10]) { c.beginPath(); c.moveTo(fx + k, fy - 1); c.lineTo(fx + k + 3, fy + 2); c.lineTo(fx + k - 1, fy + 2); c.fill(); } }
+      return;
+    }
     c.fillStyle = col; c.beginPath(); c.roundRect(x - 7, by + F.by * 0.3, 14, -by - F.by * 0.3 - 3, 6); c.fill();
     c.beginPath(); c.ellipse(x + 3, -3, 10, 5, 0, 0, 7); c.fill();
     if (st >= 2) { c.fillStyle = "#f3ead2"; for (const k of [0, 5, 10]) { c.beginPath(); c.moveTo(x + k, -4); c.lineTo(x + k + 3, -1); c.lineTo(x + k - 1, -1); c.fill(); } }
   };
-  leg(-F.bx * 0.4 + 7, dark); leg(F.bx * 0.45 + 7, dark);
+  leg(-F.bx * 0.4 + 7, dark, Math.PI); leg(F.bx * 0.45 + 7, dark, 0);
   if (st >= 2) { // せなかの トゲ
     const n = st === 2 ? 3 : 5, col = m.shippo === "kori" ? "#d8f6ff" : m.shippo === "iwa" ? "#5f544a" : dark;
     c.fillStyle = col;
@@ -1279,7 +1346,7 @@ function drawMon(c, m, st, anim = 0) {
   g.addColorStop(0, light); g.addColorStop(0.5, m.iro); g.addColorStop(1, dark);
   c.fillStyle = g; c.beginPath(); c.ellipse(0, by, F.bx, F.by, 0, 0, 7); c.fill();
   c.fillStyle = m.hara; c.globalAlpha = 0.9; c.beginPath(); c.ellipse(F.bx * 0.35, by + F.by * 0.2, F.bx * 0.48, F.by * 0.62, -0.35, 0, 7); c.fill(); c.globalAlpha = 1;
-  leg(-F.bx * 0.4, m.iro); leg(F.bx * 0.45, m.iro);
+  leg(-F.bx * 0.4, m.iro, 0); leg(F.bx * 0.45, m.iro, Math.PI);
   // くび
   c.fillStyle = m.iro; c.beginPath(); c.ellipse(F.bx * 0.6, by - F.by * 0.55, F.hr * 0.7, F.hr * 0.8, 0.5, 0, 7); c.fill();
   drawHead(c, m, st, hx, hy, F.hr, dark, light, anim, true);
@@ -1613,13 +1680,30 @@ $("stageSelBtn").onclick = () => {
 stageBtns($("titleStages"));
 
 // はしる ときの あいぼう
+//   しゅじんこうの とおった みち（x と たかさ）を おぼえて、AIBOU_KYORI うしろで おなじ みちを はしる
+let trail = [];
 function drawPartner() {
   const mon = SAVE.mons.find(x => x.id === SAVE.partner);
   if (!mon || mon.st < 1) return;
   const m = MONSTERS[mon.sp]; if (!m) return;
-  const x = P.x - camX - 85, h = Math.max(0, P.y) * 0.6 + 40 + Math.sin(t * 5) * 6;
-  ctx.save(); ctx.translate(x, sy(h)); ctx.scale(0.55, 0.55);
-  drawMon(ctx, m, mon.st, t); ctx.restore();
+  const last = trail[trail.length - 1];
+  if (last && P.x < last.x - 1) trail = [];                         // あたらしく はしりはじめた
+  if (!last || P.x > last.x || !trail.length) trail.push({ x: P.x, y: P.y });
+  else last.y = P.y;
+  const px = P.x - S.AIBOU_KYORI;
+  while (trail.length > 2 && trail[1].x < px - 20) trail.shift();
+  let y = 0;
+  for (let i = trail.length - 1; i > 0; i--) {
+    const a = trail[i - 1], b = trail[i];
+    if (a.x <= px && px <= b.x) { y = a.y + (b.y - a.y) * (px - a.x) / Math.max(1e-6, b.x - a.x); break; }
+  }
+  const x = px - camX, k = S.AIBOU_OOKISA, sora = y > 3;
+  if (y > -5 && !isHole(px)) { // かげ
+    const kk = Math.max(0.3, 1 - Math.max(0, y) / 250);
+    ctx.fillStyle = `rgba(0,0,0,${0.3 * kk})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 34 * k / 0.6 * kk, 5 * kk, 0, 0, 7); ctx.fill();
+  }
+  ctx.save(); ctx.translate(x, sy(y)); ctx.scale(k, k);
+  drawMon(ctx, m, mon.st, t * 2, { ph: px / 13, sora }); ctx.restore();
 }
 
 // ---------- かんり がめん（URL の さいごに #kanri を つけると ひらく） ----------
@@ -1714,7 +1798,8 @@ const SET_SETSUMEI = {
   BANE: "ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）", FUWAFUWA: "グライダーで おちる はやさ（ちいさいほど ゆっくり）",
   KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
   NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる わるいゲートの かず",
-  MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
+  MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
+  AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
 };
 const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
 let WORK = null, kResetArm = false;
