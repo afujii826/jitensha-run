@@ -413,7 +413,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v19.3"; // ばんごう
+const BAN = "v19.4"; // ばんごう
 </script>
 <style>
 /*
@@ -432,14 +432,14 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:18} /* ていし・ミス・ゴールの がめんでも うえの ボタンが おせる */
 .glass{background:rgba(10,18,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.25)}
-#kazu{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:10px;
+#kazu{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:center;gap:10px;
   border-radius:14px;padding:6px 18px 6px 10px;font-weight:900;font-size:32px;font-variant-numeric:tabular-nums}
 #kazu svg{width:34px;height:34px;filter:drop-shadow(0 0 6px rgba(56,214,255,.7))}
 #kazu.pop{animation:pop .3s}
 #kazu.ouch{animation:ouch .4s}
 @keyframes pop{50%{transform:scale(1.18)}}
 @keyframes ouch{25%{transform:translateX(-8px);background:rgba(200,30,30,.6)}75%{transform:translateX(8px)}}
-#topR{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
+#topR{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;pointer-events:auto}
 #fsBtn{border-radius:12px;color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
 #pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
 #oto{border-radius:12px;color:#fff;
@@ -652,11 +652,20 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .setRow .btn2{margin:0;min-width:110px}
 .setRow .danger.arm{background:rgba(200,40,40,.9);border-color:#ff8a8a;color:#fff}
 body.demo #kazu{visibility:hidden}
+/* ぜんがめん（と ホームがめんから ひらいた とき）は、いちばん うえ（カメラの あな）に なにも おかない */
+:root{--st:0px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+body.fs{--st:max(env(safe-area-inset-top,0px),36px)}
+@media (orientation:landscape){body.fs{--st:max(env(safe-area-inset-top,0px),8px)}}
+.over{padding-top:calc(16px + var(--st))!important}
+#room,#dex,#jiman{padding-top:calc(16px + var(--st))!important;padding-left:calc(16px + var(--sl))!important;padding-right:calc(16px + var(--sr))!important}
+#kanri{padding-top:var(--st)}
+#stProbe{position:fixed;left:0;top:0;width:0;height:var(--st);pointer-events:none}
 body.menuOn #topR{display:none} /* メニューでは せってい から */
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="stProbe"></div>
 <div id="hud">
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
   <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="pauseBtn" class="glass">ていし</button><button id="oto" class="glass">おと：オン</button></div>
@@ -853,7 +862,7 @@ function riderImg() {
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
 Object.values(GAZOU.monster).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
-let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false; // DEMO：はじめの がめんの うしろで かってに はしる
+let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
@@ -867,6 +876,7 @@ function resize() {
   H = cv.height = Math.round(innerHeight * dpr);
   sc = Math.min(H / VIEW_H, W / MIN_VIEW_W); viewW = W / sc;
   oy = Math.max(0, (H / sc - VIEW_H) * 0.62); // あまった たての ばしょ
+  if (typeof updFs === "function" && $("fsBtn")) try { updFs(); } catch (e) {}
 }
 addEventListener("resize", resize); resize();
 
@@ -1033,6 +1043,8 @@ const fsEl = () => document.fullscreenElement || document.webkitFullscreenElemen
 const fsCan = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
 function updFs() {
+  document.body.classList.toggle("fs", !!fsEl() || !!standalone);
+  topV = $("stProbe").offsetHeight * Math.min(window.devicePixelRatio || 1, 2) / (sc || 1);
   $("fsBtn").style.display = fsCan && !standalone ? "block" : "none";
   $("fsBtn").textContent = fsEl() ? "もどす" : "ぜんがめん";
 }
@@ -1605,7 +1617,7 @@ function drawGlider() {
 
 function drawProgress() {
   if (DEMO) return;
-  ctx.setTransform(sc, 0, 0, sc, 0, 0);
+  ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.translate(0, topV);
   const narrow = innerWidth < 700;
   const w = Math.min(340, viewW * (narrow ? 0.5 : 0.36)), x = (viewW - w) / 2, y = narrow ? (innerWidth < 480 ? 66 : 60) * Math.min(devicePixelRatio || 1, 2) / sc : 26;
   ctx.fillStyle = "rgba(10,18,32,.5)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 14, 7); ctx.fill();
