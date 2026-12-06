@@ -219,7 +219,7 @@ const NOURYOKU = [
   { id: "kin",      namae: "きんの たまご",        setsumei: "うりばに しんかが はんぶんの クリスタルで できる たまごが ならぶ" },
 ];
 
-const BAN = "v7"; // ばんごう
+const BAN = "v8"; // ばんごう
 </script>
 <style>
 /*
@@ -334,7 +334,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #kanri{position:fixed;inset:0;display:none;overflow-y:auto;z-index:40;background:#0b1220;color:#e8eef8;touch-action:pan-y;user-select:text;-webkit-user-select:text;
   font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
 #kanri.show{display:block}
-.kw{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.kw{max-width:1100px;margin:0 auto;padding:20px 16px 150px}
 .khead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;background:#0b1220;padding:10px 0;z-index:2;border-bottom:1px solid #22304a}
 .khead h2{margin:0;font-size:22px;flex:1;white-space:nowrap}
 #kanri h3,#kanri h4{scroll-margin-top:80px}
@@ -367,6 +367,28 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .kgrid div{background:#111a2c;border-radius:10px;padding:8px 10px;font-size:13px}
 .kgrid b{display:block;font-size:22px;color:#bff3ff}
 #kanri details{margin-top:8px}#kanri pre{background:#111a2c;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px}
+.knav a.ked{background:#1d6fe0;color:#fff;border-color:#1d6fe0}
+#kanri h4{font-size:17px;margin:20px 0 6px;color:#bff3ff}
+.kbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(11,18,32,.96);border-top:1px solid #2f4670;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+#kCnt{flex-basis:100%;text-align:center}#kCnt:empty{display:none}
+.kbar .btn,.kbar .btn2,.ksm{margin:0;font-size:15px;padding:8px 14px;min-width:0}
+.ksm{margin:8px 8px 0 0}
+#kCnt{color:#ffd54a;font-weight:700;font-size:14px}
+.kzOn{background:#3a2a08;border:1px solid #ffd54a;color:#ffe9a8;border-radius:10px;padding:6px 12px;margin:6px 0;font-weight:700}
+.kmsg{background:#0f3a24;border:1px solid #3ddc84;color:#c9ffe0;border-radius:10px;padding:6px 12px;margin:6px 0;font-weight:700}
+.kio{background:#111a2c;border-radius:10px;padding:10px;margin:8px 0}.kio p{margin:0 0 6px}
+#kanri input,#kanri select,#kanri textarea{font:inherit;font-size:15px;background:#0b1220;color:#e8eef8;border:1px solid #2f4670;border-radius:7px;padding:4px 6px;user-select:text;-webkit-user-select:text}
+#kanri input[type=number]{width:6.5em}#kanri input[type=color]{width:46px;height:32px;padding:2px}
+#kanri input[type=checkbox]{width:22px;height:22px;accent-color:#38d6ff}
+#kanri textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.45;letter-spacing:.06em}
+#kanri .chg{border-color:#ffd54a;background:#2a2208;box-shadow:0 0 0 1px #ffd54a}
+#kanri .bad{border-color:#ff4b4b;background:#2a0b0b}
+.kx{background:#2a1520;color:#ff9fb0;border:1px solid #5a2a3a;border-radius:7px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.kst{background:#111a2c;border-radius:10px;padding:10px;margin:8px 0}
+.kstTop{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:6px}
+.kchk{font-size:13px;opacity:.85;margin-top:4px}
+.ksetu{font-size:13px;opacity:.8;margin-top:2px}
+@media(max-width:600px){.kbar .btn,.kbar .btn2{font-size:14px;padding:7px 10px}.kbar{gap:6px}}
 .lvup{color:#ffd54a;font-size:26px!important;animation:pop .8s infinite}
 .nou{color:#7ff0ff;font-size:20px!important}
 .shopRow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left}
@@ -453,7 +475,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 
 <div id="kanri"><div class="kw">
   <div class="khead"><h2>かんり がめん（せっけいず）</h2>
-    <div class="knav"><a href="#k-flow">ながれ</a><a href="#k-mon">モンスター</a><a href="#k-cost">たまご・しんか</a><a href="#k-lv">レベル</a><a href="#k-nou">のうりょく</a><a href="#k-stage">ステージ</a><a href="#k-gate">ゲート</a><a href="#k-set">せってい</a><a href="#k-save">セーブ</a></div>
+    <div class="knav"><a href="#k-edit" class="ked">かえてみる</a><a href="#k-flow">ながれ</a><a href="#k-mon">モンスター</a><a href="#k-cost">たまご・しんか</a><a href="#k-lv">レベル</a><a href="#k-nou">のうりょく</a><a href="#k-stage">ステージ</a><a href="#k-gate">ゲート</a><a href="#k-set">せってい</a><a href="#k-save">セーブ</a></div>
     <button class="btn2" id="kanriClose" style="margin:0">ゲームに もどる</button></div>
   <div id="kanriBody"></div>
 </div></div>
@@ -467,13 +489,80 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 
 <script>
 // ---------- じゅんび ----------
+// ---------- かいぞう（かんり がめんで かえた かず。この たんまつだけ） ----------
+const KZ_KEY = "jr_kaizou";
+const ORIG = JSON.parse(JSON.stringify({ SETTINGS, GATES, STAGES, TAMAGO, MONSTERS }));
+const KZ = {
+  shiki: ["+", "-", "×", "÷"],
+  sora: ["yuugata", "hiru", "asa", "yoru", "kazan"],
+  atama: ["mimi", "tsuno", "ha", "hire", "tosaka"],
+  shippo: ["honoo", "sakana", "inazuma", "ha", "kori", "iwa", "kage", "hane"],
+  num: v => typeof v === "number" && isFinite(v),
+  gateOK(g) { return g && KZ.shiki.includes(g.shiki) && KZ.num(g.kazu) && g.kazu > 0 && (!g.ue || (KZ.shiki.includes(g.ue.shiki) && KZ.num(g.ue.kazu) && g.ue.kazu > 0)); },
+};
+let KAIZOU = null;
+try { KAIZOU = JSON.parse(localStorage.getItem(KZ_KEY) || "null"); } catch (e) { KAIZOU = null; }
+function applyKaizou(k) {
+  if (!k || typeof k !== "object") return;
+  const n = KZ.num, str = v => typeof v === "string";
+  // せってい
+  for (const [key, v] of Object.entries(k.SETTINGS || {})) {
+    if (!(key in SETTINGS)) continue;
+    if (key === "SHINKA_HIYOU") { if (Array.isArray(v) && v.length === 3 && v.every(r => Array.isArray(r) && r.length === 2 && r.every(n))) SETTINGS[key] = v; continue; }
+    if (typeof SETTINGS[key] === "number" && n(v)) SETTINGS[key] = v;
+    if (typeof SETTINGS[key] === "boolean" && typeof v === "boolean") SETTINGS[key] = v;
+  }
+  if (!(SETTINGS.MASU >= 20)) SETTINGS.MASU = ORIG.SETTINGS.MASU;
+  if (!(SETTINGS.NOURYOKU_GOTO >= 1)) SETTINGS.NOURYOKU_GOTO = 1;
+  if (!(SETTINGS.LEVEL_HAJIME >= 1)) SETTINGS.LEVEL_HAJIME = ORIG.SETTINGS.LEVEL_HAJIME;
+  if (!(SETTINGS.LEVEL_FUERU >= 0)) SETTINGS.LEVEL_FUERU = 0;
+  // ゲート（null は けす）
+  for (const [key, g] of Object.entries(k.GATES || {})) {
+    if (!/^[A-Z]$/.test(key)) continue;
+    if (g === null) delete GATES[key];
+    else if (KZ.gateOK(g)) GATES[key] = g.ue ? { shiki: g.shiki, kazu: g.kazu, ue: { shiki: g.ue.shiki, kazu: g.ue.kazu } } : { shiki: g.shiki, kazu: g.kazu };
+  }
+  // ステージ（_kazu で かずを かえる）
+  const ks = k.STAGES || {};
+  if (n(ks._kazu) && ks._kazu >= 1 && ks._kazu <= 30) {
+    while (STAGES.length > ks._kazu) STAGES.pop();
+    while (STAGES.length < ks._kazu) STAGES.push(JSON.parse(JSON.stringify(STAGES[STAGES.length - 1])));
+  }
+  for (const [i, f] of Object.entries(ks)) {
+    const s = STAGES[+i]; if (!s || !f || typeof f !== "object") continue;
+    if (str(f.namae)) s.namae = f.namae.slice(0, 20);
+    if (n(f.hayasa) && f.hayasa >= 50 && f.hayasa <= 2000) s.hayasa = f.hayasa;
+    if (n(f.ooki) && f.ooki >= 0 && f.ooki <= 999) s.ooki = f.ooki;
+    if (KZ.sora.includes(f.sora)) s.sora = f.sora;
+    if (Array.isArray(f.course) && f.course.every(str) && f.course.join("").replace(/\s/g, "").length >= 10) s.course = f.course.map(x => x.replace(/\s/g, "")).filter(Boolean);
+  }
+  // たまご
+  for (const [i, f] of Object.entries(k.TAMAGO || {})) {
+    const tk = TAMAGO[+i]; if (!tk || !f) continue;
+    if (n(f.nedan) && f.nedan >= 0) tk.nedan = f.nedan;
+    if (str(f.namae)) tk.namae = f.namae.slice(0, 20);
+  }
+  // モンスター
+  for (const [i, f] of Object.entries(k.MONSTERS || {})) {
+    const m = MONSTERS[+i]; if (!m || !f) continue;
+    if (Array.isArray(f.namae) && f.namae.length === 3 && f.namae.every(str)) m.namae = f.namae.map(x => x.slice(0, 12));
+    if (/^#[0-9a-f]{6}$/i.test(f.iro)) m.iro = f.iro;
+    if (/^#[0-9a-f]{6}$/i.test(f.hara)) m.hara = f.hara;
+    if (KZ.atama.includes(f.atama)) m.atama = f.atama;
+    if (KZ.shippo.includes(f.shippo)) m.shippo = f.shippo;
+    if (typeof f.hane === "boolean") m.hane = f.hane;
+  }
+}
+try { applyKaizou(KAIZOU); } catch (e) { console.warn("かいぞう よみこみ しっぱい", e); }
+const kaizouOn = !!(KAIZOU && Object.keys(KAIZOU).length);
+
 const S = SETTINGS, B = S.MASU;
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300;
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const $ = id => document.getElementById(id);
-$("tag").textContent = "じてんしゃ ラン " + BAN;
+$("tag").textContent = "じてんしゃ ラン " + BAN + (kaizouOn ? "（かいぞう ちゅう）" : "");
 
 let W = 0, H = 0, sc = 1, viewW = 960, oy = 0;
 function resize() {
@@ -1537,7 +1626,7 @@ function drawPartner() {
 function kanriRender() {
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const good = g => g.shiki === "+" || g.shiki === "×";
-  let h = "";
+  let h = '<div id="kEdit"></div>';
   // ながれ
   h += `<h3 id="k-flow">ゲームの ながれ</h3>
   <div class="flow"><div class="bx">タイトル<small>ステージを えらぶ</small></div><span class="ar">→</span>
@@ -1613,8 +1702,188 @@ function kanriRender() {
   ${SAVE.mons.map(mon => `<tr><td class="n">${mon.id}</td><td>${MONSTERS[mon.sp] ? esc(MONSTERS[mon.sp].namae[0]) + " けい" : "？"}</td><td>${esc(monName(mon))}</td>${mon.costs.map((c, k) => `<td class="n">${mon.st > k ? "ずみ" : c}</td>`).join("")}<td>${SAVE.partner === mon.id ? "★" : ""}</td></tr>`).join("") || '<tr><td colspan="7">まだ ないよ</td></tr>'}</table></div>
   <details><summary>なかみ（JSON）</summary><pre>${esc(JSON.stringify(SAVE, null, 2))}</pre></details>`;
   $("kanriBody").innerHTML = h;
+  WORK = null; kEditRender();
   requestAnimationFrame(() => document.querySelectorAll("#kanriBody canvas[data-sp]").forEach(cvEl => paint(cvEl, c => drawMon(c, MONSTERS[+cvEl.dataset.sp], +cvEl.dataset.st, 0), 0.95)));
 }
+// ---------- かんり がめんで かえてみる ----------
+const SET_SETSUMEI = {
+  JUMP: "ジャンプの つよさ（おおきいと たかく とぶ）", JURYOKU: "じゅうりょく（おおきいと はやく おちる）",
+  NIDAN_JUMP: "オンにすると さいしょから にだんジャンプ できる", GATE_TAKASA: "ゲートの たかさ（ジャンプで とびこせる）",
+  ANA_YASASHISA: "あなの はしっこの おまけ（おおきいと おちにくい）", LEVEL_HAJIME: "レベル1→2に いる クリスタル",
+  LEVEL_FUERU: "レベルが 1 あがるごとに、つぎに いる かずが ふえる ぶん", MASU: "コースの 1マスの おおきさ",
+  BANE: "ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）", FUWAFUWA: "グライダーで おちる はやさ（ちいさいほど ゆっくり）",
+  KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
+  NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる わるいゲートの かず",
+  MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
+};
+const SORA_NAME = { yuugata: "ゆうがた", hiru: "ひる", asa: "あさやけ", yoru: "よる", kazan: "かざん" };
+let WORK = null, kResetArm = false;
+const kCopy = o => JSON.parse(JSON.stringify(o));
+const kGet = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
+function kSet(o, p, v) { const ks = p.split("."), last = ks.pop(); const t = ks.reduce((a, k) => a[k], o); t[last] = v; }
+function kDiff() {
+  const js = JSON.stringify, d = {};
+  const s = {}; for (const k in WORK.SETTINGS) if (js(WORK.SETTINGS[k]) !== js(ORIG.SETTINGS[k])) s[k] = WORK.SETTINGS[k];
+  if (Object.keys(s).length) d.SETTINGS = s;
+  const g = {}; new Set([...Object.keys(ORIG.GATES), ...Object.keys(WORK.GATES)]).forEach(k => { if (js(WORK.GATES[k]) !== js(ORIG.GATES[k])) g[k] = WORK.GATES[k] || null; });
+  if (Object.keys(g).length) d.GATES = g;
+  const fields = (W, O, keys) => { const r = {}; keys.forEach(k => { if (js(W[k]) !== js(O[k])) r[k] = W[k]; }); return r; };
+  const st = {};
+  if (WORK.STAGES.length !== ORIG.STAGES.length) st._kazu = WORK.STAGES.length;
+  WORK.STAGES.forEach((w, i) => { const o = ORIG.STAGES[i]; const f = o ? fields(w, o, ["namae", "hayasa", "ooki", "sora", "course"]) : kCopy(w); if (Object.keys(f).length) st[i] = f; });
+  if (Object.keys(st).length) d.STAGES = st;
+  const tm = {}; WORK.TAMAGO.forEach((w, i) => { const f = fields(w, ORIG.TAMAGO[i], ["namae", "nedan"]); if (Object.keys(f).length) tm[i] = f; });
+  if (Object.keys(tm).length) d.TAMAGO = tm;
+  const mo = {}; WORK.MONSTERS.forEach((w, i) => { const f = fields(w, ORIG.MONSTERS[i], ["namae", "iro", "hara", "atama", "shippo", "hane"]); if (Object.keys(f).length) mo[i] = f; });
+  if (Object.keys(mo).length) d.MONSTERS = mo;
+  return d;
+}
+const kCount = d => { let n = 0; for (const [k, v] of Object.entries(d)) for (const f of Object.values(v)) n += (["STAGES", "TAMAGO", "MONSTERS"].includes(k) && f && typeof f === "object") ? Object.keys(f).length : 1; return n; };
+function kExportText(d = kDiff()) {
+  const j = JSON.stringify(d, null, 1).replace(/\[[^\[\]{}]*\]/g, m => m.replace(/("(?:[^"\\]|\\.)*")|\s+/g, (x, q) => q || "")).replace(/\{[^\[\]{}]*\}/g, m => m.replace(/\s*\n\s*/g, " ")).replace(/\[\s*(\[[^\]]*\])\s*,\s*(\[[^\]]*\])\s*,\s*(\[[^\]]*\])\s*\]/g, "[$1,$2,$3]");
+  return "じてんしゃラン かいぞう（" + BAN + "）\n" + j;
+}
+function courseCheck(lines) {
+  const map = lines.join(""), bad = new Set(), ok = "-c^*o#=|";
+  [...map].forEach(ch => { if (!ok.includes(ch) && !WORK.GATES[ch]) bad.add(ch); });
+  const runs = (map.match(/o+/g) || []).map(r => r.length), maxAna = Math.max(0, ...runs);
+  const w = [];
+  if (bad.size) w.push("しらない もじ：" + [...bad].join(" ") + "（みちに なるよ）");
+  if (maxAna >= 11) w.push("あなが " + maxAna + "マス つづく ところが ある（グライダーでも こえられないかも）");
+  else if (maxAna >= 9) w.push("いちばん ながい あな " + maxAna + "マス（グライダーが いる）");
+  else if (maxAna >= 5) w.push("いちばん ながい あな " + maxAna + "マス（にだんジャンプが いる）");
+  if (/^-{0,2}o/.test(map)) w.push("スタートの すぐ まえが あな");
+  return { len: map.length, w };
+}
+function kEditRender() {
+  const box = $("kEdit"); if (!box) return;
+  if (!WORK) WORK = kCopy({ SETTINGS, GATES, STAGES, TAMAGO, MONSTERS });
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const numIn = (p, step = "any") => `<input type="number" step="${step}" data-p="${p}" data-t="num" value="${esc(kGet(WORK, p))}">`;
+  const txtIn = (p, w = 10) => `<input type="text" data-p="${p}" data-t="text" style="width:${w}em" value="${esc(kGet(WORK, p))}">`;
+  const sel = (p, list, names = {}) => `<select data-p="${p}" data-t="text">${list.map(x => `<option value="${esc(x)}"${kGet(WORK, p) === x ? " selected" : ""}>${esc(names[x] || x)}</option>`).join("")}</select>`;
+  const chk = p => `<input type="checkbox" data-p="${p}" data-t="bool"${kGet(WORK, p) ? " checked" : ""}>`;
+  const moto = p => { const o = kGet(ORIG, p); return o === undefined ? "（あたらしい）" : esc(typeof o === "boolean" ? (o ? "オン" : "オフ") : o); };
+  let h = `<h3 id="k-edit">かえてみる（この たんまつだけ）</h3>
+  <p class="note">かずを かえて「ほぞんして ためす」を おすと、この たんまつの ゲームだけが かわるよ。ともだちの ゲームは かわらない。<br>
+  きにいったら「かきだす」で もじを コピーして、Claude に はりつけてね。みんなの ゲーム（ほんもの）に いれるよ。</p>
+  ${kaizouOn ? `<div class="kzOn">いま この たんまつは かいぞう ちゅう（${kCount(KAIZOU)}かしょ）</div>` : ""}
+  <div class="kbar"><button class="btn" id="kSave">ほぞんして ためす</button><button class="btn2" id="kExp">かきだす</button><button class="btn2" id="kImp">よみこむ</button><button class="btn2" id="kReset">${kResetArm ? "ほんとうに もどす？（もう1かい おす）" : "もとに もどす"}</button><span id="kCnt"></span></div>
+  <div id="kIO"></div>`;
+  // せってい
+  h += `<h4>せってい</h4><div class="kscroll"><table class="ktab kin"><tr><th>なまえ・せつめい</th><th>あたい</th><th>もとは</th></tr>`;
+  Object.keys(WORK.SETTINGS).forEach(k => {
+    const v = WORK.SETTINGS[k], p = "SETTINGS." + k;
+    let inp;
+    if (k === "SHINKA_HIYOU") inp = v.map((r, a) => r.map((_, b) => numIn(`${p}.${a}.${b}`, 1)).join("〜")).join("<br>");
+    else if (typeof v === "boolean") inp = chk(p);
+    else inp = numIn(p);
+    h += `<tr><td><code class="k">${k}</code><div class="ksetu">${esc(SET_SETSUMEI[k] || "")}</div></td><td>${inp}</td><td class="n">${k === "SHINKA_HIYOU" ? ORIG.SETTINGS[k].map(r => r.join("〜")).join("<br>") : moto(p)}</td></tr>`;
+  });
+  h += `</table></div>`;
+  // ゲート
+  h += `<h4>ゲート</h4><p class="note">しき：＋ ふえる・× ばい（あお）／ − へる・÷ わる（あか）。「2だん」に チェックすると、ジャンプで とおった とき「うえ」の しきに なる。</p>
+  <div class="kscroll"><table class="ktab kin"><tr><th>もじ</th><th>しき</th><th>かず</th><th>2だん</th><th>うえ しき</th><th>うえ かず</th><th></th></tr>`;
+  Object.keys(WORK.GATES).sort().forEach(k => {
+    const g = WORK.GATES[k], p = "GATES." + k;
+    h += `<tr><td><code class="k">${k}</code></td><td>${sel(p + ".shiki", KZ.shiki)}</td><td>${numIn(p + ".kazu")}</td><td><input type="checkbox" data-ue="${k}"${g.ue ? " checked" : ""}></td>
+    <td>${g.ue ? sel(p + ".ue.shiki", KZ.shiki) : ""}</td><td>${g.ue ? numIn(p + ".ue.kazu") : ""}</td><td><button class="kx" data-delg="${k}">けす</button></td></tr>`;
+  });
+  h += `</table></div><button class="btn2 ksm" id="kAddGate">ゲートを ふやす</button>`;
+  // ステージ
+  h += `<h4>ステージ</h4><p class="note">コースの もじ：<code class="k">-</code> みち <code class="k">c</code> クリスタル <code class="k">^</code> たかい クリスタル <code class="k">*</code> おおきい クリスタル <code class="k">o</code> あな <code class="k">#</code> いわ <code class="k">=</code> ジャンプだい <code class="k">|</code> てつの かべ <code class="k">A〜Z</code> ゲート。ぎょうの ながさは じゆう。</p>`;
+  WORK.STAGES.forEach((s, i) => {
+    const p = "STAGES." + i, c = courseCheck(s.course);
+    h += `<div class="kst"><div class="kstTop"><b>ステージ ${i + 1}</b> なまえ ${txtIn(p + ".namae", 9)} はやさ ${numIn(p + ".hayasa", 10)} おおきい クリスタル ${numIn(p + ".ooki", 1)}こぶん そら ${sel(p + ".sora", KZ.sora, SORA_NAME)}</div>
+    <textarea data-p="${p}.course" data-t="lines" spellcheck="false" rows="${Math.min(14, s.course.length + 1)}">${esc(s.course.join("\n"))}</textarea>
+    <div class="kchk" data-chk="${i}">${c.len}マス${c.w.map(x => "　⚠ " + esc(x)).join("")}</div></div>`;
+  });
+  h += `<button class="btn2 ksm" id="kAddStage">ステージを ふやす（さいごを コピー）</button>${WORK.STAGES.length > 1 ? `<button class="btn2 ksm" id="kDelStage">さいごの ステージを けす</button>` : ""}`;
+  // たまご
+  h += `<h4>うりばの たまご</h4><table class="ktab kin"><tr><th>なまえ</th><th>ねだん</th><th>もとは</th></tr>`;
+  WORK.TAMAGO.forEach((tk, i) => h += `<tr><td>${txtIn("TAMAGO." + i + ".namae", 12)}</td><td>${numIn("TAMAGO." + i + ".nedan", 1)}</td><td class="n">${ORIG.TAMAGO[i].nedan}</td></tr>`);
+  h += `</table>`;
+  // モンスター
+  h += `<h4>モンスター</h4><div class="kscroll"><table class="ktab kin"><tr><th>No.</th><th>なまえ（1 → 2 → さいご）</th><th>からだ</th><th>おなか</th><th>あたま</th><th>しっぽ</th><th>はね</th></tr>`;
+  WORK.MONSTERS.forEach((m, i) => {
+    const p = "MONSTERS." + i;
+    h += `<tr><td class="n">${i + 1}</td><td>${[0, 1, 2].map(k => txtIn(p + ".namae." + k, 6)).join(" ")}</td><td><input type="color" data-p="${p}.iro" data-t="text" value="${esc(m.iro)}"></td><td><input type="color" data-p="${p}.hara" data-t="text" value="${esc(m.hara)}"></td>
+    <td>${sel(p + ".atama", KZ.atama)}</td><td>${sel(p + ".shippo", KZ.shippo)}</td><td>${chk(p + ".hane")}</td></tr>`;
+  });
+  h += `</table></div>`;
+  let msg = ""; try { msg = sessionStorage.getItem("jr_kmsg") || ""; sessionStorage.removeItem("jr_kmsg"); } catch (e) {}
+  if (msg) h = h.replace('<div id="kIO"></div>', `<div id="kIO"><div class="kmsg">${esc(msg)}</div></div>`);
+  box.innerHTML = h;
+  kMark();
+  // うごき
+  box.oninput = box.onchange = e => {
+    const el = e.target, p = el.dataset.p; if (!p) return;
+    let v;
+    if (el.dataset.t === "num") { v = parseFloat(el.value); el.classList.toggle("bad", !isFinite(v)); if (!isFinite(v)) return; }
+    else if (el.dataset.t === "bool") v = el.checked;
+    else if (el.dataset.t === "lines") v = el.value.split("\n").map(x => x.replace(/\s/g, "")).filter(Boolean);
+    else v = el.value;
+    kSet(WORK, p, v);
+    if (el.dataset.t === "lines") { const i = +p.split(".")[1], c = courseCheck(v); box.querySelector(`[data-chk="${i}"]`).innerHTML = c.len + "マス" + c.w.map(x => "　⚠ " + esc(x)).join(""); }
+    kMark();
+  };
+  box.querySelectorAll("[data-ue]").forEach(el => el.onchange = () => {
+    const g = WORK.GATES[el.dataset.ue];
+    if (el.checked) g.ue = { shiki: "+", kazu: 10 }; else delete g.ue;
+    kEditRender();
+  });
+  box.querySelectorAll("[data-delg]").forEach(el => el.onclick = () => { delete WORK.GATES[el.dataset.delg]; kEditRender(); });
+  $("kAddGate").onclick = () => {
+    const free = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").find(ch => !WORK.GATES[ch]);
+    if (!free) return; WORK.GATES[free] = { shiki: "+", kazu: 10 }; kEditRender();
+  };
+  $("kAddStage").onclick = () => {
+    const s = kCopy(WORK.STAGES[WORK.STAGES.length - 1]); s.namae = "あたらしい ステージ"; WORK.STAGES.push(s); kEditRender();
+  };
+  if ($("kDelStage")) $("kDelStage").onclick = () => { WORK.STAGES.pop(); kEditRender(); };
+  $("kSave").onclick = () => {
+    const d = kDiff();
+    try { if (Object.keys(d).length) localStorage.setItem(KZ_KEY, JSON.stringify(d)); else localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", Object.keys(d).length ? "ほぞんしたよ！「ゲームに もどる」で ためしてね。" : "かえた ところが ないので もとの ままだよ。"); } catch (e) {}
+    location.hash = "#k-edit"; location.reload();
+  };
+  $("kReset").onclick = () => {
+    if (!kResetArm) { kResetArm = true; kEditRender(); return; }
+    try { localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", "もとに もどしたよ。"); } catch (e) {}
+    location.hash = "#k-edit"; location.reload();
+  };
+  $("kExp").onclick = () => {
+    const txt = kExportText();
+    $("kIO").innerHTML = `<div class="kio"><p>この もじを ぜんぶ コピーして、Claude との チャットに はりつけてね。${Object.keys(kDiff()).length ? "" : "（まだ なにも かえて いないよ）"}</p>
+    <textarea id="kOut" readonly rows="10">${esc(txt)}</textarea><button class="btn ksm" id="kCopyBtn">コピー</button><span id="kCopied"></span></div>`;
+    $("kCopyBtn").onclick = async () => {
+      const ta = $("kOut"); let ok = false;
+      try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand("copy"); } catch (e2) {} }
+      $("kCopied").textContent = ok ? "　コピーしたよ！" : "　もじを ながおしして コピーしてね";
+    };
+  };
+  $("kImp").onclick = () => {
+    $("kIO").innerHTML = `<div class="kio"><p>「かきだす」で でた もじを はりつけて「よみこむ」を おしてね（べつの たんまつに うつす とき）。</p>
+    <textarea id="kIn" rows="6" placeholder="じてんしゃラン かいぞう …"></textarea><button class="btn ksm" id="kInBtn">よみこむ</button><span id="kInMsg"></span></div>`;
+    $("kInBtn").onclick = () => {
+      const t = $("kIn").value, a = t.indexOf("{");
+      try {
+        const d = JSON.parse(t.slice(a)); if (a < 0 || typeof d !== "object") throw 0;
+        localStorage.setItem(KZ_KEY, JSON.stringify(d)); sessionStorage.setItem("jr_kmsg", "よみこんだよ！");
+        location.hash = "#k-edit"; location.reload();
+      } catch (e) { $("kInMsg").textContent = "　よみこめなかった。ぜんぶ コピー できているか みてね"; }
+    };
+  };
+}
+function kMark() {
+  const box = $("kEdit"); if (!box || !WORK) return;
+  box.querySelectorAll("[data-p]").forEach(el => {
+    const o = kGet(ORIG, el.dataset.p), w = kGet(WORK, el.dataset.p);
+    el.classList.toggle("chg", JSON.stringify(o) !== JSON.stringify(w));
+  });
+  const d = kDiff(), n = kCount(d), saved = JSON.stringify(d) === JSON.stringify(KAIZOU || {});
+  $("kCnt").textContent = n ? `かえた ところ ${n}かしょ${saved ? "" : "（まだ ほぞん してない）"}` : (kaizouOn && !saved ? "もとに もどす ところ（まだ ほぞん してない）" : "");
+}
+
 function kanriCheck() {
   const on = location.hash === "#kanri" || location.hash.startsWith("#k-");
   if (on && !$("kanri").classList.contains("show")) { $("kanri").classList.add("show"); kanriRender(); }
