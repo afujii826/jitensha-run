@@ -2,7 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1726">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="じてんしゃ ラン">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <title>じてんしゃ ラン</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,17 +22,20 @@
 const SETTINGS = {
   JUMP: 900,          // ジャンプの つよさ（おおきいと たかく とぶ）
   JURYOKU: 2400,      // じゅうりょく（おおきいと はやく おちる）
-  NIDAN_JUMP: false,  // true にすると くうちゅうで もう1かい ジャンプできる
+  NIDAN_JUMP: false,  // true にすると さいしょから くうちゅうで もう1かい ジャンプできる
   GATE_TAKASA: 120,   // ゲートの たかさ（ジャンプで とびこせる）
   ANA_YASASHISA: 12,  // あなの はしっこの おまけ（おおきいと おちにくい）
-  LEVEL_UP: 30,       // レベルが 1 あがるのに いる けいけんち
+  LEVEL_HAJIME: 500,  // レベル1→2に いる クリスタル（あつめた ぶん）
+  LEVEL_FUERU: 375,   // レベルが 1 あがるごとに、つぎに いる かずが これだけ ふえる（5→6 は 2000）
   MASU: 60,           // コースの 1マスの おおきさ
   BANE: 1.45,         // ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）
-  DASH_BAI: 1.6,      // ダッシュいたの はやさ（なんばいか）
-  DASH_JIKAN: 1.2,    // ダッシュが つづく びょう
+  FUWAFUWA: 0.25,     // グライダーで おちる はやさ（ふつうの なんばいか。ちいさいほど ゆっくり）
+  KABE_TAKASA: 420,   // てつの かべの たかさ（とびこせない）
   IWA_TAKASA: 40,     // いわの たかさ
   UE_TAKASA: 150,     // 2だんゲートの うえの ぶぶんの たかさ
-  TAMAGO_NEDAN: 30,   // うりばの たまごの ねだん（クリスタル）
+  NOURYOKU_GOTO: 1,   // レベルが いくつ あがるごとに あたらしい のうりょくが もらえるか
+  BARIA_KAISU: 1,     // バリアで ふせげる わるいゲートの かず（1かいの コースで）
+  MAGNET_HIROSA: 95,  // マグネットで クリスタルを すいよせる ひろさ（ふつうは 42）
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
   SHINKA_HIYOU: [[40, 60], [60, 80], [80, 100]],
@@ -36,8 +47,8 @@ const SETTINGS = {
 //   ue を つけると 2だんゲート：じめんを とおると した、ジャンプで とおると うえ（ue）が おきる
 const GATES = {
   A: { shiki: "+", kazu: 10 },
-  E: { shiki: "+", kazu: 30 },
-  H: { shiki: "+", kazu: 50 },
+  E: { shiki: "+", kazu: 20 },
+  H: { shiki: "+", kazu: 30 },
   B: { shiki: "×", kazu: 2 },
   I: { shiki: "×", kazu: 3 },
   J: { shiki: "×", kazu: 5 },
@@ -46,109 +57,123 @@ const GATES = {
   K: { shiki: "-", kazu: 50 },
   D: { shiki: "÷", kazu: 2 },
   L: { shiki: "÷", kazu: 3 },
-  P: { shiki: "-", kazu: 20, ue: { shiki: "×", kazu: 3 } },  // ジャンプすると いいこと
-  R: { shiki: "÷", kazu: 2,  ue: { shiki: "+", kazu: 50 } },
+  P: { shiki: "-", kazu: 20, ue: { shiki: "×", kazu: 2 } },  // ジャンプすると いいこと
+  R: { shiki: "÷", kazu: 2,  ue: { shiki: "+", kazu: 30 } },
   Q: { shiki: "+", kazu: 20, ue: { shiki: "-", kazu: 40 } }, // わな！ ジャンプすると わるいこと
   T: { shiki: "×", kazu: 2,  ue: { shiki: "÷", kazu: 2 } },
 };
 
 // ステージ：コースは 1もじ = 1マス。ひだりから みぎへ すすむよ
-//   -  みち             c  クリスタル（1こ）       *  おおきい クリスタル（5こ）
+//   -  みち             c  クリスタル（1こ）       *  おおきい クリスタル（ooki こ ぶん）
 //   ^  たかい クリスタル（ジャンプで とる）
 //   o  あな（おちたら ゲームオーバー）   #  いわ（ぶつかったら ゲームオーバー）
-//   =  ジャンプだい（のると たかく とぶ） >  ダッシュいた（すこしの あいだ はやくなる）
+//   =  ジャンプだい（のると たかく とぶ）
+//   |  てつの かべ（「かべやぶり」が ないと とおれない）
+//   ooooo（5〜6マス）は「にだんジャンプ」、ooooooooo（9マス〜）は「グライダー」が ないと こえられない
 //   A〜Z  ゲート（うえの GATES で きめる）
 //   sora：そらの いろ "yuugata" "hiru" "asa" "yoru" "kazan"
+//   ooki：おおきい クリスタル（*）1こで なんこ ぶんか（0 だと ふつうの クリスタルに なる）
 //   ステージを クリアすると つぎの ステージに いけるように なる
 const STAGES = [
-  { namae: "やまみち", hayasa: 300, sora: "yuugata", course: [
+  { namae: "やまみち", hayasa: 300, sora: "yuugata", ooki: 0, course: [
     "------c-c-c-c-c----------A----",
     "--c-c-c---------o-----c^c-----",
     "------c-c-c-c-------B------c-c",
     "-c---------oo-----^-^-^-------",
-    "---C------c-c-c---------*-----",
-    "-*----------o-----c^c---------",
-    "-E------c-c-c----------c-c-c-c",
+    "---C------c-c-c---------c-----",
+    "-c----------o-----c^c---------",
+    "-A------c-c-c----------c-c-c-c",
     "-------D------c-c-c---------oo",
-    "-----^-^-^----------*------*--",
-    "--------I------c-c-c----------",
+    "-----^-^-^----------c------c--",
+    "--------A------c-c-c----------",
     "c-c-c-c-------F------c-c-c----",
     "-----o-----c^c-----------c-c-c",
-    "-c-------B------c-c-c------",
+    "-c-------C------c-c-c------",
   ]},
-  { namae: "いわの たに", hayasa: 320, sora: "hiru", course: [
-    "------c-c-c-c-c----------E----",
+  { namae: "いわの たに", hayasa: 320, sora: "hiru", ooki: 2, course: [
+    "------c-c-c-c-c----------A----",
     "--c-c-c---------#-------c-c-c-",
     "--------o-----c^c----------B--",
-    "----c-c-c--------#--------#---",
-    "---c-c-----F------c-c-c-------",
-    "--*------*----------oo-----^-^",
-    "-^----------P------c-c-c------",
-    "----c-c-c-c-------#-------c-c-",
-    "c---------D------c-c-c--------",
-    "-^-^-^----------o-----c^c-----",
-    "-----H------c-c-c--------#----",
-    "----#------c-c-----C------c-c-",
-    "c---------*------*----------o-",
-    "----c^c----------I------c-c-c-",
-    "---------c-c-c-c----",
-  ]},
-  { namae: "あさやけの がけ", hayasa: 340, sora: "asa", course: [
-    "------c-c-c-c-c----------A----",
-    "--c-c-c--------=-ooo-----*----",
-    "------o-----c^c----------I----",
-    "--c-c-c---------^-^-^---------",
-    "=-ooo-----*----------F------c-",
-    "c-c---------#-------c-c-c-----",
-    "----oo-----^-^-^----------R---",
-    "---c-c-c---------*------*-----",
-    "----=-ooo-----*----------K----",
-    "--c-c-c---------^-^-^---------",
-    "-B------c-c-c---------o-----c^",
-    "c---------=-ooo-----*---------",
-    "-L------c-c-c---------#-------",
-    "c-c-c---------H------c-c-c----",
-    "------c-c-c-c----",
-  ]},
-  { namae: "よるの こうげん", hayasa: 360, sora: "yoru", course: [
-    "------c-c-c-c-c----------E----",
-    "--c-c-c-------->>>----c-c-c-c-",
-    "c---------o-----c^c----------Q",
-    "------c-c-c---------#-------c-",
-    "c-c--------=-ooo-----*--------",
-    "--B------c-c-c-------->>>----c",
-    "-c-c-c-c---------oo-----^-^-^-",
-    "---------K------c-c-c---------",
-    "*------*----------T------c-c-c",
-    "--------#--------#------c-c---",
-    "--^-^-^----------D------c-c-c-",
-    "------->>>----c-c-c-c-c-------",
-    "--o-----c^c----------J------c-",
-    "c-c--------=-ooo-----*--------",
-    "--F------c-c-c----------c-c-c-",
+    "----c-c-c------------ooooo----",
+    "----c-c-c--------F------c-c-c-",
+    "--------*------*----------oo--",
+    "---^-^-^----------P------c-c-c",
+    "----------c-c-c-c-------#-----",
+    "--c-c-c---------D------c-c-c--",
+    "----------ooooo--------c-c-c--",
+    "------^-^-^----------A------c-",
+    "c-c--------#--------#------c-c",
+    "-----K------c-c-c---------*---",
+    "---*----------o-----c^c-------",
+    "---C------c-c-c------------ooo",
+    "oo--------c-c-c---------c-c-c-",
     "c----",
   ]},
-  { namae: "かざんの みち", hayasa: 380, sora: "kazan", course: [
+  { namae: "あさやけの がけ", hayasa: 340, sora: "asa", ooki: 3, course: [
     "------c-c-c-c-c----------H----",
+    "--c-c-c--------=-ooo-----*----",
+    "------o-----c^c----------B----",
+    "--c-c-c------------ooooo------",
+    "--c-c-c--------^-^-^----------",
+    "A------c-c-c---------#-------c",
+    "-c-c------------ooooooooo-----",
+    "-----c^c---------R------c-c-c-",
+    "--------*------*---------=-ooo",
+    "-----*----------F------c-c-c--",
+    "-------^-^-^----------H------c",
+    "-c-c------------ooooo--------c",
+    "-c-c-------=-ooo-----*--------",
+    "--D------c-c-c---------#------",
+    "-c-c-c------------ooooooooo---",
+    "-------c^c---------H------c-c-",
+    "c----------c-c-c-c----",
+  ]},
+  { namae: "よるの こうげん", hayasa: 360, sora: "yoru", ooki: 4, course: [
+    "------c-c-c-c-c----------E----",
+    "--c-c-c------------|---------c",
+    "-c-c---------o-----c^c--------",
+    "--Q------c-c-c---------#------",
+    "-c-c-c--------=-ooo-----*-----",
+    "-----B------c-c-c------------o",
+    "ooooo--------c-c-c--------K---",
+    "---c-c-c------------|---------",
+    "c-c-c---------*------*--------",
+    "--T------c-c-c------------oooo",
+    "ooooo----------c^c--------#---",
+    "-----#------c-c-----^-^-^-----",
+    "-----D------c-c-c------------|",
+    "---------c-c-c---------o-----c",
+    "^c----------H------c-c-c------",
+    "--=-ooo-----*----------F------",
+    "c-c-c------------oooooo-------",
+    "-c-c-c-----------|---------c-c",
+    "-c----------c-c-c-c----",
+  ]},
+  { namae: "かざんの みち", hayasa: 380, sora: "kazan", ooki: 5, course: [
+    "------c-c-c-c-c----------E----",
     "--c-c-c---------#-------c-c-c-",
-    "------->>>----c-c-c-c-c-------",
-    "--P------c-c-c---------oo-----",
-    "^-^-^---------=-ooo-----*-----",
-    "-----K------c-c-c--------#----",
-    "----#------c-c-----I------c-c-",
-    "c---------o-----c^c----------*",
-    "------*----------L------c-c-c-",
-    "------->>>----c-c-c-c-c-------",
-    "--oo-----^-^-^----------R-----",
-    "-c-c-c---------#-------c-c-c--",
-    "-------Q------c-c-c--------=-o",
-    "oo-----*----------K------c-c-c",
-    "---------^-^-^----------o-----",
-    "c^c----------J------c-c-c-----",
-    "---#--------#------c-c-----T--",
-    "----c-c-c----------c-c-c-c----",
-    "---F------c-c-c----------c-c-c",
-    "-c----",
+    "-----------|---------c-c-c----",
+    "-----P------c-c-c---------oo--",
+    "---^-^-^---------=-ooo-----*--",
+    "--------K------c-c-c----------",
+    "--oooooo--------c-c-c-------#-",
+    "-------#------c-c-----E------c",
+    "-c-c------------oooooooooo----",
+    "------c^c---------*------*----",
+    "------L------c-c-c------------",
+    "|---------c-c-c---------oo----",
+    "-^-^-^----------R------c-c-c--",
+    "-------#-------c-c-c---------Q",
+    "------c-c-c--------=-ooo-----*",
+    "----------K------c-c-c--------",
+    "----oooooooooo----------c^c---",
+    "------^-^-^----------o-----c^c",
+    "----------H------c-c-c--------",
+    "#--------#------c-c-----T-----",
+    "-c-c-c------------|---------c-",
+    "c-c----------c-c-c-c-------F--",
+    "----c-c-c------------oooooo---",
+    "-----c-c-c---------c-c-c-c----",
   ]},
 ];
 
@@ -169,7 +194,32 @@ const MONSTERS = [
   { namae: ["フワリ", "ハヤテ", "ソラノカミ"],       iro: "#d9d2e6", hara: "#ffd9e8", atama: "tosaka", shippo: "hane",    hane: true },
 ];
 
-const BAN = "v6"; // ばんごう
+// うりばの たまご：sp は うまれる モンスター（MONSTERS の なんばんめか、0から かぞえる）
+//   nouryoku を かくと、その のうりょくを もらうまで うりばに でない
+//   waribiki：しんかに いる クリスタルが なんばいに なるか（0.5 なら はんぶん）
+const TAMAGO = [
+  { namae: "ふつうの たまご",        nedan: 30,  sp: [0, 1, 2, 3] },
+  { namae: "こおりと いわの たまご", nedan: 60,  sp: [4, 5],       nouryoku: "tamago2" },
+  { namae: "やみと そらの たまご",   nedan: 90,  sp: [6, 7],       nouryoku: "tamago3" },
+  { namae: "きんの たまご",          nedan: 150, sp: [0, 1, 2, 3, 4, 5, 6, 7], nouryoku: "kin", waribiki: 0.5 },
+];
+
+// のうりょく：レベルが NOURYOKU_GOTO（1）あがるごとに うえから じゅんばんに もらえる
+//   ぜんぶ もらった あとは「ゴールボーナス +10%」が ずっと ふえていく
+//   id は プログラムが つかう なまえ（ならびかえは できるけど、id は かえないでね）
+const NOURYOKU = [
+  { id: "nidan",    namae: "にだんジャンプ",       setsumei: "くうちゅうで もう1かい ジャンプできる（ステージ2の ひろい あなに ひつよう）" },
+  { id: "glide",    namae: "グライダー",           setsumei: "おちる とき がめんを おしっぱなしで ふわふわ とべる（ステージ3の すごく ひろい あなに ひつよう）" },
+  { id: "kabe",     namae: "かべやぶり",           setsumei: "てつの かべを こわして すすめる（ステージ4から ひつよう）" },
+  { id: "magnet",   namae: "クリスタル マグネット", setsumei: "とおくの クリスタルも すいよせる" },
+  { id: "tamago2",  namae: "あたらしい たまご①",   setsumei: "うりばに「こおりと いわの たまご」が ならぶ" },
+  { id: "baria",    namae: "バリア",               setsumei: "わるい ゲートを 1かい ふせぐ" },
+  { id: "tamago3",  namae: "あたらしい たまご②",   setsumei: "うりばに「やみと そらの たまご」が ならぶ" },
+  { id: "bonus",    namae: "ゴールボーナス",       setsumei: "ゴールで もらえる クリスタルが +20%" },
+  { id: "kin",      namae: "きんの たまご",        setsumei: "うりばに しんかが はんぶんの クリスタルで できる たまごが ならぶ" },
+];
+
+const BAN = "v7"; // ばんごう
 </script>
 <style>
 /*
@@ -195,7 +245,10 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #kazu.ouch{animation:ouch .4s}
 @keyframes pop{50%{transform:scale(1.18)}}
 @keyframes ouch{25%{transform:translateX(-8px);background:rgba(200,30,30,.6)}75%{transform:translateX(8px)}}
-#oto{position:absolute;right:12px;top:12px;pointer-events:auto;border-radius:12px;color:#fff;
+#topR{position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:auto}
+#fsBtn{border-radius:12px;color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
+#pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
+#oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
 #tag{position:absolute;left:10px;bottom:6px;font-size:12px;color:rgba(255,255,255,.6);font-weight:700}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;
@@ -241,6 +294,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 .mon .st{font-size:14px;opacity:.75}
 .mon .btn{font-size:18px;padding:10px 14px;width:100%;margin-top:8px}
 .mon .btn2{font-size:15px;padding:6px 10px;width:100%;margin-top:6px}
+.mon .nigasu{font-size:13px;padding:4px 8px;opacity:.6;border-color:rgba(255,120,120,.4)}
 .mon.partner{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a,0 6px 20px rgba(0,0,0,.3)}
 .empty{grid-column:1/-1;text-align:center;opacity:.7;font-size:18px;padding:30px}
 #modal{z-index:30}
@@ -265,7 +319,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 @media (max-width:600px){
   .card{padding:18px 16px}.card h1{font-size:32px}.card p{font-size:17px}.card .small{font-size:14px}
   .btn{font-size:22px;padding:12px 32px}.stg .btn,.stg .btn2{min-width:0;width:100%;font-size:18px}
-  #kazu{font-size:24px;padding:4px 12px 4px 8px}#kazu svg{width:26px;height:26px}#oto{font-size:14px;padding:8px 12px}
+  #kazu{font-size:24px;padding:4px 12px 4px 8px}#kazu svg{width:26px;height:26px}#oto,#pauseBtn,#fsBtn{font-size:14px;padding:8px 12px}
   .roomTop h2{font-size:24px}.wallet{font-size:22px}.roomBtns .btn2{font-size:16px;padding:8px 12px}.roomBtns .btn{font-size:17px;padding:10px 16px;width:100%;order:9}
   #monGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mon canvas{height:110px}.mon .nm{font-size:17px}.mon .btn{font-size:16px;padding:8px}.mon .btn2{font-size:13px;padding:6px 4px}
   #dexGrid{grid-template-columns:minmax(0,1fr)}.jname{font-size:24px}.jstats b{font-size:22px}#mcv{width:220px;height:180px}
@@ -275,7 +329,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
   .btn{font-size:20px;padding:8px 28px;margin-top:8px}.btn2{font-size:16px;padding:6px 16px;margin-top:6px}
   .stg{flex-direction:row;flex-wrap:wrap;justify-content:center}.stg .btn,.stg .btn2{min-width:0;font-size:16px;padding:8px 14px}
   .lv{font-size:15px;margin:4px 0 0}#mcv{width:180px;height:130px}
-  #kazu{font-size:22px;padding:3px 12px 3px 8px}#kazu svg{width:24px;height:24px}#oto{font-size:13px;padding:6px 10px}
+  #kazu{font-size:22px;padding:3px 12px 3px 8px}#kazu svg{width:24px;height:24px}#oto,#pauseBtn,#fsBtn{font-size:13px;padding:6px 10px}
 }
 #kanri{position:fixed;inset:0;display:none;overflow-y:auto;z-index:40;background:#0b1220;color:#e8eef8;touch-action:pan-y;user-select:text;-webkit-user-select:text;
   font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif}
@@ -306,7 +360,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .strip{display:flex;flex-wrap:wrap;gap:1px;margin:6px 0 2px}
 .strip i{width:9px;height:16px;display:block;border-radius:2px;background:#3b3d42}
 .strip i.c{background:#38d6ff}.strip i.h{background:#7fdcff;box-shadow:inset 0 -6px 0 #3b3d42}.strip i.o{background:#000;outline:1px solid #553}
-.strip i.g{background:#3a8bff}.strip i.b{background:#ff4b4b}.strip i.y{background:#ffd54a}.strip i.r{background:#8a7f75}.strip i.p{background:#ff9f1a}.strip i.d{background:#7ff0ff}.strip i.w{background:#c77dff}
+.strip i.g{background:#3a8bff}.strip i.b{background:#ff4b4b}.strip i.y{background:#ffd54a}.strip i.r{background:#8a7f75}.strip i.p{background:#ff9f1a}.strip i.k{background:#d0d6de}.strip i.w{background:#c77dff}
 .legend{font-size:12px;opacity:.8;display:flex;gap:12px;flex-wrap:wrap}
 .legend span::before{content:"";display:inline-block;width:9px;height:12px;margin-right:4px;vertical-align:middle;background:var(--c)}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -314,13 +368,19 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .kgrid b{display:block;font-size:22px;color:#bff3ff}
 #kanri details{margin-top:8px}#kanri pre{background:#111a2c;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px}
 .lvup{color:#ffd54a;font-size:26px!important;animation:pop .8s infinite}
+.nou{color:#7ff0ff;font-size:20px!important}
+.shopRow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left}
+.shopRow b{font-size:17px}.shopRow small{display:block;opacity:.75;font-size:13px}.shopRow .btn,.shopRow .btn2{margin:0;font-size:17px;padding:8px 16px;white-space:nowrap}
+.nouRow{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
+.nouRow .lvl{min-width:74px;font-weight:900;color:#ffd54a}.nouRow.lock{opacity:.45}.nouRow b{display:block;font-size:17px}
+#pause{z-index:15}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud">
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
-  <button id="oto" class="glass">おと：オン</button>
+  <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="pauseBtn" class="glass">ていし</button><button id="oto" class="glass">おと：オン</button></div>
   <div id="tag"></div>
 </div>
 
@@ -335,6 +395,12 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   <button class="btn2" id="toRoom0">たまごの へや</button>
 </div></div>
 
+<div class="over" id="pause"><div class="card glass">
+  <h1>いちじ ていし</h1>
+  <p class="small">とちゅうで やめると、この コースで ひろった クリスタルは もらえないよ。</p>
+  <div class="btns"><button class="btn" id="resumeBtn">つづける</button><button class="btn2" id="quitBtn">やめて たまごの へやへ</button><button class="btn2" id="retryBtn">さいしょから</button></div>
+</div></div>
+
 <div class="over" id="over"><div class="card glass">
   <h1>ざんねん！</h1>
   <p id="overWhy"></p>
@@ -347,6 +413,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   <p id="goalBest" class="small"></p>
   <p id="goalNext" style="color:#ffd54a;display:none"></p>
   <p id="goalLvUp" class="lvup" style="display:none"></p>
+  <p id="goalNou" class="nou" style="display:none"></p>
   <div class="lv" id="goalLv"></div>
   <div class="bar"><i id="goalBar"></i></div>
   <div class="btns"><button class="btn" id="toRoom2">たまごの へやへ</button><button class="btn2" id="againBtn2">もういちど</button></div>
@@ -361,6 +428,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
     <button class="btn2" id="shopBtn">うりば</button>
     <button class="btn2" id="dexBtn">ずかん</button>
     <button class="btn2" id="jimanBtn">じまんカード</button>
+    <button class="btn2" id="nouBtn">のうりょく</button>
     <span style="flex:1"></span>
     <button class="btn" id="nextStageBtn"></button>
     <button class="btn2" id="stageSelBtn">ステージを えらぶ</button>
@@ -385,7 +453,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 
 <div id="kanri"><div class="kw">
   <div class="khead"><h2>かんり がめん（せっけいず）</h2>
-    <div class="knav"><a href="#k-flow">ながれ</a><a href="#k-mon">モンスター</a><a href="#k-cost">しんか</a><a href="#k-stage">ステージ</a><a href="#k-gate">ゲート</a><a href="#k-set">せってい</a><a href="#k-save">セーブ</a></div>
+    <div class="knav"><a href="#k-flow">ながれ</a><a href="#k-mon">モンスター</a><a href="#k-cost">たまご・しんか</a><a href="#k-lv">レベル</a><a href="#k-nou">のうりょく</a><a href="#k-stage">ステージ</a><a href="#k-gate">ゲート</a><a href="#k-set">せってい</a><a href="#k-save">セーブ</a></div>
     <button class="btn2" id="kanriClose" style="margin:0">ゲームに もどる</button></div>
   <div id="kanriBody"></div>
 </div></div>
@@ -443,30 +511,45 @@ const SND = {
 
 // ---------- けいけんち と レベル ----------
 const getExp = () => +(localStorage.getItem("jr_exp") || 0);
-const lvOf = e => 1 + Math.floor(e / S.LEVEL_UP);
+const lvNeed = L => S.LEVEL_HAJIME + S.LEVEL_FUERU * (L - 1);   // L → L+1 に いる かず
+const lvStart = L => { let s = 0; for (let k = 1; k < L; k++) s += lvNeed(k); return s; }; // レベル L に なる ときの ごうけい
+function lvOf(e) { let L = 1, s = 0; while (L < 999 && s + lvNeed(L) <= e) { s += lvNeed(L); L++; } return L; }
 function showLv(lvEl, barEl) {
-  const e = getExp(), r = e % S.LEVEL_UP;
-  $(lvEl).textContent = "レベル " + lvOf(e) + "（つぎまで あと " + (S.LEVEL_UP - r) + "）";
-  $(barEl).style.width = (r / S.LEVEL_UP * 100) + "%";
+  const e = getExp(), L = lvOf(e), r = e - lvStart(L), n = lvNeed(L);
+  $(lvEl).textContent = "レベル " + L + "（つぎまで あと " + (n - r) + "）";
+  $(barEl).style.width = (r / n * 100) + "%";
 }
 showLv("startLv", "startBar");
 
+// ---------- のうりょく ----------
+const nouKazu = (e = getExp()) => Math.floor((lvOf(e) - 1) / S.NOURYOKU_GOTO);   // もらった のうりょくの かず
+const has = id => { const i = NOURYOKU.findIndex(n => n.id === id); return i >= 0 && i < nouKazu(); };
+const nouLv = i => 1 + (i + 1) * S.NOURYOKU_GOTO;                                 // i ばんめを もらえる レベル
+const nidanOK = () => S.NIDAN_JUMP || has("nidan");
+function bonusRitsu() {
+  const extra = Math.max(0, nouKazu() - NOURYOKU.length);
+  return (has("bonus") ? 0.2 : 0) + extra * 0.1;
+}
+function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "ゴールボーナス +10%"; }
+
 // ---------- ゲームの なかみ ----------
-let state = "title", rocks, dashT = 0, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft;
+let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft;
 
 function reset(i = STG) {
   STG = i; const stg = STAGES[i];
   MAP = stg.course.join("").replace(/\s/g, ""); GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
-  items = []; gates = []; pops = []; parts = []; rocks = []; dashT = 0; lastCell = -1;
+  items = []; gates = []; pops = []; parts = []; rocks = []; lastCell = -1; gliding = false;
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     if (ch === "c") items.push({ x: cx, h: 40, got: false });
     if (ch === "^") items.push({ x: cx, h: 165, got: false });
-    if (ch === "*") items.push({ x: cx, h: 45, got: false, big: true });
+    if (ch === "*") items.push(stg.ooki > 0 ? { x: cx, h: 45, got: false, big: true } : { x: cx, h: 40, got: false });
     if (ch === "#") rocks.push({ x: cx, done: false });
+    if (ch === "|") rocks.push({ x: cx, done: false, kabe: true });
     if (GATES[ch]) gates.push({ x: cx, g: GATES[ch], done: false, hit: false });
   }
+  bariaLeft = has("baria") ? S.BARIA_KAISU : 0;
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   setKazu(0);
 }
@@ -490,16 +573,55 @@ function isHole(x) {
 function tryJump() {
   if (state !== "play" || P.falling || P.crashed) return;
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y > -5);
-  if (canGround) { doJump(); jumpsLeft = S.NIDAN_JUMP ? 1 : 0; }
-  else if (S.NIDAN_JUMP && jumpsLeft > 0) { jumpsLeft--; doJump(); }
+  if (canGround) { doJump(); jumpsLeft = nidanOK() ? 1 : 0; }
+  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); }
   else jumpBuf = t; // ちょっと はやく おしても ちゃくちで とぶ
 }
-function doJump() { P.vy = S.JUMP; P.onGround = false; P.y = Math.max(P.y, 0); lastGround = -9; SND.jump(); }
+function doJump() { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, 0); lastGround = -9; SND.jump(); }
 
-cv.addEventListener("pointerdown", e => { e.preventDefault(); tryJump(); });
+cv.addEventListener("pointerdown", e => { e.preventDefault(); hold = true; tryJump(); });
+addEventListener("pointerup", () => hold = false); addEventListener("pointercancel", () => hold = false);
+addEventListener("keyup", e => { if (e.code === "Space" || e.code === "ArrowUp") hold = false; });
 addEventListener("keydown", e => {
-  if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (state === "play") tryJump(); }
+  if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); if (e.repeat) return; hold = true; if (state === "play") tryJump(); }
+  if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
 });
+
+// ---------- ぜんがめん ----------
+// PC・Android・iPad：ボタンで ぜんがめん。iPhone は「ホーム がめんに ついか」すると バーなしで ひらく
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsCan = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const standalone = matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone;
+function updFs() {
+  $("fsBtn").style.display = fsCan && !standalone ? "block" : "none";
+  $("fsBtn").textContent = fsEl() ? "もどす" : "ぜんがめん";
+}
+$("fsBtn").addEventListener("pointerdown", e => {
+  e.stopPropagation(); e.preventDefault();
+  const d = document, el = d.documentElement;
+  try {
+    if (fsEl()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: "hide" }); if (r && r.catch) r.catch(() => {}); }
+  } catch (err) {}
+});
+document.addEventListener("fullscreenchange", () => { updFs(); resize(); });
+document.addEventListener("webkitfullscreenchange", () => { updFs(); resize(); });
+updFs();
+
+// ---------- いちじ ていし ----------
+function pauseGame() {
+  if (state !== "play") return;
+  state = "pause"; $("pause").classList.add("show");
+}
+function resumeGame() {
+  if (state !== "pause") return;
+  $("pause").classList.remove("show"); state = "play"; last = performance.now();
+}
+$("pauseBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); pauseGame(); });
+$("resumeBtn").onclick = resumeGame;
+$("quitBtn").onclick = () => { $("pause").classList.remove("show"); openRoom(); };
+$("retryBtn").onclick = () => { $("pause").classList.remove("show"); start(STG); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
 
 function pop(x, h, text, color, size = 40) { pops.push({ x, h, text, color, size, life: 1.2 }); }
 
@@ -514,6 +636,12 @@ function hitGate(gt, g = gt.g) {
     return;
   }
   // わるい ゲート
+  if (bariaLeft > 0) {
+    bariaLeft--; beep(900, 1400, 0.25, "triangle", 0.12);
+    pop(P.x, 150, "バリア！", "#7ff0ff", 54);
+    for (let i = 0; i < 20; i++) parts.push({ x: P.x, h: 50 + Math.random() * 60, vx: (Math.random() - .5) * 400, vh: Math.random() * 300, life: 0.8, kind: "star" });
+    return;
+  }
   if (crystals <= 0) { crash("クリスタルが 0こで<br>あかい ゲートに あたっちゃった"); return; }
   crystals = g.shiki === "-" ? Math.max(0, crystals - g.kazu) : Math.floor(crystals / g.kazu);
   const lost = before - crystals;
@@ -523,6 +651,14 @@ function hitGate(gt, g = gt.g) {
     parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
 
+function holeHint(x) {
+  let i = Math.floor(x / B), l = i, r = i;
+  while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++;
+  const w = r - l + 1, need = w >= 9 ? "glide" : w >= 5 ? "nidan" : null;
+  if (!need || has(need)) return "";
+  const k = NOURYOKU.findIndex(n => n.id === need);
+  return "<br><span class='small'>この あなは のうりょく「" + NOURYOKU[k].namae + "」が ないと こえられないよ（レベル " + nouLv(k) + " で もらえる）</span>";
+}
 function crash(why) {
   P.crashed = true; SND.bad(); shake = 0.5;
   pop(P.x, 160, "ドーン！", "#ff7a7a", 60);
@@ -535,6 +671,8 @@ function endGame(why) {
 
 function goal() {
   state = "goalrun"; SND.goal();
+  const br = bonusRitsu(), bonus = Math.round(crystals * br);
+  if (bonus > 0) { pop(P.x, 190, "ボーナス +" + bonus, "#ffd54a", 44); crystals += bonus; setKazu(crystals, "pop"); }
   const before = getExp(), after = before + crystals;
   localStorage.setItem("jr_exp", after);
   SAVE.wallet += crystals;
@@ -545,11 +683,16 @@ function goal() {
   stageBtns($("titleStages"));
   const best = +(localStorage.getItem("jr_best") || 0);
   if (crystals > best) localStorage.setItem("jr_best", crystals);
-  $("goalKazu").textContent = "クリスタル +" + crystals + "（もっている クリスタル " + SAVE.wallet + "）";
+  $("goalKazu").textContent = "クリスタル +" + crystals + (bonus > 0 ? "（ボーナス +" + bonus + " こみ）" : "") + "　もっている クリスタル " + SAVE.wallet;
   $("goalBest").textContent = crystals > best ? "さいこう きろく！" : "さいこう " + best + "こ";
   const up = lvOf(after) - lvOf(before);
   $("goalLvUp").style.display = up > 0 ? "block" : "none";
   $("goalLvUp").textContent = "レベルアップ！ → レベル " + lvOf(after);
+  const nb = nouKazu(before), na = nouKazu(after), got = [];
+  for (let i = nb; i < na; i++) got.push(nouName(i));
+  $("goalNou").style.display = got.length ? "block" : "none";
+  $("goalNou").textContent = "あたらしい のうりょく！ " + got.join("・");
+  if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
   endTimer = 2.0;
@@ -560,25 +703,26 @@ function update(dt) {
   t += dt;
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
-    dashT = Math.max(0, dashT - dt);
-    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : dashT > 0 ? S.DASH_BAI : 1);
+    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : 1);
     const cell = Math.floor(P.x / B), cch = MAP[cell];
     if (state === "play" && P.onGround && cell !== lastCell) {
       if (cch === "=") { P.vy = S.JUMP * S.BANE; P.onGround = false; lastGround = -9; SND.jump(); beep(300, 1200, 0.3, "triangle", 0.1); pop(P.x, 130, "びよーん！", "#ffd54a", 40); }
-      if (cch === ">") { if (dashT <= 0) pop(P.x, 130, "ダッシュ！", "#7ff0ff", 40); dashT = S.DASH_JIKAN; beep(500, 900, 0.12, "sawtooth", 0.05); }
     }
     lastCell = cell;
     if (state === "goalrun") { P.y = 0; }
     else {
-      P.vy -= S.JURYOKU * dt; P.y += P.vy * dt;
+      gliding = has("glide") && hold && P.vy < 0 && !P.onGround && !P.falling;
+      P.vy -= S.JURYOKU * (gliding ? S.FUWAFUWA : 1) * dt;
+      if (gliding) P.vy = Math.max(P.vy, -260);
+      P.y += P.vy * dt;
       const hole = isHole(P.x);
       if (P.y <= 0 && !hole && !P.falling) {
-        if (!P.onGround) { lastGround = t; jumpsLeft = S.NIDAN_JUMP ? 1 : 0; }
+        if (!P.onGround) { lastGround = t; jumpsLeft = nidanOK() ? 1 : 0; }
         P.y = 0; P.vy = 0; P.onGround = true;
         if (jumpBuf >= 0 && t - jumpBuf < 0.15) { jumpBuf = -1; doJump(); }
       } else if (P.onGround) { P.onGround = false; lastGround = t; }
       if (P.y < -12 && hole && !P.falling) { P.falling = true; SND.fall(); }
-      if (P.falling && P.y < -260 && state === "play") endGame("あなに おちちゃった");
+      if (P.falling && P.y < -260 && state === "play") endGame("あなに おちちゃった" + holeHint(P.x));
     }
     if (P.onGround && state === "play" && Math.random() < dt * 25) parts.push({ x: P.x - 30, h: 3, vx: -40 - Math.random() * 60, vh: 20 + Math.random() * 40, life: 0.6, kind: "dust" });
     P.tilt += ((P.onGround ? 0 : Math.max(-0.4, Math.min(0.4, -P.vy / 2000))) - P.tilt) * Math.min(1, dt * 10);
@@ -588,8 +732,9 @@ function update(dt) {
       const pcx = P.x, pch = P.y + 45;
       for (const it of items) {
         if (it.got) continue;
-        if (Math.abs(it.x - pcx) < 42 && Math.abs(it.h - pch) < 55) {
-          const v = it.big ? 5 : 1;
+        const mg = has("magnet") ? S.MAGNET_HIROSA : 42;
+        if (Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55 + (mg - 42)) {
+          const v = it.big ? STAGES[STG].ooki : 1;
           it.got = true; crystals += v; setKazu(crystals, "pop"); SND.get();
           pop(it.x, it.h + 30, "+" + v, it.big ? "#ffd54a" : "#bff3ff", it.big ? 42 : 30);
         }
@@ -607,6 +752,15 @@ function update(dt) {
       for (const r of rocks) {
         if (r.done || P.crashed) continue;
         if (P.x > r.x + 26) { r.done = true; continue; }
+        if (r.kabe) {
+          if (Math.abs(P.x - r.x) < 26) {
+            r.done = true;
+            if (has("kabe")) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); pop(P.x, 180, "バキーン！", "#ffd54a", 56);
+              for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
+            else crash("てつの かべに ぶつかっちゃった<br><span class='small'>のうりょく「かべやぶり」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で もらえる）</span>");
+          }
+          continue;
+        }
         if (Math.abs(P.x - r.x) < 26 && P.y < S.IWA_TAKASA - 4) { r.done = true; crash("いわに ぶつかっちゃった"); }
       }
       if (P.x >= GOAL_X && !P.crashed) goal();
@@ -739,11 +893,6 @@ function drawGround() {
       ctx.fillStyle = "#222"; ctx.fillRect(x + 10, GROUND_Y - 12, B - 20, 12);
       for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? "#111" : "#ffd23f"; ctx.fillRect(x + 10 + k * (B - 20) / 4, GROUND_Y - 16, (B - 20) / 4, 5); }
       ctx.strokeStyle = "#aab"; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 5; k++) { ctx.moveTo(x + 14, GROUND_Y - 2 - k * 2); ctx.lineTo(x + B - 14, GROUND_Y - 3 - k * 2); } ctx.stroke();
-    }
-    if (MAP[i] === ">") { // ダッシュいた
-      const a = (t * 3) % 1;
-      ctx.fillStyle = "rgba(60,230,255,.9)";
-      for (let k = 0; k < 2; k++) { const ax = x + 8 + k * 24 + a * 8; ctx.beginPath(); ctx.moveTo(ax, GROUND_Y + 1); ctx.lineTo(ax + 12, GROUND_Y + 6); ctx.lineTo(ax, GROUND_Y + 11); ctx.lineTo(ax + 5, GROUND_Y + 6); ctx.fill(); }
     }
     if (MAP[i] === "#") { // いわ
       const cx = x + B / 2, hR = S.IWA_TAKASA;
@@ -903,9 +1052,31 @@ function drawBike() {
   ctx.restore();
 }
 
+function drawKabe(x) {
+  const top = sy(S.KABE_TAKASA), w = 34;
+  const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, "#3d434c"); g.addColorStop(0.45, "#a7b0bb"); g.addColorStop(1, "#2a2f36");
+  ctx.fillStyle = g; ctx.fillRect(x - w / 2, top, w, GROUND_Y - top);
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  for (let y = top + 20; y < GROUND_Y; y += 46) { ctx.fillRect(x - w / 2, y, w, 4); ctx.beginPath(); ctx.arc(x - 9, y + 14, 2.5, 0, 7); ctx.arc(x + 9, y + 14, 2.5, 0, 7); ctx.fill(); }
+  ctx.save(); ctx.beginPath(); ctx.rect(x - w / 2, GROUND_Y - 28, w, 28); ctx.clip();
+  for (let k = -2; k < 6; k++) { ctx.fillStyle = k % 2 ? "#111" : "#ffd23f"; ctx.beginPath(); ctx.moveTo(x - w / 2 + k * 14, GROUND_Y); ctx.lineTo(x - w / 2 + k * 14 + 14, GROUND_Y); ctx.lineTo(x - w / 2 + k * 14 + 42, GROUND_Y - 28); ctx.lineTo(x - w / 2 + k * 14 + 28, GROUND_Y - 28); ctx.fill(); }
+  ctx.restore();
+}
+function drawGlider() {
+  const x = P.x - camX, y = sy(P.y) - 150;
+  ctx.save(); ctx.translate(x + 4, y);
+  const g = ctx.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, "#1d6fe0"); g.addColorStop(0.5, "#38d6ff"); g.addColorStop(1, "#1d6fe0");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-62, 18); ctx.quadraticCurveTo(0, -26, 62, 18); ctx.quadraticCurveTo(0, 2, -62, 18); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1;
+  ctx.beginPath(); for (const k of [-48, -16, 16, 48]) { ctx.moveTo(k, 12 - Math.abs(k) * -0.02); ctx.lineTo(12, 62); } ctx.stroke();
+  ctx.restore();
+}
+
 function drawProgress() {
   ctx.setTransform(sc, 0, 0, sc, 0, 0);
-  const w = Math.min(340, viewW * 0.36), x = (viewW - w) / 2, y = 26;
+  const narrow = innerWidth < 700;
+  const w = Math.min(340, viewW * (narrow ? 0.5 : 0.36)), x = (viewW - w) / 2, y = narrow ? (innerWidth < 480 ? 66 : 60) * Math.min(devicePixelRatio || 1, 2) / sc : 26;
   ctx.fillStyle = "rgba(10,18,32,.5)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 14, 7); ctx.fill();
   const r = Math.max(0, Math.min(1, (P.x - 2 * B) / (GOAL_X - 2 * B)));
   const pg = ctx.createLinearGradient(x, 0, x + w, 0); pg.addColorStop(0, "#38d6ff"); pg.addColorStop(1, "#1d6fe0");
@@ -924,16 +1095,18 @@ function draw() {
   for (const it of items) {
     if (it.got) continue;
     const x = it.x - camX; if (x < -40 || x > viewW + 40) continue;
-    drawCrystal(x, sy(it.h) + Math.sin(t * 3 + it.x) * 3, it.big ? 1.9 : 1.1);
+    drawCrystal(x, sy(it.h) + Math.sin(t * 3 + it.x) * 3, it.big ? 1.3 + STAGES[STG].ooki * 0.12 : 1.1);
   }
   for (const p of parts) if (p.kind === "dust") { ctx.fillStyle = `rgba(200,180,150,${p.life * 0.5})`; ctx.beginPath(); ctx.arc(p.x - camX, sy(p.h), 3 + (1 - p.life) * 8, 0, 7); ctx.fill(); }
-  if (dashT > 0) { ctx.strokeStyle = "rgba(160,240,255,.6)"; ctx.lineWidth = 2; for (let k = 0; k < 6; k++) { const yy = sy(20 + hash(k + Math.floor(t * 20)) * 80 + P.y), xx = P.x - camX - 60 - hash(k * 3 + Math.floor(t * 20)) * 80; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - 50, yy); ctx.stroke(); } }
+  for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) drawKabe(x); }
+  if (gliding) drawGlider();
   drawPartner();
   drawBike();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) drawGate(gt); }
   for (const p of parts) {
     const x = p.x - camX, y = sy(p.h);
     if (p.kind === "cry") drawCrystal(x, y, 0.7, Math.min(1, p.life), false);
+    else if (p.kind === "iron") { ctx.fillStyle = `rgba(170,178,188,${Math.min(1, p.life)})`; ctx.fillRect(x - 5, y - 4, 10, 8); }
     else if (p.kind === "star") { ctx.fillStyle = `rgba(150,230,255,${p.life})`; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
     else if (p.kind === "conf") { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-6, -3, 12, 6); ctx.restore(); }
   }
@@ -947,10 +1120,12 @@ function draw() {
   ctx.globalAlpha = 1;
   drawProgress();
 }
-let last = performance.now();
+let last = performance.now(), pauseVis = false;
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now;
-  update(dt); draw();
+  if (state !== "pause") update(dt); draw();
+  const pv = state === "play" || state === "pause";
+  if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1138,12 +1313,15 @@ const GEM_SVG = document.querySelector("#kazu svg").outerHTML;
 document.querySelectorAll(".wallet").forEach(w => w.innerHTML = w.innerHTML.replace("GEM", GEM_SVG));
 const rnd = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
-function newEgg() {
-  const sp = Math.floor(Math.random() * MONSTERS.length);
-  const mon = { id: SAVE.nextId++, sp, st: 0, costs: S.SHINKA_HIYOU.map(rnd) };
+function newEgg(kind = 0) {
+  const tk = TAMAGO[kind] || TAMAGO[0];
+  const pool = tk.sp.filter(i => MONSTERS[i]);
+  const sp = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * MONSTERS.length);
+  const mon = { id: SAVE.nextId++, sp, st: 0, egg: kind, costs: S.SHINKA_HIYOU.map(r => Math.max(1, Math.round(rnd(r) * (tk.waribiki || 1)))) };
   SAVE.mons.push(mon); save(); return mon;
 }
-function monName(mon) { return mon.st === 0 ? "なぞの たまご" : MONSTERS[mon.sp].namae[mon.st - 1]; }
+function monName(mon) { return mon.st === 0 ? ((TAMAGO[mon.egg || 0] || TAMAGO[0]).namae) : MONSTERS[mon.sp].namae[mon.st - 1]; }
+const tamagoOpen = tk => !tk.nouryoku || has(tk.nouryoku);
 
 function paint(cvEl, fn, scale = 1, footY = 0.92) {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = cvEl.clientWidth || 200, h = cvEl.clientHeight || 150;
@@ -1157,14 +1335,14 @@ function stageBtns(box, small) {
   STAGES.forEach((stg, i) => {
     const open = i <= SAVE.clear, b = document.createElement("button");
     b.className = i === Math.min(SAVE.clear, STAGES.length - 1) ? "btn" : "btn2";
-    b.textContent = open ? `ステージ ${i + 1}　${stg.namae}` : `ステージ ${i + 1}　？？？`;
+    b.textContent = open ? `ステージ ${i + 1}　${stg.namae}（レベル ${i + 1}〜）` : `ステージ ${i + 1}　？？？`;
     b.disabled = !open; b.onclick = () => start(i);
     box.appendChild(b);
   });
 }
 
 function openRoom() {
-  ["start", "over", "goal"].forEach(id => $(id).classList.remove("show"));
+  ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   state = "room"; $("room").classList.add("show");
   renderRoom();
   if (!SAVE.present) {
@@ -1199,9 +1377,22 @@ function renderRoom() {
       p.textContent = SAVE.partner === mon.id ? "いっしょに はしってる" : "いっしょに はしる";
       p.onclick = () => { SAVE.partner = mon.id; save(); renderRoom(); }; card.appendChild(p);
     }
+    const nb = document.createElement("button"); nb.className = "btn2 nigasu"; nb.textContent = "にがす";
+    nb.onclick = () => nigasu(mon); card.appendChild(nb);
     grid.appendChild(card);
     requestAnimationFrame(() => paint(cvEl, c => drawMon(c, m, mon.st, idx)));
   });
+}
+
+function nigasu(mon) {
+  const m = MONSTERS[mon.sp] || MONSTERS[0];
+  showModal(c => drawMon(c, m, mon.st, performance.now() / 1000), "にがす？", monName(mon) + " を にがすと もう もどって こないよ。<br><span class=\"small\">ずかんの きろくは のこるよ。</span>", [
+    ["やっぱり やめる", closeModal],
+    ["にがす", () => {
+      SAVE.mons = SAVE.mons.filter(x => x.id !== mon.id);
+      if (SAVE.partner === mon.id) { const n = SAVE.mons.find(x => x.st > 0); SAVE.partner = n ? n.id : -1; }
+      save(); renderRoom(); closeModal(); beep(600, 300, 0.4, "triangle", 0.1);
+    }]]);
 }
 
 function evolve(mon) {
@@ -1244,15 +1435,40 @@ function showModal(drawFn, title, html, btns) {
 function closeModal() { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; }
 
 $("shopBtn").onclick = () => {
-  const can = SAVE.wallet >= S.TAMAGO_NEDAN;
-  showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "うりば",
-    `たまご 1こ　${S.TAMAGO_NEDAN} クリスタル<br><span class="small">なにが うまれるかな？（もっている クリスタル ${SAVE.wallet}）</span>`,
-    [[can ? "かう" : `あと ${S.TAMAGO_NEDAN - SAVE.wallet} たりない`, () => {
-      if (SAVE.wallet < S.TAMAGO_NEDAN) return;
-      SAVE.wallet -= S.TAMAGO_NEDAN; const egg = newEgg(); renderRoom(); SND.good();
-      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "かったよ！", "たまごが へやに ふえたよ。", [["OK", closeModal]]);
-    }], ["やめる", closeModal]]);
-  if (!can) $("mBtns").firstChild.disabled = true;
+  showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "うりば", "", [["やめる", closeModal]]);
+  const box = document.createElement("div");
+  box.innerHTML = `<p class="small">もっている クリスタル ${SAVE.wallet}</p>`;
+  TAMAGO.forEach((tk, k) => {
+    const row = document.createElement("div"); row.className = "shopRow";
+    const open = tamagoOpen(tk), ni = NOURYOKU.findIndex(n => n.id === tk.nouryoku);
+    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんかが やすく なる" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいの どれかが うまれる") : "レベル " + nouLv(ni) + " で ならぶ"}</small></div>`;
+    const b = document.createElement("button");
+    b.className = open && SAVE.wallet >= tk.nedan ? "btn" : "btn2";
+    b.textContent = open ? (SAVE.wallet >= tk.nedan ? `かう ${tk.nedan}` : `${tk.nedan}（あと ${tk.nedan - SAVE.wallet}）`) : "？？？";
+    b.disabled = !open || SAVE.wallet < tk.nedan;
+    b.onclick = () => {
+      if (!tamagoOpen(tk) || SAVE.wallet < tk.nedan) return;
+      SAVE.wallet -= tk.nedan; const egg = newEgg(k); renderRoom(); SND.good();
+      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "かったよ！", tk.namae + "が へやに ふえたよ。", [["OK", closeModal]]);
+    };
+    row.appendChild(b); box.appendChild(row);
+  });
+  $("mText").appendChild(box);
+};
+
+$("nouBtn").onclick = () => {
+  showModal(() => {}, "のうりょく", "", [["もどる", closeModal]]);
+  $("mcv").style.display = "none";
+  const lv = lvOf(getExp()), n = nouKazu(), box = document.createElement("div");
+  box.innerHTML = `<p class="small">いま レベル ${lv}。レベルが ${S.NOURYOKU_GOTO} あがるごとに 1つ もらえるよ。</p>`;
+  const rows = NOURYOKU.map((nr, i) => [nouLv(i), nr.namae, nr.setsumei, i < n]);
+  rows.push([nouLv(NOURYOKU.length) + "〜", "ゴールボーナス +10%", `そのあとも レベル ${S.NOURYOKU_GOTO} ごとに ずっと ふえる（いま +${Math.round(bonusRitsu() * 100)}%）`, n > NOURYOKU.length]);
+  rows.forEach(([l, nm, st, ok]) => {
+    const d = document.createElement("div"); d.className = "nouRow" + (ok ? "" : " lock");
+    d.innerHTML = `<div class="lvl">${ok ? "ゲット！" : "Lv " + l}</div><div><b>${nm}</b>${st}</div>`;
+    box.appendChild(d);
+  });
+  $("mText").appendChild(box);
 };
 
 $("dexBtn").onclick = () => {
@@ -1282,7 +1498,7 @@ $("jimanBtn").onclick = () => {
   const hatched = SAVE.mons.filter(m => m.st > 0 && MONSTERS[m.sp]).sort((a, b) => b.st - a.st);
   let found = 0; MONSTERS.forEach((m, i) => found += Math.min(3, SAVE.dex[i] || 0));
   const stats = [["レベル", lvOf(getExp())], ["ずかん", `${found}/${MONSTERS.length * 3}`], ["クリアした ステージ", `${SAVE.clear}/${STAGES.length}`],
-    ["そだてた モンスター", hatched.length], ["さいごの すがた", hatched.filter(m => m.st === 3).length], ["あつめた クリスタル", getExp()]];
+    ["そだてた モンスター", hatched.length], ["さいごの すがた", hatched.filter(m => m.st === 3).length], ["あつめた クリスタル", getExp()], ["のうりょく", nouKazu()]];
   $("jstats").innerHTML = stats.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
   const pm = SAVE.mons.find(x => x.id === SAVE.partner && x.st > 0) || hatched[0];
   const pc = $("jpartner");
@@ -1351,23 +1567,30 @@ function kanriRender() {
   const [c1, c2, c3] = S.SHINKA_HIYOU, avg = r => (r[0] + r[1]) / 2;
   h += `<h3 id="k-cost">たまご・しんかの クリスタル</h3><div class="kscroll"><table class="ktab">
   <tr><th>こと</th><th>いる クリスタル</th></tr>
-  <tr><td>うりばで たまごを かう</td><td class="n">${S.TAMAGO_NEDAN}</td></tr>
+  ${TAMAGO.map(tk => `<tr><td>うりば：${esc(tk.namae)}（${tk.sp.map(i => MONSTERS[i] ? esc(MONSTERS[i].namae[0]) : "?").join("・")}）${tk.nouryoku ? "　※のうりょく " + esc(tk.nouryoku) + " で でる" : ""}${tk.waribiki ? "　しんか ×" + tk.waribiki : ""}</td><td class="n">${tk.nedan}</td></tr>`).join("")}
   <tr><td>たまご → 1ばんめ（かえす）</td><td class="n">${c1[0]}〜${c1[1]}</td></tr>
   <tr><td>1ばんめ → 2ばんめ</td><td class="n">${c2[0]}〜${c2[1]}</td></tr>
   <tr><td>2ばんめ → さいご</td><td class="n">${c3[0]}〜${c3[1]}</td></tr>
-  <tr><th>1ぴきを さいごまで そだてる（へいきん）</th><th class="n">やく ${S.TAMAGO_NEDAN + avg(c1) + avg(c2) + avg(c3)}</th></tr></table></div>
+  <tr><th>1ぴきを さいごまで そだてる（へいきん）</th><th class="n">やく ${TAMAGO[0].nedan + avg(c1) + avg(c2) + avg(c3)}</th></tr></table></div>
   <p class="note">さいしょの 1こは プレゼントなので かう ぶんは いらない。なんクリスタルかは たまごを もらった ときに きまる。</p>`;
+  // レベル
+  h += `<h3 id="k-lv">レベルアップに いる クリスタル</h3><div class="kscroll"><table class="ktab"><tr><th>レベル</th><th>つぎまで</th><th>ごうけい</th><th>もらえる のうりょく</th></tr>
+  ${Array.from({ length: 12 }, (_, k) => k + 1).map(L => `<tr><td class="n">${L} → ${L + 1}</td><td class="n">${lvNeed(L)}</td><td class="n">${lvStart(L + 1)}</td><td>${(L % S.NOURYOKU_GOTO === 0) ? esc(nouName(L / S.NOURYOKU_GOTO - 1)) : ""}</td></tr>`).join("")}</table></div>`;
+  // のうりょく
+  h += `<h3 id="k-nou">のうりょく（レベル ${S.NOURYOKU_GOTO} ごと）</h3><table class="ktab"><tr><th>レベル</th><th>id</th><th>なまえ</th><th>こうか</th><th>この たんまつ</th></tr>
+  ${NOURYOKU.map((n, i) => `<tr><td class="n">${nouLv(i)}</td><td><code class="k">${esc(n.id)}</code></td><td>${esc(n.namae)}</td><td>${esc(n.setsumei)}</td><td>${i < nouKazu() ? "ゲット" : "まだ"}</td></tr>`).join("")}
+  <tr><td class="n">${nouLv(NOURYOKU.length)}〜</td><td>—</td><td>ゴールボーナス +10%</td><td>レベル ${S.NOURYOKU_GOTO} ごとに ずっと</td><td>+${Math.round(bonusRitsu() * 100)}%</td></tr></table>`;
   // ステージ
-  h += `<h3 id="k-stage">ステージ いちらん</h3><div class="legend"><span style="--c:#3b3d42">みち</span><span style="--c:#38d6ff">クリスタル</span><span style="--c:#7fdcff">たかい クリスタル</span><span style="--c:#000">あな</span><span style="--c:#ffd54a">おおきい クリスタル</span><span style="--c:#8a7f75">いわ</span><span style="--c:#ff9f1a">ジャンプだい</span><span style="--c:#7ff0ff">ダッシュいた</span><span style="--c:#3a8bff">いい ゲート</span><span style="--c:#ff4b4b">わるい ゲート</span><span style="--c:#c77dff">2だん ゲート</span></div>`;
+  h += `<h3 id="k-stage">ステージ いちらん</h3><div class="legend"><span style="--c:#3b3d42">みち</span><span style="--c:#38d6ff">クリスタル</span><span style="--c:#7fdcff">たかい クリスタル</span><span style="--c:#000">あな</span><span style="--c:#ffd54a">おおきい クリスタル</span><span style="--c:#8a7f75">いわ</span><span style="--c:#ff9f1a">ジャンプだい</span><span style="--c:#d0d6de">てつの かべ</span><span style="--c:#3a8bff">いい ゲート</span><span style="--c:#ff4b4b">わるい ゲート</span><span style="--c:#c77dff">2だん ゲート</span></div>`;
   STAGES.forEach((stg, i) => {
     const map = stg.course.join("").replace(/\s/g, "");
     const cnt = ch => [...map].filter(x => x === ch).length;
     const gs = [...map].filter(x => GATES[x]);
-    const cls = ch => ch === "c" ? "c" : ch === "^" ? "h" : ch === "*" ? "y" : ch === "o" ? "o" : ch === "#" ? "r" : ch === "=" ? "p" : ch === ">" ? "d" : GATES[ch] ? (GATES[ch].ue ? "w" : good(GATES[ch]) ? "g" : "b") : "";
+    const cls = ch => ch === "c" ? "c" : ch === "^" ? "h" : ch === "*" ? "y" : ch === "o" ? "o" : ch === "#" ? "r" : ch === "=" ? "p" : ch === "|" ? "k" : GATES[ch] ? (GATES[ch].ue ? "w" : good(GATES[ch]) ? "g" : "b") : "";
     const sec = ((map.length + 1) * B / stg.hayasa).toFixed(0);
     h += `<h4 style="margin:14px 0 2px">ステージ ${i + 1}「${esc(stg.namae)}」 ${i < SAVE.clear ? "（クリアずみ）" : i === SAVE.clear ? "（いま あそべる）" : "（まだ）"}</h4>
     <div class="kgrid"><div>ながさ<b>${map.length}マス</b></div><div>はやさ<b>${stg.hayasa}</b></div><div>じかん<b>やく ${sec}びょう</b></div><div>そら<b>${esc(stg.sora)}</b></div>
-    <div>クリスタル<b>${cnt("c") + cnt("^") + cnt("*") * 5}こ</b></div><div>あな<b>${cnt("o")}マス</b></div><div>いわ<b>${cnt("#")}</b></div><div>ジャンプだい<b>${cnt("=")}</b></div><div>ダッシュいた<b>${cnt(">")}</b></div><div>2だん ゲート<b>${gs.filter(x => GATES[x].ue).length}</b></div><div>いい ゲート<b>${gs.filter(x => !GATES[x].ue && good(GATES[x])).length}</b></div><div>わるい ゲート<b>${gs.filter(x => !GATES[x].ue && !good(GATES[x])).length}</b></div></div>
+    <div>クリスタル<b>${cnt("c") + cnt("^") + cnt("*") * (stg.ooki || 1)}こ（おおきい ${stg.ooki ? cnt("*") + "こ ×" + stg.ooki : "なし"}）</b></div><div>あな<b>${cnt("o")}マス</b></div><div>いわ<b>${cnt("#")}</b></div><div>ジャンプだい<b>${cnt("=")}</b></div><div>てつの かべ<b>${cnt("|")}</b></div><div>2だん ゲート<b>${gs.filter(x => GATES[x].ue).length}</b></div><div>いい ゲート<b>${gs.filter(x => !GATES[x].ue && good(GATES[x])).length}</b></div><div>わるい ゲート<b>${gs.filter(x => !GATES[x].ue && !good(GATES[x])).length}</b></div></div>
     <div class="strip">${[...map].map(ch => `<i class="${cls(ch)}" title="${esc(ch)}"></i>`).join("")}</div>`;
   });
   // ゲート
