@@ -213,15 +213,15 @@ const TAMAGO = [
 //   ぜんぶ もらった あとは「ゴールボーナス +10%」が ずっと ふえていく
 //   id は プログラムが つかう なまえ（ならびかえは できるけど、id は かえないでね）
 const NOURYOKU = [
-  { id: "nidan",    namae: "にだんジャンプ",       setsumei: "くうちゅうで もう1かい ジャンプできる（ステージ2の ひろい あなに ひつよう）" },
-  { id: "glide",    namae: "グライダー",           setsumei: "おちる とき がめんを おしっぱなしで ふわふわ とべる（ステージ3の すごく ひろい あなに ひつよう）" },
-  { id: "kabe",     namae: "かべやぶり",           setsumei: "てつの かべを こわして すすめる（ステージ4から ひつよう）" },
+  { id: "nidan",    namae: "にだんジャンプ",       setsumei: "くうちゅうで もう1かい ジャンプ（ステージ2の ひろい あなで ひつよう）" },
+  { id: "glide",    namae: "グライダー",           setsumei: "おちる とき おしつづけると ゆっくり かっくう（ステージ3の とても ひろい あなで ひつよう）" },
+  { id: "kabe",     namae: "かべやぶり",           setsumei: "てつの かべを はかいして すすむ（ステージ4から ひつよう）" },
   { id: "magnet",   namae: "クリスタル マグネット", setsumei: "とおくの クリスタルも すいよせる" },
-  { id: "tamago2",  namae: "あたらしい たまご①",   setsumei: "うりばに「こおりと いわの たまご」が ならぶ" },
-  { id: "baria",    namae: "バリア",               setsumei: "わるい ゲートを 1かい ふせぐ" },
-  { id: "tamago3",  namae: "あたらしい たまご②",   setsumei: "うりばに「やみと そらの たまご」が ならぶ" },
+  { id: "tamago2",  namae: "あたらしい たまご①",   setsumei: "ショップに「こおりと いわの たまご」を ついか" },
+  { id: "baria",    namae: "バリア",               setsumei: "あか ゲートを 1かい むこうか" },
+  { id: "tamago3",  namae: "あたらしい たまご②",   setsumei: "ショップに「やみと そらの たまご」を ついか" },
   { id: "bonus",    namae: "ゴールボーナス",       setsumei: "ゴールで もらえる クリスタルが +20%" },
-  { id: "kin",      namae: "きんの たまご",        setsumei: "うりばに しんかが はんぶんの クリスタルで できる たまごが ならぶ" },
+  { id: "kin",      namae: "きんの たまご",        setsumei: "ショップに「きんの たまご」を ついか（しんか コスト はんがく）" },
 ];
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
@@ -242,7 +242,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v13"; // ばんごう
+const BAN = "v14"; // ばんごう
 </script>
 <style>
 /*
@@ -446,26 +446,26 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   <p class="small">（かりの なまえ）</p>
   <div class="lv" id="startLv"></div>
   <div class="bar"><i id="startBar"></i></div>
-  <p>がめんを タップで ジャンプ！</p>
-  <p class="small">クリスタルを あつめて ゴールを めざそう。あおい ゲートは いいこと、あかい ゲートは わるいこと（ジャンプで とびこせる）。<br>クリスタルで たまごを かえして モンスターを そだてよう。</p>
+  <p>タップで ジャンプ</p>
+  <p class="small">クリスタルを あつめて ゴールへ。あお ゲートで ふえ、あか ゲートで へる（あかは ジャンプで かわせる）。<br>クリスタルで たまごを かえし、モンスターを そだてる。</p>
   <div class="stg" id="titleStages"></div>
   <button class="btn2" id="toRoom0">たまごの へや</button>
 </div></div>
 
 <div class="over" id="pause"><div class="card glass">
-  <h1>いちじ ていし</h1>
-  <p class="small">とちゅうで やめると、この コースで ひろった クリスタルは もらえないよ。</p>
-  <div class="btns"><button class="btn" id="resumeBtn">つづける</button><button class="btn2" id="quitBtn">やめて たまごの へやへ</button><button class="btn2" id="retryBtn">さいしょから</button></div>
+  <h1>ポーズ</h1>
+  <p class="small">ここで やめると、この コースの クリスタルは もらえない。</p>
+  <div class="btns"><button class="btn" id="resumeBtn">つづける</button><button class="btn2" id="quitBtn">やめる</button><button class="btn2" id="retryBtn">リトライ</button></div>
 </div></div>
 
 <div class="over" id="over"><div class="card glass">
-  <h1>ざんねん！</h1>
+  <h1>ミス</h1>
   <p id="overWhy"></p>
-  <div class="btns"><button class="btn" id="againBtn1">もういちど</button><button class="btn2" id="toRoom1">たまごの へや</button></div>
+  <div class="btns"><button class="btn" id="againBtn1">リトライ</button><button class="btn2" id="toRoom1">たまごの へや</button></div>
 </div></div>
 
 <div class="over" id="goal"><div class="card glass">
-  <h1>ゴール！</h1>
+  <h1>ステージ クリア</h1>
   <p id="goalKazu"></p>
   <p id="goalBest" class="small"></p>
   <p id="goalNext" style="color:#ffd54a;display:none"></p>
@@ -473,7 +473,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   <p id="goalNou" class="nou" style="display:none"></p>
   <div class="lv" id="goalLv"></div>
   <div class="bar"><i id="goalBar"></i></div>
-  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど</button><button class="btn2" id="toRoom2">たまごの へやへ</button></div>
+  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど はしる</button><button class="btn2" id="toRoom2">たまごの へや</button></div>
 </div></div>
 
 <div id="room">
@@ -482,7 +482,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
     <div class="wallet glass">GEM<span id="walletN">0</span></div>
   </div>
   <div class="roomBtns">
-    <button class="btn2" id="shopBtn">うりば</button>
+    <button class="btn2" id="shopBtn">ショップ</button>
     <button class="btn2" id="dexBtn">ずかん</button>
     <button class="btn2" id="jimanBtn">じまんカード</button>
     <button class="btn2" id="nouBtn">のうりょく</button>
@@ -501,11 +501,11 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 <div id="jiman">
   <div class="roomTop"><h2>じまんカード</h2><button class="btn2" id="jimanClose" style="margin:0">もどる</button></div>
   <div class="jcard glass">
-    <input class="jname" id="jname" maxlength="12" placeholder="なまえを いれてね">
+    <input class="jname" id="jname" maxlength="12" placeholder="なまえ">
     <div class="jtop"><canvas id="jpartner"></canvas><div class="jstats" id="jstats"></div></div>
     <div class="jmons" id="jmons"></div>
   </div>
-  <p class="small" style="text-align:center;opacity:.7">この がめんを ともだちに みせよう！　きろくは この タブレットの なかに のこるよ。</p>
+  <p class="small" style="text-align:center;opacity:.7">きろくは この たんまつに ほぞん される。</p>
 </div>
 
 <div id="kanri"><div class="kw">
@@ -823,7 +823,7 @@ function hitGate(gt, g = gt.g) {
     for (let i = 0; i < 20; i++) parts.push({ x: P.x, h: 50 + Math.random() * 60, vx: (Math.random() - .5) * 400, vh: Math.random() * 300, life: 0.8, kind: "star" });
     return;
   }
-  if (crystals <= 0) { crash("クリスタルが 0こで<br>あかい ゲートに あたっちゃった"); return; }
+  if (crystals <= 0) { crash("クリスタル 0 で<br>あか ゲートに ふれた"); return; }
   crystals = g.shiki === "-" ? Math.max(0, crystals - g.kazu) : Math.floor(crystals / g.kazu);
   const lost = before - crystals;
   SND.bad(); setKazu(crystals, "ouch"); shake = lost >= 20 ? 0.6 : 0.35;
@@ -838,7 +838,7 @@ function holeHint(x) {
   const w = r - l + 1, need = w >= 9 ? "glide" : w >= 5 ? "nidan" : null;
   if (!need || has(need)) return "";
   const k = NOURYOKU.findIndex(n => n.id === need);
-  return "<br><span class='small'>この あなは のうりょく「" + NOURYOKU[k].namae + "」が ないと こえられないよ（レベル " + nouLv(k) + " で もらえる）</span>";
+  return "<br><span class='small'>この あなには のうりょく「" + NOURYOKU[k].namae + "」が ひつよう（レベル " + nouLv(k) + " で かいほう）</span>";
 }
 function crash(why) {
   P.crashed = true; SND.bad(); shake = 0.5;
@@ -865,10 +865,10 @@ function goal() {
   save();
   let msg = "";
   const newArea = STAGES.findIndex((_, a) => a > 0 && areaOpen(a, after) && !areaOpen(a, before)) ;
-  if (newArea > 0 && !(nx && nx[0] === newArea && !wasOpen)) msg = `あたらしい エリア「${STAGES[newArea].namae}」（${stName(newArea, 0)}）に いけるように なった！`;
+  if (newArea > 0 && !(nx && nx[0] === newArea && !wasOpen)) msg = `あたらしい エリア「${STAGES[newArea].namae}」（${stName(newArea, 0)}）が ひらいた`;
   else if (nx && subOpen(nx[0], nx[1], after)) {
-    if (!wasOpen) msg = nx[1] === 0 ? `あたらしい エリア「${STAGES[nx[0]].namae}」（${stName(...nx)}）に いけるように なった！` : `${stName(...nx)} に いけるように なった！`;
-  } else if (nx && nx[1] === 0) msg = `あと ${lvStart(nx[0] + 1) - after} クリスタルで レベル ${nx[0] + 1}。「${STAGES[nx[0]].namae}」が ひらくよ`;
+    if (!wasOpen) msg = nx[1] === 0 ? `あたらしい エリア「${STAGES[nx[0]].namae}」（${stName(...nx)}）が ひらいた` : `${stName(...nx)} が ひらいた`;
+  } else if (nx && nx[1] === 0) msg = `あと ${lvStart(nx[0] + 1) - after} クリスタルで レベル ${nx[0] + 1}。「${STAGES[nx[0]].namae}」が ひらく`;
   $("goalNext").style.display = msg ? "block" : "none";
   $("goalNext").textContent = msg;
   const to = newArea > 0 ? [newArea, 0] : nx && subOpen(nx[0], nx[1], after) ? nx : null;
@@ -878,14 +878,14 @@ function goal() {
   const best = +(localStorage.getItem("jr_best") || 0);
   if (crystals > best) localStorage.setItem("jr_best", crystals);
   $("goalKazu").textContent = "クリスタル +" + crystals + (bonus > 0 ? "（ボーナス +" + bonus + " こみ）" : "") + "　もっている クリスタル " + SAVE.wallet;
-  $("goalBest").textContent = crystals > best ? "さいこう きろく！" : "さいこう " + best + "こ";
+  $("goalBest").textContent = crystals > best ? "ベスト こうしん" : "ベスト " + best;
   const up = lvOf(after) - lvOf(before);
   $("goalLvUp").style.display = up > 0 ? "block" : "none";
-  $("goalLvUp").textContent = "レベルアップ！ → レベル " + lvOf(after);
+  $("goalLvUp").textContent = "レベルアップ　Lv " + lvOf(after);
   const nb = nouKazu(before), na = nouKazu(after), got = [];
   for (let i = nb; i < na; i++) got.push(nouName(i));
   $("goalNou").style.display = got.length ? "block" : "none";
-  $("goalNou").textContent = "あたらしい のうりょく！ " + got.join("・");
+  $("goalNou").textContent = "のうりょく かいほう：" + got.join("・");
   if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
@@ -916,7 +916,7 @@ function update(dt) {
         if (jumpBuf >= 0 && t - jumpBuf < 0.15) { jumpBuf = -1; doJump(); }
       } else if (P.onGround) { P.onGround = false; lastGround = t; }
       if (P.y < -12 && hole && !P.falling) { P.falling = true; SND.fall(); }
-      if (P.falling && P.y < -260 && state === "play") endGame("あなに おちちゃった" + holeHint(P.x));
+      if (P.falling && P.y < -260 && state === "play") endGame("あなに おちた" + holeHint(P.x));
     }
     if (P.onGround && state === "play" && Math.random() < dt * 25) parts.push({ x: P.x - 30, h: 3, vx: -40 - Math.random() * 60, vh: 20 + Math.random() * 40, life: 0.6, kind: "dust" });
     P.tilt += ((P.onGround ? 0 : Math.max(-0.4, Math.min(0.4, -P.vy / 2000))) - P.tilt) * Math.min(1, dt * 10);
@@ -951,11 +951,11 @@ function update(dt) {
             r.done = true;
             if (has("kabe")) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
               for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
-            else crash("てつの かべに ぶつかっちゃった<br><span class='small'>のうりょく「かべやぶり」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で もらえる）</span>");
+            else crash("てつの かべに ぶつかった<br><span class='small'>のうりょく「かべやぶり」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）</span>");
           }
           continue;
         }
-        if (Math.abs(P.x - r.x) < 26 && P.y < S.IWA_TAKASA - 4) { r.done = true; crash("いわに ぶつかっちゃった"); }
+        if (Math.abs(P.x - r.x) < 26 && P.y < S.IWA_TAKASA - 4) { r.done = true; crash("いわに ぶつかった"); }
       }
       if (P.x >= GOAL_X && !P.crashed) goal();
     }
@@ -1493,7 +1493,12 @@ function drawMon(c, m, st, anim = 0, run = null) {
     const rig = run ? rigOf(im) : null;
     if (rig) { drawRig(c, rig, w, run); return; }
     c.save();
-    if (!run) { c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, w * 0.38, 6, 0, 0, 7); c.fill(); }
+    if (!run) { // カードや しんか がめんでは、わくから はみださない おおきさに ちぢめる
+      const T = c.getTransform(), cw = c.canvas.width, pad = 4 * Math.abs(T.d || 1);
+      const half = Math.min(T.e, cw - T.e) - pad, up = T.f - pad;
+      const f = Math.min(1, half / (w / 2 * Math.abs(T.a)), up / (Hh * Math.abs(T.d)));
+      if (f > 0 && f < 1) c.scale(f, f);
+      c.fillStyle = "rgba(0,0,0,.25)"; c.beginPath(); c.ellipse(0, 0, w * 0.38, 6, 0, 0, 7); c.fill(); }
     let dy = 0, rot = 0, sq = 1;
     if (run && run.sora) rot = -0.1;
     else if (run) { dy = -Math.abs(Math.sin(run.ph)) * Hh * 0.07; rot = Math.sin(run.ph * 2) * 0.025; sq = 1 - Math.abs(Math.cos(run.ph)) * 0.05; }
@@ -1707,7 +1712,7 @@ function openRoom() {
   renderRoom();
   if (!SAVE.present) {
     SAVE.present = true; const egg = newEgg(); renderRoom();
-    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント！", "たまごを もらったよ。<br>クリスタルを つかって かえしてみよう。", [["やったー", closeModal]]);
+    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント", "たまごを 1こ てに いれた。<br>クリスタルを つかうと かえる。", [["OK", closeModal]]);
     SND.good();
   }
 }
@@ -1718,14 +1723,14 @@ function renderRoom() {
   $("nextStageBtn").textContent = `${stName(na, nk)}　${STAGES[na].namae} へ`;
   $("nextStageBtn").onclick = () => start(na, nk);
   const grid = $("monGrid"); grid.innerHTML = "";
-  if (!SAVE.mons.length) grid.innerHTML = '<div class="empty">まだ たまごが ないよ。うりばで かおう。</div>';
+  if (!SAVE.mons.length) grid.innerHTML = '<div class="empty">たまごが ない。ショップで てに いれる。</div>';
   SAVE.mons.forEach((mon, idx) => {
     const m = MONSTERS[mon.sp] || MONSTERS[0], card = document.createElement("div");
     card.className = "mon glass" + (SAVE.partner === mon.id ? " partner" : "");
     const cvEl = document.createElement("canvas"); card.appendChild(cvEl);
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = monName(mon); card.appendChild(nm);
     const stx = document.createElement("div"); stx.className = "st";
-    stx.textContent = mon.st === 0 ? "たまご" : mon.st === 3 ? "さいごの すがた" : `${mon.st}ばんめの すがた`; card.appendChild(stx);
+    stx.textContent = mon.st === 0 ? "たまご" : mon.st === 3 ? "さいしゅう けいたい" : `だい${mon.st} けいたい`; card.appendChild(stx);
     if (mon.st < 3) {
       const cost = mon.costs[mon.st], b = document.createElement("button");
       b.className = "btn"; b.innerHTML = (mon.st === 0 ? "かえす" : "しんか") + `　${cost}`;
@@ -1734,7 +1739,7 @@ function renderRoom() {
     }
     if (mon.st > 0) {
       const p = document.createElement("button"); p.className = "btn2";
-      p.textContent = SAVE.partner === mon.id ? "いっしょに はしってる" : "いっしょに はしる";
+      p.textContent = SAVE.partner === mon.id ? "あいぼう" : "あいぼうに する";
       p.onclick = () => { SAVE.partner = mon.id; save(); renderRoom(); }; card.appendChild(p);
     }
     const nb = document.createElement("button"); nb.className = "btn2 nigasu"; nb.textContent = "にがす";
@@ -1746,8 +1751,8 @@ function renderRoom() {
 
 function nigasu(mon) {
   const m = MONSTERS[mon.sp] || MONSTERS[0];
-  showModal(c => drawMon(c, m, mon.st, performance.now() / 1000), "にがす？", monName(mon) + " を にがすと もう もどって こないよ。<br><span class=\"small\">ずかんの きろくは のこるよ。</span>", [
-    ["やっぱり やめる", closeModal],
+  showModal(c => drawMon(c, m, mon.st, performance.now() / 1000), "にがす", monName(mon) + " を にがすと もう もどらない。<br><span class=\"small\">ずかんの きろくは のこる。</span>", [
+    ["キャンセル", closeModal],
     ["にがす", () => {
       SAVE.mons = SAVE.mons.filter(x => x.id !== mon.id);
       if (SAVE.partner === mon.id) { const n = SAVE.mons.find(x => x.st > 0); SAVE.partner = n ? n.id : -1; }
@@ -1763,8 +1768,8 @@ function evolve(mon) {
   mon.st++; SAVE.dex[mon.sp] = Math.max(SAVE.dex[mon.sp] || 0, mon.st);
   if (from === 0 && SAVE.partner < 0) SAVE.partner = mon.id;
   save(); renderRoom();
-  const title = from === 0 ? `${m.namae[0]}が うまれた！` : "しんか！";
-  const text = from === 0 ? "たまごが かえったよ。" : `${before}は ${m.namae[mon.st - 1]}に しんかした！`;
+  const title = from === 0 ? `${m.namae[0]} たんじょう` : "しんか";
+  const text = from === 0 ? "たまごが かえった。" : `${before}　→　${m.namae[mon.st - 1]}`;
   let t0 = performance.now();
   showModal(c => {
     const e = (performance.now() - t0) / 1000;
@@ -1777,7 +1782,7 @@ function evolve(mon) {
     if (fl > 0) { c.fillStyle = `rgba(255,255,255,${fl})`; c.fillRect(-300, -300, 600, 600); }
   }, "…", "", [], true);
   [392, 523, 659, 784].forEach((f, i) => beep(f, f * 1.5, 0.3, "triangle", 0.08, i * 0.3));
-  setTimeout(() => { $("mTitle").textContent = title; $("mText").textContent = text; SND.goal(); setBtns([["やったー", closeModal]]); }, 1500);
+  setTimeout(() => { $("mTitle").textContent = title; $("mText").textContent = text; SND.goal(); setBtns([["OK", closeModal]]); }, 1500);
 }
 
 let modalAnim = null;
@@ -1795,13 +1800,13 @@ function showModal(drawFn, title, html, btns) {
 function closeModal() { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; }
 
 $("shopBtn").onclick = () => {
-  showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "うりば", "", [["やめる", closeModal]]);
+  showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "ショップ", "", [["とじる", closeModal]]);
   const box = document.createElement("div");
   box.innerHTML = `<p class="small">もっている クリスタル ${SAVE.wallet}</p>`;
   TAMAGO.forEach((tk, k) => {
     const row = document.createElement("div"); row.className = "shopRow";
     const open = tamagoOpen(tk), ni = NOURYOKU.findIndex(n => n.id === tk.nouryoku);
-    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんかが やすく なる" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいの どれかが うまれる") : "レベル " + nouLv(ni) + " で ならぶ"}</small></div>`;
+    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : "レベル " + nouLv(ni) + " で かいほう"}</small></div>`;
     const b = document.createElement("button");
     b.className = open && SAVE.wallet >= tk.nedan ? "btn" : "btn2";
     b.textContent = open ? (SAVE.wallet >= tk.nedan ? `かう ${tk.nedan}` : `${tk.nedan}（あと ${tk.nedan - SAVE.wallet}）`) : "？？？";
@@ -1809,7 +1814,7 @@ $("shopBtn").onclick = () => {
     b.onclick = () => {
       if (!tamagoOpen(tk) || SAVE.wallet < tk.nedan) return;
       SAVE.wallet -= tk.nedan; const egg = newEgg(k); renderRoom(); SND.good();
-      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "かったよ！", tk.namae + "が へやに ふえたよ。", [["OK", closeModal]]);
+      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "こうにゅう", tk.namae + " を てに いれた。", [["OK", closeModal]]);
     };
     row.appendChild(b); box.appendChild(row);
   });
@@ -1820,12 +1825,12 @@ $("nouBtn").onclick = () => {
   showModal(() => {}, "のうりょく", "", [["もどる", closeModal]]);
   $("mcv").style.display = "none";
   const lv = lvOf(getExp()), n = nouKazu(), box = document.createElement("div");
-  box.innerHTML = `<p class="small">いま レベル ${lv}。レベルが ${S.NOURYOKU_GOTO} あがるごとに 1つ もらえるよ。</p>`;
+  box.innerHTML = `<p class="small">いま レベル ${lv}。レベル ${S.NOURYOKU_GOTO} ごとに 1つ かいほう。</p>`;
   const rows = NOURYOKU.map((nr, i) => [nouLv(i), nr.namae, nr.setsumei, i < n]);
-  rows.push([nouLv(NOURYOKU.length) + "〜", "ゴールボーナス +10%", `そのあとも レベル ${S.NOURYOKU_GOTO} ごとに ずっと ふえる（いま +${Math.round(bonusRitsu() * 100)}%）`, n > NOURYOKU.length]);
+  rows.push([nouLv(NOURYOKU.length) + "〜", "ゴールボーナス +10%", `いこう レベル ${S.NOURYOKU_GOTO} ごとに +10%（いま +${Math.round(bonusRitsu() * 100)}%）`, n > NOURYOKU.length]);
   rows.forEach(([l, nm, st, ok]) => {
     const d = document.createElement("div"); d.className = "nouRow" + (ok ? "" : " lock");
-    d.innerHTML = `<div class="lvl">${ok ? "ゲット！" : "Lv " + l}</div><div><b>${nm}</b>${st}</div>`;
+    d.innerHTML = `<div class="lvl">${ok ? "✓" : "Lv " + l}</div><div><b>${nm}</b>${st}</div>`;
     box.appendChild(d);
   });
   $("mText").appendChild(box);
@@ -1858,13 +1863,13 @@ $("jimanBtn").onclick = () => {
   const hatched = SAVE.mons.filter(m => m.st > 0 && MONSTERS[m.sp]).sort((a, b) => b.st - a.st);
   let found = 0; MONSTERS.forEach((m, i) => found += Math.min(3, SAVE.dex[i] || 0));
   const stats = [["レベル", lvOf(getExp())], ["ずかん", `${found}/${MONSTERS.length * 3}`], ["クリアした ステージ", `${doneKazu()}/${STAGES.length * KU()}`],
-    ["そだてた モンスター", hatched.length], ["さいごの すがた", hatched.filter(m => m.st === 3).length], ["あつめた クリスタル", getExp()], ["のうりょく", nouKazu()]];
+    ["そだてた モンスター", hatched.length], ["さいしゅう けいたい", hatched.filter(m => m.st === 3).length], ["あつめた クリスタル", getExp()], ["のうりょく", nouKazu()]];
   $("jstats").innerHTML = stats.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
   const pm = SAVE.mons.find(x => x.id === SAVE.partner && x.st > 0) || hatched[0];
   const pc = $("jpartner");
   requestAnimationFrame(() => { if (pm) paint(pc, c => drawMon(c, MONSTERS[pm.sp], pm.st, 0), 1.05, 0.9); else paint(pc, c => drawEgg(c, { iro: "#888" }, 0)); });
   const box = $("jmons"); box.innerHTML = "";
-  if (!hatched.length) box.innerHTML = '<div style="grid-column:1/-1;padding:16px">まだ モンスターが いないよ</div>';
+  if (!hatched.length) box.innerHTML = '<div style="grid-column:1/-1;padding:16px">モンスター なし</div>';
   hatched.forEach(mon => {
     const d = document.createElement("div"), cv2 = document.createElement("canvas");
     d.appendChild(cv2); d.appendChild(document.createTextNode(monName(mon))); box.appendChild(d);
@@ -1931,7 +1936,7 @@ function kanriRender() {
   <tr><td>モンスターを ふやす・かえる</td><td><code class="k">MONSTERS</code>（1ぎょう ふやすと 1しゅるい ふえる）</td></tr></table>`;
   // モンスター
   h += `<h3 id="k-mon">モンスター いちらん（${MONSTERS.length}しゅるい・${MONSTERS.length * 3}すがた）</h3>
-  <p class="note">MONSTERS の なかみを そのまま ひょうに しているよ。</p><div class="kscroll"><table class="ktab kmon">
+  <p class="note">MONSTERS の なかみを そのまま ひょうに したもの。</p><div class="kscroll"><table class="ktab kmon">
   <tr><th>No.</th><th>すがた（1 → 2 → さいご）</th><th>いろ</th><th>atama</th><th>shippo</th><th>hane</th><th>この たんまつで</th></tr>`;
   MONSTERS.forEach((m, i) => {
     const have = SAVE.mons.filter(x => x.sp === i).length;
@@ -1958,7 +1963,7 @@ function kanriRender() {
   ${NOURYOKU.map((n, i) => `<tr><td class="n">${nouLv(i)}</td><td><code class="k">${esc(n.id)}</code></td><td>${esc(n.namae)}</td><td>${esc(n.setsumei)}</td><td>${i < nouKazu() ? "ゲット" : "まだ"}</td></tr>`).join("")}
   <tr><td class="n">${nouLv(NOURYOKU.length)}〜</td><td>—</td><td>ゴールボーナス +10%</td><td>レベル ${S.NOURYOKU_GOTO} ごとに ずっと</td><td>+${Math.round(bonusRitsu() * 100)}%</td></tr></table>`;
   // ステージ
-  h += `<h3 id="k-stage">ステージ いちらん</h3><div class="legend"><span style="--c:#3b3d42">みち</span><span style="--c:#38d6ff">クリスタル</span><span style="--c:#7fdcff">たかい クリスタル</span><span style="--c:#000">あな</span><span style="--c:#ffd54a">おおきい クリスタル</span><span style="--c:#8a7f75">いわ</span><span style="--c:#ff9f1a">ジャンプだい</span><span style="--c:#d0d6de">てつの かべ</span><span style="--c:#3a8bff">いい ゲート</span><span style="--c:#ff4b4b">わるい ゲート</span><span style="--c:#c77dff">2だん ゲート</span></div>`;
+  h += `<h3 id="k-stage">ステージ いちらん</h3><div class="legend"><span style="--c:#3b3d42">みち</span><span style="--c:#38d6ff">クリスタル</span><span style="--c:#7fdcff">たかい クリスタル</span><span style="--c:#000">あな</span><span style="--c:#ffd54a">おおきい クリスタル</span><span style="--c:#8a7f75">いわ</span><span style="--c:#ff9f1a">ジャンプだい</span><span style="--c:#d0d6de">てつの かべ</span><span style="--c:#3a8bff">あお ゲート（プラス）</span><span style="--c:#ff4b4b">あか ゲート（マイナス）</span><span style="--c:#c77dff">2だん ゲート</span></div>`;
   STAGES.forEach((stg, i) => {
     const map = stg.course.join("").replace(/\s/g, "");
     const cnt = ch => [...map].filter(x => x === ch).length;
@@ -1967,14 +1972,14 @@ function kanriRender() {
     const sec = ((map.length + 1) * B / stg.hayasa).toFixed(0);
     h += `<h4 style="margin:14px 0 2px">ステージ ${i + 1}「${esc(stg.namae)}」 ${!areaOpen(i) ? "（レベル " + (i + 1) + " で ひらく）" : "（" + Array.from({ length: KU() }, (_, k) => stName(i, k) + (isDone(i, k) ? "★" : "")).join(" ") + "）"}</h4>
     <div class="kgrid"><div>ながさ<b>${map.length}マス</b></div><div>はやさ<b>${stg.hayasa}</b></div><div>じかん<b>やく ${sec}びょう</b></div><div>そら<b>${esc(stg.sora)}</b></div>
-    <div>クリスタル<b>${cnt("c") + cnt("^") + cnt("*") * (stg.ooki || 1)}こ（おおきい ${stg.ooki ? cnt("*") + "こ ×" + stg.ooki : "なし"}）</b></div><div>あな<b>${cnt("o")}マス</b></div><div>いわ<b>${cnt("#")}</b></div><div>ジャンプだい<b>${cnt("=")}</b></div><div>てつの かべ<b>${cnt("|")}</b></div><div>2だん ゲート<b>${gs.filter(x => GATES[x].ue).length}</b></div><div>いい ゲート<b>${gs.filter(x => !GATES[x].ue && good(GATES[x])).length}</b></div><div>わるい ゲート<b>${gs.filter(x => !GATES[x].ue && !good(GATES[x])).length}</b></div></div>
+    <div>クリスタル<b>${cnt("c") + cnt("^") + cnt("*") * (stg.ooki || 1)}こ（おおきい ${stg.ooki ? cnt("*") + "こ ×" + stg.ooki : "なし"}）</b></div><div>あな<b>${cnt("o")}マス</b></div><div>いわ<b>${cnt("#")}</b></div><div>ジャンプだい<b>${cnt("=")}</b></div><div>てつの かべ<b>${cnt("|")}</b></div><div>2だん ゲート<b>${gs.filter(x => GATES[x].ue).length}</b></div><div>あお ゲート<b>${gs.filter(x => !GATES[x].ue && good(GATES[x])).length}</b></div><div>あか ゲート<b>${gs.filter(x => !GATES[x].ue && !good(GATES[x])).length}</b></div></div>
     <div class="strip">${[...map].map(ch => `<i class="${cls(ch)}" title="${esc(ch)}"></i>`).join("")}</div>`;
   });
   // ゲート
   h += `<h3 id="k-gate">ゲート いちらん</h3><table class="ktab"><tr><th>もじ</th><th>しき</th><th>しゅるい</th><th>つかって いる ステージ</th></tr>`;
   Object.entries(GATES).forEach(([k, g]) => {
     const used = STAGES.map((s, i) => s.course.join("").includes(k) ? i + 1 : null).filter(Boolean);
-    h += `<tr><td><code class="k">${esc(k)}</code></td><td>${esc(g.shiki + g.kazu)}${g.ue ? " ／ うえ " + esc(g.ue.shiki + g.ue.kazu) : ""}</td><td>${g.ue ? "2だん（じめん／ジャンプ）" : good(g) ? "いい（あお）" : "わるい（あか）"}</td><td>${used.length ? used.join("、") : "—"}</td></tr>`;
+    h += `<tr><td><code class="k">${esc(k)}</code></td><td>${esc(g.shiki + g.kazu)}${g.ue ? " ／ うえ " + esc(g.ue.shiki + g.ue.kazu) : ""}</td><td>${g.ue ? "2だん（じめん／ジャンプ）" : good(g) ? "プラス（あお）" : "マイナス（あか）"}</td><td>${used.length ? used.join("、") : "—"}</td></tr>`;
   });
   h += `</table>`;
   // せってい
@@ -1983,7 +1988,7 @@ function kanriRender() {
   h += `</table>`;
   // セーブ
   const hatched = SAVE.mons.filter(m => m.st > 0).length;
-  h += `<h3 id="k-save">この たんまつの セーブデータ</h3><p class="note">ブラウザの なかに ほぞん されている きろく。ともだちの たんまつの ものは みえないよ。</p>
+  h += `<h3 id="k-save">この たんまつの セーブデータ</h3><p class="note">ブラウザの なかに ほぞん されている きろく。ほかの たんまつの きろくは ここには でない。</p>
   <div class="kgrid"><div>なまえ<b>${esc(SAVE.name || "—")}</b></div><div>もっている クリスタル<b>${SAVE.wallet}</b></div><div>あつめた クリスタル<b>${getExp()}</b></div><div>レベル<b>${lvOf(getExp())}</b></div>
   <div>クリア<b>${doneKazu()}/${STAGES.length * KU()}</b></div><div>たまご<b>${SAVE.mons.length - hatched}</b></div><div>モンスター<b>${hatched}</b></div></div>
   <div class="kscroll" style="margin-top:8px"><table class="ktab"><tr><th>ID</th><th>しゅるい</th><th>いまの すがた</th><th>かえす</th><th>しんか1</th><th>しんか2</th><th>あいぼう</th></tr>
@@ -2001,7 +2006,7 @@ const SET_SETSUMEI = {
   LEVEL_FUERU: "レベルが 1 あがるごとに、つぎに いる かずが ふえる ぶん", MASU: "コースの 1マスの おおきさ",
   BANE: "ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）", FUWAFUWA: "グライダーで おちる はやさ（ちいさいほど ゆっくり）",
   KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
-  NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる わるいゲートの かず",
+  NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる あかゲートの かず",
   MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
   KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× エリアの ばんごう）",
   AIBOU_KYORI: "あいぼうが うしろを はしる きょり", AIBOU_OOKISA: "はしる ときの あいぼうの おおきさ", SHINKA_HIYOU: "かえす・しんかに いる クリスタル（いちばん すくない〜おおい）",
@@ -2038,7 +2043,7 @@ function courseCheck(lines) {
   [...map].forEach(ch => { if (!ok.includes(ch) && !WORK.GATES[ch]) bad.add(ch); });
   const runs = (map.match(/o+/g) || []).map(r => r.length), maxAna = Math.max(0, ...runs);
   const w = [];
-  if (bad.size) w.push("しらない もじ：" + [...bad].join(" ") + "（みちに なるよ）");
+  if (bad.size) w.push("しらない もじ：" + [...bad].join(" ") + "（みち として あつかう）");
   if (maxAna >= 11) w.push("あなが " + maxAna + "マス つづく ところが ある（グライダーでも こえられないかも）");
   else if (maxAna >= 9) w.push("いちばん ながい あな " + maxAna + "マス（グライダーが いる）");
   else if (maxAna >= 5) w.push("いちばん ながい あな " + maxAna + "マス（にだんジャンプが いる）");
@@ -2055,8 +2060,8 @@ function kEditRender() {
   const chk = p => `<input type="checkbox" data-p="${p}" data-t="bool"${kGet(WORK, p) ? " checked" : ""}>`;
   const moto = p => { const o = kGet(ORIG, p); return o === undefined ? "（あたらしい）" : esc(typeof o === "boolean" ? (o ? "オン" : "オフ") : o); };
   let h = `<h3 id="k-edit">かえてみる（この たんまつだけ）</h3>
-  <p class="note">かずを かえて「ほぞんして ためす」を おすと、この たんまつの ゲームだけが かわるよ。ともだちの ゲームは かわらない。<br>
-  きにいったら「かきだす」で もじを コピーして、Claude に はりつけてね。みんなの ゲーム（ほんもの）に いれるよ。</p>
+  <p class="note">かずを かえて「ほぞんして ためす」を おすと、この たんまつの ゲームだけが かわる（ともだちの ゲームは そのまま）。<br>
+  きまったら「かきだす」で もじを コピーして Claude に はりつける。こうかい ばん（ほんもの）に はんえい される。</p>
   ${kaizouOn ? `<div class="kzOn">いま この たんまつは かいぞう ちゅう（${kCount(KAIZOU)}かしょ）</div>` : ""}
   <div class="kbar"><button class="btn" id="kSave">ほぞんして ためす</button><button class="btn2" id="kExp">かきだす</button><button class="btn2" id="kImp">よみこむ</button><button class="btn2" id="kReset">${kResetArm ? "ほんとうに もどす？（もう1かい おす）" : "もとに もどす"}</button><span id="kCnt"></span></div>
   <div id="kIO"></div>`;
@@ -2133,34 +2138,34 @@ function kEditRender() {
   if ($("kDelStage")) $("kDelStage").onclick = () => { WORK.STAGES.pop(); kEditRender(); };
   $("kSave").onclick = () => {
     const d = kDiff();
-    try { if (Object.keys(d).length) localStorage.setItem(KZ_KEY, JSON.stringify(d)); else localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", Object.keys(d).length ? "ほぞんしたよ！「ゲームに もどる」で ためしてね。" : "かえた ところが ないので もとの ままだよ。"); } catch (e) {}
+    try { if (Object.keys(d).length) localStorage.setItem(KZ_KEY, JSON.stringify(d)); else localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", Object.keys(d).length ? "ほぞん した。「ゲームに もどる」で ためせる。" : "へんこう なし。もとの まま。"); } catch (e) {}
     location.hash = "#k-edit"; location.reload();
   };
   $("kReset").onclick = () => {
     if (!kResetArm) { kResetArm = true; kEditRender(); return; }
-    try { localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", "もとに もどしたよ。"); } catch (e) {}
+    try { localStorage.removeItem(KZ_KEY); sessionStorage.setItem("jr_kmsg", "もとに もどした。"); } catch (e) {}
     location.hash = "#k-edit"; location.reload();
   };
   $("kExp").onclick = () => {
     const txt = kExportText();
-    $("kIO").innerHTML = `<div class="kio"><p>この もじを ぜんぶ コピーして、Claude との チャットに はりつけてね。${Object.keys(kDiff()).length ? "" : "（まだ なにも かえて いないよ）"}</p>
+    $("kIO").innerHTML = `<div class="kio"><p>この もじを ぜんぶ コピーして、Claude との チャットに はりつける。${Object.keys(kDiff()).length ? "" : "（へんこう なし）"}</p>
     <textarea id="kOut" readonly rows="10">${esc(txt)}</textarea><button class="btn ksm" id="kCopyBtn">コピー</button><span id="kCopied"></span></div>`;
     $("kCopyBtn").onclick = async () => {
       const ta = $("kOut"); let ok = false;
       try { await navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { ta.select(); try { ok = document.execCommand("copy"); } catch (e2) {} }
-      $("kCopied").textContent = ok ? "　コピーしたよ！" : "　もじを ながおしして コピーしてね";
+      $("kCopied").textContent = ok ? "　コピー かんりょう" : "　もじを ながおしして コピー";
     };
   };
   $("kImp").onclick = () => {
-    $("kIO").innerHTML = `<div class="kio"><p>「かきだす」で でた もじを はりつけて「よみこむ」を おしてね（べつの たんまつに うつす とき）。</p>
+    $("kIO").innerHTML = `<div class="kio"><p>「かきだす」の もじを はりつけて「よみこむ」（べつの たんまつに うつす とき）。</p>
     <textarea id="kIn" rows="6" placeholder="じてんしゃラン かいぞう …"></textarea><button class="btn ksm" id="kInBtn">よみこむ</button><span id="kInMsg"></span></div>`;
     $("kInBtn").onclick = () => {
       const t = $("kIn").value, a = t.indexOf("{");
       try {
         const d = JSON.parse(t.slice(a)); if (a < 0 || typeof d !== "object") throw 0;
-        localStorage.setItem(KZ_KEY, JSON.stringify(d)); sessionStorage.setItem("jr_kmsg", "よみこんだよ！");
+        localStorage.setItem(KZ_KEY, JSON.stringify(d)); sessionStorage.setItem("jr_kmsg", "よみこみ かんりょう");
         location.hash = "#k-edit"; location.reload();
-      } catch (e) { $("kInMsg").textContent = "　よみこめなかった。ぜんぶ コピー できているか みてね"; }
+      } catch (e) { $("kInMsg").textContent = "　よみこみ しっぱい。ぜんぶ コピー できているか かくにん"; }
     };
   };
 }
