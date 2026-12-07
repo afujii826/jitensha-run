@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.37"; // ばんごう
+const BAN = "v28.38"; // ばんごう
 </script>
 <style>
 /*
@@ -2520,6 +2520,23 @@ function drawFX() {
 // ---------- あいぼうの とくぎ ----------
 const NORU_TAKASA = 46; // あいぼうに のる ときの たかさ
 function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
+function kabeKudaku(r) { // てつの はしらが くだける：え が いくつかの かたまりに わかれて とぶ＋ひばな・はへん・けむり
+  shake = Math.max(shake, 0.45); hitStop = 0.07; doFlash("255,236,200", 0.3);
+  const hit = Math.min(P.y - r.b + 60, S.KABE_TAKASA * 0.6); // ぶつかった たかさ
+  ring(r.x - 10, hit, "255,255,255", 120, 0.35, 8); ring(r.x - 10, hit, "255,190,90", 170, 0.55, 5);
+  spark(r.x - 8, hit, "255,200,110", 34, 820, 120);
+  const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
+  if (imgOK(ki)) {
+    const H = S.KABE_TAKASA + 16, W = 1.15 * H * ki.naturalWidth / ki.naturalHeight, ROWS = [0, 0.22, 0.47, 0.7, 1], COLS = 2;
+    for (let j = 0; j < ROWS.length - 1; j++) for (let c = 0; c < COLS; c++) {
+      const v0 = ROWS[j], v1 = ROWS[j + 1], u0 = c / COLS, u1 = (c + 1) / COLS, up = 1 - (v0 + v1) / 2; // up：うえの ほうほど 1
+      parts.push({ kind: "kake", x: r.x + (u0 + u1 - 1) / 2 * W, h: -16 + H * up, vx: 260 + up * 380 + Math.random() * 260 + c * 90, vh: 120 + up * 380 + Math.random() * 260,
+        a: (Math.random() - 0.5) * 0.4, va: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 6), life: 1.5, src: [u0, v0, u1 - u0, v1 - v0], w: W * (u1 - u0), hh: H * (v1 - v0), hane: 0 });
+    }
+  }
+  for (let i = 0; i < 22; i++) parts.push({ kind: "iron", x: r.x, h: 20 + Math.random() * S.KABE_TAKASA * 0.9, vx: 150 + Math.random() * 650, vh: Math.random() * 520, life: 0.9 + Math.random() * 0.6, a: Math.random() * 6, va: (Math.random() - 0.5) * 24, s: 5 + Math.random() * 9 });
+  for (let i = 0; i < 9; i++) parts.push({ kind: "kemuri", x: r.x + (Math.random() - 0.3) * 60, h: Math.random() * 50, vx: 40 + Math.random() * 140, vh: 20 + Math.random() * 60, life: 0.8, s: 22 + Math.random() * 22 });
+}
 function kowasu(r) { // いわ・かべを こわす
   r.done = true; r.broken = true; const i = Math.floor(r.x / B); if (MAP[i] === "#") setCell(i, "-");
   shake = Math.max(shake, 0.2); se(r.kabe ? "tetsu" : "iwa") || beep(200, 60, 0.3, "sawtooth", 0.12); ring(r.x, 40, "255,213,74", 80, 0.4, 5);
@@ -2824,8 +2841,7 @@ function update(dt) {
           if (Math.abs(P.x - r.x) < 26 || ((WAZA.slide > 0 || WAZA.toppa > 0) && r.x - P.x < 70 && r.x > P.x - 26)) {
             r.done = true;
             if (WAZA.kage > 0) continue;
-            if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; shake = 0.3; if (se("tetsu")) se("smash"); else beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
-              for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
+            if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; if (se("tetsu")) se("smash"); else beep(200, 60, 0.35, "sawtooth", 0.14); kabeKudaku(r); }
             else crash("てつの かべに ぶつかった<br><span class='small'>" + (has("kabe") ? "かべの まえで みぎに スワイプ（ダッシュ）" : "のうりょく「ダッシュ」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）") + "</span>");
           }
           continue;
@@ -2856,6 +2872,8 @@ function update(dt) {
     if (p.b === undefined) { p.b = p.kind === "dust" || p.kind === "conf" ? 0 : gh(p.x); p.h += p.b; p.b = 0; } // うまれた ところの じめんから の たかさに する
     p.life -= dt; p.x += p.vx * dt; p.h += p.vh * dt;
     p.vh -= (p.kind === "conf" ? 60 : p.kind === "dust" || p.kind === "ring" || p.kind === "kemuri" ? 0 : 1100) * dt; if (p.rot !== undefined) p.rot += dt * 5;
+    if (p.va !== undefined) p.a += p.va * dt;
+    if (p.kind === "kake" && p.vh < 0 && p.hane < 2 && p.h < gh(p.x) + p.hh * 0.3) { p.h = gh(p.x) + p.hh * 0.3; p.vh *= -0.3; p.vx *= 0.55; p.va *= 0.5; p.hane++; } // じめんで すこし はねる
   }
   parts = parts.filter(p => p.life > 0);
 }
@@ -3750,7 +3768,16 @@ function draw() {
       ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(p.rot); ctx.beginPath(); P5.forEach(([u, v], j) => { const q = 0.75 + 0.25 * (((j + p.sh) * 7) % 5) / 4; ctx.lineTo(u * r * q, v * r * q); }); ctx.closePath();
       ctx.fillStyle = "#4a3a34"; ctx.fill(); ctx.strokeStyle = "rgba(255,170,110,0.55)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
     else if (p.kind === "kemuri") { const k = 1 - p.life / 0.8; ctx.fillStyle = `rgba(120,105,95,${0.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(x, y, p.s * (0.6 + k), 0, 7); ctx.fill(); }
-    else if (p.kind === "iron") { ctx.fillStyle = `rgba(170,178,188,${Math.min(1, p.life)})`; ctx.fillRect(x - 5, y - 4, 10, 8); }
+    else if (p.kind === "iron") { // てつの はへん（ほそながい いた、ひかりが はしる）
+      const s2 = p.s || 6; ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.6); ctx.translate(x, y); ctx.rotate(p.a || 0);
+      ctx.fillStyle = "#59616b"; ctx.beginPath(); ctx.moveTo(-s2, -s2 * 0.25); ctx.lineTo(s2 * 0.8, -s2 * 0.4); ctx.lineTo(s2, s2 * 0.3); ctx.lineTo(-s2 * 0.7, s2 * 0.35); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = `rgba(230,236,242,${0.5 + 0.5 * Math.abs(Math.sin((p.a || 0) * 2))})`; ctx.fillRect(-s2 * 0.8, -s2 * 0.28, s2 * 1.5, Math.max(1.5, s2 * 0.16)); ctx.restore(); }
+    else if (p.kind === "kake") { // てつの はしらの かたまり（え を きりとって まわす）
+      const ki = loadImg(GAZOU.kabe); if (imgOK(ki)) { const iw = ki.naturalWidth, ih = ki.naturalHeight;
+        ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.35); ctx.translate(x, y); ctx.rotate(p.a); ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.9))";
+        ctx.drawImage(ki, p.src[0] * iw, p.src[1] * ih, p.src[2] * iw, p.src[3] * ih, -p.w / 2, -p.hh / 2, p.w, p.hh);
+        if (p.life > 1.2) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = (p.life - 1.2) / 0.3 * 0.6; ctx.fillStyle = "rgb(255,150,60)"; ctx.fillRect(-p.w / 2, p.hh / 2 - 4, p.w, 4); ctx.fillRect(-p.w / 2, -p.hh / 2, p.w, 4); }
+        ctx.restore(); } }
     else if (p.kind === "fire") { ctx.fillStyle = `rgba(255,${120 + p.life * 200 | 0},60,${p.life * 1.4})`; ctx.beginPath(); ctx.arc(x, y, 4 + (0.6 - p.life) * 14, 0, 7); ctx.fill(); }
     else if (p.kind === "spark") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${p.col},${Math.min(1, p.life * 2)})`; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.035, y + p.vh * 0.035); ctx.stroke(); ctx.restore(); }
     else if (p.kind === "mizu") { ctx.fillStyle = `rgba(120,200,255,${Math.min(1, p.life * 1.5)})`; ctx.beginPath(); ctx.arc(x, y, 5 + (0.7 - p.life) * 10, 0, 7); ctx.fill(); }
@@ -3774,10 +3801,11 @@ function draw() {
   drawProgress();
   drawCutIn();
 }
-let last = performance.now(), pauseVis = false, dtLast = 1 / 60;
+let last = performance.now(), pauseVis = false, dtLast = 1 / 60, hitStop = 0; // hitStop：こわした しゅんかんに ほんの すこし とめる
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now; dtLast = dt || 1 / 60;
-  if (state !== "pause") update(WAZA.slowT > 0 ? dt * 0.5 : dt); draw();
+  let ud = dt; if (hitStop > 0) { hitStop -= dt; ud = dt * 0.08; }
+  if (state !== "pause") update(WAZA.slowT > 0 ? ud * 0.5 : ud); draw();
   const pv = state === "play" && !DEMO;
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
   requestAnimationFrame(loop);
