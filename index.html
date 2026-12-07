@@ -1428,7 +1428,7 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   teki: { chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.17"; // ばんごう
+const BAN = "v28.18"; // ばんごう
 </script>
 <style>
 /*
@@ -2522,7 +2522,7 @@ function waza(kind) {
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
     const sup = has("superbaria") && t - WAZA.lastSide < 0.7; WAZA.lastSide = t;
     WAZA.shield = sup ? 2.6 : 1.6; WAZA.shieldT0 = t; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
-    const bc = sup ? "255,213,74" : "127,240,255"; ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); spark(P.x, P.y + 60, bc, sup ? 36 : 22, 420); doFlash(bc, sup ? 0.35 : 0.2); if (sup) shake = Math.max(shake, 0.2); return true;
+    const bc = sup ? "255,213,74" : "127,240,255"; if (!fxImg("baria")) { ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); } spark(P.x, P.y + 150, bc, 10, 260, 150); // え が ある ときは かさの えだけ（まわりの わは ださない） if (sup) shake = Math.max(shake, 0.2); return true;
   }
   if (kind === "up" && has("rocket") && WAZA.cdRocket <= 0 && !P.falling && !WAZA.rocketAir) {
     WAZA.rocketAir = !P.onGround; WAZA.cdRocket = 1.5; P.vy = S.JUMP * 1.55; P.onGround = false; lastGround = -9; jumpsLeft = airJumps();
@@ -3157,9 +3157,9 @@ function drawHashi(i, x, y) { // とくぎで できた はし
 function drawWaza() {
   const x = P.x - camX, y = sy(P.y);
   if (WAZA.shield > 0 && fxImg("baria")) { // バリア（え）：ひろがって 6コマめで まもる
-    const el = t - (WAZA.shieldT0 || 0), e = el < 0.45 ? el / 0.45 * 5 / 6 : 5.5 / 6, S = 190;
-    ctx.save(); ctx.beginPath(); ctx.rect(x - 200, -9999, 400, 9999 + y - 112); ctx.clip(); // うえだけ（あたまの うえの かさ）
-    ctx.globalAlpha = Math.min(1, WAZA.shield * 2) * (el < 0.45 ? 1 : 0.85 + 0.15 * Math.sin(t * 8)); drawFxKoma(fxImg("baria"), e, x + 4 - S / 2, y - 70 - S / 2, S); ctx.restore();
+    const el = t - (WAZA.shieldT0 || 0), im = fxImg("baria"), S = 195, H = S * im.naturalHeight / (im.naturalWidth / 6); // あたまの うえの かさ（え：コマ 1〜4 で ひらき、5・6 で ゆらぐ）
+    const k = el < 0.4 ? Math.min(3, Math.floor(el / 0.4 * 4)) : 4 + (Math.floor(t * 6) % 2);
+    ctx.save(); ctx.globalAlpha = Math.min(1, WAZA.shield * 2); drawKoma(im, k, x + 4 - S / 2, y - 95 - 0.8 * H, S, H); ctx.restore();
   } else if (WAZA.shield > 0) { // バリア
     const a = Math.min(1, WAZA.shield * 2), col = WAZA.sup ? "255,213,74" : "127,240,255";
     ctx.save(); ctx.beginPath(); ctx.rect(x - 200, -9999, 400, 9999 + y - 112); ctx.clip(); ctx.translate(0, -20); ctx.globalAlpha = a; const g = ctx.createRadialGradient(x, y - 50, 20, x, y - 50, 78);
@@ -3170,7 +3170,7 @@ function drawWaza() {
   if (WAZA.shield > 0 && t - (WAZA.shieldHit || -9) < 0.4) { // はじいた しゅんかん：かさが しろく ひかる
     const k = (t - WAZA.shieldHit) / 0.4; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
     ctx.strokeStyle = `rgba(220,250,255,${0.95 * (1 - k)})`; ctx.lineWidth = 7 * (1 - k) + 1; ctx.shadowColor = "rgb(150,235,255)"; ctx.shadowBlur = 18;
-    ctx.beginPath(); ctx.arc(x + 4, y - 70, 86 + 10 * k, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(x + 4, y - 95, 84 + 10 * k, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke(); ctx.restore();
   }
   if (glideA > 0.05 && fxImg("kaze")) { const S = 170; ctx.save(); ctx.globalAlpha = glideA * 0.45; drawFxKoma(fxImg("kaze"), (t * 1.5) % 1, x - 0.95 * S, y - 128 - 0.3 * S, S); ctx.restore(); }
   else if (glideA > 0.05) { // グライダー：かぜの すじと ひかり
