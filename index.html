@@ -1380,6 +1380,12 @@ const GAZOU = {
     "6-1": "img/run6_1.webp", "6-2": "img/run6_2.webp", "6-3": "img/run6_3.webp",
     "7-1": "img/run7_1.webp", "7-2": "img/run7_2.webp", "7-3": "img/run7_3.webp",
     "8-1": "img/run8_1.webp", "8-2": "img/run8_2.webp",
+    "2-3": "img/run2_3.webp",
+    "2-2": "img/run2_2.webp",
+    "2-1": "img/run2_1.webp",
+    "1-3": "img/run1_3.webp",
+    "1-2": "img/run1_2.webp",
+    "1-1": "img/run1_1.webp",
   },
   hashiru_koma: 6,    // 1まいの え に ならんで いる コマの かず
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
@@ -1390,7 +1396,7 @@ const GAZOU = {
   glider: "img/glider.webp",
   teki: { chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
-  gate: { ao: "img/gate_ao.webp", aka: "img/gate_aka.webp" }, // ゲートの わく（ao / aka、とうか、うちがわ とうめい）
+  iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   goal: "img/goal.webp", // ゴールの アーチ（とうか）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.5, 13: 0.5, 16: 0.5, 17: 0.5, 18: 0.5 },
@@ -1401,7 +1407,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.4"; // ばんごう
+const BAN = "v28.5"; // ばんごう
 </script>
 <style>
 /*
@@ -1865,7 +1871,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -2968,7 +2974,8 @@ function drawGround() {
         ctx.strokeStyle = "#aab"; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 0; k < 5; k++) { ctx.moveTo(x + 14, GROUND_Y - 2 - k * 2); ctx.lineTo(x + B - 14, GROUND_Y - 3 - k * 2); } ctx.stroke();
       }
       if (MAP[i] === "#") { // いわ
-        const cx = x + B / 2, hR = S.IWA_TAKASA;
+        const cx = x + B / 2, hR = S.IWA_TAKASA, iim = GAZOU.iwa && loadImg(GAZOU.iwa);
+        if (imgOK(iim)) { drawIwaImg(iim, cx); return; }
         const rg = ctx.createLinearGradient(cx - 20, GROUND_Y - hR, cx + 20, GROUND_Y);
         rg.addColorStop(0, magma ? "#7a3a2a" : "#9a948c"); rg.addColorStop(1, magma ? "#2a1008" : "#4a4540");
         ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(cx - 24, GROUND_Y + 2); ctx.lineTo(cx - 20, GROUND_Y - hR * 0.6); ctx.lineTo(cx - 8, GROUND_Y - hR); ctx.lineTo(cx + 10, GROUND_Y - hR * 0.9); ctx.lineTo(cx + 22, GROUND_Y - hR * 0.45); ctx.lineTo(cx + 25, GROUND_Y + 2); ctx.fill();
@@ -3024,10 +3031,22 @@ function drawInseki(m) {
   const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 18); g.addColorStop(0, "#fff6d8"); g.addColorStop(0.4, `rgb(${col})`); g.addColorStop(1, ks === "chika" ? "#4a3a2a" : "#5a1a08");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fill(); ctx.restore();
 }
+function drawIwaImg(im, cx, f) { // いわの え：あしもとに かげ、そこを じめんに すこし うめる
+  const W = 100, H = W * im.naturalHeight / im.naturalWidth;
+  ctx.save(); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 2, W * 0.52, 7, 0, 0, 7); ctx.fill();
+  ctx.filter = (f ? f + " " : "") + "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))"; // りんかくを くっきり＋うすく ひかる
+  ctx.drawImage(im, cx - W / 2, GROUND_Y + 5 - H, W, H); ctx.restore();
+}
 function drawMeteorRock(r) {
   const x = r.x - camX; if (x < -60 || x > viewW + 60) return;
+  const iim = GAZOU.iwa && loadImg(GAZOU.iwa);
   rel(r.b, () => {
     const cx = x, hR = S.IWA_TAKASA + 4;
+    if (imgOK(iim)) {
+      drawIwaImg(iim, cx, "brightness(.7) saturate(1.2)");
+      for (let k = 0; k < 2; k++) { const ph = (t * 0.7 + k * 0.5 + r.x * 0.01) % 1; ctx.fillStyle = `rgba(90,80,80,${0.4 * (1 - ph)})`; ctx.beginPath(); ctx.arc(cx + k * 8 - 4, GROUND_Y - hR - ph * 50, 6 + ph * 10, 0, 7); ctx.fill(); }
+      return;
+    }
     const rg = ctx.createLinearGradient(cx, GROUND_Y - hR, cx, GROUND_Y); rg.addColorStop(0, "#6a4a3a"); rg.addColorStop(1, "#2a1410");
     ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(cx - 24, GROUND_Y + 2); ctx.lineTo(cx - 18, GROUND_Y - hR * 0.7); ctx.lineTo(cx - 4, GROUND_Y - hR); ctx.lineTo(cx + 14, GROUND_Y - hR * 0.8); ctx.lineTo(cx + 24, GROUND_Y + 2); ctx.fill();
     ctx.strokeStyle = `rgba(255,140,50,${0.6 + 0.3 * Math.sin(t * 6 + r.x)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - 12, GROUND_Y - hR * 0.5); ctx.lineTo(cx - 2, GROUND_Y - hR * 0.75); ctx.lineTo(cx + 8, GROUND_Y - hR * 0.45); ctx.stroke();
@@ -3163,21 +3182,6 @@ function drawCrystal(x, y, s, a = 1, glow = true) {
 function drawGate(gt) {
   const x = gt.x - camX, w = 72;
   const isGood = g => g.shiki === "+" || g.shiki === "×";
-  const post = (px, top, bot) => {
-    const pg = ctx.createLinearGradient(px - 5, 0, px + 5, 0);
-    pg.addColorStop(0, "#3a3f47"); pg.addColorStop(0.5, "#c9d0d8"); pg.addColorStop(1, "#3a3f47");
-    ctx.fillStyle = pg; ctx.fillRect(px - 5, top - 8, 10, bot - top + 8);
-  };
-  const field = (g, top, bot) => {
-    const col = isGood(g) ? "56,190,255" : "255,60,60";
-    const fg = ctx.createLinearGradient(0, top, 0, bot);
-    fg.addColorStop(0, `rgba(${col},.45)`); fg.addColorStop(1, `rgba(${col},.12)`);
-    ctx.fillStyle = fg; ctx.fillRect(x - w / 2, top, w, bot - top);
-    ctx.strokeStyle = `rgba(${col},.5)`; ctx.lineWidth = 1;
-    for (let k = 0; k < 6; k++) { const yy = top + ((t * 60 + k * (bot - top) / 6) % (bot - top)); ctx.beginPath(); ctx.moveTo(x - w / 2, yy); ctx.lineTo(x + w / 2, yy); ctx.stroke(); }
-    for (const px of [x - w / 2 - 2, x + w / 2 + 2]) { ctx.fillStyle = `rgb(${col})`; ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 12; ctx.fillRect(px - 1.5, top, 3, bot - top); ctx.shadowBlur = 0; }
-  };
-  const beam = y => { const bg = ctx.createLinearGradient(0, y - 10, 0, y); bg.addColorStop(0, "#d5dbe2"); bg.addColorStop(1, "#4a5059"); ctx.fillStyle = bg; ctx.fillRect(x - w / 2 - 8, y - 10, w + 16, 10); };
   const sign = (g, cy) => {
     const col = isGood(g) ? "56,190,255" : "255,60,60", big = g.kazu >= 30 || g.shiki === "×" && g.kazu >= 3;
     const sw = big ? 116 : 100, sh = big ? 58 : 50;
@@ -3187,30 +3191,34 @@ function drawGate(gt) {
     ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 14; ctx.fillStyle = isGood(g) ? "#bfeaff" : "#ffd0d0";
     ctx.fillText(g.shiki + g.kazu, x, cy + 1); ctx.shadowBlur = 0;
   };
-  const gsrc = GAZOU.gate || {}, gAo = gsrc.ao && loadImg(gsrc.ao), gAka = gsrc.aka && loadImg(gsrc.aka);
-  if (imgOK(gAo) && imgOK(gAka)) { // わくは え、なかの ひかりと すうじは コード
-    const frame = (g, top, bot) => { const im = isGood(g) ? gAo : gAka, W = w / 0.69, H = (bot - top) / 0.833; ctx.drawImage(im, x - W / 2, bot - H, W, H); return bot - H; }; // え の うちがわ（よこ 69%・はりの した 16.7%）に ひかりが はいる
-    ctx.save(); ctx.globalAlpha = gt.done ? 0.3 : 1;
-    const top = sy(S.GATE_TAKASA), g = gt.g;
-    if (g.ue) { const top2 = sy(S.GATE_TAKASA + S.UE_TAKASA); field(g, top, GROUND_Y); field(g.ue, top2, top - 26); frame(g, top, GROUND_Y); const t2 = frame(g.ue, top2, top - 26); sign(g, (top + GROUND_Y) / 2); sign(g.ue, t2 - 30); }
-    else { field(g, top, GROUND_Y); const t1 = frame(g, top, GROUND_Y); sign(g, t1 - 30); }
-    ctx.restore(); return;
-  }
+  // ひかる いた（わく なし）：ふちが ひかる はんとうめいの いた
+  const ita = (g, top, bot) => {
+    const col = isGood(g) ? "70,190,255" : "255,70,80", L = x - w / 2, H = bot - top, r = 10;
+    ctx.save();
+    const fg = ctx.createLinearGradient(0, top, 0, bot);
+    fg.addColorStop(0, `rgba(${col},.42)`); fg.addColorStop(1, `rgba(${col},.14)`);
+    ctx.beginPath(); ctx.roundRect(L, top, w, H, r); ctx.fillStyle = fg; ctx.fill();
+    ctx.save(); ctx.clip();
+    const sy0 = top + ((t * 0.45) % 1) * (H + 80) - 40, sg = ctx.createLinearGradient(0, sy0 - 30, 0, sy0 + 30);
+    sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,.16)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sg; ctx.fillRect(L, sy0 - 30, w, 60);
+    ctx.fillStyle = "rgba(255,255,255,.10)"; ctx.beginPath(); ctx.moveTo(L + w * 0.18, top); ctx.lineTo(L + w * 0.42, top); ctx.lineTo(L + w * 0.12, bot); ctx.lineTo(L - w * 0.12, bot); ctx.fill();
+    ctx.restore();
+    ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 16; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(${col},.95)`;
+    ctx.beginPath(); ctx.roundRect(L, top, w, H, r); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.beginPath(); ctx.roundRect(L + 3, top + 3, w - 6, H - 6, r - 3); ctx.stroke();
+    if (bot >= GROUND_Y - 1) { const pg = ctx.createRadialGradient(x, GROUND_Y, 2, x, GROUND_Y, w * 0.8); pg.addColorStop(0, `rgba(${col},.45)`); pg.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x, GROUND_Y, w * 0.8, 10, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+  };
   ctx.save(); ctx.globalAlpha = gt.done ? 0.3 : 1;
   const top = sy(S.GATE_TAKASA), g = gt.g;
   if (g.ue) {
     const top2 = sy(S.GATE_TAKASA + S.UE_TAKASA);
-    post(x - w / 2 - 2, top2, GROUND_Y); post(x + w / 2 + 2, top2, GROUND_Y);
-    field(g, top, GROUND_Y); field(g.ue, top2, top - 10);
-    beam(top); beam(top2);
-    sign(g, (top + GROUND_Y) / 2); sign(g.ue, top2 - 38);
-  } else {
-    post(x - w / 2 - 2, top, GROUND_Y); post(x + w / 2 + 2, top, GROUND_Y);
-    field(g, top, GROUND_Y); beam(top); sign(g, top - 39);
-  }
+    ita(g, top, GROUND_Y); ita(g.ue, top2, top - 14);
+    sign(g, (top + GROUND_Y) / 2); sign(g.ue, top2 - 34);
+  } else { ita(g, top, GROUND_Y); sign(g, top - 34); }
   ctx.restore();
 }
-
 function drawGoal() {
   const x = GOAL_X - camX;
   if (x < -150 || x > viewW + 150) return;
