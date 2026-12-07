@@ -1383,7 +1383,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "うえに スワイプ",
   tapfall: "おちたら タップ", circle: "まるを かく", zigzag: "よこに ジグザグ", side2: "よこに 2かい スワイプ", left: "ひだりに スワイプ", right: "みぎに スワイプ", left2: "ひだりに 2かい スワイプ",
-  two: "2ほんゆびで 2かい タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "2ほんゆびで タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは いまの え（プログラムで かいた え）の まま
@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.43"; // ばんごう
+const BAN = "v28.44"; // ばんごう
 </script>
 <style>
 /*
@@ -2641,7 +2641,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   // どの タイプでも：まえの てきと おちて くる いんせきに こうげき（つよさが たりないと はじかれる）
   if (tp !== "かみなり") { for (const e of teki) if (mae(e)) utsu(e, "teki"); WAZA.neraiN = 99; WAZA.neraiKami = false; }
   for (const m of inseki) if (m.ph === "fall" && !m.uta) utsu(m, "inseki");
-  WAZA.nerai = [0, 1.2, 1.6, 2][st]; // つかった あと しばらくは、あとから がめんに はいって きた てき・いんせきも ねらう（みえてから では まにあわないので）
+  WAZA.nerai = [0, 1.8, 2.2, 2.6][st]; // つかった あと しばらくは、あとから がめんに はいって きた てき・いんせきも ねらう（みえてから では まにあわないので）
   return true;
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
@@ -2713,9 +2713,7 @@ function waza(kind) {
 // ゆびの うごきを みわける：タップ（ジャンプ）・おしつづけ・スワイプ（うえ・した・よこ）・まる・ジグザグ・2ほんゆび
 let G = null, lastTwoTap = 0;
 function gStart(e) {
-  if (G && G.id !== e.pointerId) { G.two = true; hold = false; // 2ほんめの ゆび（あいぼうの わざ）
-    if (!G.fired && performance.now() - lastTwoTap < 600) { lastTwoTap = 0; G.fired = true; waza("two"); } // 2かいめは ゆびが ついた しゅんかんに だす（はなすのを またない）
-    return; }
+  if (G && G.id !== e.pointerId) { G.two = true; hold = false; return; } // 2ほんめの ゆび（あいぼうの わざ）
   G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false, air: !!P && !P.onGround && !(t - lastGround < 0.1) };
   hold = true; holdT = performance.now();
 }
@@ -2733,7 +2731,7 @@ function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
   if (g.two) { if (g.fired) return; const k = classify(g.pts); if (k === "up" || k === "down" || k === "left" || k === "right" || k === "circle") { waza("two_" + k); return; }
-    const now = performance.now(); if (now - lastTwoTap < 600) { lastTwoTap = 0; waza("two"); } else lastTwoTap = now; return; } // とくぎ：2ほんゆびで 2かい タップ
+    waza("two"); return; } // とくぎ：2ほんゆびで 1かい タップ（2かいでは まにあわない）
   if (g.swipe) return; // もう よこスワイプで だした
   if (g.jumped) { const k = classify(g.pts); if (k === "left" || k === "right") waza(k); return; } // ながおしで とんだ あとの よこスワイプも うけつける
   const kind = classify(g.pts);
@@ -3310,6 +3308,17 @@ function drawGround() {
 // てき：エリアで いろと かたちが かわる
 const TEKI_IRO = { kougen: ["#6a5a48", "#a89070", "255,210,120"], kazan: ["#a8301a", "#ff8a3a", "255,200,80"], chika: ["#6a5a48", "#a89070", "255,210,120"], magma: ["#a8301a", "#ff8a3a", "255,200,80"], fukamori: ["#5a2a6a", "#b060c0", "200,255,120"],
   kumo: ["#5a6278", "#9aa4bc", "255,240,120"], tenku: ["#6a4a7a", "#c89ac8", "255,240,160"], yami: ["#2a1240", "#7040a8", "230,120,255"], saigo: ["#3a2a1a", "#c09040", "255,80,80"] };
+const TEKI_YOKOKU = 1.3; // てきが がめんに はいる まえの よこくの びょうすう
+function drawTekiYokoku() { // がめんの そとから くる てき：みぎはしに しるし（ちかづくほど こく・おおきく）
+  if (state !== "play" || DEMO) return;
+  for (const e of teki) { if (!e.alive) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * TEKI_YOKOKU) continue;
+    const k = 1 - out / (HAYASA * TEKI_YOKOKU), blink = 0.5 + 0.5 * Math.sin(t * 14), x = viewW - 26, y = Math.max(topV + 90, Math.min(GROUND_Y - 20, sy(e.b + 40)));
+    if (!e.yokoku) { e.yokoku = true; beep(520, 660, 0.09, "triangle", 0.05); }
+    ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * k; ctx.translate(x - 4, y); const r = 17 + 6 * k;
+    ctx.fillStyle = "rgba(20,10,10,.6)"; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,110,80,${0.7 + 0.3 * blink})`; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(255,235,225,.95)"; ctx.beginPath(); ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.35, -r * 0.5); ctx.lineTo(r * 0.35, r * 0.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+}
 function drawTeki(e) {
   const x = e.x - camX; if (x < -80 || x > viewW + 80) return;
   const ks = STAGES[STG].keshiki, C = TEKI_IRO[ks] || TEKI_IRO.yami, fly = ks === "kumo" || ks === "tenku";
@@ -3802,6 +3811,7 @@ function draw() {
   for (const p of parts) if (p.kind === "dust") { ctx.fillStyle = `rgba(200,180,150,${p.life * 0.5})`; ctx.beginPath(); ctx.arc(p.x - camX, sy(p.h), 3 + (1 - p.life) * 8, 0, 7); ctx.fill(); }
   for (const r of rocks) if (r.meteor) drawMeteorRock(r);
   for (const e of teki) if (e.alive) drawTeki(e);
+  drawTekiYokoku();
   if (glideA > 0) drawGlider();
   if (WAZA.guard <= 0) drawPartner();
   drawGhosts(); drawFXusiro();
@@ -4417,8 +4427,7 @@ function drawGesture(c, k, tt) {
     return;
   }
   if (k === "two_hold") { const f = Math.min(1, cyc * 1.5); dot(38, 55, 1, 7); dot(62, 55, 1, 7); x.strokeStyle = "rgba(143,227,255,.9)"; x.lineWidth = 5 * u; x.beginPath(); x.arc(50 * u, 55 * u, 30 * u, -Math.PI / 2, -Math.PI / 2 + f * 7); x.stroke(); return; }
-  if (k === "two") { const f = cyc * 3.2, i = Math.floor(f), r = f - i, on = i < 2; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35);
-    x.fillStyle = "rgba(255,255,255,.75)"; x.font = `900 ${13 * u}px ${FONT}`; x.textAlign = "center"; x.fillText("×2", 50 * u, 92 * u); }
+  if (k === "two") { const f = cyc * 2, i = Math.floor(f), r = f - i, on = i < 1; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35); }
 }
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
   const nr = NOURYOKU[i], ok = has(nr.id), d = document.createElement("div");
@@ -4917,7 +4926,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで 2かい タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
