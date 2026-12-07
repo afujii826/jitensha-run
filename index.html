@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.18"; // ばんごう
+const BAN = "v28.19"; // ばんごう
 </script>
 <style>
 /*
@@ -2522,7 +2522,7 @@ function waza(kind) {
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
     const sup = has("superbaria") && t - WAZA.lastSide < 0.7; WAZA.lastSide = t;
     WAZA.shield = sup ? 2.6 : 1.6; WAZA.shieldT0 = t; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
-    const bc = sup ? "255,213,74" : "127,240,255"; if (!fxImg("baria")) { ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); } spark(P.x, P.y + 150, bc, 10, 260, 150); // え が ある ときは かさの えだけ（まわりの わは ださない） if (sup) shake = Math.max(shake, 0.2); return true;
+    const bc = sup ? "255,213,74" : "127,240,255"; if (!fxImg("baria")) { ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); } spark(P.x, P.y + 150, bc, 10, 260, 150); if (sup) shake = Math.max(shake, 0.2); return true; // え が ある ときは かさの えだけ（まわりの わは ださない）
   }
   if (kind === "up" && has("rocket") && WAZA.cdRocket <= 0 && !P.falling && !WAZA.rocketAir) {
     WAZA.rocketAir = !P.onGround; WAZA.cdRocket = 1.5; P.vy = S.JUMP * 1.55; P.onGround = false; lastGround = -9; jumpsLeft = airJumps();
@@ -2569,13 +2569,18 @@ function gMove(e) {
   G.pts.push([e.clientX, e.clientY]);
   const dx = e.clientX - G.x0, dy = e.clientY - G.y0, d = Math.hypot(dx, dy), th = 34 * (window.devicePixelRatio > 1 ? 1 : 1);
   if (!G.jumped && d > th && performance.now() - G.t0 < 260) G.moving = true;
+  // よこの スワイプは ゆびを はなす まえに すぐ だす（バリア・ダッシュ）。すこし ななめでも よこと みなす
+  if (!G.two && !G.fired && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 0.8 && state === "play") {
+    G.moving = true; if (waza(dx > 0 ? "right" : "left")) { G.fired = true; G.swipe = true; hold = false; }
+  }
 }
 function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
   if (g.two) { if (g.fired) return; const k = classify(g.pts); if (k === "up" || k === "down" || k === "left" || k === "right" || k === "circle") { waza("two_" + k); return; }
     const now = performance.now(); if (now - lastTwoTap < 450) { lastTwoTap = 0; waza("two"); } else lastTwoTap = now; return; } // とくぎ：2ほんゆびで 2かい タップ
-  if (g.jumped) return;
+  if (g.swipe) return; // もう よこスワイプで だした
+  if (g.jumped) { const k = classify(g.pts); if (k === "left" || k === "right") waza(k); return; } // ながおしで とんだ あとの よこスワイプも うけつける
   const kind = classify(g.pts);
   if (kind && waza(kind)) return;
   tryJump(); // ふつうの タップ
@@ -2595,7 +2600,7 @@ function classify(pts) {
   if (Math.abs(turn) > 4.6 && w > 40 && h > 40 && Math.hypot(dx, dy) < Math.max(w, h) * 0.6) return "circle";
   if (flips >= 2 && w > 60 && h < w * 0.8) return "zigzag";
   if (Math.hypot(dx, dy) < 30) return null;
-  if (Math.abs(dx) > Math.abs(dy) * 1.2) return dx > 0 ? "right" : "left";
+  if (Math.abs(dx) > Math.abs(dy) * 0.8) return dx > 0 ? "right" : "left"; // よこを すこし ゆるく（おやゆびは ななめに なりやすい）
   return dy > 0 ? "down" : "up";
 }
 function ochitaWhy() { const ks = STAGES[STG].keshiki; return ks === "magma" ? "マグマに おちた" : ks === "kumo" || ks === "tenku" ? "くもの したに おちた" : "あなに おちた"; }
