@@ -1380,6 +1380,9 @@ const GAZOU = {
     "6-1": "img/run6_1.webp", "6-2": "img/run6_2.webp", "6-3": "img/run6_3.webp",
     "7-1": "img/run7_1.webp", "7-2": "img/run7_2.webp", "7-3": "img/run7_3.webp",
     "8-1": "img/run8_1.webp", "8-2": "img/run8_2.webp",
+    "3-3": "img/run3_3.webp",
+    "3-2": "img/run3_2.webp",
+    "3-1": "img/run3_1.webp",
     "2-3": "img/run2_3.webp",
     "2-2": "img/run2_2.webp",
     "2-1": "img/run2_1.webp",
@@ -1387,6 +1390,7 @@ const GAZOU = {
     "1-2": "img/run1_2.webp",
     "1-1": "img/run1_1.webp",
   },
+  hashiru_osoku: { "1-1": 0.65, "1-2": 0.65, "1-3": 0.65, "2-1": 0.65, "2-2": 0.65, "2-3": 0.65, "3-1": 0.65, "3-2": 0.65, "3-3": 0.65, "4-1": 0.65, "4-2": 0.65, "4-3": 0.65, "5-1": 0.65, "5-2": 0.65, "5-3": 0.65, "8-3": 0.65 }, // コマを かえる はやさ（1＝ふつう、ちいさいほど ゆっくり）
   hashiru_koma: 6,    // 1まいの え に ならんで いる コマの かず
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
@@ -1397,7 +1401,6 @@ const GAZOU = {
   teki: { chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
-  goal: "img/goal.webp", // ゴールの アーチ（とうか）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.5, 13: 0.5, 16: 0.5, 17: 0.5, 18: 0.5 },
   haikei_kurai: { 7: 0.3 }, // はいけい ぜんたいを くらく する（あかるすぎて クリスタルが みにくい エリア） // はいけいの したを くらく する（じめんと まざって みにくい エリア）
@@ -1407,7 +1410,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.5"; // ばんごう
+const BAN = "v28.6"; // ばんごう
 </script>
 <style>
 /*
@@ -2180,6 +2183,7 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa();
   orbs.push({ x0: a.x, h0: a.h, target, kind, t: 0, dur: 0.32, ok, col: TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255" });
 }
+function utsu(tg, kind) { if (tg.uta) return; tg.uta = true; tg.tried = true; shoot(tg, kind); } // とくぎの こうげき（1かいだけ）
 function tekiTaosu(x, h, col) {
   const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); SND.get();
   pop(x, h + 40, "+" + v, "#bff3ff", 40, true); fx("baku", { x0: x, h0: h, dur: 0.6 }); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
@@ -2197,7 +2201,6 @@ function updateTeki(dt) {
   for (const e of teki) {
     if (!e.alive) continue;
     if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - 90 * dt); e.b = gh(e.x); e.ph += dt * 10; }
-    if (ap && !e.tried && e.x - P.x < 320 && e.x - P.x > 90) { e.tried = true; shoot(e, "teki"); }
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
       e.alive = false;
       if (WAZA.slide > 0 || WAZA.toppa > 0 || mamori() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
@@ -2213,7 +2216,6 @@ function updateTeki(dt) {
     if (m.ph !== "fall") continue;
     m.t += dt; const k = Math.min(1, m.t / 1.25);
     m.cx = m.tx + 300 * (1 - k); m.ch = m.tb + 45 + 650 * (1 - k * k); m.b = m.tb; m.x = m.tx;
-    if (ap && !m.tried && m.t > 0.3) { m.tried = true; shoot(m, "inseki"); }
     if (!P.crashed && Math.abs(m.cx - P.x) < 42 && Math.abs(m.ch - (P.y + 45)) < 55) { // あたった
       m.ph = "gone";
       if (mamori()) { tekiTaosu(m.cx, m.ch, "127,240,255"); continue; }
@@ -2411,29 +2413,32 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   const mae = e => e.alive && e.x > P.x - 40 && e.x < far;
   if (tp === "ほのお") { fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: far, dur: 0.75 });
     for (let k = 0; k < 40; k++) parts.push({ x: P.x + 30, h: P.y + 40, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
-    for (const e of teki) if (mae(e)) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
+    for (const e of teki) if (mae(e)) utsu(e, "teki");
     for (const r of rocks) if (!r.done && r.x > P.x && r.x < far) kowasu(r);
   } else if (tp === "みず") { fx("nami", { x0: P.x - 60, x1: far, dur: 0.9 });
     for (let k = 0; k < 30; k++) parts.push({ x: P.x + 20, h: gh(P.x) + 10, vx: 450 + Math.random() * 450, vh: 100 + Math.random() * 250, life: 0.7, kind: "mizu" });
-    for (const e of teki) if (mae(e)) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
+    for (const e of teki) if (mae(e)) utsu(e, "teki");
     hashi("cool", true, maxN);
   } else if (tp === "もり") { fx("tsuru", { x0: a.x, h0: a.h, x1: P.x + 600, dur: 0.8 });
     if (hashi("vine", false, maxN) <= 0) ok = false;
     for (let k = 0; k < 14; k++) parts.push({ x: P.x + 60, h: P.y + 30, vx: 300 + Math.random() * 300, vh: Math.random() * 200, life: 0.6, kind: "ha" });
   } else if (tp === "こおり") { fx("kori", { x0: P.x + 40, x1: far, dur: 0.9 });
     for (let k = 0; k < 24; k++) parts.push({ x: P.x + 30, h: P.y + 30, vx: 400 + Math.random() * 500, vh: (Math.random() - .3) * 200, life: 0.6, kind: "star" });
-    for (const e of teki) if (mae(e) && e.x < P.x + 450) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
+    for (const e of teki) if (mae(e) && e.x < P.x + 450) utsu(e, "teki");
     hashi("ice", false, maxN);
   } else if (tp === "かみなり") {
     const tg = [...teki.filter(e => e.alive && e.x > P.x - 100 && e.x < P.x + viewW).map(e => ({ e, d: Math.abs(e.x - P.x) })), ...inseki.filter(m => m.ph === "fall").map(m => ({ m, d: Math.abs(m.cx - P.x) - 200 }))].sort((p, q) => p.d - q.d).slice(0, [0, 1, 3, 99][st]);
     for (const { e, m } of tg) {
-      if (e) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); fx("kami", { x0: e.x, h0: e.b, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
-      else { m.ph = "gone"; tekiTaosu(m.cx, m.ch, col); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      if (e) { utsu(e, "teki"); fx("kami", { x0: e.x, h0: e.b, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      else { utsu(m, "inseki"); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
     }
     if (!tg.length) { const xx = P.x + 260; fx("kami", { x0: xx, h0: gh(xx), dur: 0.6 }); }
   } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st]; WAZA.yaneT0 = t;
   } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st]; WAZA.kageT0 = t;
   } else if (tp === "そら") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; WAZA.kazeT0 = t; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
+  // どの タイプでも：まえの てきと おちて くる いんせきに こうげき（つよさが たりないと はじかれる）
+  for (const e of teki) if (mae(e)) utsu(e, "teki");
+  for (const m of inseki) if (m.ph === "fall" && !m.uta) utsu(m, "inseki");
   return true;
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
@@ -3219,26 +3224,30 @@ function drawGate(gt) {
   } else { ita(g, top, GROUND_Y); sign(g, top - 34); }
   ctx.restore();
 }
-function drawGoal() {
+function drawGoal() { // ゲートと おなじ「ひかる いた」の テイスト
   const x = GOAL_X - camX;
   if (x < -150 || x > viewW + 150) return;
-  const gim = GAZOU.goal && loadImg(GAZOU.goal);
-  if (imgOK(gim)) { // え の アーチ＋まんなかの いたに「ゴール」
-    const W = 320, Hh = W * gim.naturalHeight / gim.naturalWidth, T = GROUND_Y + 4 - Hh;
-    ctx.drawImage(gim, x - W / 2, T, W, Hh);
-    ctx.fillStyle = "#fff"; ctx.font = `900 30px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.save(); ctx.shadowColor = "rgba(255,210,90,.9)"; ctx.shadowBlur = 12; ctx.fillText("ゴール", x, T + Hh * 0.232); ctx.restore();
-    ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x - W * 0.29, GROUND_Y + 2, W * 0.58, 4);
-    return;
-  }
-  const H = 260, w = 150;
-  const post = px => { const pg = ctx.createLinearGradient(px - 6, 0, px + 6, 0); pg.addColorStop(0, "#2e3238"); pg.addColorStop(.5, "#b8bfc8"); pg.addColorStop(1, "#2e3238"); ctx.fillStyle = pg; ctx.fillRect(px - 6, sy(H), 12, H); };
-  post(x - w / 2); post(x + w / 2);
-  ctx.fillStyle = "#111"; ctx.fillRect(x - w / 2 - 10, sy(H) - 4, w + 20, 46);
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 14; c++) { ctx.fillStyle = (r + c) % 2 ? "#111" : "#eee"; ctx.fillRect(x - w / 2 - 10 + c * ((w + 20) / 14), sy(H) + 30 + r * 6, (w + 20) / 14, 6); }
-  ctx.fillStyle = "#fff"; ctx.font = `900 26px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText("ゴール", x, sy(H) + 14);
-  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x - w / 2, GROUND_Y + 2, w, 4);
+  const col = "225,240,255", H = 250, w = 190, top = sy(H), pw = 16;
+  ctx.save();
+  const cg = ctx.createLinearGradient(0, top, 0, GROUND_Y); cg.addColorStop(0, `rgba(${col},.20)`); cg.addColorStop(1, `rgba(${col},.04)`);
+  ctx.fillStyle = cg; ctx.fillRect(x - w / 2, top + 40, w, GROUND_Y - top - 40);
+  const pillar = px => {
+    const pg = ctx.createLinearGradient(0, top, 0, GROUND_Y); pg.addColorStop(0, `rgba(${col},.55)`); pg.addColorStop(1, `rgba(${col},.22)`);
+    ctx.beginPath(); ctx.roundRect(px - pw / 2, top, pw, GROUND_Y - top, 7); ctx.fillStyle = pg; ctx.fill();
+    ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 14; ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(${col},.95)`; ctx.stroke(); ctx.shadowBlur = 0;
+  };
+  pillar(x - w / 2); pillar(x + w / 2);
+  const bw = w + 40, bh = 50, bx = x - bw / 2, by = top - 6;
+  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fillStyle = "rgba(14,18,28,.72)"; ctx.fill();
+  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 16; ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(${col},.95)`; ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, bw - 6, bh - 6, 7); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = `900 28px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 12; ctx.fillText("ゴール", x, by + bh / 2 + 1); ctx.shadowBlur = 0;
+  const n = 16, cw = w / n; // じめんの チェッカー
+  for (let c = 0; c < n; c++) for (let r = 0; r < 2; r++) { ctx.fillStyle = (r + c) % 2 ? "rgba(20,20,20,.7)" : "rgba(255,255,255,.85)"; ctx.fillRect(x - w / 2 + c * cw, GROUND_Y + 1 + r * 3, cw, 3); }
+  const lg = ctx.createRadialGradient(x, GROUND_Y, 4, x, GROUND_Y, w * 0.7); lg.addColorStop(0, `rgba(${col},.35)`); lg.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x, GROUND_Y, w * 0.7, 12, 0, 0, 7); ctx.fill();
+  ctx.restore();
 }
 
 function ik(hx, hy, fx, fy, l1, l2, bend) {
@@ -3576,7 +3585,8 @@ function drawMon(c, m, st, anim = 0, run = null) {
   if (sp) { // パラパラ え：すすんだ きょりで コマを かえる
     const n = GAZOU.hashiru_koma || 6, fw = sp.naturalWidth / n, fh = sp.naturalHeight;
     const w = GAZOU.ookisa.monster[st] || 150, h = w * fh / fw;
-    const k = run.sora ? (GAZOU.hashiru_jump || 0) % n : Math.floor((((run.ph / (Math.PI * 2)) % 1) + 1) % 1 * n) % n;
+    const osoku = (GAZOU.hashiru_osoku || {})[(MONSTERS.indexOf(m) + 1) + "-" + st] || 1, ph = run.ph * osoku;
+    const k = run.sora ? (GAZOU.hashiru_jump || 0) % n : Math.floor((((ph / (Math.PI * 2)) % 1) + 1) % 1 * n) % n;
     c.drawImage(sp, k * fw, 0, fw, fh, -w / 2, -h, w, h); return;
   }
   const im = monImg(m, st);
