@@ -1322,38 +1322,27 @@ const MONSTERS = [
 ];
 
 // うりばの たまご：sp は うまれる モンスター（MONSTERS の なんばんめか、0から かぞえる）
-//   nouryoku を かくと、その のうりょくを もらうまで うりばに でない
+//   area を かくと、その エリア（0から かぞえる）が ひらくまで うりばに でない
 //   waribiki：しんかに いる クリスタルが なんばいに なるか（0.5 なら はんぶん）
 const TAMAGO = [
   { namae: "ふつうの たまご",        nedan: 60, sp: [0, 1, 2, 3] },
-  { namae: "どうくつの たまご",      nedan: 350, sp: [5, 6],       nouryoku: "tamago2" }, // Lv6 ちかの どうくつ
-  { namae: "くもの たまご",          nedan: 500, sp: [7, 4],       nouryoku: "tamago3" }, // Lv12 くもの うえ
-  { namae: "きんの たまご",          nedan: 800, sp: [0, 1, 2, 3, 4, 5, 6, 7], nouryoku: "kin", waribiki: 0.5 }, // Lv8 マグマ
+  { namae: "どうくつの たまご",      nedan: 350, sp: [5, 6],       area: 5 }, // エリア6 ちかの どうくつが ひらくと でる
+  { namae: "くもの たまご",          nedan: 500, sp: [7, 4],       area: 11 }, // エリア12 くもの うえ
+  { namae: "きんの たまご",          nedan: 800, sp: [0, 1, 2, 3, 4, 5, 6, 7], area: 7, waribiki: 0.5 }, // エリア8 マグマの ちてい
 ];
 
-// のうりょく：レベルが NOURYOKU_GOTO（1）あがるごとに うえから じゅんばんに もらえる
+// のうりょく：lv の レベルに なると もらえる（lv の ちいさい じゅんに ならべる）
 //   2ほんの ゆびの わざは ぜんぶ あいぼうが つかう
 //   id は プログラムが つかう なまえ（ならびかえは できるけど、id は かえないでね）
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
-  { id: "nidan",    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
-  { id: "glide",    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe",     namae: "スライディング",       sousa: "down",   setsumei: "じめんで したに スワイプ。てつの かべを けやぶり、てきも たおす" },
-  { id: "dash",     namae: "ダッシュ",             sousa: "right",  setsumei: "いっしゅんで まえへ とびだす。おちて くる いんせきを よけられる" },
-  { id: "tamago2",  namae: "どうくつの たまご",     sousa: "",       setsumei: "ちかの どうくつで みつかる たまご。ショップに「どうくつの たまご」（いわ・やみ）を ついか" },
-  { id: "baria",    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
-  { id: "kin",      namae: "きんの たまご",        sousa: "",       setsumei: "マグマの なかで かたまった きんの たまご。ショップに ついか（しんか コスト はんがく）" },
-  { id: "tokugi",   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
-  { id: "drill",    namae: "ドリル ダウン",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。いっきに おりて、したの てきを たおす" },
-  { id: "sandan",   namae: "さんだんジャンプ",     sousa: "tap3",   setsumei: "くうちゅうで あと 2かい タップ" },
-  { id: "tamago3",  namae: "くもの たまご",         sousa: "",       setsumei: "くもの うえで みつかる たまご。ショップに「くもの たまご」（そら・こおり）を ついか" },
-  { id: "rocket",   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "うえに スワイプ。とても たかく とぶ" },
-  { id: "fukkatsu", namae: "ふっかつ",             sousa: "tapfall", setsumei: "あなや マグマに おちたら すぐ タップ。1つの コースで 1かい とびだせる" },
-  { id: "hissatsu", namae: "あいぼうの ひっさつわざ", sousa: "two_up", setsumei: "あいぼうが がめんの てきと いんせきを ぜんぶ たおす（1つの コースで 1かい）" },
-  { id: "noru",     namae: "あいぼうに のる",       sousa: "two_right", setsumei: "あいぼうに のって 3びょう はしる。あなの うえも はしれて、いわ・かべ・てきも けちらす（1つの コースで 1かい）" },
-  { id: "storm",    namae: "クリスタル ストーム",   sousa: "two_left", setsumei: "あいぼうが かけまわって、がめんの クリスタルを ぜんぶ あつめる（1つの コースで 1かい）" },
-  { id: "slow",     namae: "スロー",               sousa: "circle", setsumei: "3びょう ゆっくりに なる（1つの コースで 1かい）" },
-  { id: "superbaria", namae: "スーパー バリア",     sousa: "left2",  setsumei: "あか ゲートも ふせぐ ながい バリア" },
-  { id: "guard",    namae: "あいぼう ガード",       sousa: "two_down", setsumei: "あいぼうが あたまの うえで まもる。5びょう てき・いんせき・あか ゲートを ふせぐ（1つの コースで 1かい）" },
+  { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
+  { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
+  { id: "kabe", lv: 4,     namae: "スライディング",       sousa: "down",   setsumei: "じめんで したに スワイプ。てつの かべを けやぶり、てきも たおす" },
+  { id: "dash", lv: 5,     namae: "ダッシュ",             sousa: "right",  setsumei: "いっしゅんで まえへ とびだす。おちて くる いんせきを よけられる" },
+  { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
+  { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
+  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_up", setsumei: "あいぼうが がめんの てきと いんせきを ぜんぶ たおす（1つの コースで 1かい）" },
+  { id: "noru", lv: 17,     namae: "あいぼうに のる",       sousa: "two_right", setsumei: "あいぼうに のって 3びょう はしる。あなの うえも はしれて、いわ・かべ・てきも けちらす（1つの コースで 1かい）" },
 ];
 // あいぼうの とくぎ（2ほんの ゆびで タップ）：モンスターの タイプで ちがう
 const TOKUGI = {
@@ -1399,7 +1388,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v25.2"; // ばんごう
+const BAN = "v26"; // ばんごう
 </script>
 <style>
 /*
@@ -1974,10 +1963,10 @@ function showLv(lvEl, barEl) {
 showLv("startLv", "startBar");
 
 // ---------- のうりょく ----------
-const nouKazu = (e = getExp()) => Math.floor((lvOf(e) - 1) / S.NOURYOKU_GOTO);   // もらった のうりょくの かず
+const nouKazu = (e = getExp()) => { const L = lvOf(e); return NOURYOKU.filter(n => (n.lv || 99) <= L).length; }; // もらった のうりょくの かず
 let TEST = null; // かんり がめんの テストプレイ（{ nou: つかえる のうりょくの かず, mon: あいぼう }）。きろくは のこらない
 const has = id => { const i = NOURYOKU.findIndex(n => n.id === id); return i >= 0 && i < (TEST ? TEST.nou : nouKazu()); };
-const nouLv = i => 1 + (i + 1) * S.NOURYOKU_GOTO;                                 // i ばんめを もらえる レベル
+const nouLv = i => (NOURYOKU[i] && NOURYOKU[i].lv) || 99;                         // i ばんめを もらえる レベル
 const nidanOK = () => S.NIDAN_JUMP || has("nidan");
 const airJumps = () => nidanOK() ? (has("sandan") ? 2 : 1) : 0; // くうちゅうで とべる かいすう
 function bonusRitsu() { return 0; } // ゴールボーナスは なくした（v25）
@@ -2511,6 +2500,9 @@ function goal() {
   else if (nx && subOpen(nx[0], nx[1], after)) {
     if (!wasOpen) msg = nx[1] === 0 ? `あたらしい エリア「${STAGES[nx[0]].namae}」（${stName(...nx)}）が ひらいた` : `${stName(...nx)} が ひらいた`;
   } else if (nx && nx[1] === 0) msg = `あと ${lvStart(areaLv(nx[0])) - after} クリスタルで レベル ${areaLv(nx[0])}。「${STAGES[nx[0]].namae}」が ひらく`;
+  const hiraita = newArea > 0 ? newArea : nx && nx[1] === 0 && !wasOpen && subOpen(nx[0], nx[1], after) ? nx[0] : -1;
+  const newEggs = TAMAGO.filter(tk => tk.area != null && tk.area === hiraita);
+  if (newEggs.length) msg += (msg ? "。" : "") + "ショップに「" + newEggs.map(tk => tk.namae).join("」「") + "」が ならんだ";
   $("goalNext").style.display = msg ? "block" : "none";
   $("goalNext").textContent = msg;
   const to = newArea > 0 ? [newArea, 0] : nx && subOpen(nx[0], nx[1], after) ? nx : null;
@@ -3621,7 +3613,7 @@ function newEgg(kind = 0) {
   SAVE.mons.push(mon); save(); return mon;
 }
 function monName(mon) { return mon.st === 0 ? ((TAMAGO[mon.egg || 0] || TAMAGO[0]).namae) : MONSTERS[mon.sp].namae[mon.st - 1]; }
-const tamagoOpen = tk => !tk.nouryoku || has(tk.nouryoku);
+const tamagoOpen = (tk, e) => tk.area == null ? (!tk.nouryoku || has(tk.nouryoku)) : areaOpen(tk.area, e);
 
 function paint(cvEl, fn, scale = 1, footY = 0.92) {
   const dpr = Math.min(devicePixelRatio || 1, 2), w = cvEl.clientWidth || 200, h = cvEl.clientHeight || 150;
@@ -3754,8 +3746,8 @@ $("shopBtn").onclick = () => {
   box.innerHTML = `<p class="small">もっている クリスタル ${SAVE.wallet}</p>`;
   TAMAGO.forEach((tk, k) => {
     const row = document.createElement("div"); row.className = "shopRow";
-    const open = tamagoOpen(tk), ni = NOURYOKU.findIndex(n => n.id === tk.nouryoku);
-    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : "レベル " + nouLv(ni) + " で かいほう"}</small></div>`;
+    const open = tamagoOpen(tk);
+    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと でる" : "まだ"}</small></div>`;
     const b = document.createElement("button");
     b.className = open && SAVE.wallet >= tk.nedan ? "btn" : "btn2";
     b.textContent = open ? (SAVE.wallet >= tk.nedan ? `かう ${tk.nedan}` : `${tk.nedan}（あと ${tk.nedan - SAVE.wallet}）`) : "？？？";
@@ -3847,7 +3839,7 @@ $("nouBtn").onclick = () => {
   showModal(() => {}, "のうりょく", "", [["もどる", closeModal]]);
   $("mcv").style.display = "none";
   const lv = lvOf(getExp()), n = Math.min(nouKazu(), NOURYOKU.length), box = document.createElement("div");
-  box.innerHTML = `<p class="small">いま レベル ${lv}。かくとく ${n} / ${NOURYOKU.length}。レベルが 1 あがるごとに 1つ かいほう。</p>`;
+  box.innerHTML = `<p class="small">いま レベル ${lv}。かくとく ${n} / ${NOURYOKU.length}。レベルが あがると かいほう。</p>`;
   NOURYOKU.forEach((nr, i) => box.appendChild(nouCard(i)));
   box.appendChild(tokugiHyou()); $("mText").appendChild(box);
 };
@@ -4042,16 +4034,16 @@ function kanriRender() {
   // しんか
   h += `<h3 id="k-cost">たまご・しんかの クリスタル</h3><div class="kscroll"><table class="ktab">
   <tr><th>こと</th><th>いる クリスタル</th></tr>
-  ${TAMAGO.map(tk => `<tr><td>うりば：${esc(tk.namae)}（${tk.sp.map(i => MONSTERS[i] ? esc(MONSTERS[i].namae[0]) : "?").join("・")}）${tk.nouryoku ? "　※のうりょく " + esc(tk.nouryoku) + " で でる" : ""}${tk.waribiki ? "　しんか ×" + tk.waribiki : ""}</td><td class="n">${tk.nedan}</td></tr>`).join("")}
+  ${TAMAGO.map(tk => `<tr><td>うりば：${esc(tk.namae)}（${tk.sp.map(i => MONSTERS[i] ? esc(MONSTERS[i].namae[0]) : "?").join("・")}）${tk.area != null && STAGES[tk.area] ? "　※エリア " + (tk.area + 1) + "「" + esc(STAGES[tk.area].namae) + "」で でる" : ""}${tk.waribiki ? "　しんか ×" + tk.waribiki : ""}</td><td class="n">${tk.nedan}</td></tr>`).join("")}
   </table></div>
   <p class="note">かえす・しんか（3かい とも おなじ）に いる クリスタルは「いま いちばん さきの めん」の さいこうてん × SHINKA_WARIAI（${S.SHINKA_WARIAI}）。さきへ すすむほど たかく なる。いまは ${(() => { const [a, k] = playable(); return stName(a, k) + " → " + Math.round(stageMax(a, k) * S.SHINKA_WARIAI); })()}。</p>
   <div class="kscroll"><table class="ktab"><tr><th>めん</th>${Array.from({ length: KU() }, (_, k) => `<th>${k + 1}めん さいこう／しんか</th>`).join("")}</tr>
   ${STAGES.map((stg, a) => `<tr><td>${a + 1} ${esc(stg.namae)}</td>${Array.from({ length: KU() }, (_, k) => { const m = stageMax(a, k); return `<td class="n">${m}／${Math.round(m * S.SHINKA_WARIAI)}</td>`; }).join("")}</tr>`).join("")}</table></div>`;
   // レベル
   h += `<h3 id="k-lv">レベルアップに いる クリスタル</h3><div class="kscroll"><table class="ktab"><tr><th>レベル</th><th>つぎまで</th><th>ごうけい</th><th>もらえる のうりょく</th></tr>
-  ${Array.from({ length: 12 }, (_, k) => k + 1).map(L => `<tr><td class="n">${L} → ${L + 1}</td><td class="n">${lvNeed(L)}</td><td class="n">${lvStart(L + 1)}</td><td>${(L % S.NOURYOKU_GOTO === 0) ? esc(nouName(L / S.NOURYOKU_GOTO - 1)) : ""}</td></tr>`).join("")}</table></div>`;
+  ${Array.from({ length: 20 }, (_, k) => k + 1).map(L => `<tr><td class="n">${L} → ${L + 1}</td><td class="n">${lvNeed(L)}</td><td class="n">${lvStart(L + 1)}</td><td>${NOURYOKU.filter(n => n.lv === L + 1).map(n => esc(n.namae)).join("・")}</td></tr>`).join("")}</table></div>`;
   // のうりょく
-  h += `<h3 id="k-nou">のうりょく（レベル ${S.NOURYOKU_GOTO} ごと）</h3><table class="ktab"><tr><th>レベル</th><th>id</th><th>なまえ</th><th>こうか</th><th>この たんまつ</th></tr>
+  h += `<h3 id="k-nou">のうりょく（${NOURYOKU.length}こ）</h3><table class="ktab"><tr><th>レベル</th><th>id</th><th>なまえ</th><th>こうか</th><th>この たんまつ</th></tr>
   ${NOURYOKU.map((n, i) => `<tr><td class="n">${nouLv(i)}</td><td><code class="k">${esc(n.id)}</code></td><td>${esc(n.namae)}</td><td>${esc(n.setsumei)}</td><td>${i < nouKazu() ? "ゲット" : "まだ"}</td></tr>`).join("")}
   </table>`;
   // ステージ
@@ -4304,7 +4296,7 @@ function backToKanri() {
 function testUI() {
   const st = [], c = TEST_CFG;
   STAGES.forEach((g, a) => { for (let k = 0; k < KU(); k++) st.push(`<option value="${a}-${k}"${a === c.a && k === c.k ? " selected" : ""}>${stName(a, k)}　${g.namae}</option>`); });
-  const nou = Array.from({ length: NOURYOKU.length + 1 }, (_, n) => `<option value="${n}"${n === c.nou ? " selected" : ""}>${n === NOURYOKU.length ? "ぜんぶ（" + n + "こ）" : n === 0 ? "なし" : "レベル " + (n + 1) + " と おなじ（" + n + "こ）＝ " + NOURYOKU[n - 1].namae + " まで"}</option>`).join("");
+  const nou = Array.from({ length: NOURYOKU.length + 1 }, (_, n) => `<option value="${n}"${n === c.nou ? " selected" : ""}>${n === NOURYOKU.length ? "ぜんぶ（" + n + "こ）" : n === 0 ? "なし" : "レベル " + NOURYOKU[n - 1].lv + " と おなじ（" + n + "こ）＝ " + NOURYOKU[n - 1].namae + " まで"}</option>`).join("");
   const mons = `<option value="-1"${c.sp < 0 ? " selected" : ""}>なし</option>` + MONSTERS.map((m, i) => `<option value="${i}"${i === c.sp ? " selected" : ""}>${m.namae[2]}（${m.taipu}）</option>`).join("");
   const sts = [1, 2, 3].map(n => `<option value="${n}"${n === c.st ? " selected" : ""}>すがた ${n}</option>`).join("");
   return `<h3 id="k-test">テストプレイ</h3>
@@ -4314,7 +4306,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング／ドリル、←＝バリア、→＝ダッシュ、↑＝ロケット、C＝スロー、S＝とくぎ、W＝ひっさつわざ、H＝あいぼうに のる（2ほんゆび みぎ）、D＝クリスタル ストーム（2ほんゆび ひだり）、X＝あいぼう ガード</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆび タップ）、W＝ひっさつわざ（2ほんゆび うえ）、H＝あいぼうに のる（2ほんゆび みぎ）</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
