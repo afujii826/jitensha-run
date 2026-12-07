@@ -1399,7 +1399,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v25.1"; // ばんごう
+const BAN = "v25.2"; // ばんごう
 </script>
 <style>
 /*
@@ -1702,6 +1702,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <h1>ポーズ</h1>
   <p class="small">ここで やめると、この コースの クリスタルは もらえない。</p>
   <div class="btns"><button class="btn" id="resumeBtn">つづける</button><button class="btn2" id="quitBtn">やめる</button><button class="btn2" id="retryBtn">リトライ</button></div>
+  <button class="btn2" id="wazaBtn" style="margin-top:10px">わざ いちらん</button>
 </div></div>
 
 <div class="over" id="over"><div class="card glass">
@@ -1983,7 +1984,7 @@ function bonusRitsu() { return 0; } // ゴールボーナスは なくした（v
 function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "—"; }
 
 // ---------- ゲームの なかみ ----------
-let WAZA = {}, BRIDGE = {}, camY = 0, syOff = 0, GH = [0], fukkatsuLeft = 0, teki = [], inseki = [], orbs = []; // camY：じめんの たかさに あわせて がめんを うえ・したに うごかす
+let WAZA = {}, BRIDGE = {}, CUT = null, FX = [], GHOST = [], camY = 0, syOff = 0, GH = [0], fukkatsuLeft = 0, teki = [], inseki = [], orbs = []; // camY：じめんの たかさに あわせて がめんを うえ・したに うごかす
 let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：あかを とおった・あおを とばした かず（パーフェクトの はんてい）
 
 let SUB = 0;
@@ -2004,7 +2005,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
     if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6 });
     if (ch === "m") inseki.push({ x: cx, b, ph: "wait", t: 0, tried: false });
   }
-  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, dash: 0, cdDash: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {};
+  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, dash: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   setKazu(0);
 }
@@ -2039,12 +2040,12 @@ function isHole(x) {
 
 function tryJump() {
   if (state === "play" && P.falling && !P.crashed && fukkatsuLeft > 0 && P.y > gh(P.x) - 240) { // ふっかつ
-    fukkatsuLeft--; P.falling = false; P.vy = S.JUMP * 1.35; jumpsLeft = airJumps(); SND.jump(); doFlash("255,213,74", 0.35); ring(P.x, -10, "255,213,74", 120, 0.5, 8); return;
+    fukkatsuLeft--; P.falling = false; P.vy = S.JUMP * 1.35; jumpsLeft = airJumps(); SND.jump(); doFlash("255,213,74", 0.5); ring(P.x, -10, "255,213,74", 160, 0.6, 9); fx("rays", { dur: 0.8 }); spark(P.x, P.y + 40, "255,213,74", 40, 600); shake = 0.3; return;
   }
   if (state !== "play" || P.falling || P.crashed) return;
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
-  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); }
+  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); ring(P.x, P.y - gh(P.x) + 5, "255,255,255", 70, 0.4, 5); ring(P.x, P.y - gh(P.x) + 5, "143,227,255", 45, 0.3, 3); spark(P.x, P.y + 10, "190,240,255", 14, 380, -200); ghost(); }
   else jumpBuf = t; // ちょっと はやく おしても ちゃくちで とぶ
 }
 function doJump() { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND.jump(); }
@@ -2086,7 +2087,7 @@ updFs();
 
 // ---------- いちじ ていし ----------
 function pauseGame() {
-  if (state !== "play") return;
+  if (state !== "play" || DEMO) return; // うしろの デモ や かんり がめんでは とめない
   state = "pause"; $("pause").classList.add("show");
 }
 function resumeGame() {
@@ -2096,6 +2097,16 @@ function resumeGame() {
 $("pauseBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); pauseGame(); });
 $("resumeBtn").onclick = resumeGame;
 $("quitBtn").onclick = () => { $("pause").classList.remove("show"); if (TEST) backToKanri(); else openRoom(); };
+$("wazaBtn").onclick = () => { // ポーズ ちゅうに つかえる わざを みる
+  showModal(() => {}, "わざ いちらん", "", [["もどる", closeModal]]);
+  $("mcv").style.display = "none";
+  const box = document.createElement("div"), mon = aibouMon();
+  const ok = NOURYOKU.map((n, i) => i).filter(i => NOURYOKU[i].sousa && has(NOURYOKU[i].id));
+  box.innerHTML = ok.length ? `<p class="small">つかえる わざ ${ok.length}こ。1ぽんゆび＝じぶん、2ほんゆび＝あいぼう</p>` : `<p class="small">まだ つかえる わざは ない。タップで ジャンプ</p>`;
+  ok.forEach(i => box.appendChild(nouCard(i)));
+  if (has("tokugi") && mon) { const tp = MONSTERS[mon.sp].taipu, tg = TOKUGI[tp]; if (tg) { const d = document.createElement("div"); d.className = "tokHyou"; d.innerHTML = `<div class="tokRow my"><b style="color:rgb(${TAIPU_IRO[tp]})">${tp}</b><span><b>いまの とくぎ：${tg.namae}</b>${tg.setsumei}<i>${tg.tsuyoku || ""}（いま すがた ${mon.st}）</i></span></div>`; box.appendChild(d); } }
+  $("mText").appendChild(box);
+};
 $("retryBtn").onclick = () => { $("pause").classList.remove("show"); start(STG, SUB); };
 document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
 
@@ -2221,6 +2232,101 @@ function updateTeki(dt) {
   }
   orbs = orbs.filter(o => !o.done);
 }
+// ---------- あいぼうの わざの えんしゅつ（カットイン・おおきい エフェクト） ----------
+
+function cutIn(name, col) { // あいぼうの えと わざの なまえが がめんを よこぎる
+  const mon = aibouMon(); if (!mon) return;
+  CUT = { t0: t, name, col, mon }; WAZA.aura = 1.0;
+  doFlash(col, 0.42); shake = Math.max(shake, 0.25);
+  [523, 659, 784, 1047].forEach((f, i) => beep(f, f * 1.5, 0.22, "triangle", 0.09, i * 0.05));
+}
+function drawCutIn() {
+  if (!CUT) return;
+  const e = t - CUT.t0, D = 1.05; if (e > D) { CUT = null; return; }
+  const a = Math.min(1, e / 0.14), b = Math.max(0, (e - (D - 0.2)) / 0.2);
+  const slide = Math.pow(1 - a, 3) * viewW - b * b * viewW * 1.2, col = CUT.col;
+  const y0 = 108, h = 124;
+  ctx.save(); ctx.setTransform(sc, 0, 0, sc, 0, oy * sc); ctx.translate(slide, 0);
+  ctx.beginPath(); ctx.moveTo(-60, y0 + 22); ctx.lineTo(viewW + 60, y0 - 22); ctx.lineTo(viewW + 60, y0 + h - 22); ctx.lineTo(-60, y0 + h + 22); ctx.closePath();
+  const g = ctx.createLinearGradient(0, y0, viewW, y0); g.addColorStop(0, `rgba(${col},.95)`); g.addColorStop(0.35, "rgba(8,12,26,.92)"); g.addColorStop(1, "rgba(8,12,26,.8)");
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = `rgba(${col},.55)`; ctx.lineWidth = 3;
+  for (let k = 0; k < 14; k++) { const yy = y0 + 8 + hash(k) * (h - 16), xx = ((hash(k * 3) * viewW - e * 2400) % (viewW + 300) + viewW + 300) % (viewW + 300) - 150; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 90 + hash(k * 5) * 120, yy); ctx.stroke(); }
+  ctx.restore();
+  ctx.strokeStyle = `rgba(${col},1)`; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-60, y0 + 22); ctx.lineTo(viewW + 60, y0 - 22); ctx.moveTo(-60, y0 + h + 22); ctx.lineTo(viewW + 60, y0 + h - 22); ctx.stroke();
+  const m = MONSTERS[CUT.mon.sp];
+  if (m) { ctx.save(); ctx.translate(viewW * 0.24, y0 + h + 14); const k2 = 0.95; ctx.scale(k2, k2); ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 30; drawMon(ctx, m, CUT.mon.st, t * 4, { ph: t * 22 }); ctx.restore(); }
+  ctx.save(); ctx.translate(viewW * 0.62, y0 + h / 2 + 4); ctx.transform(1, 0, -0.18, 1, 0, 0);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.min(52, viewW / 13)}px ${FONT}`;
+  ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(CUT.name, 0, 0);
+  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 24; ctx.fillStyle = "#ffffff"; ctx.fillText(CUT.name, 0, 0); ctx.restore();
+  ctx.restore();
+}
+function spark(x, h, col, n, sp = 500, up = 0) { // ひかる ひばな
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = sp * (0.4 + Math.random() * 0.6); parts.push({ x, h, b: 0, vx: Math.cos(a) * v, vh: Math.sin(a) * v + up, life: 0.45 + Math.random() * 0.3, kind: "spark", col }); }
+}
+function ghost() { GHOST.push({ x: P.x, y: P.y, tilt: P.tilt, t0: t }); }
+function drawGhosts() {
+  GHOST = GHOST.filter(g => t - g.t0 < 0.3); const rim = riderImg(); if (!rim) return;
+  const Hh = GAZOU.ookisa.rider, w = Hh * rim.naturalWidth / rim.naturalHeight;
+  for (const g of GHOST) { const k = 1 - (t - g.t0) / 0.3; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.4 * k; ctx.translate(g.x - camX, sy(g.y)); ctx.rotate(g.tilt); ctx.drawImage(rim, -w / 2, -Hh, w, Hh); ctx.restore(); }
+}
+function fx(k, o = {}) { FX.push(Object.assign({ k, t0: t, dur: 0.8 }, o)); }
+function drawFX() {
+  FX = FX.filter(f => t - f.t0 < f.dur);
+  for (const f of FX) {
+    const e = (t - f.t0) / f.dur, fade = e > 0.75 ? (1 - e) / 0.25 : 1;
+    ctx.save(); ctx.globalAlpha = Math.max(0, fade);
+    if (f.k === "honoo") { // ほのおの ブレス
+      const ax = f.x0 - camX, ay = sy(f.h0), L = (f.x1 - f.x0) * Math.min(1, e / 0.25);
+      for (let q = 0; q < 3; q++) {
+        const w = [90, 60, 32][q], fl = Math.sin(t * 40 + q) * 8;
+        const g = ctx.createLinearGradient(ax, 0, ax + L, 0); g.addColorStop(0, ["rgba(255,90,20,.9)", "rgba(255,170,40,.95)", "rgba(255,250,200,1)"][q]); g.addColorStop(1, "rgba(255,60,10,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(ax + L * 0.5, ay - w - fl, ax + L, ay - w * 0.6); ctx.lineTo(ax + L, ay + w * 0.5); ctx.quadraticCurveTo(ax + L * 0.5, ay + w * 0.7 + fl, ax, ay); ctx.fill();
+      }
+    } else if (f.k === "nami") { // みずの なみ
+      const fx0 = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.7) - camX, gy = sy(gh(f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.7)));
+      const g = ctx.createLinearGradient(0, gy - 150, 0, gy); g.addColorStop(0, "rgba(220,245,255,.95)"); g.addColorStop(0.3, "rgba(80,170,255,.9)"); g.addColorStop(1, "rgba(20,80,200,.85)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(fx0 - 320, gy); ctx.quadraticCurveTo(fx0 - 160, gy - 70, fx0 - 40, gy - 150); ctx.quadraticCurveTo(fx0 + 40, gy - 170, fx0 + 50, gy - 110); ctx.quadraticCurveTo(fx0 + 10, gy - 120, fx0 + 10, gy - 80); ctx.quadraticCurveTo(fx0 + 30, gy - 30, fx0 + 60, gy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)"; for (let q = 0; q < 8; q++) { ctx.beginPath(); ctx.arc(fx0 - 30 + hash(q) * 70, gy - 140 + hash(q * 3) * 50 - Math.sin(t * 20 + q) * 6, 4 + hash(q * 7) * 6, 0, 7); ctx.fill(); }
+    } else if (f.k === "kori") { // こおり
+      const n = Math.floor((f.x1 - f.x0) / 46);
+      for (let q = 0; q < n; q++) {
+        const xx = f.x0 + q * 46, k = Math.min(1, Math.max(0, (e * f.dur - q * 0.025) / 0.12)); if (k <= 0) continue;
+        const x = xx - camX, y = sy(gh(xx)), hh = (40 + hash(q) * 60) * k;
+        ctx.fillStyle = "rgba(200,240,255,.9)"; ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 12, y + 2); ctx.lineTo(x + (hash(q * 5) - .5) * 10, y - hh); ctx.lineTo(x + 12, y + 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else if (f.k === "iwa") { // いわが おちてきて やねに なる
+      const x = P.x - camX, y = sy(P.y);
+      for (let q = 0; q < 6; q++) { const k = Math.min(1, e * 4 - q * 0.15); if (k <= 0 || k >= 1) continue; ctx.fillStyle = "#8a7a66"; ctx.beginPath(); ctx.arc(x - 50 + q * 20, y - 150 - (1 - k) * 300, 14, 0, 7); ctx.fill(); }
+    } else if (f.k === "hex") { // バリアが ひろがる
+      const x = P.x - camX, y = sy(P.y) - 50, r = 30 + 70 * Math.min(1, e / 0.35), col = f.col;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 4; ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 20;
+      for (let ring2 = 0; ring2 < (f.sup ? 3 : 2); ring2++) { const rr = r * (1 - ring2 * 0.22); ctx.beginPath(); for (let q = 0; q <= 6; q++) { const a = q / 6 * Math.PI * 2 + t * (ring2 % 2 ? -2 : 2); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.stroke(); }
+      ctx.restore();
+    } else if (f.k === "rays") { // ふっかつ：ひかりの はね
+      const x = P.x - camX, y = sy(P.y) - 40;
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.translate(x, y);
+      for (let q = 0; q < 14; q++) { const a = q / 14 * Math.PI * 2 + e * 2, L = 80 + 120 * Math.min(1, e / 0.3); const g = ctx.createLinearGradient(0, 0, Math.cos(a) * L, Math.sin(a) * L); g.addColorStop(0, "rgba(255,230,120,.9)"); g.addColorStop(1, "rgba(255,200,60,0)"); ctx.strokeStyle = g; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * L, Math.sin(a) * L); ctx.stroke(); }
+      ctx.restore();
+    } else if (f.k === "slow") { // スロー：がめんに ひろがる わ
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const W = cv.width, H = cv.height;
+      for (let q = 0; q < 3; q++) { const k = Math.min(1, e * 1.6 - q * 0.15); if (k <= 0) continue; ctx.strokeStyle = `rgba(140,160,255,${(1 - k) * 0.8})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(W * 0.3, H * 0.6, k * W, 0, 7); ctx.stroke(); }
+      ctx.restore();
+    } else if (f.k === "rocket") { // ロケット：ほのおの はしら
+      const x = f.x0 - camX, yb = sy(f.h0), top = sy(P.y);
+      const g = ctx.createLinearGradient(0, top, 0, yb); g.addColorStop(0, "rgba(255,250,200,.95)"); g.addColorStop(0.4, "rgba(255,150,40,.85)"); g.addColorStop(1, "rgba(255,60,20,0)");
+      ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; const w = 26 * (1 - e * 0.5); ctx.beginPath(); ctx.moveTo(x - w, yb); ctx.lineTo(x - 8, top); ctx.lineTo(x + 8, top); ctx.lineTo(x + w, yb); ctx.fill(); ctx.restore();
+    } else if (f.k === "tsuru") { // つる
+      ctx.strokeStyle = "rgba(70,170,60,.95)"; ctx.lineWidth = 6; ctx.lineCap = "round";
+      for (let q = 0; q < 4; q++) { const L2 = (f.x1 - f.x0) * Math.min(1, e / 0.4); ctx.beginPath(); ctx.moveTo(f.x0 - camX, sy(f.h0) - q * 8); for (let xx = 0; xx <= L2; xx += 20) ctx.lineTo(f.x0 + xx - camX, sy(f.h0 - 30 + Math.sin(xx / 40 + q * 1.7) * 28) - q * 8); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+}
 // ---------- あいぼうの とくぎ ----------
 const NORU_TAKASA = 46; // あいぼうに のる ときの たかさ
 function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
@@ -2244,20 +2350,21 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   const mon = aibouMon(), st = Math.max(1, Math.min(3, mon ? mon.st : 1)), a = aibouPos(), col = TAIPU_IRO[tp] || "255,255,255", far = P.x + [0, 400, 600, 850][st];
   const maxN = [0, 4, 8, 99][st];
   let ok = true;
-  WAZA.cdTokugi = [0, 6, 5, 4][st]; doFlash(col, 0.22); ring(a.x, 40, col, 110, 0.5, 7); SND.good();
+  WAZA.cdTokugi = [0, 6, 5, 4][st]; ring(a.x, 40, col, 160, 0.6, 10); ring(a.x, 40, "255,255,255", 100, 0.4, 5);
+  cutIn((TOKUGI[tp] || {}).namae || "とくぎ", col);
   const mae = e => e.alive && e.x > P.x - 40 && e.x < far;
-  if (tp === "ほのお") {
+  if (tp === "ほのお") { fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: far, dur: 0.75 });
     for (let k = 0; k < 40; k++) parts.push({ x: P.x + 30, h: P.y + 40, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
     for (const e of teki) if (mae(e)) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
     for (const r of rocks) if (!r.done && r.x > P.x && r.x < far) kowasu(r);
-  } else if (tp === "みず") {
+  } else if (tp === "みず") { fx("nami", { x0: P.x - 60, x1: far, dur: 0.9 });
     for (let k = 0; k < 30; k++) parts.push({ x: P.x + 20, h: gh(P.x) + 10, vx: 450 + Math.random() * 450, vh: 100 + Math.random() * 250, life: 0.7, kind: "mizu" });
     for (const e of teki) if (mae(e)) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
     hashi("cool", true, maxN);
-  } else if (tp === "もり") {
+  } else if (tp === "もり") { fx("tsuru", { x0: a.x, h0: a.h, x1: P.x + 600, dur: 0.8 });
     if (hashi("vine", false, maxN) <= 0) ok = false;
     for (let k = 0; k < 14; k++) parts.push({ x: P.x + 60, h: P.y + 30, vx: 300 + Math.random() * 300, vh: Math.random() * 200, life: 0.6, kind: "ha" });
-  } else if (tp === "こおり") {
+  } else if (tp === "こおり") { fx("kori", { x0: P.x + 40, x1: far, dur: 0.9 });
     for (let k = 0; k < 24; k++) parts.push({ x: P.x + 30, h: P.y + 30, vx: 400 + Math.random() * 500, vh: (Math.random() - .3) * 200, life: 0.6, kind: "star" });
     for (const e of teki) if (mae(e) && e.x < P.x + 450) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); }
     hashi("ice", false, maxN);
@@ -2267,38 +2374,39 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
       if (e) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
       else { m.ph = "gone"; tekiTaosu(m.cx, m.ch, col); parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
     }
-  } else if (tp === "いわ") { WAZA.yane = [0, 2, 3, 4.5][st];
+  } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st];
   } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st];
   } else if (tp === "そら") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
-  pop(P.x, 170, (TOKUGI[tp] || {}).namae || "とくぎ", `rgb(${col})`, 30);
   return true;
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
 function wazaTick(dt) {
-  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "cdTokugi", "yane", "kage", "kaze", "guard", "dash", "cdDash"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
+  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "cdTokugi", "yane", "kage", "kaze", "guard", "dash", "cdDash", "aura"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
+  if ((WAZA.dash > 0 || WAZA.slide > 0 || WAZA.drill) && (WAZA.ghostT -= dt) <= 0) { WAZA.ghostT = 0.035; ghost(); }
   if (WAZA.noru > 0) { WAZA.noru -= dt; if (WAZA.noru <= 0) { if (isHole(P.x) || isHole(P.x + B)) WAZA.noru = 0.05; else { WAZA.noru = 0; P.vy = 200; } } } // あなの うえでは おりない
   if (WAZA.shield <= 0) WAZA.sup = 0;
-  if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.3; ring(P.x, 0, "255,255,255", 120, 0.45, 7); beep(180, 60, 0.25, "sawtooth", 0.1);
+  if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); doFlash("255,255,255", 0.3); beep(180, 60, 0.25, "sawtooth", 0.1);
+    spark(P.x, P.y + 5, "255,220,150", 30, 650, 250); for (let i = 0; i < 18; i++) parts.push({ x: P.x, h: P.y + 5, b: 0, vx: (Math.random() - .5) * 600, vh: 200 + Math.random() * 400, life: 0.9, kind: "iron" });
     for (const e of teki) if (e.alive && Math.abs(e.x - P.x) < 110) { e.alive = false; tekiTaosu(e.x, e.b + 20, "255,255,255"); } } }
 }
 function waza(kind) {
   if (state !== "play" || P.crashed || DEMO) return false;
   if (kind === "down") {
-    if (P.onGround && has("kabe") && WAZA.cdSlide <= 0) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; beep(500, 200, 0.2, "sawtooth", 0.08); ring(P.x, 10, "255,213,74", 60, 0.3, 4); return true; }
-    if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); return true; }
+    if (P.onGround && has("kabe") && WAZA.cdSlide <= 0) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; beep(500, 200, 0.2, "sawtooth", 0.08); ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
+    if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
   if (kind === "right" && has("dash") && WAZA.cdDash <= 0) {
-    WAZA.dash = 0.3; WAZA.cdDash = 1.0; beep(400, 1400, 0.2, "sawtooth", 0.08); ring(P.x, 40, "255,255,255", 60, 0.3, 4);
+    WAZA.dash = 0.3; WAZA.cdDash = 1.0; beep(400, 1400, 0.2, "sawtooth", 0.08); ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
     const sup = has("superbaria") && t - WAZA.lastSide < 0.7; WAZA.lastSide = t;
     WAZA.shield = sup ? 2.6 : 1.6; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
-    ring(P.x, 60, sup ? "255,213,74" : "127,240,255", 90, 0.4, 6); return true;
+    const bc = sup ? "255,213,74" : "127,240,255"; ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); spark(P.x, P.y + 60, bc, sup ? 36 : 22, 420); doFlash(bc, sup ? 0.35 : 0.2); if (sup) shake = Math.max(shake, 0.2); return true;
   }
   if (kind === "up" && has("rocket") && WAZA.cdRocket <= 0 && !P.falling && !WAZA.rocketAir) {
     WAZA.rocketAir = !P.onGround; WAZA.cdRocket = 1.5; P.vy = S.JUMP * 1.55; P.onGround = false; lastGround = -9; jumpsLeft = airJumps();
-    SND.jump(); beep(300, 1500, 0.35, "sawtooth", 0.08); ring(P.x, 0, "255,150,60", 80, 0.4, 6);
+    SND.jump(); beep(300, 1500, 0.35, "sawtooth", 0.08); ring(P.x, 0, "255,150,60", 140, 0.5, 8); ring(P.x, 0, "255,255,255", 80, 0.35, 5); fx("rocket", { x0: P.x, h0: P.y, dur: 0.5 }); doFlash("255,150,60", 0.25); shake = Math.max(shake, 0.25); spark(P.x, P.y, "255,170,60", 26, 420, -300);
     for (let i = 0; i < 16; i++) parts.push({ x: P.x - 10, h: P.y + 10, b: 0, vx: -60 - Math.random() * 100, vh: -200 - Math.random() * 200, life: 0.6, kind: "fire" });
     return true;
   }
@@ -2306,24 +2414,24 @@ function waza(kind) {
   if (kind.startsWith("two") && !mon) { if (has("tokugi")) pop(P.x, 160, "あいぼう なし", "#c8c8d0", 30); return false; }
   if (kind === "two" && has("tokugi") && WAZA.cdTokugi <= 0) return tokugi(MONSTERS[mon.sp].taipu);
   if (kind === "two_up" && has("hissatsu") && WAZA.hissatsu > 0) {
-    WAZA.hissatsu--; doFlash("255,255,255", 0.45); shake = 0.3; SND.good();
+    WAZA.hissatsu--; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.4;
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph === "wait") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
     const a = aibouPos(); ring(a.x, 40, "255,255,255", 140, 0.6, 8); return true;
   }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.noruN > 0 && !P.falling) {
-    WAZA.noruN--; WAZA.noru = 3; P.onGround = false; SND.good(); doFlash(TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255", 0.25); ring(P.x, 30, "255,255,255", 110, 0.5, 6); return true;
+    WAZA.noruN--; WAZA.noru = 3; P.onGround = false; cutIn("あいぼうに のる", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); ring(P.x, 30, "255,255,255", 110, 0.5, 6); return true;
   }
   if ((kind === "two_left" || kind === "two_side") && has("storm") && WAZA.storm > 0) {
-    WAZA.storm--; doFlash("143,227,255", 0.3); const a = aibouPos();
+    WAZA.storm--; cutIn("クリスタル ストーム", "143,227,255"); const a = aibouPos();
     for (const it of items) if (!it.got && it.x > P.x - 50 && it.x < P.x + viewW) { it.got = true; const v = it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1; crystals += v; parts.push({ x: it.x, h: it.h, b: 0, vx: (a.x - it.x) * 2, vh: (a.h - it.h) * 2, life: 0.5, kind: "cry" }); }
     for (let i = 0; i < 20; i++) parts.push({ x: a.x, h: a.h, b: 0, vx: 200 + Math.random() * 600, vh: Math.random() * 300, life: 0.5, kind: "star" });
     setKazu(crystals, "pop"); SND.get(); return true;
   }
   if (kind === "two_down" && has("guard") && WAZA.guardN > 0) {
-    WAZA.guardN--; WAZA.guard = 5; SND.good(); doFlash(TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255", 0.25); return true;
+    WAZA.guardN--; WAZA.guard = 5; cutIn("あいぼう ガード", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); return true;
   }
-  if (kind === "circle" && has("slow") && WAZA.slow > 0) { WAZA.slow--; WAZA.slowT = 3; beep(600, 200, 0.5, "sine", 0.1); doFlash("120,140,255", 0.25); return true; }
+  if (kind === "circle" && has("slow") && WAZA.slow > 0) { WAZA.slow--; WAZA.slowT = 3; beep(600, 200, 0.5, "sine", 0.1); doFlash("120,140,255", 0.35); fx("slow", { dur: 0.9 }); return true; }
   return false;
 }
 // ゆびの うごきを みわける：タップ（ジャンプ）・おしつづけ・スワイプ（うえ・した・よこ）・まる・ジグザグ・2ほんゆび
@@ -2881,6 +2989,15 @@ function drawWaza() {
     for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - 70 - k * 14, y - 30 - k * 22); ctx.lineTo(x - 26 - k * 14, y - 30 - k * 22); ctx.stroke(); }
     ctx.restore();
   }
+  if (WAZA.kage > 0) { // かげ わたり：まわりが くらく なる
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const W = cv.width, H = cv.height, g = ctx.createRadialGradient(W * 0.35, H * 0.6, H * 0.15, W * 0.35, H * 0.6, W * 0.8);
+    g.addColorStop(0, "rgba(40,0,80,0)"); g.addColorStop(1, `rgba(40,0,80,${Math.min(0.6, WAZA.kage * 0.4)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  if (WAZA.kaze > 0) { // おいかぜ
+    ctx.save(); ctx.strokeStyle = "rgba(255,230,245,.8)"; ctx.lineWidth = 3;
+    for (let q = 0; q < 4; q++) { const r = 40 + q * 18, a0 = t * 8 + q; ctx.beginPath(); ctx.arc(x - 10, y - 50, r, a0, a0 + 1.6); ctx.stroke(); }
+    ctx.restore();
+  }
   if (WAZA.slowT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(90,110,255,${Math.min(0.14, WAZA.slowT * 0.1)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   // わざの ヒント（つかえる ときだけ）
   let hint = null;
@@ -3113,9 +3230,10 @@ function draw() {
   for (const e of teki) if (e.alive) drawTeki(e);
   if (gliding) drawGlider();
   if (WAZA.guard <= 0) drawPartner();
+  drawGhosts();
   ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore();
   if (WAZA.guard > 0) drawPartner();
-  drawWaza();
+  drawWaza(); drawFX();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt)); }
   for (const m of inseki) drawInseki(m);
   for (const o of orbs) drawOrb(o);
@@ -3129,9 +3247,10 @@ function draw() {
     }
     else if (p.kind === "iron") { ctx.fillStyle = `rgba(170,178,188,${Math.min(1, p.life)})`; ctx.fillRect(x - 5, y - 4, 10, 8); }
     else if (p.kind === "fire") { ctx.fillStyle = `rgba(255,${120 + p.life * 200 | 0},60,${p.life * 1.4})`; ctx.beginPath(); ctx.arc(x, y, 4 + (0.6 - p.life) * 14, 0, 7); ctx.fill(); }
+    else if (p.kind === "spark") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${p.col},${Math.min(1, p.life * 2)})`; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.035, y + p.vh * 0.035); ctx.stroke(); ctx.restore(); }
     else if (p.kind === "mizu") { ctx.fillStyle = `rgba(120,200,255,${Math.min(1, p.life * 1.5)})`; ctx.beginPath(); ctx.arc(x, y, 5 + (0.7 - p.life) * 10, 0, 7); ctx.fill(); }
     else if (p.kind === "ha") { ctx.fillStyle = `rgba(90,200,90,${Math.min(1, p.life * 1.5)})`; ctx.beginPath(); ctx.ellipse(x, y, 7, 3.5, p.x * 0.05, 0, 7); ctx.fill(); }
-    else if (p.kind === "bolt") { ctx.strokeStyle = `rgba(255,240,120,${p.life * 2.5})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, y - 600); for (let k = 1; k <= 6; k++) ctx.lineTo(x + (k % 2 ? 18 : -18), y - 600 + k * 100); ctx.stroke(); }
+    else if (p.kind === "bolt") { ctx.shadowColor = "#fff6a0"; ctx.shadowBlur = 24; ctx.strokeStyle = `rgba(255,250,170,${p.life * 2.5})`; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x, y - 600); for (let k = 1; k <= 6; k++) ctx.lineTo(x + (k % 2 ? 18 : -18), y - 600 + k * 100); ctx.stroke(); }
     else if (p.kind === "star") { ctx.fillStyle = `rgba(150,230,255,${p.life})`; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); }
     else if (p.kind === "conf") { ctx.save(); ctx.translate(x, y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-6, -3, 12, 6); ctx.restore(); }
   }
@@ -3148,6 +3267,7 @@ function draw() {
   ctx.globalAlpha = 1;
   if (flash && flash.a > 0.01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${flash.col},${flash.a})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   drawProgress();
+  drawCutIn();
 }
 let last = performance.now(), pauseVis = false, dtLast = 1 / 60;
 function loop(now) {
@@ -3701,7 +3821,7 @@ function drawGesture(c, k, tt) {
   if (k === "two") { const f = cyc * 2, r = f % 1; if (f < 1) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, f < 1 ? 1 : 0.35); dot(64, 55, f < 1 ? 1 : 0.35); }
 }
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
-  const nr = NOURYOKU[i], ok = i < nouKazu(), d = document.createElement("div");
+  const nr = NOURYOKU[i], ok = has(nr.id), d = document.createElement("div");
   d.className = "nouRow" + (ok ? "" : " lock") + (big ? " big" : "");
   d.appendChild(gestureCanvas(nr.sousa, big ? 150 : 64));
   const tx = document.createElement("div");
@@ -3855,6 +3975,11 @@ function aibouKyori() {
   const monHalf = (GAZOU.ookisa.monster[mon.st] || 150) / 2 * S.AIBOU_OOKISA;
   return Math.max(S.AIBOU_KYORI, riderHalf + monHalf + 16);
 }
+function auraOn(mon) { // わざを つかった あとや ガード・のる あいだは あいぼうが ひかる
+  const on = (WAZA.aura || 0) > 0 || WAZA.guard > 0 || WAZA.noru > 0; if (!on) return;
+  const col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255";
+  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 28 + Math.sin(t * 14) * 10;
+}
 function drawPartner() {
   const mon = curMon();
   if (!mon || mon.st < 1) return;
@@ -3873,7 +3998,7 @@ function drawPartner() {
   if (WAZA.noru > 0 || WAZA.guard > 0) { // のる：じてんしゃの した ／ ガード：あたまの うえ
     const k = S.AIBOU_OOKISA, gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
     ctx.save(); ctx.translate(P.x - camX + (WAZA.noru > 0 ? 6 : 0), sy(gy)); ctx.scale(k, k);
-    drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); return;
+    auraOn(mon); drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); return;
   }
   const x = px - camX, k = S.AIBOU_OOKISA, gb = gh(px), sora = y - gb > 3;
   if (y - gb > -5 && !isHole(px)) { // かげ
@@ -3881,7 +4006,7 @@ function drawPartner() {
     rel(gb, () => { ctx.fillStyle = `rgba(0,0,0,${0.3 * kk})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 34 * k / 0.6 * kk, 5 * kk, 0, 0, 7); ctx.fill(); });
   }
   ctx.save(); ctx.translate(x, sy(y)); ctx.scale(k, k);
-  drawMon(ctx, m, mon.st, t * 2, { ph: px / 18, sora }); ctx.restore();
+  auraOn(mon); drawMon(ctx, m, mon.st, t * 2, { ph: px / 18, sora }); ctx.restore();
 }
 
 // ---------- かんり がめん（URL の さいごに #kanri を つけると ひらく） ----------
@@ -4222,7 +4347,7 @@ function demoTick() {
 }
 function start(i = STG, k = SUB) {
   DEMO = false; document.body.classList.remove("demo", "menuOn");
-  ["start", "over", "goal"].forEach(id => $(id).classList.remove("show"));
+  ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(i, k); state = "play";
   pop(P.x + 150, 230, stName(STG, SUB), "#ffffff", 72); pop(P.x + 150, 175, STAGES[STG].namae, "#bff3ff", 26);
