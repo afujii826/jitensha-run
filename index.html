@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.21"; // ばんごう
+const BAN = "v28.22"; // ばんごう
 </script>
 <style>
 /*
@@ -2707,7 +2707,7 @@ function update(dt) {
       if (P.y < g0 - 12 && hole && !P.falling) { P.falling = true; SND.fall(); }
       if (P.falling && P.y < g0 - 260 && state === "play") endGame(ochitaWhy() + holeHint(P.x) + (fukkatsuLeft > 0 ? "<br><span class='small'>おちたら すぐ タップで「ふっかつ」</span>" : ""));
     }
-    glideA = Math.max(0, Math.min(1, glideA + (gliding ? 7 : -5) * dt)); // グライダーは すっと でて すっと きえる
+    glideA = gliding ? 1 : Math.max(0, glideA - 5 * dt); // グライダーは パッと でて、しまう ときだけ すっと きえる
     if (P.onGround && state === "play" && Math.random() < dt * 25) parts.push({ x: P.x - 30, h: 3 + gh(P.x - 30), vx: -40 - Math.random() * 60, vh: 20 + Math.random() * 40, life: 0.6, kind: "dust" });
     P.tilt += ((P.onGround ? -Math.atan((gh(P.x + 12) - gh(P.x - 12)) / 24) * 0.9 : Math.max(-0.4, Math.min(0.4, -P.vy / 2000))) - P.tilt) * Math.min(1, dt * 10);
 
