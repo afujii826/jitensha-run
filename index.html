@@ -1385,10 +1385,11 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
+  fx: { wing: "img/fx_nidan.webp" }, // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.5"; // ばんごう
+const BAN = "v26.6"; // ばんごう
 </script>
 <style>
 /*
@@ -1852,7 +1853,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -2034,7 +2035,7 @@ function tryJump() {
   if (state !== "play" || P.falling || P.crashed) return;
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
-  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); ring(P.x, P.y - gh(P.x) + 5, "255,255,255", 110, 0.45, 7); ring(P.x, P.y - gh(P.x) + 5, "143,227,255", 70, 0.35, 4); spark(P.x, P.y + 10, "190,240,255", 26, 480, -250); fx("wing", { dur: 0.4 }); doFlash("190,240,255", 0.14); ghost(); }
+  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); if (!fxImg("wing")) { ring(P.x, P.y - gh(P.x) + 5, "255,255,255", 110, 0.45, 7); ring(P.x, P.y - gh(P.x) + 5, "143,227,255", 70, 0.35, 4); } spark(P.x, P.y + 10, "190,240,255", 26, 480, -250); fx("wing", { dur: 0.5 }); doFlash("190,240,255", 0.14); ghost(); }
   else jumpBuf = t; // ちょっと はやく おしても ちゃくちで とぶ
 }
 function doJump() { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND.jump(); }
@@ -2263,6 +2264,17 @@ function drawGhosts() {
   for (const g of GHOST) { const k = 1 - (t - g.t0) / 0.3; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = 0.4 * k; ctx.translate(g.x - camX, sy(g.y)); ctx.rotate(g.tilt); ctx.drawImage(rim, -w / 2, -Hh, w, Hh); ctx.restore(); }
 }
 function fx(k, o = {}) { FX.push(Object.assign({ k, t0: t, dur: 0.8 }, o)); }
+function fxImg(k) { const src = (GAZOU.fx || {})[k], im = src && loadImg(src); return imgOK(im) ? im : null; }
+function drawFxKoma(im, e, cx, top, S) { // e＝0〜1 の すすみぐあい
+  const n = 6, fw = im.naturalWidth / n, k = Math.min(n - 1, Math.floor(e * n));
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, cx, top, S, S); ctx.restore();
+}
+function drawFXusiro() { // ライダーの うしろに かく え
+  for (const f of FX) {
+    const e = (t - f.t0) / f.dur; if (e < 0 || e >= 1) continue;
+    if (f.k === "wing") { const im = fxImg("wing"); if (!im) continue; const S = 240, x = P.x - camX, y = sy(P.y); drawFxKoma(im, e, x - S * 0.68, y + 15 - S * 0.83, S); }
+  }
+}
 function drawFX() {
   FX = FX.filter(f => t - f.t0 < f.dur);
   for (const f of FX) {
@@ -2309,7 +2321,7 @@ function drawFX() {
       const x = f.x0 - camX, yb = sy(f.h0), top = sy(P.y);
       const g = ctx.createLinearGradient(0, top, 0, yb); g.addColorStop(0, "rgba(255,250,200,.95)"); g.addColorStop(0.4, "rgba(255,150,40,.85)"); g.addColorStop(1, "rgba(255,60,20,0)");
       ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; const w = 26 * (1 - e * 0.5); ctx.beginPath(); ctx.moveTo(x - w, yb); ctx.lineTo(x - 8, top); ctx.lineTo(x + 8, top); ctx.lineTo(x + w, yb); ctx.fill(); ctx.restore();
-    } else if (f.k === "wing") { // にだんジャンプ：ひかりの はね
+    } else if (f.k === "wing" && !fxImg("wing")) { // にだんジャンプ：ひかりの はね（え が ない とき）
       const x = P.x - camX, y = sy(P.y) - 30, k = Math.min(1, e / 0.25), sp = 70 * k;
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       for (const d of [-1, 1]) { const g = ctx.createLinearGradient(x, y, x + d * sp, y - 40); g.addColorStop(0, "rgba(190,240,255,.9)"); g.addColorStop(1, "rgba(190,240,255,0)"); ctx.fillStyle = g;
@@ -3250,7 +3262,7 @@ function draw() {
   for (const e of teki) if (e.alive) drawTeki(e);
   if (gliding) drawGlider();
   if (WAZA.guard <= 0) drawPartner();
-  drawGhosts();
+  drawGhosts(); drawFXusiro();
   ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore();
   if (WAZA.guard > 0) drawPartner();
   drawWaza(); drawFX();
