@@ -1363,7 +1363,7 @@ const TAMAGO = [
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ" },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない" },
   { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "あたまの うえに はる。うえから おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.20"; // ばんごう
+const BAN = "v28.21"; // ばんごう
 </script>
 <style>
 /*
@@ -2515,7 +2515,7 @@ function waza(kind) {
     if (false) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
-  if (kind === "right" && has("kabe") && WAZA.cdDash <= 0) {
+  if (kind === "right" && has("kabe") && WAZA.cdDash <= 0 && (P.onGround || t - lastGround < 0.1)) { // ダッシュは じめんの うえだけ
     WAZA.dash = 0.3; WAZA.toppa = 0.6; WAZA.cdDash = 0.5; fx("dash", { dur: 0.35 }); beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
@@ -3226,7 +3226,7 @@ function drawWaza() {
   let hint = null;
   if (has("kabe") && WAZA.cdDash <= 0) for (const r of rocks) if (r.kabe && !r.done && r.x - P.x > 60 && r.x - P.x < 330) hint = "right";
   if (has("rocket") && WAZA.cdRocket <= 0 && !WAZA.rocketAir) { const i0 = Math.floor(P.x / B); for (let i = i0 + 1; i <= i0 + 6; i++) if (MAP[i] === "k" && P.y < GH[i] - 4) { hint = "up"; break; } }
-  const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 ? "right" : null;
+  const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 && P.onGround ? "right" : null;
   if (yoke) for (const m of inseki) if ((m.ph === "fall" || m.ph === "yokoku") && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
   if (hint && state === "play") {
     const hx = x + 70, hy = y - 150, a = 0.6 + 0.4 * Math.sin(t * 8);
