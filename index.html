@@ -1418,7 +1418,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.14"; // ばんごう
+const BAN = "v28.15"; // ばんごう
 </script>
 <style>
 /*
@@ -2004,7 +2004,7 @@ function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "—"; }
 
 // ---------- ゲームの なかみ ----------
 let WAZA = {}, BRIDGE = {}, CUT = null, FX = [], GHOST = [], camY = 0, syOff = 0, GH = [0], fukkatsuLeft = 0, teki = [], inseki = [], orbs = []; // camY：じめんの たかさに あわせて がめんを うえ・したに うごかす
-let state = "title", bariaLeft = 0, rocks, hold = false, gliding = false, glideUsed = false, glideA = 0, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：あかを とおった・あおを とばした かず（パーフェクトの はんてい）
+let state = "title", bariaLeft = 0, rocks, hold = false, holdT = 0, gliding = false, glideUsed = false, glideA = 0, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：あかを とおった・あおを とばした かず（パーフェクトの はんてい）
 
 let SUB = 0;
 function reset(i = STG, k = SUB, demoMap = null) {
@@ -2076,7 +2076,7 @@ addEventListener("pointerup", e => gEnd(e)); addEventListener("pointercancel", (
 setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && performance.now() - G.t0 > 110 && (P && (P.onGround || t - lastGround < 0.1))) { const p = G.pts, l = p[p.length - 1]; if (Math.hypot(l[0] - G.x0, l[1] - G.y0) < 20) { G.jumped = true; tryJump(); } } }, 16);
 addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
-  if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; if (state === "play") tryJump(); }
+  if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; holdT = performance.now(); if (state === "play") tryJump(); }
   if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyC: "circle", KeyZ: "zigzag", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left", KeyX: "two_down" }[e.code]; if (k) { e.preventDefault(); waza(k); } }
   if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
 });
@@ -2167,6 +2167,7 @@ function anaHaba(x) { // x の マスが あななら その はば（マス）�
   const i = Math.floor(x / B); if (MAP[i] !== "o") return 0;
   let l = i, r = i; while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++; return r - l + 1;
 }
+const GLIDE_MATSU = 180; // くうちゅうで これ（ミリびょう）いじょう おしつづけたら グライダー
 const DASH_ANA = 2; // ダッシュで こえられる あなの はば（これより ひろい あなの うえでは ダッシュが きれる）
 function holeHint(x) {
   let i = Math.floor(x / B), l = i, r = i;
@@ -2526,7 +2527,7 @@ let G = null, lastTwoTap = 0;
 function gStart(e) {
   if (G && G.id !== e.pointerId) { G.two = true; hold = false; return; } // 2ほんめの ゆび（あいぼうの わざ）
   G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false };
-  hold = true;
+  hold = true; holdT = performance.now();
 }
 function gMove(e) {
   if (!G || G.id !== e.pointerId || G.swipe) return;
@@ -2648,7 +2649,7 @@ function update(dt) {
     }
     else if (P.onGround && !hole && !P.falling && P.vy <= 0 && Math.abs(P.y - g0) < 14) { P.y = g0; P.vy = 0; } // さかを はしる
     else {
-      gliding = has("glide") && hold && (P.vy < 0 || glideUsed) && !P.onGround && !P.falling; // いちど ひらいたら おしている あいだ ずっと
+      gliding = has("glide") && hold && performance.now() - holdT > GLIDE_MATSU && (P.vy < 0 || glideUsed) && !P.onGround && !P.falling; // みじかい タップでは ひらかない（にだんジャンプの ため） // いちど ひらいたら おしている あいだ ずっと
       if (gliding) glideUsed = true;
       P.vy -= S.JURYOKU * (gliding ? S.FUWAFUWA * (has("glide2") ? 0.6 : 1) : 1) * dt;
       if (gliding) P.vy = Math.max(P.vy, has("glide2") ? -170 : -260);
