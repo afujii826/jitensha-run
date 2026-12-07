@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.36"; // ばんごう
+const BAN = "v28.37"; // ばんごう
 </script>
 <style>
 /*
@@ -1768,7 +1768,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <p id="goalNou" class="nou" style="display:none"></p>
   <div class="lv" id="goalLv"></div>
   <div class="bar"><i id="goalBar"></i></div>
-  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど はしる</button><button class="btn2" id="toRoom2">たまごの へや</button></div>
+  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど はしる</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">たまごの へや</button></div>
 </div></div>
 
 <div id="room">
@@ -1945,7 +1945,7 @@ function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
   } catch (e) {}
 }
 // こうかおん（ElevenLabs で つくった おと。よみこめて いない ときは beep の おと）
-const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6 }; // なまえ: おおきさ
+const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6, baria: 0.65 }; // なまえ: おおきさ
 const otoBuf = {}; let otoYomu = false;
 function otoLoad() { // さいしょに がめんに ふれた ときに よみこむ
   if (otoYomu || !ac) return; otoYomu = true;
@@ -2604,7 +2604,7 @@ function waza(kind) {
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
     const sup = has("superbaria") && t - WAZA.lastSide < 0.7; WAZA.lastSide = t;
-    WAZA.shield = sup ? 2.6 : 1.6; WAZA.shieldT0 = t; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
+    WAZA.shield = sup ? 2.6 : 1.6; WAZA.shieldT0 = t; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; se("baria") || beep(700, 1300, 0.25, "triangle", 0.1);
     const bc = sup ? "255,213,74" : "127,240,255"; if (!fxImg("baria")) { ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); } spark(P.x, P.y + 150, bc, 10, 260, 150); if (sup) shake = Math.max(shake, 0.2); return true; // え が ある ときは かさの えだけ（まわりの わは ださない）
   }
   if (kind === "up" && has("rocket") && WAZA.cdRocket <= 0 && !P.falling && !WAZA.rocketAir) {
@@ -4432,6 +4432,7 @@ function showMenu() {
   $("mNouN").textContent = `${Math.min(nouKazu(), NOURYOKU.length)} / ${NOURYOKU.length}`;
 }
 $("mStage").onclick = () => $("stageSelBtn").onclick();
+$("toMap2").onclick = () => $("stageSelBtn").onclick(); // クリア がめんから マップ
 $("mRoom").onclick = openRoom;
 $("mShop").onclick = () => $("shopBtn").onclick();
 $("mDex").onclick = () => $("dexBtn").onclick();
