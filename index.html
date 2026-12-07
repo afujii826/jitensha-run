@@ -83,7 +83,7 @@ const GATES = {
 // ステージ：コースは 1もじ = 1マス。ひだりから みぎへ すすむよ
 //   -  みち             c  クリスタル（1こ）       *  おおきい クリスタル（ooki こ ぶん）
 //   ^  たかい クリスタル（ジャンプで とる）
-//   o  あな（おちたら ゲームオーバー）   #  いわ（ぶつかったら ゲームオーバー）
+//   o  あな（おちたら ゲームオーバー）   #  いわ（ぶつかったら クリスタル はんぶん、0 なら ゲームオーバー）
 //   =  ジャンプだい（のると たかく とぶ）
 //   u  のぼりざか   d  くだりざか   p  だんさ（2だん ぶん おちる）
 //   |  てつの かべ（「かべやぶり」が ないと とおれない）
@@ -1440,13 +1440,13 @@ const GAZOU = {
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.5, 13: 0.5, 16: 0.5, 17: 0.5, 18: 0.5 },
   haikei_kurai: { 7: 0.3 }, // はいけい ぜんたいを くらく する（あかるすぎて クリスタルが みにくい エリア） // はいけいの したを くらく する（じめんと まざって みにくい エリア）
   haikei: { 1: "img/bg_1.webp", 2: "img/bg_2.webp", 3: "img/bg_3.webp", 4: "img/bg_4.webp", 5: "img/bg_5.webp", 6: "img/bg_6.webp", 7: "img/bg_7.webp", 8: "img/bg_8.webp", 9: "img/bg_9.webp", 10: "img/bg_10.webp", 11: "img/bg_11.webp", 12: "img/bg_12.webp", 13: "img/bg_13.webp", 14: "img/bg_14.webp", 15: "img/bg_15.webp", 16: "img/bg_16.webp", 17: "img/bg_17.webp", 18: "img/bg_17.webp", 19: "img/bg_19.webp", 20: "img/bg_20.webp" },
-  fuchi: { 1: { src: "img/fuchi_1.webp", tip: 639, minE: 587 } }, // あなの ふち（がけの はし）の え：エリア番号: { src, tip, minE }（タイル と おなじ ピクセル。みぎはし の え、ひだりは はんてん）
+  fuchi: { 1: { src: "img/fuchi_1.webp", tip: 639, minE: 587 }, 2: { src: "img/fuchi_2.webp", tip: 586, minE: 534 }, 3: { src: "img/fuchi_3.webp", tip: 576, minE: 509 }, 4: { src: "img/fuchi_4.webp", tip: 532, minE: 479 } }, // あなの ふち（がけの はし）の え：エリア番号: { src, tip, minE }（タイル と おなじ ピクセル。みぎはし の え、ひだりは はんてん）
   jimen: { 1: { src: "img/jimen_1.webp", surf: 0.0359, soko: "#2a1b13" }, 2: { src: "img/jimen_2.webp", surf: 0.0451, soko: "#371b18" }, 3: { src: "img/jimen_3.webp", surf: 0.0123, soko: "#26211f" }, 4: { src: "img/jimen_4.webp", surf: 0.0359, soko: "#111728" }, 5: { src: "img/jimen_5.webp", surf: 0.0486, soko: "#181418" }, 6: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 7: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 8: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 9: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 10: { src: "img/jimen_10.webp", surf: 0.0124, soko: "#190f0a" }, 11: { src: "img/jimen_11.webp", surf: 0.0124, soko: "#0e0a0d" }, 12: { src: "img/jimen_12.webp", surf: 0.0428, soko: "" }, 13: { src: "img/jimen_13.webp", surf: 0.0428, soko: "" }, 14: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 15: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 16: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 17: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 18: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 19: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" }, 20: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" } }, // じめんの え（よこに くりかえす だんめん。surf＝みちの たかさ、soko＝したの いろ）
   jimen_haba: 300, // じめんの え 1まいの よこはば // エリアの はいけい（よこに くりかえす え。した 25% は じめんで かくれる） // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.30"; // ばんごう
+const BAN = "v28.31"; // ばんごう
 </script>
 <style>
 /*
@@ -2245,8 +2245,9 @@ function tekiTaosu(x, h, col) {
   pop(x, h + 40, "+" + v, "#bff3ff", 40, true); fx("baku", { x0: x, h0: h, dur: 0.6 }); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
   for (let i = 0; i < 18; i++) parts.push({ x, h, b: 0, vx: (Math.random() - .5) * 420, vh: Math.random() * 420, life: 0.9, kind: "star" });
 }
-function tekiHit(x) { // てきや いわが あたった：クリスタルが はんぶん
+function tekiHit(x, nani = "しょうがいぶつ") { // てき・いわ・いんせきが あたった：クリスタルが はんぶん（0 の ときは ゲームオーバー）
   gateMiss++;
+  if (crystals <= 0) { crash("クリスタル 0 で<br>" + nani + "に ぶつかった"); return; }
   const before = crystals; crystals = Math.floor(crystals / 2); const lost = before - crystals;
   SND.bad(); setKazu(crystals, "ouch"); shake = 0.5; doFlash("255,60,60", 0.22); pop(P.x, 150, "÷2", "#ff7a7a", 52);
   P.hitT = t; if (P.onGround) { P.vy = 330; P.onGround = false; lastGround = -9; } // くらった：すこし はねて のけぞる
@@ -2264,7 +2265,7 @@ function updateTeki(dt) {
       e.alive = false;
       if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
-      tekiHit(e.x);
+      tekiHit(e.x, "てき");
     }
     if (e.x < P.x - 400) e.alive = false;
   }
@@ -2290,7 +2291,7 @@ function updateTeki(dt) {
       m.ph = "gone";
       if (mamori()) { tekiTaosu(m.cx, m.ch, "127,240,255"); continue; }
       if (WAZA.kage > 0) continue;
-      tekiHit(m.cx); ring(m.cx, m.ch - gh(m.cx), "255,150,60", 100, 0.5, 7);
+      tekiHit(m.cx, "いんせき"); if (P.crashed) continue; ring(m.cx, m.ch - gh(m.cx), "255,150,60", 100, 0.5, 7);
       continue;
     }
     if (k >= 1) { // じめんに おちた
@@ -2766,7 +2767,7 @@ function update(dt) {
         }
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4 && WAZA.kage > 0) { r.done = true; continue; }
         if (Math.abs(P.x - r.x) < 50 && WAZA.noru > 0) { r.done = true; kowasu(r); continue; }
-        if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; crash(r.meteor ? "おちてきた いわに ぶつかった<br><span class='small'>つよい あいぼうなら そらで こわして くれる</span>" : "いわに ぶつかった"); }
+        if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; tekiHit(r.x, "いわ"); if (!P.crashed) kowasu(r); } // いわ：クリスタル はんぶん（0 なら ゲームオーバー）
       }
       updateTeki(dt); wazaTick(dt);
       if (P.x >= GOAL_X && !P.crashed) goal();
@@ -3179,6 +3180,8 @@ function drawTeki(e) {
       const by = GROUND_Y - (fly ? 34 + Math.sin(e.ph * 0.5) * 6 : 0), bob = fly ? 0 : Math.abs(Math.sin(e.ph)) * 3, sq = fly ? 1 : 1 - Math.abs(Math.sin(e.ph)) * 0.04;
       ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.4, 5, 0, 0, 7); ctx.fill();
       ctx.save(); ctx.translate(x, by - bob + 2); ctx.scale(1 / sq, sq); ctx.rotate(fly ? Math.sin(e.ph * 0.5) * 0.06 : Math.sin(e.ph) * 0.03);
+      const atsui = ks === "kazan" || ks === "magma"; // あかい はいけいと まざらない ように りんかく と ひかり
+      ctx.filter = atsui ? "brightness(1.2) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,250,235,.7))" : "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,225,.45))";
       ctx.drawImage(tim, -W / 2, -H, W, H); ctx.restore();
     });
     return;
