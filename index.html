@@ -1388,7 +1388,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.4"; // ばんごう
+const BAN = "v26.5"; // ばんごう
 </script>
 <style>
 /*
@@ -2034,7 +2034,7 @@ function tryJump() {
   if (state !== "play" || P.falling || P.crashed) return;
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
-  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); ring(P.x, P.y - gh(P.x) + 5, "255,255,255", 70, 0.4, 5); ring(P.x, P.y - gh(P.x) + 5, "143,227,255", 45, 0.3, 3); spark(P.x, P.y + 10, "190,240,255", 14, 380, -200); ghost(); }
+  else if (nidanOK() && jumpsLeft > 0) { jumpsLeft--; doJump(); ring(P.x, P.y - gh(P.x) + 5, "255,255,255", 110, 0.45, 7); ring(P.x, P.y - gh(P.x) + 5, "143,227,255", 70, 0.35, 4); spark(P.x, P.y + 10, "190,240,255", 26, 480, -250); fx("wing", { dur: 0.4 }); doFlash("190,240,255", 0.14); ghost(); }
   else jumpBuf = t; // ちょっと はやく おしても ちゃくちで とぶ
 }
 function doJump() { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND.jump(); }
@@ -2309,6 +2309,12 @@ function drawFX() {
       const x = f.x0 - camX, yb = sy(f.h0), top = sy(P.y);
       const g = ctx.createLinearGradient(0, top, 0, yb); g.addColorStop(0, "rgba(255,250,200,.95)"); g.addColorStop(0.4, "rgba(255,150,40,.85)"); g.addColorStop(1, "rgba(255,60,20,0)");
       ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; const w = 26 * (1 - e * 0.5); ctx.beginPath(); ctx.moveTo(x - w, yb); ctx.lineTo(x - 8, top); ctx.lineTo(x + 8, top); ctx.lineTo(x + w, yb); ctx.fill(); ctx.restore();
+    } else if (f.k === "wing") { // にだんジャンプ：ひかりの はね
+      const x = P.x - camX, y = sy(P.y) - 30, k = Math.min(1, e / 0.25), sp = 70 * k;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      for (const d of [-1, 1]) { const g = ctx.createLinearGradient(x, y, x + d * sp, y - 40); g.addColorStop(0, "rgba(190,240,255,.9)"); g.addColorStop(1, "rgba(190,240,255,0)"); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + d * sp * 0.6, y - 70 * k, x + d * sp * 1.3, y - 30 * k); ctx.quadraticCurveTo(x + d * sp * 0.7, y - 10, x, y + 6); ctx.fill(); }
+      ctx.restore();
     } else if (f.k === "tsuru") { // つる
       ctx.strokeStyle = "rgba(70,170,60,.95)"; ctx.lineWidth = 6; ctx.lineCap = "round";
       for (let q = 0; q < 4; q++) { const L2 = (f.x1 - f.x0) * Math.min(1, e / 0.4); ctx.beginPath(); ctx.moveTo(f.x0 - camX, sy(f.h0) - q * 8); for (let xx = 0; xx <= L2; xx += 20) ctx.lineTo(f.x0 + xx - camX, sy(f.h0 - 30 + Math.sin(xx / 40 + q * 1.7) * 28) - q * 8); ctx.stroke(); }
@@ -2560,7 +2566,8 @@ function update(dt) {
     }
     else if (P.onGround && !hole && !P.falling && P.vy <= 0 && Math.abs(P.y - g0) < 14) { P.y = g0; P.vy = 0; } // さかを はしる
     else {
-      gliding = has("glide") && hold && P.vy < 0 && !P.onGround && !P.falling;
+      const wasG = gliding; gliding = has("glide") && hold && P.vy < 0 && !P.onGround && !P.falling;
+      if (gliding && !wasG) { ring(P.x, P.y - gh(P.x) + 110, "143,227,255", 90, 0.4, 5); spark(P.x, P.y + 110, "190,240,255", 14, 300); }
       P.vy -= S.JURYOKU * (gliding ? S.FUWAFUWA * (has("glide2") ? 0.6 : 1) : 1) * dt;
       if (gliding) P.vy = Math.max(P.vy, has("glide2") ? -170 : -260);
       if (WAZA.dash > 0 && !P.falling) P.vy = Math.max(P.vy, 0);
@@ -2972,7 +2979,15 @@ function drawWaza() {
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 50, 78, 0, 7); ctx.fill();
     ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 50, 78, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
   }
+  if (gliding) { // グライダー：かぜの すじと ひかり
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(143,227,255,.7)"; ctx.lineWidth = 2.5;
+    for (const ox of [-42, 42]) { ctx.beginPath(); ctx.moveTo(x + ox, y - 118); for (let q = 1; q <= 8; q++) ctx.lineTo(x + ox - q * 22, y - 118 + Math.sin(t * 12 + q + ox) * 5); ctx.stroke(); }
+    if (Math.random() < 0.5) parts.push({ x: P.x + (Math.random() - .5) * 80, h: P.y + 110, b: 0, vx: -200 - Math.random() * 100, vh: -40, life: 0.4, kind: "spark", col: "190,240,255" });
+    ctx.restore();
+  }
   if (WAZA.slide > 0) { // スライディング
+    ctx.save(); ctx.globalCompositeOperation = "lighter"; const sg = ctx.createLinearGradient(x - 180, 0, x + 30, 0); sg.addColorStop(0, "rgba(255,200,60,0)"); sg.addColorStop(1, "rgba(255,220,120,.85)");
+    ctx.fillStyle = sg; ctx.fillRect(x - 180, y - 6, 210, 8); if (Math.random() < 0.8) parts.push({ x: P.x + 30, h: P.y + 4, b: 0, vx: -100 - Math.random() * 300, vh: 100 + Math.random() * 250, life: 0.35, kind: "spark", col: "255,200,80" }); ctx.restore();
     ctx.fillStyle = "rgba(255,213,74,.8)";
     for (let k = 0; k < 5; k++) { const sx = x + 30 + Math.random() * 20, sy2 = y - 4 - Math.random() * 10; ctx.fillRect(sx, sy2, 3, 3); }
     ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - 60 - k * 12, y - 20 - k * 14); ctx.lineTo(x - 20 - k * 12, y - 20 - k * 14); ctx.stroke(); }
