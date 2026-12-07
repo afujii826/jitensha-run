@@ -1337,8 +1337,8 @@ const TAMAGO = [
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "スライディング",       sousa: "down",   setsumei: "じめんで したに スワイプ。てつの かべを けやぶり、てきも たおす" },
-  { id: "dash", lv: 5,     namae: "ダッシュ",             sousa: "right",  setsumei: "いっしゅんで まえへ とびだす。おちて くる いんせきを よけられる" },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる（くうちゅうでも つかえる）" },
+  { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
   { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_circle", setsumei: "あいぼうに のって 5びょう むてきで はしる。がめんの てきと いんせきは ぜんぶ たおし、あなの うえも いわも かべも あか ゲートも へいき（1つの コースで 1かい）" },
@@ -1394,7 +1394,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v27.5"; // ばんごう
+const BAN = "v27.6"; // ばんごう
 </script>
 <style>
 /*
@@ -2000,7 +2000,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
     if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6 });
     if (ch === "m") inseki.push({ x: cx, b, ph: "wait", t: 0, tried: false });
   }
-  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
+  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   setKazu(0);
 }
@@ -2187,7 +2187,7 @@ function updateTeki(dt) {
     if (ap && !e.tried && e.x - P.x < 320 && e.x - P.x > 90) { e.tried = true; shoot(e, "teki"); }
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
       e.alive = false;
-      if (WAZA.slide > 0 || mamori() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
+      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamori() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
       tekiHit(e.x);
     }
@@ -2425,7 +2425,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
 function wazaTick(dt) {
   for (const k of ["cdTokugi"]) { const v = WAZA[k] || 0; if (v > 0) { WAZA[k] = Math.max(0, v - dt); if (WAZA[k] === 0 && aibouMon()) junbi(); } } // あいぼうの わざ：また つかえる
-  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "yane", "kage", "kaze", "guard", "dash", "cdDash", "aura", "hissatsuT"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
+  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "yane", "kage", "kaze", "guard", "dash", "toppa", "cdDash", "aura", "hissatsuT"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
   if ((WAZA.dash > 0 || WAZA.slide > 0 || WAZA.drill) && (WAZA.ghostT -= dt) <= 0) { WAZA.ghostT = 0.035; ghost(); }
   if (WAZA.hissatsuT > 0 && aibouMon()) { // ひっさつ ちゅう：がめんに でて きた てきも たおす
     for (const e of teki) if (e.alive && !e.sup && e.x - P.x < viewW * 0.8 && e.x > P.x - 50) { e.sup = true; e.tried = true; shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
@@ -2433,18 +2433,18 @@ function wazaTick(dt) {
   }
   if (WAZA.noru > 0) { WAZA.noru -= dt; if (WAZA.noru <= 0) { if (isHole(P.x) || isHole(P.x + B)) WAZA.noru = 0.05; else { WAZA.noru = 0; P.vy = 200; } } } // あなの うえでは おりない
   if (WAZA.shield <= 0) WAZA.sup = 0;
-  if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); doFlash("255,255,255", 0.3); beep(180, 60, 0.25, "sawtooth", 0.1);
+  if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; fx("slide", { dur: 0.55 }); ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); doFlash("255,255,255", 0.3); beep(180, 60, 0.25, "sawtooth", 0.1);
     spark(P.x, P.y + 5, "255,220,150", 30, 650, 250); for (let i = 0; i < 18; i++) parts.push({ x: P.x, h: P.y + 5, b: 0, vx: (Math.random() - .5) * 600, vh: 200 + Math.random() * 400, life: 0.9, kind: "iron" });
     for (const e of teki) if (e.alive && Math.abs(e.x - P.x) < 110) { e.alive = false; tekiTaosu(e.x, e.b + 20, "255,255,255"); } } }
 }
 function waza(kind) {
   if (state !== "play" || P.crashed || DEMO) return false;
   if (kind === "down") {
-    if (P.onGround && has("kabe") && WAZA.cdSlide <= 0) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
+    if (false) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
-  if (kind === "right" && has("dash") && WAZA.cdDash <= 0) {
-    WAZA.dash = 0.3; WAZA.cdDash = 1.0; fx("dash", { dur: 0.35 }); beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
+  if (kind === "right" && has("kabe") && WAZA.cdDash <= 0) {
+    WAZA.dash = 0.3; WAZA.toppa = 0.6; WAZA.cdDash = 0.5; fx("dash", { dur: 0.35 }); beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
@@ -2654,12 +2654,12 @@ function update(dt) {
         if (r.done || P.crashed) continue;
         if (P.x > r.x + 26) { r.done = true; continue; }
         if (r.kabe) {
-          if (Math.abs(P.x - r.x) < 26 || (WAZA.slide > 0 && r.x - P.x < 70 && r.x > P.x - 26)) {
+          if (Math.abs(P.x - r.x) < 26 || ((WAZA.slide > 0 || WAZA.toppa > 0) && r.x - P.x < 70 && r.x > P.x - 26)) {
             r.done = true;
             if (WAZA.kage > 0) continue;
-            if (WAZA.slide > 0 || WAZA.noru > 0) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
+            if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
               for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
-            else crash("てつの かべに ぶつかった<br><span class='small'>" + (has("kabe") ? "かべの まえで したに スワイプ（スライディング）" : "のうりょく「スライディング」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）") + "</span>");
+            else crash("てつの かべに ぶつかった<br><span class='small'>" + (has("kabe") ? "かべの まえで みぎに スワイプ（ダッシュ）" : "のうりょく「ダッシュ」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）") + "</span>");
           }
           continue;
         }
@@ -3088,8 +3088,8 @@ function drawWaza() {
   if (WAZA.slowT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(90,110,255,${Math.min(0.14, WAZA.slowT * 0.1)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   // わざの ヒント（つかえる ときだけ）
   let hint = null;
-  if (has("kabe") && WAZA.cdSlide <= 0) for (const r of rocks) if (r.kabe && !r.done && r.x - P.x > 60 && r.x - P.x < 330) hint = "down";
-  const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("dash") && WAZA.cdDash <= 0 ? "right" : null;
+  if (has("kabe") && WAZA.cdDash <= 0) for (const r of rocks) if (r.kabe && !r.done && r.x - P.x > 60 && r.x - P.x < 330) hint = "right";
+  const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 ? "right" : null;
   if (yoke) for (const m of inseki) if (m.ph === "fall" && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
   if (hint && state === "play") {
     const hx = x + 70, hy = y - 150, a = 0.6 + 0.4 * Math.sin(t * 8);
@@ -4413,7 +4413,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで 2かい タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで 2かい タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
