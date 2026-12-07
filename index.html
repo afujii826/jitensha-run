@@ -1357,7 +1357,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "うえに スワイプ",
   tapfall: "おちたら タップ", circle: "まるを かく", zigzag: "よこに ジグザグ", side2: "よこに 2かい スワイプ", left: "ひだりに スワイプ", right: "みぎに スワイプ", left2: "ひだりに 2かい スワイプ",
-  two: "2ほんゆびで タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "2ほんゆびで 2かい タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは いまの え（プログラムで かいた え）の まま
@@ -1388,7 +1388,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.3"; // ばんごう
+const BAN = "v26.4"; // ばんごう
 </script>
 <style>
 /*
@@ -2436,7 +2436,7 @@ function waza(kind) {
   return false;
 }
 // ゆびの うごきを みわける：タップ（ジャンプ）・おしつづけ・スワイプ（うえ・した・よこ）・まる・ジグザグ・2ほんゆび
-let G = null;
+let G = null, lastTwoTap = 0;
 function gStart(e) {
   if (G && G.id !== e.pointerId) { G.two = true; hold = false; return; } // 2ほんめの ゆび（あいぼうの わざ）
   G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false };
@@ -2451,7 +2451,8 @@ function gMove(e) {
 function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
-  if (g.two) { if (g.fired) return; const k = classify(g.pts); waza(k === "up" || k === "down" || k === "left" || k === "right" || k === "circle" ? "two_" + k : "two"); return; }
+  if (g.two) { if (g.fired) return; const k = classify(g.pts); if (k === "up" || k === "down" || k === "left" || k === "right" || k === "circle") { waza("two_" + k); return; }
+    const now = performance.now(); if (now - lastTwoTap < 450) { lastTwoTap = 0; waza("two"); } else lastTwoTap = now; return; } // とくぎ：2ほんゆびで 2かい タップ
   if (g.jumped) return;
   const kind = classify(g.pts);
   if (kind && waza(kind)) return;
@@ -3828,7 +3829,8 @@ function drawGesture(c, k, tt) {
     return;
   }
   if (k === "two_hold") { const f = Math.min(1, cyc * 1.5); dot(38, 55, 1, 7); dot(62, 55, 1, 7); x.strokeStyle = "rgba(143,227,255,.9)"; x.lineWidth = 5 * u; x.beginPath(); x.arc(50 * u, 55 * u, 30 * u, -Math.PI / 2, -Math.PI / 2 + f * 7); x.stroke(); return; }
-  if (k === "two") { const f = cyc * 2, r = f % 1; if (f < 1) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, f < 1 ? 1 : 0.35); dot(64, 55, f < 1 ? 1 : 0.35); }
+  if (k === "two") { const f = cyc * 3.2, i = Math.floor(f), r = f - i, on = i < 2; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35);
+    x.fillStyle = "rgba(255,255,255,.75)"; x.font = `900 ${13 * u}px ${FONT}`; x.textAlign = "center"; x.fillText("×2", 50 * u, 92 * u); }
 }
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
   const nr = NOURYOKU[i], ok = has(nr.id), d = document.createElement("div");
@@ -4324,7 +4326,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆび タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで 2かい タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
