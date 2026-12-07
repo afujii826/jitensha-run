@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.16"; // ばんごう
+const BAN = "v28.17"; // ばんごう
 </script>
 <style>
 /*
@@ -2257,9 +2257,18 @@ function updateTeki(dt) {
       beep(520, 380, 0.18, "triangle", 0.07); setTimeout(() => beep(520, 380, 0.18, "triangle", 0.07), 260);
     }
     if (m.ph === "yokoku") { m.t += dt; if (m.t >= INSEKI_YOKOKU) { m.ph = "fall"; m.t = 0; } continue; } // じてんしゃを めがけて おちて くる
+    if (m.ph === "hajiku") { m.ht += dt; m.cx += m.vx * dt; m.ch += m.vh * dt; m.vh -= 1500 * dt; if (m.ht > 0.9) m.ph = "gone"; continue; } // はじかれて とんでいく
     if (m.ph !== "fall") continue;
     m.t += dt; const k = Math.min(1, m.t / 1.25);
     m.cx = m.tx + 300 * (1 - k); m.ch = m.tb + 45 + 650 * (1 - k * k); m.b = m.tb; m.x = m.tx;
+    if (!P.crashed && WAZA.shield > 0 && Math.abs(m.cx - P.x) < 85 && m.ch - P.y < 175 && m.ch - P.y > 40) { // バリアで はじく（あたまの うえの かさ）
+      m.ph = "hajiku"; m.ht = 0; m.vx = 420; m.vh = 520; WAZA.shieldHit = t; WAZA.hitX = m.cx; WAZA.hitH = m.ch;
+      const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(P.x, P.y + 210, "+" + v, "#bff3ff", 40, true);
+      beep(1500, 2100, 0.12, "triangle", 0.1); beep(900, 1300, 0.22, "sine", 0.08); ring(m.cx, m.ch - gh(m.cx), "190,245,255", 80, 0.35, 4); doFlash("190,245,255", 0.12);
+      for (let i = 0; i < 16; i++) { const a = Math.PI * (0.15 + Math.random() * 0.7); parts.push({ x: m.cx, h: m.ch, b: 0, vx: Math.cos(a) * (250 + Math.random() * 250), vh: Math.sin(a) * (200 + Math.random() * 300), life: 0.5, kind: "spark", col: "190,245,255" }); }
+      continue;
+    }
+    if (m.ph === "hajiku") continue;
     if (!P.crashed && Math.abs(m.cx - P.x) < 42 && Math.abs(m.ch - (P.y + 45)) < 55) { // あたった
       m.ph = "gone";
       if (mamori()) { tekiTaosu(m.cx, m.ch, "127,240,255"); continue; }
@@ -3087,6 +3096,8 @@ function drawInseki(m) {
     ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, syy, 60, 0, 7); ctx.fill(); ctx.restore();
     return;
   }
+  if (m.ph === "hajiku") { const im = GAZOU.inseki && loadImg(GAZOU.inseki); if (!imgOK(im)) return; const W = 135 * (1 - 0.4 * m.ht), H = W * im.naturalHeight / im.naturalWidth;
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - m.ht / 0.9); ctx.translate(m.cx - camX, sy(m.ch)); ctx.rotate(m.ht * 7); ctx.drawImage(im, -W * 0.237, -H * 0.769, W, H); ctx.restore(); return; }
   if (m.ph !== "fall") return;
   const x = m.cx - camX, y = sy(m.ch), ks = STAGES[STG].keshiki;
   const col = ks === "kumo" || ks === "tenku" ? "255,235,90" : ks === "yami" ? "200,120,255" : ks === "chika" ? "200,170,130" : "255,140,50";
@@ -3155,6 +3166,11 @@ function drawWaza() {
     g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.8, `rgba(${col},.18)`); g.addColorStop(1, `rgba(${col},.55)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 50, 78, 0, 7); ctx.fill();
     ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 50, 78, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
+  }
+  if (WAZA.shield > 0 && t - (WAZA.shieldHit || -9) < 0.4) { // はじいた しゅんかん：かさが しろく ひかる
+    const k = (t - WAZA.shieldHit) / 0.4; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+    ctx.strokeStyle = `rgba(220,250,255,${0.95 * (1 - k)})`; ctx.lineWidth = 7 * (1 - k) + 1; ctx.shadowColor = "rgb(150,235,255)"; ctx.shadowBlur = 18;
+    ctx.beginPath(); ctx.arc(x + 4, y - 70, 86 + 10 * k, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); ctx.restore();
   }
   if (glideA > 0.05 && fxImg("kaze")) { const S = 170; ctx.save(); ctx.globalAlpha = glideA * 0.45; drawFxKoma(fxImg("kaze"), (t * 1.5) % 1, x - 0.95 * S, y - 128 - 0.3 * S, S); ctx.restore(); }
   else if (glideA > 0.05) { // グライダー：かぜの すじと ひかり
@@ -3264,7 +3280,7 @@ function drawGate(gt, part) {
     ctx.fillText(g.shiki + g.kazu, x, cy + 1); ctx.shadowBlur = 0;
   };
   // おくゆきの ある もん：おくの はしら（ライダーの うしろ）と てまえの はしら（まえ）、あいだに うすい ひかりの まく
-  const DX = 44, DY = 24, PW = 9; // おくゆき（ななめ）と はしらの ふとさ
+  const DX = 32, DY = 12, PW = 9; // おくゆき（ななめ）と はしらの ふとさ（ひかえめに）
   const colOf = g => isGood(g) ? "70,190,255" : "255,70,80";
   const post = (px, top, bot) => {
     const pg = ctx.createLinearGradient(px - PW / 2, 0, px + PW / 2, 0);
@@ -3292,7 +3308,7 @@ function drawGate(gt, part) {
     ctx.restore();
   };
   const ground = g => { const col = colOf(g), pg = ctx.createRadialGradient(x, GROUND_Y, 2, x, GROUND_Y, 50); pg.addColorStop(0, `rgba(${col},.4)`); pg.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = pg; ctx.beginPath(); ctx.ellipse(x, GROUND_Y, 50, 9, 0, 0, 7); ctx.fill(); };
-  ctx.save(); ctx.globalAlpha = gt.done ? 0.3 : 1;
+  ctx.save(); ctx.globalAlpha = gt.done ? 0.3 : 1; ctx.translate(0, DY - 3); // おくの はしらの あしを みちの うえに（ういて みえない ように）
   const top = sy(S.GATE_TAKASA), g = gt.g, ue = g.ue, top2 = ue ? sy(S.GATE_TAKASA + S.UE_TAKASA) : top;
   if (part !== "front") { // おく：じめんの ひかり・おくの はしら・まく
     ground(g);
