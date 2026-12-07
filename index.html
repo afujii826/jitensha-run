@@ -1404,9 +1404,10 @@ const GAZOU = {
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
-  glider: "img/glider.webp",
+  glider: "img/glider2.webp",
   teki: { chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
+  kabe: "img/kabe.webp",      // てつの はしら（ダッシュで こわす）
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.5, 13: 0.5, 16: 0.5, 17: 0.5, 18: 0.5 },
@@ -1417,7 +1418,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.12"; // ばんごう
+const BAN = "v28.13"; // ばんごう
 </script>
 <style>
 /*
@@ -1881,7 +1882,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.kabe); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -3352,6 +3353,13 @@ function drawBike() {
 }
 
 function drawKabe(x) {
+  const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
+  if (imgOK(ki)) { // え：あしもとに かげ、すこし じめんに うめる
+    const H = GROUND_Y + 6 - sy(S.KABE_TAKASA), W = H * ki.naturalWidth / ki.naturalHeight;
+    ctx.save(); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.62, 7, 0, 0, 7); ctx.fill();
+    ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))";
+    ctx.drawImage(ki, x - W / 2, GROUND_Y + 6 - H, W, H); ctx.restore(); return;
+  }
   const top = sy(S.KABE_TAKASA), w = 34;
   const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
   g.addColorStop(0, "#3d434c"); g.addColorStop(0.45, "#a7b0bb"); g.addColorStop(1, "#2a2f36");
@@ -3365,7 +3373,7 @@ function drawKabe(x) {
 function drawGlider() {
   const gi = loadImg(GAZOU.glider);
   if (imgOK(gi)) { // え：つりいとの さきを ライダーの てに あわせる
-    const W = 215, H = W * gi.naturalHeight / gi.naturalWidth;
+    const W = 165, H = W * gi.naturalHeight / gi.naturalWidth; // よこから みた つばさ（まえの ふちが みぎ）
     ctx.save(); ctx.globalAlpha = glideA; ctx.translate(P.x - camX + 14, sy(P.y) - 78 - (1 - glideA) * 14); ctx.rotate(Math.sin(t * 3) * 0.04); ctx.drawImage(gi, -0.49 * W, -0.99 * H, W, H); ctx.restore(); return;
   }
   const x = P.x - camX, y = sy(P.y) - 150;
