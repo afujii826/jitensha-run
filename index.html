@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.44"; // ばんごう
+const BAN = "v28.45"; // ばんごう
 </script>
 <style>
 /*
@@ -4218,7 +4218,8 @@ const rnd = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
 function newEgg(kind = 0) {
   const tk = TAMAGO[kind] || TAMAGO[0];
-  const pool = tk.sp.filter(i => MONSTERS[i]);
+  let pool = tk.sp.filter(i => MONSTERS[i]);
+  if (tk.waribiki) { const nai = pool.filter(i => !SAVE.mons.some(m => m.sp === i)); if (nai.length) pool = nai; } // きんの たまご：まだ もっていない しゅるいだけ（ぜんぶ もっていたら どれでも）
   const sp = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * MONSTERS.length);
   const mon = { id: SAVE.nextId++, sp, st: 0, egg: kind };
   SAVE.mons.push(mon); save(); return mon;
@@ -4358,7 +4359,7 @@ $("shopBtn").onclick = () => {
   TAMAGO.map((tk, k) => [tk, k]).sort((p, q) => (p[0].area || 0) - (q[0].area || 0)).forEach(([tk, k]) => { // でる エリアの じゅんに ならべる（TAMAGO の ならびは かえない）
     const row = document.createElement("div"); row.className = "shopRow";
     const open = tamagoOpen(tk);
-    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと でる" : "まだ"}</small></div>`;
+    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "まだ いない しゅるいが でる・しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと でる" : "まだ"}</small></div>`;
     const b = document.createElement("button");
     b.className = open && SAVE.wallet >= tk.nedan ? "btn" : "btn2";
     b.textContent = open ? (SAVE.wallet >= tk.nedan ? `かう ${tk.nedan}` : `${tk.nedan}（あと ${tk.nedan - SAVE.wallet}）`) : "？？？";
