@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.32"; // ばんごう
+const BAN = "v28.33"; // ばんごう
 </script>
 <style>
 /*
@@ -1905,7 +1905,7 @@ function runImg(m, st) {
 }
 function riderImg() {
   const R = GAZOU.rider;
-  if (!P.onGround || P.y > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
+  if (!P.onGround || P.y - gh(P.x) > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
   const ks = (R.koki || []).map(loadImg).filter(Boolean);
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
