@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.42"; // ばんごう
+const BAN = "v28.43"; // ばんごう
 </script>
 <style>
 /*
@@ -2289,7 +2289,7 @@ function aibouPos() { const px = P.x - aibouKyori(); return { x: px, h: gh(px) +
 function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
   const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa();
-  orbs.push({ x0: a.x, h0: a.h, target, kind, t: 0, dur: 0.32, ok, col: TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255" });
+  orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: 0.32, ok, col: TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255" });
 }
 function utsu(tg, kind) { if (tg.uta) return; tg.uta = true; tg.tried = true; shoot(tg, kind); } // とくぎの こうげき（1かいだけ）
 function kudakeOto(vol = 0.5) { // いわが くだける おと：ひくい どすん＋ノイズの ばりっ
@@ -2611,7 +2611,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   let ok = true;
   WAZA.cdTokugi = [0, 6, 5, 4][st]; ring(a.x, 40, col, 160, 0.6, 10); ring(a.x, 40, "255,255,255", 100, 0.4, 5);
   cutIn((TOKUGI[tp] || {}).namae || "とくぎ", col);
-  const mae = e => e.alive && e.x > P.x - 40 && e.x < far;
+  const edge = Math.max(far, camX + viewW), mae = e => e.alive && e.x > P.x - 40 && e.x < edge; // がめんに みえている てきは ぜんぶ ねらう
   if (tp === "ほのお") { fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: far, dur: 0.75 });
     for (let k = 0; k < 40; k++) parts.push({ x: P.x + 30, h: P.y + 40, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
     for (const e of teki) if (mae(e)) utsu(e, "teki");
@@ -2634,12 +2634,14 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
       else { utsu(m, "inseki"); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
     }
     if (!tg.length) { const xx = P.x + 260; fx("kami", { x0: xx, h0: gh(xx), dur: 0.6 }); }
+    WAZA.neraiN = [0, 1, 3, 99][st] - tg.length; WAZA.neraiKami = true;
   } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st]; WAZA.yaneT0 = t;
   } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st]; WAZA.kageT0 = t;
   } else if (tp === "そら") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; WAZA.kazeT0 = t; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
   // どの タイプでも：まえの てきと おちて くる いんせきに こうげき（つよさが たりないと はじかれる）
-  for (const e of teki) if (mae(e)) utsu(e, "teki");
+  if (tp !== "かみなり") { for (const e of teki) if (mae(e)) utsu(e, "teki"); WAZA.neraiN = 99; WAZA.neraiKami = false; }
   for (const m of inseki) if (m.ph === "fall" && !m.uta) utsu(m, "inseki");
+  WAZA.nerai = [0, 1.2, 1.6, 2][st]; // つかった あと しばらくは、あとから がめんに はいって きた てき・いんせきも ねらう（みえてから では まにあわないので）
   return true;
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
@@ -2651,6 +2653,9 @@ function wazaTick(dt) {
     for (const e of teki) if (e.alive && !e.sup && e.x - P.x < viewW * 0.8 && e.x > P.x - 50) { e.sup = true; e.tried = true; shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" && !m.sup) { m.sup = true; m.tried = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
   }
+  if (WAZA.nerai > 0) { WAZA.nerai -= dt; const edge = camX + viewW;
+    for (const e of teki) if (WAZA.neraiN > 0 && e.alive && !e.uta && e.x > P.x - 40 && e.x < edge) { utsu(e, "teki"); WAZA.neraiN--; if (WAZA.neraiKami) fx("kami", { x0: e.x, h0: e.b, dur: 0.6 }); }
+    for (const m of inseki) if (m.ph === "fall" && !m.uta) utsu(m, "inseki"); }
   if (WAZA.noru > 0) { WAZA.noru -= dt; if (WAZA.noru <= 0) { if (isHole(P.x) || isHole(P.x + B)) WAZA.noru = 0.05; else { WAZA.noru = 0; P.vy = 200; } } } // あなの うえでは おりない
   if (WAZA.shield <= 0) WAZA.sup = 0;
   if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; if (fxImg("kyukouka")) fx("kyukouka", { x0: P.x, h0: P.y, dur: 0.5 }); else { fx("slide", { dur: 0.55 }); ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); } doFlash("255,255,255", 0.3); beep(180, 60, 0.25, "sawtooth", 0.1);
@@ -2708,7 +2713,9 @@ function waza(kind) {
 // ゆびの うごきを みわける：タップ（ジャンプ）・おしつづけ・スワイプ（うえ・した・よこ）・まる・ジグザグ・2ほんゆび
 let G = null, lastTwoTap = 0;
 function gStart(e) {
-  if (G && G.id !== e.pointerId) { G.two = true; hold = false; return; } // 2ほんめの ゆび（あいぼうの わざ）
+  if (G && G.id !== e.pointerId) { G.two = true; hold = false; // 2ほんめの ゆび（あいぼうの わざ）
+    if (!G.fired && performance.now() - lastTwoTap < 600) { lastTwoTap = 0; G.fired = true; waza("two"); } // 2かいめは ゆびが ついた しゅんかんに だす（はなすのを またない）
+    return; }
   G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false, air: !!P && !P.onGround && !(t - lastGround < 0.1) };
   hold = true; holdT = performance.now();
 }
@@ -2726,7 +2733,7 @@ function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
   if (g.two) { if (g.fired) return; const k = classify(g.pts); if (k === "up" || k === "down" || k === "left" || k === "right" || k === "circle") { waza("two_" + k); return; }
-    const now = performance.now(); if (now - lastTwoTap < 450) { lastTwoTap = 0; waza("two"); } else lastTwoTap = now; return; } // とくぎ：2ほんゆびで 2かい タップ
+    const now = performance.now(); if (now - lastTwoTap < 600) { lastTwoTap = 0; waza("two"); } else lastTwoTap = now; return; } // とくぎ：2ほんゆびで 2かい タップ
   if (g.swipe) return; // もう よこスワイプで だした
   if (g.jumped) { const k = classify(g.pts); if (k === "left" || k === "right") waza(k); return; } // ながおしで とんだ あとの よこスワイプも うけつける
   const kind = classify(g.pts);
