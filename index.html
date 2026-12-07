@@ -1337,9 +1337,9 @@ const TAMAGO = [
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる（くうちゅうでも つかえる）" },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは せまい ものだけ" },
   { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
-  { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
+  { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "あたまの うえに はる。うえから おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
   { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_circle", setsumei: "あいぼうに のって 5びょう むてきで はしる。がめんの てきと いんせきは ぜんぶ たおし、あなの うえも いわも かべも あか ゲートも へいき（1つの コースで 1かい）" },
   { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "うえに スワイプ。とても たかく とぶ。たかい ところの クリスタルや ゲートの うえを ねらえる" },
@@ -1418,7 +1418,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.13"; // ばんごう
+const BAN = "v28.14"; // ばんごう
 </script>
 <style>
 /*
@@ -2163,6 +2163,11 @@ function hitGate(gt, g = gt.g) {
     parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
 
+function anaHaba(x) { // x の マスが あななら その はば（マス）、ちがえば 0
+  const i = Math.floor(x / B); if (MAP[i] !== "o") return 0;
+  let l = i, r = i; while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++; return r - l + 1;
+}
+const DASH_ANA = 2; // ダッシュで こえられる あなの はば（これより ひろい あなの うえでは ダッシュが きれる）
 function holeHint(x) {
   let i = Math.floor(x / B), l = i, r = i;
   while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++;
@@ -2203,7 +2208,9 @@ function tekiHit(x) { // てきや いわが あたった：クリスタルが �
   SND.bad(); setKazu(crystals, "ouch"); shake = 0.5; doFlash("255,60,60", 0.22); pop(P.x, 150, "÷2", "#ff7a7a", 52);
   for (let i = 0; i < Math.min(lost, 40); i++) parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
-const mamori = () => WAZA.shield > 0 || WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // てき・いんせきを ふせぐ
+const mamori = () => WAZA.shield > 0 || WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // うえからの いんせきを ふせぐ
+const mamoriMae = () => WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // まえからの てき（バリアは うえだけ なので はいらない）
+const INSEKI_YOKOKU = 1.1; // いんせきが おちて くる まえの よこくの びょうすう
 function updateTeki(dt) {
   const ap = aibouMon();
   for (const e of teki) {
@@ -2211,16 +2218,18 @@ function updateTeki(dt) {
     if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - 90 * dt); e.b = gh(e.x); e.ph += dt * 10; }
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
       e.alive = false;
-      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamori() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
+      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
       tekiHit(e.x);
     }
     if (e.x < P.x - 400) e.alive = false;
   }
   for (const m of inseki) {
-    if (m.ph === "wait" && m.x - P.x < HAYASA * 2.4) { // じてんしゃを めがけて おちて くる
-      m.ph = "fall"; m.t = 0; m.tx = P.x + HAYASA * 1.25 * (state === "goalrun" ? 0.6 : 1); m.tb = gh(m.tx);
+    if (m.ph === "wait" && m.x - P.x < HAYASA * (2.4 + INSEKI_YOKOKU)) { // よこく：おちる ばしょと そらが ひかる
+      m.ph = "yokoku"; m.t = 0; m.tx = P.x + HAYASA * (1.25 + INSEKI_YOKOKU) * (state === "goalrun" ? 0.6 : 1); m.tb = gh(m.tx); m.x = m.tx; m.b = m.tb;
+      beep(520, 380, 0.18, "triangle", 0.07); setTimeout(() => beep(520, 380, 0.18, "triangle", 0.07), 260);
     }
+    if (m.ph === "yokoku") { m.t += dt; if (m.t >= INSEKI_YOKOKU) { m.ph = "fall"; m.t = 0; } continue; } // じてんしゃを めがけて おちて くる
     if (m.ph !== "fall") continue;
     m.t += dt; const k = Math.min(1, m.t / 1.25);
     m.cx = m.tx + 300 * (1 - k); m.ch = m.tb + 45 + 650 * (1 - k * k); m.b = m.tb; m.x = m.tx;
@@ -2494,7 +2503,7 @@ function waza(kind) {
   if (kind === "two_circle" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら がめんの てきを ぜんぶ たおす
     WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5; fx("hissatsu", { dur: 1.2 });
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
-    for (const m of inseki) if (m.ph === "fall" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph === "wait") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
+    for (const m of inseki) if (m.ph === "fall" || m.ph === "yokoku" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph !== "fall") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
     const a = aibouPos(); ring(a.x, 40, "255,255,255", 140, 0.6, 8); return true;
   }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && !P.falling) {
@@ -2624,6 +2633,7 @@ function update(dt) {
   t += dt; demoTick();
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
+    if (WAZA.dash > 0 && anaHaba(P.x + 10) > DASH_ANA) WAZA.dash = 0; // ひろい あなは ダッシュで こえられない（ジャンプで）
     if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : 1);
     const cell = Math.floor(P.x / B), cch = MAP[cell];
     if (state === "play" && P.onGround && cell !== lastCell) {
@@ -3032,6 +3042,19 @@ function drawTeki(e) {
   });
 }
 function drawInseki(m) {
+  if (m.ph === "yokoku") { // よこく：おちる ばしょが てんめつし、そらから くる みちが うすく みえる
+    const k = Math.min(1, m.t / INSEKI_YOKOKU), blink = 0.5 + 0.5 * Math.sin(m.t * 18), gx = m.tx - camX;
+    rel(m.tb, () => { ctx.save(); ctx.strokeStyle = `rgba(255,90,60,${0.55 + 0.45 * blink})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(gx, GROUND_Y - 2, 34 - 8 * k, 9 - 2 * k, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = `rgba(255,80,60,${0.2 + 0.2 * blink})`; ctx.fill();
+      const bg2 = ctx.createLinearGradient(0, GROUND_Y - 170, 0, GROUND_Y); bg2.addColorStop(0, "rgba(255,90,60,0)"); bg2.addColorStop(1, `rgba(255,90,60,${0.18 + 0.14 * blink})`); ctx.fillStyle = bg2; ctx.fillRect(gx - 22, GROUND_Y - 170, 44, 168); ctx.restore(); });
+    const x0 = m.tx + 300 - camX, y0 = sy(m.tb + 45 + 650), x1 = gx, y1 = sy(m.tb + 45);
+    ctx.save(); ctx.setLineDash([10, 14]); ctx.lineDashOffset = -m.t * 60; ctx.strokeStyle = `rgba(255,170,90,${0.35 + 0.4 * k})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x1 + 40, y0 + (y1 - y0) * 0.2, x1, y1); ctx.stroke(); ctx.setLineDash([]);
+    const sx = Math.min(viewW - 30, x1 + 300 * 0.55), syy = Math.max(topV + 70, y0); // そらの ひかり
+    const g = ctx.createRadialGradient(sx, syy, 0, sx, syy, 46 + 12 * blink); g.addColorStop(0, `rgba(255,220,150,${0.6 + 0.35 * k})`); g.addColorStop(0.35, `rgba(255,150,70,${0.35 + 0.3 * k})`); g.addColorStop(1, "rgba(255,120,60,0)");
+    ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, syy, 60, 0, 7); ctx.fill(); ctx.restore();
+    return;
+  }
   if (m.ph !== "fall") return;
   const x = m.cx - camX, y = sy(m.ch), ks = STAGES[STG].keshiki;
   const col = ks === "kumo" || ks === "tenku" ? "255,235,90" : ks === "yami" ? "200,120,255" : ks === "chika" ? "200,170,130" : "255,140,50";
@@ -3092,10 +3115,11 @@ function drawWaza() {
   const x = P.x - camX, y = sy(P.y);
   if (WAZA.shield > 0 && fxImg("baria")) { // バリア（え）：ひろがって 6コマめで まもる
     const el = t - (WAZA.shieldT0 || 0), e = el < 0.45 ? el / 0.45 * 5 / 6 : 5.5 / 6, S = 190;
-    ctx.save(); ctx.globalAlpha = Math.min(1, WAZA.shield * 2) * (el < 0.45 ? 1 : 0.85 + 0.15 * Math.sin(t * 8)); drawFxKoma(fxImg("baria"), e, x - S / 2, y - 50 - S / 2, S); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 200, -9999, 400, 9999 + y - 112); ctx.clip(); // うえだけ（あたまの うえの かさ）
+    ctx.globalAlpha = Math.min(1, WAZA.shield * 2) * (el < 0.45 ? 1 : 0.85 + 0.15 * Math.sin(t * 8)); drawFxKoma(fxImg("baria"), e, x + 4 - S / 2, y - 70 - S / 2, S); ctx.restore();
   } else if (WAZA.shield > 0) { // バリア
     const a = Math.min(1, WAZA.shield * 2), col = WAZA.sup ? "255,213,74" : "127,240,255";
-    ctx.save(); ctx.globalAlpha = a; const g = ctx.createRadialGradient(x, y - 50, 20, x, y - 50, 78);
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 200, -9999, 400, 9999 + y - 112); ctx.clip(); ctx.translate(0, -20); ctx.globalAlpha = a; const g = ctx.createRadialGradient(x, y - 50, 20, x, y - 50, 78);
     g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.8, `rgba(${col},.18)`); g.addColorStop(1, `rgba(${col},.55)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 50, 78, 0, 7); ctx.fill();
     ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 50, 78, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
@@ -3149,7 +3173,7 @@ function drawWaza() {
   let hint = null;
   if (has("kabe") && WAZA.cdDash <= 0) for (const r of rocks) if (r.kabe && !r.done && r.x - P.x > 60 && r.x - P.x < 330) hint = "right";
   const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 ? "right" : null;
-  if (yoke) for (const m of inseki) if (m.ph === "fall" && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
+  if (yoke) for (const m of inseki) if ((m.ph === "fall" || m.ph === "yokoku") && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
   if (hint && state === "play") {
     const hx = x + 70, hy = y - 150, a = 0.6 + 0.4 * Math.sin(t * 8);
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "rgba(10,20,40,.6)"; ctx.beginPath(); ctx.roundRect(hx - 30, hy - 30, 60, 60, 14); ctx.fill();
@@ -3355,10 +3379,11 @@ function drawBike() {
 function drawKabe(x) {
   const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
   if (imgOK(ki)) { // え：あしもとに かげ、すこし じめんに うめる
-    const H = GROUND_Y + 6 - sy(S.KABE_TAKASA), W = H * ki.naturalWidth / ki.naturalHeight;
-    ctx.save(); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.62, 7, 0, 0, 7); ctx.fill();
+    const BY = GROUND_Y + 16, H = BY - sy(S.KABE_TAKASA), W = 1.15 * H * ki.naturalWidth / ki.naturalHeight; // あしもとを みちの まんなかに
+    ctx.save(); const sg = ctx.createRadialGradient(x, BY - 2, 0, x, BY - 2, W); sg.addColorStop(0, "rgba(0,0,0,.6)"); sg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x - 6, BY - 2, W * 0.95, 12, 0, 0, 7); ctx.fill();
     ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))";
-    ctx.drawImage(ki, x - W / 2, GROUND_Y + 6 - H, W, H); ctx.restore(); return;
+    ctx.drawImage(ki, x - W / 2, BY - H, W, H); ctx.restore(); return;
   }
   const top = sy(S.KABE_TAKASA), w = 34;
   const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
@@ -3412,7 +3437,6 @@ function draw() {
     drawCrystal(x, sy(it.h) + Math.sin(t * 3 + it.x) * 3, it.big ? 1.4 + STAGES[STG].ooki * 0.12 : 1.2);
   }
   for (const p of parts) if (p.kind === "dust") { ctx.fillStyle = `rgba(200,180,150,${p.life * 0.5})`; ctx.beginPath(); ctx.arc(p.x - camX, sy(p.h), 3 + (1 - p.life) * 8, 0, 7); ctx.fill(); }
-  for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => drawKabe(x)); }
   for (const r of rocks) if (r.meteor) drawMeteorRock(r);
   for (const e of teki) if (e.alive) drawTeki(e);
   if (glideA > 0) drawGlider();
@@ -3421,6 +3445,7 @@ function draw() {
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "back")); }
   ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore();
   if (WAZA.guard > 0) drawPartner();
+  for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => drawKabe(x)); } // てつの はしらは みちの まんなか（ライダーより てまえ）
   drawWaza(); drawFX();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "front")); }
   for (const m of inseki) drawInseki(m);
