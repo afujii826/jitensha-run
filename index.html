@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.22"; // ばんごう
+const BAN = "v28.23"; // ばんごう
 </script>
 <style>
 /*
@@ -2153,7 +2153,21 @@ $("wazaBtn").onclick = () => { // ポーズ ちゅうに つかえる わざを 
   $("mText").appendChild(box);
 };
 $("retryBtn").onclick = () => { $("pause").classList.remove("show"); start(STG, SUB); };
-document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); else checkBan(); });
+// あたらしい ばんが こうかい されたら じどうで よみなおす（あそんでいる とちゅうは まって、メニューに もどった ときに）
+let newBan = null;
+async function checkBan() {
+  if (!location.hostname.endsWith("github.io")) return;
+  try {
+    const tx = await (await fetch(location.pathname + "?chk=" + Date.now(), { cache: "no-store" })).text(), m = tx.match(/const BAN = "([^"]+)"/);
+    if (m && m[1] !== BAN && sessionStorage.getItem("jr_yominaoshi") !== m[1]) { newBan = m[1]; tryReload(); }
+  } catch (e) {}
+}
+function tryReload() {
+  if (!newBan || (!DEMO && (state === "play" || state === "goalrun" || state === "pause" || state === "end"))) return;
+  sessionStorage.setItem("jr_yominaoshi", newBan); location.replace(location.pathname + "?v=" + encodeURIComponent(newBan) + location.hash);
+}
+setTimeout(checkBan, 1500); setInterval(checkBan, 5 * 60 * 1000);
 
 function pop(x, h, text, color, size = 40, abs = false) {
   if (DEMO) return; pops.push({ x, h: h + (abs ? 0 : gh(x)), text, color, size, life: 1.2 }); }
@@ -4181,6 +4195,7 @@ $("stageSelBtn").onclick = () => {
 
 // ---------- メニュー ----------
 function showMenu() {
+  setTimeout(tryReload, 0);
   if ($("splash")) $("splash").remove();
   ["over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   ["room", "dex", "jiman"].forEach(id => $(id).classList.remove("show"));
