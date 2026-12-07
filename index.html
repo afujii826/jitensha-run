@@ -1363,7 +1363,7 @@ const TAMAGO = [
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは せまい ものだけ" },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべを けやぶり、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ" },
   { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "あたまの うえに はる。うえから おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.19"; // ばんごう
+const BAN = "v28.20"; // ばんごう
 </script>
 <style>
 /*
@@ -2194,7 +2194,7 @@ function anaHaba(x) { // x の マスが あななら その はば（マス）�
   let l = i, r = i; while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++; return r - l + 1;
 }
 const GLIDE_MATSU = 180; // くうちゅうで これ（ミリびょう）いじょう おしつづけたら グライダー
-const DASH_ANA = 2; // ダッシュで こえられる あなの はば（これより ひろい あなの うえでは ダッシュが きれる）
+const DASH_ANA = 1; // ダッシュで こえられる あなの はば（これより ひろい あなの うえでは ダッシュが きれる）
 function holeHint(x) {
   let i = Math.floor(x / B), l = i, r = i;
   while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++;
