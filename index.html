@@ -1341,7 +1341,7 @@ const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "dash", lv: 5,     namae: "ダッシュ",             sousa: "right",  setsumei: "いっしゅんで まえへ とびだす。おちて くる いんせきを よけられる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
-  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_up", setsumei: "あいぼうに のって 5びょう むてきで はしる。がめんの てきと いんせきは ぜんぶ たおし、あなの うえも いわも かべも あか ゲートも へいき（1つの コースで 1かい）" },
+  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_circle", setsumei: "あいぼうに のって 5びょう むてきで はしる。がめんの てきと いんせきは ぜんぶ たおし、あなの うえも いわも かべも あか ゲートも へいき（1つの コースで 1かい）" },
   { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "うえに スワイプ。とても たかく とぶ。たかい ところの クリスタルや ゲートの うえを ねらえる" },
 ];
 // あいぼうの とくぎ（2ほんの ゆびで タップ）：モンスターの タイプで ちがう
@@ -1357,7 +1357,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "うえに スワイプ",
   tapfall: "おちたら タップ", circle: "まるを かく", zigzag: "よこに ジグザグ", side2: "よこに 2かい スワイプ", left: "ひだりに スワイプ", right: "みぎに スワイプ", left2: "ひだりに 2かい スワイプ",
-  two: "2ほんゆびで タップ", two_up: "2ほんゆびで うえに スワイプ", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "2ほんゆびで タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは いまの え（プログラムで かいた え）の まま
@@ -1388,7 +1388,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.2"; // ばんごう
+const BAN = "v26.3"; // ばんごう
 </script>
 <style>
 /*
@@ -2047,7 +2047,7 @@ setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && performance.now
 addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
   if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; if (state === "play") tryJump(); }
-  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyC: "circle", KeyZ: "zigzag", KeyS: "two", KeyW: "two_up", KeyH: "two_right", KeyD: "two_left", KeyX: "two_down" }[e.code]; if (k) { e.preventDefault(); waza(k); } }
+  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyC: "circle", KeyZ: "zigzag", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left", KeyX: "two_down" }[e.code]; if (k) { e.preventDefault(); waza(k); } }
   if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
 });
 
@@ -2412,9 +2412,9 @@ function waza(kind) {
   if (kind.startsWith("two") && !mon) { if (has("tokugi")) pop(P.x, 160, "あいぼう なし", "#c8c8d0", 30); return false; }
   const matsu = cd => { if (cd > 0) { const a = aibouPos(); pop(a.x, a.h + 70, "あと " + Math.ceil(cd), "#c8c8d0", 26, true); } return false; };
   if (kind === "two" && has("tokugi")) return WAZA.cdTokugi <= 0 ? tokugi(MONSTERS[mon.sp].taipu) : matsu(WAZA.cdTokugi);
-  if (kind === "two_up" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
+  if (kind === "two_circle" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.cdNoru > 0) return matsu(WAZA.cdNoru);
-  if (kind === "two_up" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら がめんの てきを ぜんぶ たおす
+  if (kind === "two_circle" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら がめんの てきを ぜんぶ たおす
     WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5;
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph === "wait") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
@@ -2451,7 +2451,7 @@ function gMove(e) {
 function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
-  if (g.two) { if (g.fired) return; const k = classify(g.pts); waza(k === "up" || k === "down" || k === "left" || k === "right" ? "two_" + k : "two"); return; }
+  if (g.two) { if (g.fired) return; const k = classify(g.pts); waza(k === "up" || k === "down" || k === "left" || k === "right" || k === "circle" ? "two_" + k : "two"); return; }
   if (g.jumped) return;
   const kind = classify(g.pts);
   if (kind && waza(kind)) return;
@@ -3821,6 +3821,12 @@ function drawGesture(c, k, tt) {
     for (let q = 0; q < 2; q++) { x.strokeStyle = "rgba(143,227,255,.6)"; x.lineWidth = 4 * u; x.lineCap = "round"; x.beginPath(); x.moveTo((50 + ax + ox[q]) * u, (52 + ay + oy[q]) * u); x.lineTo((50 + ax + (bx - ax) * f + ox[q]) * u, (52 + ay + (by - ay) * f + oy[q]) * u); x.stroke(); dot(50 + ax + (bx - ax) * f + ox[q], 52 + ay + (by - ay) * f + oy[q], 1, 7); }
     return;
   }
+  if (k === "two_circle") { // 2ほんの ゆびで まる
+    const f = Math.min(1, cyc * 1.4);
+    for (const ox of [-9, 9]) { const pts = []; for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + i / 24 * Math.PI * 2; pts.push([50 + ox + Math.cos(a) * 26, 52 + Math.sin(a) * 26]); }
+      const n = Math.floor(f * 24); x.strokeStyle = "rgba(255,213,74,.75)"; x.lineWidth = 4 * u; x.lineCap = "round"; x.beginPath(); x.moveTo(pts[0][0] * u, pts[0][1] * u); for (let j = 1; j <= n; j++) x.lineTo(pts[j][0] * u, pts[j][1] * u); x.stroke(); dot(pts[n][0], pts[n][1], 1, 7); }
+    return;
+  }
   if (k === "two_hold") { const f = Math.min(1, cyc * 1.5); dot(38, 55, 1, 7); dot(62, 55, 1, 7); x.strokeStyle = "rgba(143,227,255,.9)"; x.lineWidth = 5 * u; x.beginPath(); x.arc(50 * u, 55 * u, 30 * u, -Math.PI / 2, -Math.PI / 2 + f * 7); x.stroke(); return; }
   if (k === "two") { const f = cyc * 2, r = f % 1; if (f < 1) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, f < 1 ? 1 : 0.35); dot(64, 55, f < 1 ? 1 : 0.35); }
 }
@@ -4318,7 +4324,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆび タップ）、W＝ひっさつわざ（2ほんゆび うえ）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝スライディング、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆび タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
