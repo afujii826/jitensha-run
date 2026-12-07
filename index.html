@@ -1445,7 +1445,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.28"; // ばんごう
+const BAN = "v28.29"; // ばんごう
 </script>
 <style>
 /*
@@ -2983,6 +2983,65 @@ function drawKeshiki(ks, pl) {
 let soilG = null, soilFor = -1;
 const SOIL = { mori: ["#7d6040", "#33261a"], iwa: ["#6a6058", "#2a2420"], gake: ["#6b5040", "#2a1c14"], kougen: ["#3e4a36", "#161c14"], kazan: ["#3a2420", "#120a08"],
   chika: ["#4a3a2e", "#1a120c"], magma: ["#3a1a12", "#100404"], fukamori: ["#4a3a22", "#1a140a"], yami: ["#2a1e3a", "#0c0814"], saigo: ["#3a2e4a", "#100c1a"] };
+function magmaNaka(i, j, x, y, BOT) { // マグマの あな（i〜j マス）：くらい いわの すきま ＋ ゆれる マグマ
+  const xl = x - 40, xr = x + (j - i + 1) * B + 40, ly = y + 70;
+  const dg = ctx.createLinearGradient(0, y, 0, ly); dg.addColorStop(0, "#120806"); dg.addColorStop(1, "#3a1206");
+  ctx.fillStyle = dg; ctx.fillRect(xl, y, xr - xl, ly - y + 4);
+  ctx.beginPath(); ctx.moveTo(xl, BOT);
+  for (let xx = xl; xx <= xr + 8; xx += 8) ctx.lineTo(xx, ly + Math.sin(t * 2 + (xx + camX) * 0.035) * 3);
+  ctx.lineTo(xr, BOT); ctx.closePath();
+  const g = ctx.createLinearGradient(0, ly - 4, 0, ly + 120); g.addColorStop(0, "#ffd04a"); g.addColorStop(0.25, "#ff6a1a"); g.addColorStop(1, "#5a0e04");
+  ctx.fillStyle = g; ctx.fill();
+  const gl = ctx.createLinearGradient(0, ly - 60, 0, ly); gl.addColorStop(0, "rgba(255,120,30,0)"); gl.addColorStop(1, "rgba(255,140,40,.5)");
+  ctx.fillStyle = gl; ctx.fillRect(xl, ly - 60, xr - xl, 60);
+  for (let q = i; q <= j; q++) for (let k = 0; k < 2; k++) { const bx = (q - i) * B + x + hash(q * 3 + k) * B, ph = (t * 0.8 + hash(q + k * 7)) % 1; ctx.fillStyle = `rgba(255,220,120,${1 - ph})`; ctx.beginPath(); ctx.arc(bx, ly - ph * 40, 3 + ph * 5, 0, 7); ctx.fill(); }
+}
+function anaNaka(i, j, x, y, BOT) { // あなの なか（i〜j マス）：おくの かべ ＋ ふかく なるほど まっくら
+  const J0 = (GAZOU.jimen || {})[STG + 1], ji0 = J0 && loadImg(J0.src);
+  const xl = x - 40, xr = x + (j - i + 1) * B + 40; // りょうがわの じめんの した まで（ふちが えぐれた ぶん）
+  ctx.save(); ctx.beginPath(); ctx.moveTo(xl, y + 8);
+  const n = Math.max(4, Math.round((xr - xl) / 14));
+  for (let k = 0; k <= n; k++) ctx.lineTo(xl + (xr - xl) * k / n, y + 5 + hash(i * 11 + k) * 6);
+  ctx.lineTo(xr, BOT); ctx.lineTo(xl, BOT); ctx.closePath(); ctx.clip();
+  if (J0 && imgOK(ji0)) {
+    const Wt = GAZOU.jimen_haba || 300, Ht = Wt * ji0.naturalHeight / ji0.naturalWidth, s0 = J0.surf * Ht, k = ji0.naturalWidth / Wt, wx = (((i * B) - 40) % Wt + Wt) % Wt;
+    ctx.filter = "brightness(.38) saturate(.6)";
+    let done = 0; while (done < xr - xl) { const sx = (wx + done) % Wt, w = Math.min(xr - xl - done, Wt - sx); ctx.drawImage(ji0, sx * k, 0, w * k, ji0.naturalHeight, xl + done, y + 22 - s0, w + 0.6, Ht); done += w; }
+    ctx.filter = "none"; if (J0.soko) { ctx.fillStyle = J0.soko; ctx.fillRect(xl, y + 22 - s0 + Ht - 2, xr - xl, BOT); }
+  } else { ctx.fillStyle = "#2a2018"; ctx.fillRect(xl, y, xr - xl, BOT - y); }
+  const g = ctx.createLinearGradient(0, y, 0, y + 150);
+  g.addColorStop(0, "rgba(0,0,0,.25)"); g.addColorStop(0.4, "rgba(0,0,0,.8)"); g.addColorStop(1, "#000");
+  ctx.fillStyle = g; ctx.fillRect(xl, y, xr - xl, 150); ctx.fillStyle = "#000"; ctx.fillRect(xl, y + 149, xr - xl, BOT - y);
+  ctx.restore();
+}
+// あなの ふち：がけの だんめん（うえは すこし はりだし、したへ いくほど ギザギザに えぐれる）
+function fuchiOff(i, d, dir) {
+  if (d < 2) return -1.5; // はりだし（くさ・どの へり）
+  const st = Math.floor(d / 14), f = (d % 14) / 14, h = a => hash(i * 17 + a * 7 + (dir > 0 ? 3 : 11));
+  const o1 = Math.min(18, 4 + st * 2.2) + h(st) * 14, o2 = Math.min(18, 4 + (st + 1) * 2.2) + h(st + 1) * 14;
+  return d < 10 ? (d / 10) * o1 * 0.5 : o1 + (o2 - o1) * f;
+}
+function fuchiPts(i, ex, dir, y0, LB) {
+  const pts = [[ex, y0]];
+  for (let d = 0; d <= 210; d += d < 12 ? 3 : 14) pts.push([ex + dir * fuchiOff(i, d, dir), d]);
+  pts.push([ex + dir * 6, LB]); return pts;
+}
+function anaFuchi(i, L, R, y0, LB) {
+  const lp = L ? fuchiPts(i, 0, 1, y0, LB) : [[-0.5, y0], [-0.5, LB]], rp = R ? fuchiPts(i, B, -1, y0, LB) : [[B + 0.6, y0], [B + 0.6, LB]];
+  ctx.moveTo(...lp[0]); for (const q of lp) ctx.lineTo(...q); for (const q of rp.slice().reverse()) ctx.lineTo(...q); ctx.closePath();
+}
+function anaKage(i, ex, dir, LB) { // だんめんの かげと ふちの せん
+  const pts = fuchiPts(i, ex, dir, 0, LB).slice(1);
+  const g = ctx.createLinearGradient(ex, 0, ex + dir * 30, 0); g.addColorStop(0, "rgba(0,0,0,.62)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = g; ctx.fillRect(Math.min(ex, ex + dir * 30), -2, 30, LB);
+  for (let k = 1; k < pts.length - 2; k++) { // いわの かけめ：ふちに そって あかるい めん・くらい めん
+    const [ax, ay] = pts[k], [bx, by] = pts[k + 1], in2 = 12 + hash(i * 5 + k) * 12, mx = (ax + bx) / 2 + dir * in2, my = (ay + by) / 2 + (hash(i * 9 + k) - 0.5) * 8;
+    ctx.fillStyle = hash(i * 3 + k * 7) > 0.5 ? "rgba(255,245,230,.09)" : "rgba(0,0,0,.26)";
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(mx, my); ctx.closePath(); ctx.fill();
+  }
+  ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.lineWidth = 2; ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,240,215,.22)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(ex + dir * 1.5, 1); ctx.lineTo(ex + dir * fuchiOff(i, 9, dir), 9); ctx.stroke();
+}
 function drawGround() {
   const ks = STAGES[STG].keshiki;
   if (!soilG || soilFor !== STG) { const sc2 = SOIL[ks] || SOIL.mori; soilFor = STG; soilG = ctx.createLinearGradient(0, GROUND_Y - 200, 0, VIEW_H + 300); soilG.addColorStop(0, sc2[0]); soilG.addColorStop(1, sc2[1]); }
@@ -2994,19 +3053,10 @@ function drawGround() {
     if (MAP[i] !== "o" && MAP[i] !== "b") continue;
     const x = i * B - camX, [hl] = top(i), y = sy(hl);
     if (kumo) continue; // そらが みえる
-    if (magma) {
-      const ly = y + 70 + Math.sin(t * 2 + i) * 3;
-      const g = ctx.createLinearGradient(0, ly - 30, 0, ly + 120); g.addColorStop(0, "#ffd04a"); g.addColorStop(0.25, "#ff6a1a"); g.addColorStop(1, "#5a0e04");
-      ctx.fillStyle = "#1a0a06"; ctx.fillRect(x - 0.5, y, B + 1, ly - y);
-      ctx.fillStyle = g; ctx.fillRect(x - 0.5, ly, B + 1, BOT - ly);
-      const gl = ctx.createLinearGradient(0, ly - 60, 0, ly); gl.addColorStop(0, "rgba(255,120,30,0)"); gl.addColorStop(1, "rgba(255,140,40,.55)");
-      ctx.fillStyle = gl; ctx.fillRect(x - 0.5, ly - 60, B + 1, 60);
-      for (let k = 0; k < 2; k++) { const bx = x + hash(i * 3 + k) * B, ph = (t * 0.8 + hash(i + k * 7)) % 1; ctx.fillStyle = `rgba(255,220,120,${1 - ph})`; ctx.beginPath(); ctx.arc(bx, ly - ph * 40, 3 + ph * 5, 0, 7); ctx.fill(); }
-      continue;
-    }
-    const g = ctx.createLinearGradient(0, y, 0, y + 400);
-    g.addColorStop(0, "#2a2018"); g.addColorStop(0.5, "#0e0a07"); g.addColorStop(1, "#000");
-    ctx.fillStyle = g; ctx.fillRect(x - 0.5, y, B + 1, BOT - y);
+    const isA = q => MAP[q] === "o" || MAP[q] === "b";
+    if (isA(i - 1) && i > i0) continue; // つながった あなは まとめて 1かいで かく
+    let st = i, j = i; while (isA(st - 1)) st--; while (isA(j + 1)) j++;
+    if (magma) magmaNaka(st, j, st * B - camX, y, BOT); else anaNaka(st, j, st * B - camX, y, BOT);
   }
   for (let i = i0; i <= i1; i++) {
     if (MAP[i] === "o") continue;
@@ -3017,9 +3067,12 @@ function drawGround() {
     if (J && imgOK(ji)) { // え の じめん：さかに あわせて ななめに
       const Wt = GAZOU.jimen_haba || 300, Ht = Wt * ji.naturalHeight / ji.naturalWidth, s0 = J.surf * Ht, k = ji.naturalWidth / Wt;
       ctx.save(); ctx.transform(1, (yr - yl) / B, 0, 1, x, yl);
+      const anaL = MAP[i - 1] === "o" || MAP[i - 1] === "b", anaR = MAP[i + 1] === "o" || MAP[i + 1] === "b", LB = BOT - Math.min(yl, yr);
+      if ((anaL || anaR) && !kumo) { ctx.beginPath(); anaFuchi(i, anaL, anaR, -s0 - 4, LB); ctx.clip(); } // あなの ふち：がけの だんめん を ギザギザに
       let done = 0; const wx = ((i * B) % Wt + Wt) % Wt;
       while (done < B + 1) { const sx = (wx + done) % Wt, w = Math.min(B + 1 - done, Wt - sx); ctx.drawImage(ji, sx * k, 0, w * k, ji.naturalHeight, done - 0.5, -s0, w + 0.6, Ht); done += w; }
       if (J.soko) { ctx.fillStyle = J.soko; ctx.fillRect(-0.5, Ht - s0 - 2, B + 1.2, BOT); } // soko が "" なら した は すける（くも）
+      if ((anaL || anaR) && !kumo) { if (anaL) anaKage(i, 0, 1, LB); if (anaR) anaKage(i, B, -1, LB); }
       ctx.restore();
     } else if (kumo) { // くもの じめん
       const cg = ctx.createLinearGradient(0, Math.min(yl, yr) - 10, 0, Math.min(yl, yr) + 70);
@@ -3047,8 +3100,9 @@ function drawGround() {
       for (let yy = ey; yy <= BOT; yy += 14) ctx.lineTo(ex + dir * (4 + hash(i * 31 + yy) * 7), yy);
       ctx.lineTo(ex, BOT); ctx.fill();
     };
-    if (MAP[i - 1] === "o" || MAP[i - 1] === "b") edge(x, yl, 1);
-    if (MAP[i + 1] === "o" || MAP[i + 1] === "b") edge(x + B, yr, -1);
+    const eJ = (GAZOU.jimen || {})[STG + 1], eImg = eJ && imgOK(loadImg(eJ.src)); // え の じめん は anaFuchi で ふちを かく
+    if (!eImg && (MAP[i - 1] === "o" || MAP[i - 1] === "b")) edge(x, yl, 1);
+    if (!eImg && (MAP[i + 1] === "o" || MAP[i + 1] === "b")) edge(x + B, yr, -1);
     if (MAP[i] === "k") edge(x, yl, 1); // たかい がけ
     if (MAP[i] === "v") edge(x + B, yr, -1);
     if (MAP[i] === "p") { // だんさ（おちる）：みぎの はしに がけ
