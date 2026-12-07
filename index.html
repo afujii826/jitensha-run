@@ -1444,7 +1444,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.23"; // ばんごう
+const BAN = "v28.24"; // ばんごう
 </script>
 <style>
 /*
@@ -2099,7 +2099,7 @@ cv.addEventListener("pointerdown", e => { e.preventDefault(); gStart(e); });
 cv.addEventListener("pointermove", e => gMove(e));
 addEventListener("pointerup", e => gEnd(e)); addEventListener("pointercancel", () => { hold = false; G = null; });
 // うごかさずに おしつづけたら すぐ ジャンプ（グライダーの ため）
-setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && performance.now() - G.t0 > 110 && (P && (P.onGround || t - lastGround < 0.1))) { const p = G.pts, l = p[p.length - 1]; if (Math.hypot(l[0] - G.x0, l[1] - G.y0) < 20) { G.jumped = true; tryJump(); } } }, 16);
+setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && !G.air && performance.now() - G.t0 > 110 && (P && (P.onGround || t - lastGround < 0.1))) { const p = G.pts, l = p[p.length - 1]; if (Math.hypot(l[0] - G.x0, l[1] - G.y0) < 20) { G.jumped = true; tryJump(); } } }, 16);
 addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
   if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; holdT = performance.now(); if (state === "play") tryJump(); }
@@ -2575,7 +2575,7 @@ function waza(kind) {
 let G = null, lastTwoTap = 0;
 function gStart(e) {
   if (G && G.id !== e.pointerId) { G.two = true; hold = false; return; } // 2ほんめの ゆび（あいぼうの わざ）
-  G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false };
+  G = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), pts: [[e.clientX, e.clientY]], jumped: false, swipe: false, two: false, air: !!P && !P.onGround && !(t - lastGround < 0.1) };
   hold = true; holdT = performance.now();
 }
 function gMove(e) {
@@ -2597,6 +2597,7 @@ function gEnd(e) {
   if (g.jumped) { const k = classify(g.pts); if (k === "left" || k === "right") waza(k); return; } // ながおしで とんだ あとの よこスワイプも うけつける
   const kind = classify(g.pts);
   if (kind && waza(kind)) return;
+  if (g.air && performance.now() - g.t0 > GLIDE_MATSU) return; // くうちゅうで おしつづけて（グライダー）ちゃくち した あとに はなしても とばない
   tryJump(); // ふつうの タップ
 }
 function classify(pts) {
