@@ -1388,15 +1388,15 @@ const GAZOU = {
   fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider.webp",
-  haikei_kage: { 5: 0.6, 7: 0.4 },
+  haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.5, 13: 0.5 },
   haikei_kurai: { 7: 0.3 }, // はいけい ぜんたいを くらく する（あかるすぎて クリスタルが みにくい エリア） // はいけいの したを くらく する（じめんと まざって みにくい エリア）
-  haikei: { 1: "img/bg_1.webp", 2: "img/bg_2.webp", 3: "img/bg_3.webp", 4: "img/bg_4.webp", 5: "img/bg_5.webp", 6: "img/bg_6.webp", 7: "img/bg_7.webp", 8: "img/bg_8.webp", 9: "img/bg_9.webp", 10: "img/bg_10.webp", 11: "img/bg_11.webp" },
-  jimen: { 1: { src: "img/jimen_1.webp", surf: 0.0359, soko: "#2a1b13" }, 2: { src: "img/jimen_2.webp", surf: 0.0451, soko: "#371b18" }, 3: { src: "img/jimen_3.webp", surf: 0.0123, soko: "#26211f" }, 4: { src: "img/jimen_4.webp", surf: 0.0359, soko: "#111728" }, 5: { src: "img/jimen_5.webp", surf: 0.0486, soko: "#181418" }, 6: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 7: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 8: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 9: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 10: { src: "img/jimen_10.webp", surf: 0.0124, soko: "#190f0a" }, 11: { src: "img/jimen_11.webp", surf: 0.0124, soko: "#0e0a0d" } }, // じめんの え（よこに くりかえす だんめん。surf＝みちの たかさ、soko＝したの いろ）
+  haikei: { 1: "img/bg_1.webp", 2: "img/bg_2.webp", 3: "img/bg_3.webp", 4: "img/bg_4.webp", 5: "img/bg_5.webp", 6: "img/bg_6.webp", 7: "img/bg_7.webp", 8: "img/bg_8.webp", 9: "img/bg_9.webp", 10: "img/bg_10.webp", 11: "img/bg_11.webp", 12: "img/bg_12.webp" },
+  jimen: { 1: { src: "img/jimen_1.webp", surf: 0.0359, soko: "#2a1b13" }, 2: { src: "img/jimen_2.webp", surf: 0.0451, soko: "#371b18" }, 3: { src: "img/jimen_3.webp", surf: 0.0123, soko: "#26211f" }, 4: { src: "img/jimen_4.webp", surf: 0.0359, soko: "#111728" }, 5: { src: "img/jimen_5.webp", surf: 0.0486, soko: "#181418" }, 6: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 7: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 8: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 9: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 10: { src: "img/jimen_10.webp", surf: 0.0124, soko: "#190f0a" }, 11: { src: "img/jimen_11.webp", surf: 0.0124, soko: "#0e0a0d" }, 12: { src: "img/jimen_12.webp", surf: 0.0428, soko: "" }, 13: { src: "img/jimen_12.webp", surf: 0.0428, soko: "" } }, // じめんの え（よこに くりかえす だんめん。surf＝みちの たかさ、soko＝したの いろ）
   jimen_haba: 300, // じめんの え 1まいの よこはば // エリアの はいけい（よこに くりかえす え。した 25% は じめんで かくれる） // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.0"; // ばんごう
+const BAN = "v28.1"; // ばんごう
 </script>
 <style>
 /*
@@ -2747,7 +2747,7 @@ function drawHaikei() { // え の はいけい：ゆっくり ながれて、�
   const bi = loadImg((GAZOU.haikei || {})[STG + 1]); if (!imgOK(bi)) return false;
   const R = 0.9, Hb = (GROUND_Y + 60 + oy) / R, Wb = Hb * bi.naturalWidth / bi.naturalHeight, dy = Math.max(-40, Math.min(40, camY * 0.15));
   const T = GROUND_Y + 20 - R * Hb + dy, off = ((camX * 0.12) % Wb + Wb) % Wb;
-  for (let x = -off; x < viewW; x += Wb) ctx.drawImage(bi, Math.floor(x), T, Math.ceil(Wb) + 1, Hb);
+  for (let x = -off; x < viewW; x += Wb) { ctx.drawImage(bi, Math.floor(x), T, Math.ceil(Wb) + 1, Hb); ctx.drawImage(bi, 0, bi.naturalHeight - 2, bi.naturalWidth, 2, Math.floor(x), T + Hb - 1, Math.ceil(Wb) + 1, 900); } // え の したは いちばん したの いろで のばす
   const kr = (GAZOU.haikei_kurai || {})[STG + 1]; if (kr) { ctx.fillStyle = `rgba(0,0,10,${kr})`; ctx.fillRect(0, T, viewW, Hb + 400); } // クリスタルが みえるように ぜんたいを すこし くらく
   const kg = (GAZOU.haikei_kage || {})[STG + 1]; // じめんが みえるように はいけいの したを くらく
   if (kg) { const g = ctx.createLinearGradient(0, T + Hb * 0.5, 0, T + Hb); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${kg})`); ctx.fillStyle = g; ctx.fillRect(0, T + Hb * 0.5, viewW, Hb * 0.5 + 400); }
@@ -2922,7 +2922,7 @@ function drawGround() {
       ctx.save(); ctx.transform(1, (yr - yl) / B, 0, 1, x, yl);
       let done = 0; const wx = ((i * B) % Wt + Wt) % Wt;
       while (done < B + 1) { const sx = (wx + done) % Wt, w = Math.min(B + 1 - done, Wt - sx); ctx.drawImage(ji, sx * k, 0, w * k, ji.naturalHeight, done - 0.5, -s0, w + 0.6, Ht); done += w; }
-      ctx.fillStyle = J.soko; ctx.fillRect(-0.5, Ht - s0 - 2, B + 1.2, BOT);
+      if (J.soko) { ctx.fillStyle = J.soko; ctx.fillRect(-0.5, Ht - s0 - 2, B + 1.2, BOT); } // soko が "" なら した は すける（くも）
       ctx.restore();
     } else if (kumo) { // くもの じめん
       const cg = ctx.createLinearGradient(0, Math.min(yl, yr) - 10, 0, Math.min(yl, yr) + 70);
