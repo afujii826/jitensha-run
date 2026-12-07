@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.40"; // ばんごう
+const BAN = "v28.41"; // ばんごう
 </script>
 <style>
 /*
@@ -2523,27 +2523,71 @@ function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
 function impact(k = 1) { // ダッシュで こわした しゅんかん：すこし スロー → もとに もどる（とめる のは ラグに みえるので なし）＋ライダーが はんどうで のけぞる
   slowMo = slowLen = 0.34 * k; P.hanT = t; P.hanK = k; shake = Math.max(shake, 0.45 * k);
 }
-function kabeKudaku(r) { // てつの はしらが くだける：え が いくつかの かたまりに わかれて とぶ＋ひばな・はへん・けむり
+function hibiware(W, H, n, ix, iy) { // え（W×H）を n こ の ふきそくな はへんに わる。ix,iy＝ぶつかった ところ（その まわりほど こまかく）
+  let polys = [[[0, 0], [W, 0], [W, H], [0, H]]];
+  const area = q => { let a = 0; for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; } return Math.abs(a / 2); };
+  const cen = q => [q.reduce((s, v) => s + v[0], 0) / q.length, q.reduce((s, v) => s + v[1], 0) / q.length];
+  while (polys.length < n) {
+    let bi = 0, bs = -1; // ぶつかった ところに ちかい・おおきい はへんから わる
+    polys.forEach((q, i) => { const [cx, cy] = cen(q), d = Math.hypot(cx - ix, cy - iy) / Math.max(W, H); const sc = area(q) / (0.35 + d); if (sc > bs) { bs = sc; bi = i; } });
+    const q = polys[bi], [cx, cy] = cen(q), th = Math.random() * Math.PI, nx = Math.cos(th), ny = Math.sin(th), off = (Math.random() - 0.5) * 0.3 * Math.sqrt(area(q));
+    const side = v => (v[0] - cx) * nx + (v[1] - cy) * ny - off, A = [], Bq = [];
+    for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length], sa = side(a), sb = side(b);
+      if (sa >= 0) A.push(a); else Bq.push(a);
+      if ((sa >= 0) !== (sb >= 0)) { const k = sa / (sa - sb), m = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; A.push(m); Bq.push(m); } }
+    if (A.length < 3 || Bq.length < 3 || area(A) < 30 || area(Bq) < 30) { if (Math.random() < 0.05) break; continue; }
+    polys.splice(bi, 1, A, Bq);
+  }
+  return polys.map(q => { // へんの まんなかを すこし ずらして ギザギザに（となりと おなじ ずれ に なるよう ばしょで きめる）
+    const o = []; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; o.push(a);
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 14) { const hsh = Math.sin((a[0] + b[0]) * 12.9898 + (a[1] + b[1]) * 78.233) * 43758.5453, j = ((hsh - Math.floor(hsh)) - 0.5) * L * 0.22;
+        o.push([(a[0] + b[0]) / 2 - (b[1] - a[1]) / L * j, (a[1] + b[1]) / 2 + (b[0] - a[0]) / L * j]); } }
+    const [cx, cy] = cen(q); return { pts: o.map(v => [v[0] - cx, v[1] - cy]), cx, cy, r: Math.sqrt(area(q)) / 2 };
+  });
+}
+const ALPHA_MAP = {}; // え の すけぐあい（ちいさく して おぼえる）：はへんを え の ある ところ だけに する
+function alphaMap(src) {
+  if (ALPHA_MAP[src] !== undefined) return ALPHA_MAP[src];
+  try { const im = loadImg(src), w = 48, h = Math.max(4, Math.round(48 * im.naturalHeight / im.naturalWidth)), c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3];
+    let x0 = w, x1 = 0, y0 = h, y1 = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[y * w + x] > 60) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    return ALPHA_MAP[src] = x1 >= x0 ? { w, h, a, x0: x0 / w, x1: (x1 + 1) / w, y0: y0 / h, y1: (y1 + 1) / h } : null;
+  } catch (e) { return ALPHA_MAP[src] = null; }
+}
+function kudakeE(src, x0, h0, W, H, n, ix, iy, sp, kage) { // え を わって とばす。x0＝まんなか、h0＝え の した の たかさ
+  const am = alphaMap(src), bx = am ? am.x0 * W : 0, by = am ? am.y0 * H : 0, bw = am ? (am.x1 - am.x0) * W : W, bh = am ? (am.y1 - am.y0) * H : H;
+  const nuri = (q, cx, cy) => { if (!am) return 1; let k = 0, m = 0; const xs = q.map(v => v[0]), ys = q.map(v => v[1]), mx = Math.min(...xs), Mx = Math.max(...xs), my = Math.min(...ys), My = Math.max(...ys);
+    for (let t = 0; t < 40 && m < 14; t++) { const px = mx + Math.random() * (Mx - mx), py = my + Math.random() * (My - my); let ins = false;
+      for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > py) !== (q[j][1] > py) && px < (q[j][0] - q[i][0]) * (py - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) ins = !ins;
+      if (!ins) continue; m++; const ax = Math.min(am.w - 1, Math.max(0, Math.floor((px + cx) / W * am.w))), ay = Math.min(am.h - 1, Math.max(0, Math.floor((py + cy) / H * am.h))); if (am.a[ay * am.w + ax] > 60) k++; }
+    return m ? k / m : 0; };
+  for (const sh of hibiware(bw, bh, n, ix - bx, iy - by)) {
+    const cx = sh.cx + bx, cy = sh.cy + by; if (nuri(sh.pts, cx, cy) < 0.3) continue; // ほとんど すけている はへんは とばさない
+    const dx = cx - ix, dy = cy - iy, d = Math.hypot(dx, dy) || 1, f = 1.25 - Math.min(1, d / Math.max(W, H)) * 0.6; // ちかい はへんほど はやい
+    parts.push({ kind: "kake", src, iw: W, ih: H, pts: sh.pts, ox: cx, oy: cy, rad: sh.r, kage,
+      x: x0 - W / 2 + cx, h: h0 + H - cy, vx: sp * (0.55 + 0.5 * dx / d * f + Math.random() * 0.45), vh: sp * (0.25 - 0.5 * dy / d * f + Math.random() * 0.35),
+      a: 0, va: (Math.random() - 0.5) * 14, fl: Math.random() * 6, vf: (Math.random() - 0.5) * 12, life: 1.2 + Math.random() * 0.5, hane: 0 });
+  }
+}
+function kabeKudaku(r) { // てつの はしらが くだける：え が ギザギザの はへんに わかれて とぶ＋ひばな・はへん・けむり
   impact(1); doFlash("255,236,200", 0.3);
   const hit = Math.min(P.y - r.b + 60, S.KABE_TAKASA * 0.6); // ぶつかった たかさ
   ring(r.x - 10, hit, "255,255,255", 120, 0.35, 8); ring(r.x - 10, hit, "255,190,90", 170, 0.55, 5);
   spark(r.x - 8, hit, "255,200,110", 34, 820, 120);
   const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
-  if (imgOK(ki)) {
-    const H = S.KABE_TAKASA + 16, W = 1.15 * H * ki.naturalWidth / ki.naturalHeight, ROWS = [0, 0.22, 0.47, 0.7, 1], COLS = 2;
-    for (let j = 0; j < ROWS.length - 1; j++) for (let c = 0; c < COLS; c++) {
-      const v0 = ROWS[j], v1 = ROWS[j + 1], u0 = c / COLS, u1 = (c + 1) / COLS, up = 1 - (v0 + v1) / 2; // up：うえの ほうほど 1
-      parts.push({ kind: "kake", x: r.x + (u0 + u1 - 1) / 2 * W, h: -16 + H * up, vx: 260 + up * 380 + Math.random() * 260 + c * 90, vh: 120 + up * 380 + Math.random() * 260,
-        a: (Math.random() - 0.5) * 0.4, va: (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 6), life: 1.5, src: [u0, v0, u1 - u0, v1 - v0], w: W * (u1 - u0), hh: H * (v1 - v0), hane: 0 });
-    }
-  }
+  if (imgOK(ki)) { const H = S.KABE_TAKASA + 16, W = 1.15 * H * ki.naturalWidth / ki.naturalHeight; kudakeE(GAZOU.kabe, r.x, -16, W, H, 16, W * 0.15, H - (hit + 16), 620, true); }
   for (let i = 0; i < 22; i++) parts.push({ kind: "iron", x: r.x, h: 20 + Math.random() * S.KABE_TAKASA * 0.9, vx: 150 + Math.random() * 650, vh: Math.random() * 520, life: 0.9 + Math.random() * 0.6, a: Math.random() * 6, va: (Math.random() - 0.5) * 24, s: 5 + Math.random() * 9 });
   for (let i = 0; i < 9; i++) parts.push({ kind: "kemuri", x: r.x + (Math.random() - 0.3) * 60, h: Math.random() * 50, vx: 40 + Math.random() * 140, vh: 20 + Math.random() * 60, life: 0.8, s: 22 + Math.random() * 22 });
 }
 function kowasu(r) { // いわ・かべを こわす
   r.done = true; r.broken = true; const i = Math.floor(r.x / B); if (MAP[i] === "#") setCell(i, "-");
   shake = Math.max(shake, 0.2); se(r.kabe ? "tetsu" : "iwa") || beep(200, 60, 0.3, "sawtooth", 0.12); ring(r.x, 40, "255,213,74", 80, 0.4, 5);
-  for (let k = 0; k < 16; k++) parts.push({ x: r.x, h: 20 + Math.random() * 60, vx: (Math.random() - .3) * 400, vh: Math.random() * 400, life: 1, kind: "iron" });
+  const iim = GAZOU.iwa && loadImg(GAZOU.iwa);
+  if (!r.kabe && imgOK(iim)) { // いわ：え を わって とばす＋こまかい いしの つぶ・すなけむり
+    const W = 100, H = W * iim.naturalHeight / iim.naturalWidth; kudakeE(GAZOU.iwa, r.x, -5, W, H, 10, W * 0.2, H * 0.55, 480, false);
+    for (let k = 0; k < 10; k++) parts.push({ kind: "rock", x: r.x, h: 20 + Math.random() * 50, vx: 80 + Math.random() * 420, vh: 100 + Math.random() * 380, life: 0.9, s: 3 + Math.random() * 5, rot: Math.random() * 6, sh: k, iro: "#6b5a4e", fuchi: "rgba(30,22,18,.6)" });
+    for (let k = 0; k < 6; k++) parts.push({ kind: "kemuri", x: r.x + (Math.random() - 0.3) * 50, h: Math.random() * 30, vx: 30 + Math.random() * 120, vh: 15 + Math.random() * 50, life: 0.8, s: 18 + Math.random() * 18 });
+  } else for (let k = 0; k < 16; k++) parts.push({ x: r.x, h: 20 + Math.random() * 60, vx: (Math.random() - .3) * 400, vh: Math.random() * 400, life: 1, kind: "iron", a: Math.random() * 6, va: (Math.random() - 0.5) * 20, s: 5 + Math.random() * 6 });
 }
 function hashi(kind, onlyMagma, maxN = 99) { // まえの あなに はしを かける（maxN マスより ながい あなは むり）
   const c0 = Math.floor(P.x / B) + 1, c1 = Math.floor((P.x + 900) / B);
@@ -2876,7 +2920,8 @@ function update(dt) {
     p.life -= dt; p.x += p.vx * dt; p.h += p.vh * dt;
     p.vh -= (p.kind === "conf" ? 60 : p.kind === "dust" || p.kind === "ring" || p.kind === "kemuri" ? 0 : 1100) * dt; if (p.rot !== undefined) p.rot += dt * 5;
     if (p.va !== undefined) p.a += p.va * dt;
-    if (p.kind === "kake" && p.vh < 0 && p.hane < 2 && p.h < gh(p.x) + p.hh * 0.3) { p.h = gh(p.x) + p.hh * 0.3; p.vh *= -0.3; p.vx *= 0.55; p.va *= 0.5; p.hane++; } // じめんで すこし はねる
+    if (p.vf !== undefined) p.fl += p.vf * dt;
+    if (p.kind === "kake" && p.vh < 0 && p.hane < 2 && p.h < gh(p.x) + p.rad * 0.6) { p.h = gh(p.x) + p.rad * 0.6; p.vh *= -0.3; p.vx *= 0.55; p.va *= 0.5; p.vf *= 0.5; p.hane++; } // じめんで すこし はねる
   }
   parts = parts.filter(p => p.life > 0);
 }
@@ -3770,19 +3815,20 @@ function draw() {
       ctx.beginPath(); ctx.ellipse(x, y, p.r * (0.3 + k), p.r * (0.3 + k) * 0.75, 0, 0, 7); ctx.stroke();
     }
     else if (p.kind === "rock") { const al = Math.min(1, p.life * 1.4), r = p.s, P5 = [[1, 0.2], [0.5, 0.95], [-0.6, 0.8], [-1, -0.1], [-0.4, -0.9], [0.6, -0.8]];
-      ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(p.rot); ctx.beginPath(); P5.forEach(([u, v], j) => { const q = 0.75 + 0.25 * (((j + p.sh) * 7) % 5) / 4; ctx.lineTo(u * r * q, v * r * q); }); ctx.closePath();
-      ctx.fillStyle = "#4a3a34"; ctx.fill(); ctx.strokeStyle = "rgba(255,170,110,0.55)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(x, y); ctx.rotate(p.rot); ctx.beginPath(); P5.forEach(([u, v], j) => { const q = 0.6 + 0.4 * (((j + p.sh) * 7) % 5) / 4; ctx.lineTo(u * r * q, v * r * q); }); ctx.closePath();
+      ctx.fillStyle = p.iro || "#4a3a34"; ctx.fill(); ctx.strokeStyle = p.fuchi || "rgba(255,170,110,0.55)"; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
     else if (p.kind === "kemuri") { const k = 1 - p.life / 0.8; ctx.fillStyle = `rgba(120,105,95,${0.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(x, y, p.s * (0.6 + k), 0, 7); ctx.fill(); }
     else if (p.kind === "iron") { // てつの はへん（ほそながい いた、ひかりが はしる）
       const s2 = p.s || 6; ctx.save(); ctx.globalAlpha = Math.min(1, p.life * 1.6); ctx.translate(x, y); ctx.rotate(p.a || 0);
       ctx.fillStyle = "#59616b"; ctx.beginPath(); ctx.moveTo(-s2, -s2 * 0.25); ctx.lineTo(s2 * 0.8, -s2 * 0.4); ctx.lineTo(s2, s2 * 0.3); ctx.lineTo(-s2 * 0.7, s2 * 0.35); ctx.closePath(); ctx.fill();
       ctx.fillStyle = `rgba(230,236,242,${0.5 + 0.5 * Math.abs(Math.sin((p.a || 0) * 2))})`; ctx.fillRect(-s2 * 0.8, -s2 * 0.28, s2 * 1.5, Math.max(1.5, s2 * 0.16)); ctx.restore(); }
-    else if (p.kind === "kake") { // てつの はしらの かたまり（え を きりとって まわす）
-      const ki = loadImg(GAZOU.kabe); if (imgOK(ki)) { const iw = ki.naturalWidth, ih = ki.naturalHeight;
-        ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.35); ctx.translate(x, y); ctx.rotate(p.a); ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.9))";
-        ctx.drawImage(ki, p.src[0] * iw, p.src[1] * ih, p.src[2] * iw, p.src[3] * ih, -p.w / 2, -p.hh / 2, p.w, p.hh);
-        if (p.life > 1.2) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = (p.life - 1.2) / 0.3 * 0.6; ctx.fillStyle = "rgb(255,150,60)"; ctx.fillRect(-p.w / 2, p.hh / 2 - 4, p.w, 4); ctx.fillRect(-p.w / 2, -p.hh / 2, p.w, 4); }
-        ctx.restore(); } }
+    else if (p.kind === "kake") { // え の はへん（ふきそくな かたち、おくゆきの ある まわりかた）
+      const ki = loadImg(p.src); if (imgOK(ki)) { const c = Math.cos(p.fl), sx = Math.sign(c || 1) * Math.max(0.18, Math.abs(c));
+        ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.35); ctx.translate(x, y); ctx.rotate(p.a); ctx.scale(sx, 1);
+        ctx.beginPath(); p.pts.forEach((v, j) => j ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); ctx.closePath();
+        ctx.clip(); const atsu = p.kage && p.life > 1.15; // くだけた すぐ あとは ふちが あかく やける
+        ctx.filter = atsu ? "drop-shadow(0 0 4px rgba(255,150,60,.9))" : "brightness(" + (1 - 0.45 * (1 - Math.abs(c))).toFixed(2) + ")"; // よこを むくと くらく
+        ctx.drawImage(ki, -p.ox, -p.oy, p.iw, p.ih); ctx.filter = "none"; ctx.restore(); } }
     else if (p.kind === "fire") { ctx.fillStyle = `rgba(255,${120 + p.life * 200 | 0},60,${p.life * 1.4})`; ctx.beginPath(); ctx.arc(x, y, 4 + (0.6 - p.life) * 14, 0, 7); ctx.fill(); }
     else if (p.kind === "spark") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${p.col},${Math.min(1, p.life * 2)})`; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.035, y + p.vh * 0.035); ctx.stroke(); ctx.restore(); }
     else if (p.kind === "mizu") { ctx.fillStyle = `rgba(120,200,255,${Math.min(1, p.life * 1.5)})`; ctx.beginPath(); ctx.arc(x, y, 5 + (0.7 - p.life) * 10, 0, 7); ctx.fill(); }
