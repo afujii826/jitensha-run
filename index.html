@@ -1341,8 +1341,8 @@ const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "dash", lv: 5,     namae: "ダッシュ",             sousa: "right",  setsumei: "いっしゅんで まえへ とびだす。おちて くる いんせきを よけられる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "うえから おちて くる いんせきと てきを ふせぐ" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
-  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_up", setsumei: "あいぼうが がめんの てきと いんせきを ぜんぶ たおす（1つの コースで 1かい）" },
-  { id: "noru", lv: 17,     namae: "あいぼうに のる",       sousa: "two_right", setsumei: "あいぼうに のって 3びょう はしる。あなの うえも はしれて、いわ・かべ・てきも けちらす（1つの コースで 1かい）" },
+  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_up", setsumei: "あいぼうが がめんの てきと いんせきを ぜんぶ たおす（つかったら 15びょう まつ）" },
+  { id: "noru", lv: 17,     namae: "あいぼうに のる",       sousa: "two_right", setsumei: "あいぼうに のって 3びょう はしる。あなの うえも はしれて、いわ・かべ・てきも けちらす（つかったら 10びょう まつ）" },
 ];
 // あいぼうの とくぎ（2ほんの ゆびで タップ）：モンスターの タイプで ちがう
 const TOKUGI = {
@@ -1388,7 +1388,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26"; // ばんごう
+const BAN = "v26.1"; // ばんごう
 </script>
 <style>
 /*
@@ -1994,7 +1994,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
     if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6 });
     if (ch === "m") inseki.push({ x: cx, b, ph: "wait", t: 0, tried: false });
   }
-  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, dash: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
+  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, cdHissatsu: 0, cdNoru: 0, dash: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   setKazu(0);
 }
@@ -2335,6 +2335,10 @@ function hashi(kind, onlyMagma, maxN = 99) { // まえの あなに はしを �
   while (MAP[i] === "o") { setCell(i, "b"); BRIDGE[i] = { kind, t0: t + n * 0.06 }; i++; n++; }
   return n;
 }
+function junbi() { // あいぼうの わざが また つかえる：あいぼうが ひかる
+  const mon = aibouMon(), a = aibouPos(), col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255";
+  ring(a.x, 50, col, 70, 0.4, 5); beep(880, 1320, 0.12, "triangle", 0.06); WAZA.aura = Math.max(WAZA.aura || 0, 0.35);
+}
 function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   const mon = aibouMon(), st = Math.max(1, Math.min(3, mon ? mon.st : 1)), a = aibouPos(), col = TAIPU_IRO[tp] || "255,255,255", far = P.x + [0, 400, 600, 850][st];
   const maxN = [0, 4, 8, 99][st];
@@ -2370,7 +2374,8 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
 function wazaTick(dt) {
-  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "cdTokugi", "yane", "kage", "kaze", "guard", "dash", "cdDash", "aura"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
+  for (const k of ["cdTokugi", "cdHissatsu", "cdNoru"]) { const v = WAZA[k] || 0; if (v > 0) { WAZA[k] = Math.max(0, v - dt); if (WAZA[k] === 0 && aibouMon()) junbi(); } } // あいぼうの わざ：また つかえる
+  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "yane", "kage", "kaze", "guard", "dash", "cdDash", "aura"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
   if ((WAZA.dash > 0 || WAZA.slide > 0 || WAZA.drill) && (WAZA.ghostT -= dt) <= 0) { WAZA.ghostT = 0.035; ghost(); }
   if (WAZA.noru > 0) { WAZA.noru -= dt; if (WAZA.noru <= 0) { if (isHole(P.x) || isHole(P.x + B)) WAZA.noru = 0.05; else { WAZA.noru = 0; P.vy = 200; } } } // あなの うえでは おりない
   if (WAZA.shield <= 0) WAZA.sup = 0;
@@ -2401,15 +2406,18 @@ function waza(kind) {
   }
   const mon = aibouMon();
   if (kind.startsWith("two") && !mon) { if (has("tokugi")) pop(P.x, 160, "あいぼう なし", "#c8c8d0", 30); return false; }
-  if (kind === "two" && has("tokugi") && WAZA.cdTokugi <= 0) return tokugi(MONSTERS[mon.sp].taipu);
-  if (kind === "two_up" && has("hissatsu") && WAZA.hissatsu > 0) {
-    WAZA.hissatsu--; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.4;
+  const matsu = cd => { if (cd > 0) { const a = aibouPos(); pop(a.x, a.h + 70, "あと " + Math.ceil(cd), "#c8c8d0", 26, true); } return false; };
+  if (kind === "two" && has("tokugi")) return WAZA.cdTokugi <= 0 ? tokugi(MONSTERS[mon.sp].taipu) : matsu(WAZA.cdTokugi);
+  if (kind === "two_up" && has("hissatsu") && WAZA.cdHissatsu > 0) return matsu(WAZA.cdHissatsu);
+  if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.cdNoru > 0) return matsu(WAZA.cdNoru);
+  if (kind === "two_up" && has("hissatsu")) {
+    WAZA.cdHissatsu = 15; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.4;
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph === "wait") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
     const a = aibouPos(); ring(a.x, 40, "255,255,255", 140, 0.6, 8); return true;
   }
-  if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.noruN > 0 && !P.falling) {
-    WAZA.noruN--; WAZA.noru = 3; P.onGround = false; cutIn("あいぼうに のる", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); ring(P.x, 30, "255,255,255", 110, 0.5, 6); return true;
+  if ((kind === "two_right" || kind === "two_hold") && has("noru") && !P.falling) {
+    WAZA.cdNoru = 10 + 3; WAZA.noru = 3; P.onGround = false; cutIn("あいぼうに のる", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); ring(P.x, 30, "255,255,255", 110, 0.5, 6); return true;
   }
   if ((kind === "two_left" || kind === "two_side") && has("storm") && WAZA.storm > 0) {
     WAZA.storm--; cutIn("クリスタル ストーム", "143,227,255"); const a = aibouPos();
