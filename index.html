@@ -1385,11 +1385,12 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp" }, // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp" },
+  glider: "img/glider.webp", // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.6"; // ばんごう
+const BAN = "v26.7"; // ばんごう
 </script>
 <style>
 /*
@@ -1853,7 +1854,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -2164,7 +2165,7 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
 }
 function tekiTaosu(x, h, col) {
   const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); SND.get();
-  pop(x, h + 40, "+" + v, "#bff3ff", 40, true); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
+  pop(x, h + 40, "+" + v, "#bff3ff", 40, true); fx("baku", { x0: x, h0: h, dur: 0.6 }); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
   for (let i = 0; i < 18; i++) parts.push({ x, h, b: 0, vx: (Math.random() - .5) * 420, vh: Math.random() * 420, life: 0.9, kind: "star" });
 }
 function tekiHit(x) { // てきや いわが あたった：クリスタルが はんぶん
@@ -2204,7 +2205,7 @@ function updateTeki(dt) {
       continue;
     }
     if (k >= 1) { // じめんに おちた
-      m.ph = "gone"; shake = 0.25; beep(160, 50, 0.35, "sawtooth", 0.1); ring(m.tx, 0, "255,150,60", 100, 0.5, 7);
+      m.ph = "gone"; shake = 0.25; beep(160, 50, 0.35, "sawtooth", 0.1); ring(m.tx, 0, "255,150,60", 100, 0.5, 7); fx("baku", { x0: m.tx, h0: m.tb + 40, dur: 0.6, S: 210 });
       for (let i = 0; i < 14; i++) parts.push({ x: m.tx, h: m.tb + 10, b: 0, vx: (Math.random() - .5) * 300, vh: 200 + Math.random() * 300, life: 0.8, kind: "iron" });
     }
   }
@@ -2269,6 +2270,16 @@ function drawFxKoma(im, e, cx, top, S) { // e＝0〜1 の すすみぐあい
   const n = 6, fw = im.naturalWidth / n, k = Math.min(n - 1, Math.floor(e * n));
   ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, cx, top, S, S); ctx.restore();
 }
+function fxE(f, e) { // え が ある エフェクト（ない ときは false で コードの えんしゅつ）
+  const im = fxImg(f.k); if (!im) return false;
+  const x = P.x - camX, y = sy(P.y); let S, L, T;
+  if (f.k === "slide") { S = 270; L = x + 10 - 0.9 * S; T = y - 0.86 * S; }
+  else if (f.k === "dash") { S = 270; L = x - 0.62 * S; T = y - 50 - 0.5 * S; }
+  else if (f.k === "rocket") { S = 240; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.82 * S; }
+  else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
+  else return false;
+  drawFxKoma(im, e, L, T, S); return true;
+}
 function drawFXusiro() { // ライダーの うしろに かく え
   for (const f of FX) {
     const e = (t - f.t0) / f.dur; if (e < 0 || e >= 1) continue;
@@ -2280,6 +2291,7 @@ function drawFX() {
   for (const f of FX) {
     const e = (t - f.t0) / f.dur, fade = e > 0.75 ? (1 - e) / 0.25 : 1;
     ctx.save(); ctx.globalAlpha = Math.max(0, fade);
+    if (fxE(f, e)) { ctx.restore(); continue; }
     if (f.k === "honoo") { // ほのおの ブレス
       const ax = f.x0 - camX, ay = sy(f.h0), L = (f.x1 - f.x0) * Math.min(1, e / 0.25);
       for (let q = 0; q < 3; q++) {
@@ -2303,7 +2315,7 @@ function drawFX() {
     } else if (f.k === "iwa") { // いわが おちてきて やねに なる
       const x = P.x - camX, y = sy(P.y);
       for (let q = 0; q < 6; q++) { const k = Math.min(1, e * 4 - q * 0.15); if (k <= 0 || k >= 1) continue; ctx.fillStyle = "#8a7a66"; ctx.beginPath(); ctx.arc(x - 50 + q * 20, y - 150 - (1 - k) * 300, 14, 0, 7); ctx.fill(); }
-    } else if (f.k === "hex") { // バリアが ひろがる
+    } else if (f.k === "hex" && !fxImg("baria")) { // バリアが ひろがる
       const x = P.x - camX, y = sy(P.y) - 50, r = 30 + 70 * Math.min(1, e / 0.35), col = f.col;
       ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${col},.95)`; ctx.lineWidth = 4; ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 20;
       for (let ring2 = 0; ring2 < (f.sup ? 3 : 2); ring2++) { const rr = r * (1 - ring2 * 0.22); ctx.beginPath(); for (let q = 0; q <= 6; q++) { const a = q / 6 * Math.PI * 2 + t * (ring2 % 2 ? -2 : 2); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.stroke(); }
@@ -2408,21 +2420,21 @@ function wazaTick(dt) {
 function waza(kind) {
   if (state !== "play" || P.crashed || DEMO) return false;
   if (kind === "down") {
-    if (P.onGround && has("kabe") && WAZA.cdSlide <= 0) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; beep(500, 200, 0.2, "sawtooth", 0.08); ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
+    if (P.onGround && has("kabe") && WAZA.cdSlide <= 0) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
   if (kind === "right" && has("dash") && WAZA.cdDash <= 0) {
-    WAZA.dash = 0.3; WAZA.cdDash = 1.0; beep(400, 1400, 0.2, "sawtooth", 0.08); ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
+    WAZA.dash = 0.3; WAZA.cdDash = 1.0; fx("dash", { dur: 0.35 }); beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
     const sup = has("superbaria") && t - WAZA.lastSide < 0.7; WAZA.lastSide = t;
-    WAZA.shield = sup ? 2.6 : 1.6; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
+    WAZA.shield = sup ? 2.6 : 1.6; WAZA.shieldT0 = t; WAZA.sup = sup ? 1 : 0; WAZA.cdShield = sup ? 4 : 0.15; beep(700, 1300, 0.25, "triangle", 0.1);
     const bc = sup ? "255,213,74" : "127,240,255"; ring(P.x, P.y - gh(P.x) + 60, bc, 130, 0.45, 8); fx("hex", { col: bc, sup, dur: 0.6 }); spark(P.x, P.y + 60, bc, sup ? 36 : 22, 420); doFlash(bc, sup ? 0.35 : 0.2); if (sup) shake = Math.max(shake, 0.2); return true;
   }
   if (kind === "up" && has("rocket") && WAZA.cdRocket <= 0 && !P.falling && !WAZA.rocketAir) {
     WAZA.rocketAir = !P.onGround; WAZA.cdRocket = 1.5; P.vy = S.JUMP * 1.55; P.onGround = false; lastGround = -9; jumpsLeft = airJumps();
-    SND.jump(); beep(300, 1500, 0.35, "sawtooth", 0.08); ring(P.x, 0, "255,150,60", 140, 0.5, 8); ring(P.x, 0, "255,255,255", 80, 0.35, 5); fx("rocket", { x0: P.x, h0: P.y, dur: 0.5 }); doFlash("255,150,60", 0.25); shake = Math.max(shake, 0.25); spark(P.x, P.y, "255,170,60", 26, 420, -300);
+    SND.jump(); beep(300, 1500, 0.35, "sawtooth", 0.08); if (!fxImg("rocket")) { ring(P.x, 0, "255,150,60", 140, 0.5, 8); ring(P.x, 0, "255,255,255", 80, 0.35, 5); } fx("rocket", { x0: P.x, h0: P.y, dur: fxImg("rocket") ? 0.6 : 0.5 }); doFlash("255,150,60", 0.25); shake = Math.max(shake, 0.25); spark(P.x, P.y, "255,170,60", 26, 420, -300);
     for (let i = 0; i < 16; i++) parts.push({ x: P.x - 10, h: P.y + 10, b: 0, vx: -60 - Math.random() * 100, vh: -200 - Math.random() * 200, life: 0.6, kind: "fire" });
     return true;
   }
@@ -2984,20 +2996,24 @@ function drawHashi(i, x, y) { // とくぎで できた はし
 }
 function drawWaza() {
   const x = P.x - camX, y = sy(P.y);
-  if (WAZA.shield > 0) { // バリア
+  if (WAZA.shield > 0 && fxImg("baria")) { // バリア（え）：ひろがって 6コマめで まもる
+    const el = t - (WAZA.shieldT0 || 0), e = el < 0.45 ? el / 0.45 * 5 / 6 : 5.5 / 6, S = 190;
+    ctx.save(); ctx.globalAlpha = Math.min(1, WAZA.shield * 2) * (el < 0.45 ? 1 : 0.85 + 0.15 * Math.sin(t * 8)); drawFxKoma(fxImg("baria"), e, x - S / 2, y - 50 - S / 2, S); ctx.restore();
+  } else if (WAZA.shield > 0) { // バリア
     const a = Math.min(1, WAZA.shield * 2), col = WAZA.sup ? "255,213,74" : "127,240,255";
     ctx.save(); ctx.globalAlpha = a; const g = ctx.createRadialGradient(x, y - 50, 20, x, y - 50, 78);
     g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.8, `rgba(${col},.18)`); g.addColorStop(1, `rgba(${col},.55)`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 50, 78, 0, 7); ctx.fill();
     ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 50, 78, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
   }
-  if (gliding) { // グライダー：かぜの すじと ひかり
+  if (gliding && fxImg("kaze")) { const S = 230; drawFxKoma(fxImg("kaze"), (t * 2) % 1, x - 0.88 * S, y - 143 - 0.3 * S, S); }
+  else if (gliding) { // グライダー：かぜの すじと ひかり
     ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = "rgba(143,227,255,.7)"; ctx.lineWidth = 2.5;
     for (const ox of [-42, 42]) { ctx.beginPath(); ctx.moveTo(x + ox, y - 118); for (let q = 1; q <= 8; q++) ctx.lineTo(x + ox - q * 22, y - 118 + Math.sin(t * 12 + q + ox) * 5); ctx.stroke(); }
     if (Math.random() < 0.5) parts.push({ x: P.x + (Math.random() - .5) * 80, h: P.y + 110, b: 0, vx: -200 - Math.random() * 100, vh: -40, life: 0.4, kind: "spark", col: "190,240,255" });
     ctx.restore();
   }
-  if (WAZA.slide > 0) { // スライディング
+  if (WAZA.slide > 0 && !fxImg("slide")) { // スライディング
     ctx.save(); ctx.globalCompositeOperation = "lighter"; const sg = ctx.createLinearGradient(x - 180, 0, x + 30, 0); sg.addColorStop(0, "rgba(255,200,60,0)"); sg.addColorStop(1, "rgba(255,220,120,.85)");
     ctx.fillStyle = sg; ctx.fillRect(x - 180, y - 6, 210, 8); if (Math.random() < 0.8) parts.push({ x: P.x + 30, h: P.y + 4, b: 0, vx: -100 - Math.random() * 300, vh: 100 + Math.random() * 250, life: 0.35, kind: "spark", col: "255,200,80" }); ctx.restore();
     ctx.fillStyle = "rgba(255,213,74,.8)";
@@ -3005,7 +3021,7 @@ function drawWaza() {
     ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - 60 - k * 12, y - 20 - k * 14); ctx.lineTo(x - 20 - k * 12, y - 20 - k * 14); ctx.stroke(); }
   }
   if (WAZA.drill) { ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 4; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 18, y - 110); ctx.lineTo(x + k * 18, y - 60); ctx.stroke(); } }
-  if (WAZA.dash > 0) { // ダッシュ
+  if (WAZA.dash > 0 && !fxImg("dash")) { // ダッシュ
     ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 3;
     for (let k = 0; k < 6; k++) { const yy = y - 15 - k * 16; ctx.beginPath(); ctx.moveTo(x - 50 - hash(k + t * 30 | 0) * 40, yy); ctx.lineTo(x - 150 - hash(k * 7) * 80, yy); ctx.stroke(); }
     ctx.restore();
@@ -3221,6 +3237,11 @@ function drawKabe(x) {
   ctx.restore();
 }
 function drawGlider() {
+  const gi = loadImg(GAZOU.glider);
+  if (imgOK(gi)) { // え：つりいとの さきを ライダーの てに あわせる
+    const W = 215, H = W * gi.naturalHeight / gi.naturalWidth;
+    ctx.save(); ctx.translate(P.x - camX + 14, sy(P.y) - 78); ctx.rotate(Math.sin(t * 3) * 0.04); ctx.drawImage(gi, -0.49 * W, -0.99 * H, W, H); ctx.restore(); return;
+  }
   const x = P.x - camX, y = sy(P.y) - 150;
   ctx.save(); ctx.translate(x + 4, y);
   const g = ctx.createLinearGradient(-60, 0, 60, 0); g.addColorStop(0, "#1d6fe0"); g.addColorStop(0.5, "#38d6ff"); g.addColorStop(1, "#1d6fe0");
