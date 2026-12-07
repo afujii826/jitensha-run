@@ -1385,12 +1385,13 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp" },
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
+    honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp" },
   glider: "img/glider.webp", // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.7"; // ばんごう
+const BAN = "v26.8"; // ばんごう
 </script>
 <style>
 /*
@@ -2266,9 +2267,17 @@ function drawGhosts() {
 }
 function fx(k, o = {}) { FX.push(Object.assign({ k, t0: t, dur: 0.8 }, o)); }
 function fxImg(k) { const src = (GAZOU.fx || {})[k], im = src && loadImg(src); return imgOK(im) ? im : null; }
-function drawFxKoma(im, e, cx, top, S) { // e＝0〜1 の すすみぐあい
-  const n = 6, fw = im.naturalWidth / n, k = Math.min(n - 1, Math.floor(e * n));
-  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, cx, top, S, S); ctx.restore();
+function drawFxKoma(im, e, cx, top, S, H = S) { // e＝0〜1 の すすみぐあい（H を かえると よこに のばせる：S＝はば）
+  drawKoma(im, Math.min(5, Math.floor(e * 6)), cx, top, S, H);
+}
+function drawKoma(im, k, L, T, W, H) {
+  const n = 6, fw = im.naturalWidth / n;
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, L, T, W, H); ctx.restore();
+}
+function tsuzukuKoma(el, nokori, hold) { // ながく つづく わざ：はじめ 0→3、あいだ hold、おわり 4→5
+  if (el < 0.35) return Math.min(3, Math.floor(el / 0.35 * 4));
+  if (nokori < 0.35) return nokori > 0.17 ? 4 : 5;
+  return hold === undefined ? 2 + (Math.floor(t * 8) % 2) : hold;
 }
 function fxE(f, e) { // え が ある エフェクト（ない ときは false で コードの えんしゅつ）
   const im = fxImg(f.k); if (!im) return false;
@@ -2277,6 +2286,12 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   else if (f.k === "dash") { S = 270; L = x - 0.62 * S; T = y - 50 - 0.5 * S; }
   else if (f.k === "rocket") { S = 240; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.82 * S; }
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
+  else if (f.k === "honoo") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
+  else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320; L = cx - camX - 0.6 * S; T = sy(gh(cx)) - 0.83 * S; }
+  else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
+  else if (f.k === "kori") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.72 * H, W, H); return true; }
+  else if (f.k === "kami") { S = 330; L = f.x0 - camX - 0.56 * S; T = sy(f.h0) - 0.8 * S; }
+  else if (f.k === "iwa") return true; // やねは drawWaza で かく
   else return false;
   drawFxKoma(im, e, L, T, S); return true;
 }
@@ -2394,12 +2409,13 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   } else if (tp === "かみなり") {
     const tg = [...teki.filter(e => e.alive && e.x > P.x - 100 && e.x < P.x + viewW).map(e => ({ e, d: Math.abs(e.x - P.x) })), ...inseki.filter(m => m.ph === "fall").map(m => ({ m, d: Math.abs(m.cx - P.x) - 200 }))].sort((p, q) => p.d - q.d).slice(0, [0, 1, 3, 99][st]);
     for (const { e, m } of tg) {
-      if (e) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
-      else { m.ph = "gone"; tekiTaosu(m.cx, m.ch, col); parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      if (e) { e.alive = false; tekiTaosu(e.x, e.b + 20, col); fx("kami", { x0: e.x, h0: e.b, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      else { m.ph = "gone"; tekiTaosu(m.cx, m.ch, col); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6 }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
     }
-  } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st];
-  } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st];
-  } else if (tp === "そら") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
+    if (!tg.length) { const xx = P.x + 260; fx("kami", { x0: xx, h0: gh(xx), dur: 0.6 }); }
+  } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st]; WAZA.yaneT0 = t;
+  } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st]; WAZA.kageT0 = t;
+  } else if (tp === "そら") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; WAZA.kazeT0 = t; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
   return true;
 }
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
@@ -3026,11 +3042,14 @@ function drawWaza() {
     for (let k = 0; k < 6; k++) { const yy = y - 15 - k * 16; ctx.beginPath(); ctx.moveTo(x - 50 - hash(k + t * 30 | 0) * 40, yy); ctx.lineTo(x - 150 - hash(k * 7) * 80, yy); ctx.stroke(); }
     ctx.restore();
   }
-  if (WAZA.yane > 0) { // いわの やね
+  if (WAZA.yane > 0 && fxImg("iwa")) { const S = 210; drawKoma(fxImg("iwa"), tsuzukuKoma(t - (WAZA.yaneT0 || 0), WAZA.yane, 3), x - 0.5 * S, y - 140 - 0.42 * S, S, S); }
+  else if (WAZA.yane > 0) { // いわの やね
     ctx.save(); ctx.globalAlpha = Math.min(1, WAZA.yane * 2); ctx.fillStyle = "#8a7a66"; ctx.strokeStyle = "#5a4c3c"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(x - 60, y - 128); ctx.lineTo(x - 40, y - 150); ctx.lineTo(x + 10, y - 158); ctx.lineTo(x + 50, y - 146); ctx.lineTo(x + 64, y - 126); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  if (WAZA.guard > 0 || WAZA.kaze > 0 || WAZA.kage > 0) {
+  if (WAZA.kage > 0 && fxImg("yami")) { const S = 230; drawKoma(fxImg("yami"), tsuzukuKoma(t - (WAZA.kageT0 || 0), WAZA.kage), x - 0.5 * S, y - 50 - 0.5 * S, S, S); }
+  if (WAZA.kaze > 0 && fxImg("sora")) { const S = 270; drawKoma(fxImg("sora"), tsuzukuKoma(t - (WAZA.kazeT0 || 0), WAZA.kaze), x - 0.62 * S, y - 50 - 0.48 * S, S, S); }
+  if (WAZA.guard > 0 || (WAZA.kaze > 0 && !fxImg("sora")) || (WAZA.kage > 0 && !fxImg("yami"))) {
     const col = WAZA.kage > 0 ? "150,90,230" : WAZA.kaze > 0 ? "255,220,240" : "255,213,74";
     ctx.save(); ctx.globalAlpha = 0.5 + 0.2 * Math.sin(t * 10);
     ctx.strokeStyle = `rgba(${col},.9)`; ctx.lineWidth = 3;
