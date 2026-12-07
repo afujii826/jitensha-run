@@ -1386,12 +1386,12 @@ const GAZOU = {
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
-    honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp" },
+    honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp" },
   glider: "img/glider.webp", // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v26.8"; // ばんごう
+const BAN = "v26.9"; // ばんごう
 </script>
 <style>
 /*
@@ -2292,6 +2292,7 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   else if (f.k === "kori") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.72 * H, W, H); return true; }
   else if (f.k === "kami") { S = 330; L = f.x0 - camX - 0.56 * S; T = sy(f.h0) - 0.8 * S; }
   else if (f.k === "iwa") return true; // やねは drawWaza で かく
+  else if (f.k === "hissatsu") { const W = 260, H = 520; drawFxKoma(im, e, x - W / 2, y - 0.6 * H, W, H); return true; }
   else return false;
   drawFxKoma(im, e, L, T, S); return true;
 }
@@ -2461,7 +2462,7 @@ function waza(kind) {
   if (kind === "two_circle" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.cdNoru > 0) return matsu(WAZA.cdNoru);
   if (kind === "two_circle" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら がめんの てきを ぜんぶ たおす
-    WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5;
+    WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5; fx("hissatsu", { dur: 1.2 });
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph === "wait") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
     const a = aibouPos(); ring(a.x, 40, "255,255,255", 140, 0.6, 8); return true;
