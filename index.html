@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.34"; // ばんごう
+const BAN = "v28.35"; // ばんごう
 </script>
 <style>
 /*
@@ -1798,7 +1798,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="jtop"><canvas id="jpartner"></canvas><div class="jstats" id="jstats"></div></div>
     <div class="jmons" id="jmons"></div>
   </div>
-  <p class="small" style="text-align:center;opacity:.7">きろくは この たんまつに ほぞん される。<br>© aoto fujii</p>
+  <p class="small" style="text-align:center;opacity:.7">きろくは この たんまつに ほぞん される。<br>© aoto fujii<br><span style="font-size:.85em;opacity:.8">おんがく：Suno　こうかおん：elevenlabs.io</span></p>
 </div>
 
 <div id="kanri"><div class="kw">
@@ -1944,14 +1944,66 @@ function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
   } catch (e) {}
 }
+// こうかおん（ElevenLabs で つくった おと。よみこめて いない ときは beep の おと）
+const OTO_SE = { jump: 0.45, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.5, tetsu: 0.6, iwa: 0.6, inseki: 0.65 }; // なまえ: おおきさ
+const otoBuf = {}; let otoYomu = false;
+function otoLoad() { // さいしょに がめんに ふれた ときに よみこむ
+  if (otoYomu || !ac) return; otoYomu = true;
+  for (const k in OTO_SE) fetch("oto/se_" + k + ".mp3").then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (ab) ac.decodeAudioData(ab, b => { otoBuf[k] = b; }, () => {}); }).catch(() => {});
+}
+function se(k, vol = 1) { // こうかおんを ならす（ならせたら true）
+  if (!otoOn || DEMO) return true;
+  const b = otoBuf[k]; if (!b || !ac) return false;
+  try { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = b; g.gain.value = OTO_SE[k] * vol; src.connect(g).connect(ac.destination); src.start(); return true; } catch (e) { return false; }
+}
 const SND = {
-  jump: () => beep(380, 760, 0.15, "square", 0.08),
-  get: () => { beep(1300, 1800, 0.08, "triangle", 0.12); beep(1800, 2400, 0.1, "triangle", 0.1, 0.06); },
+  jump: () => se("jump") || beep(380, 760, 0.15, "square", 0.08),
+  nidan: () => se("nidan") || beep(500, 1000, 0.15, "square", 0.08),
+  get: () => se("get") || (beep(1300, 1800, 0.08, "triangle", 0.12), beep(1800, 2400, 0.1, "triangle", 0.1, 0.06)),
   good: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.12, "triangle", 0.14, i * 0.07)),
   bad: () => { beep(420, 120, 0.4, "sawtooth", 0.12); },
-  fall: () => beep(700, 80, 0.8, "triangle", 0.15),
-  goal: () => [523, 659, 784, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.16, "square", 0.09, i * 0.13)),
+  gate: () => se("gate_good") || SND.good(),
+  gateBad: () => se("gate_bad") || SND.bad(),
+  kurau: () => se("kurau") || SND.bad(),
+  teki: () => se("teki") || SND.get(),
+  fall: () => se("ochiru") || beep(700, 80, 0.8, "triangle", 0.15),
+  goal: () => se("goal") || [523, 659, 784, 659, 784, 1047].forEach((f, i) => beep(f, f, 0.16, "square", 0.09, i * 0.13)),
 };
+
+// BGM（Suno で つくった きょく）：エリアごと と はじめの がめん
+const BGM = { title: "bgm_title", 1: "bgm_01", 2: "bgm_02", 3: "bgm_03", 4: "bgm_04", 5: "bgm_05", 6: "bgm_06", 7: "bgm_06", 8: "bgm_08", 9: "bgm_08", 10: "bgm_10", 11: "bgm_10", 12: "bgm_12", 13: "bgm_12", 14: "bgm_14", 15: "bgm_14", 16: "bgm_16", 17: "bgm_16", 18: "bgm_16", 19: "bgm_19", 20: "bgm_19" };
+const BGM_VOL = 0.5;
+let bgmNow = null; // { name, el, g }
+function bgmWant() {
+  if (!otoOn || document.hidden) return null;
+  if (!DEMO && (state === "play" || state === "pause")) return BGM[STG + 1] || BGM[((STG % 20) + 1)] || null;
+  if (!DEMO && (state === "goalrun" || state === "end" || $("goal").classList.contains("show") || $("over").classList.contains("show"))) return null;
+  return BGM.title;
+}
+function bgmTick() {
+  if (!ac || ac.state !== "running") return;
+  const want = bgmWant(), t = ac.currentTime;
+  if (bgmNow && bgmNow.name !== want) { // フェードアウトして とめる
+    const o = bgmNow; bgmNow = null;
+    o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + 0.7);
+    setTimeout(() => { try { o.el.pause(); o.el.src = ""; } catch (e) {} }, 800);
+  }
+  if (!bgmNow && want) {
+    try {
+      const el = new Audio("oto/" + want + ".mp3"); el.loop = true; el.preload = "auto";
+      const g = ac.createGain(); ac.createMediaElementSource(el).connect(g).connect(ac.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM_VOL, t + 1.0);
+      el.play().catch(() => {}); bgmNow = { name: want, el, g };
+    } catch (e) {}
+  }
+  if (bgmNow) { // ポーズ ちゅうは ちいさく
+    const v = state === "pause" && !DEMO ? BGM_VOL * 0.3 : BGM_VOL;
+    if (Math.abs(bgmNow.g.gain.value - v) > 0.01 && !bgmNow.fading) { bgmNow.g.gain.cancelScheduledValues(t); bgmNow.g.gain.setValueAtTime(bgmNow.g.gain.value, t); bgmNow.g.gain.linearRampToValueAtTime(v, t + 0.3); }
+    if (bgmNow.el.paused) bgmNow.el.play().catch(() => {});
+  }
+}
+setInterval(bgmTick, 250);
+document.addEventListener("visibilitychange", bgmTick);
 
 // ---------- けいけんち と レベル ----------
 const getExp = () => +(localStorage.getItem("jr_exp") || 0);
@@ -2092,10 +2144,10 @@ function tryJump() {
   if (state !== "play" || P.falling || P.crashed) return;
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
-  else if (nidanOK() && jumpsLeft > 0 && !glideUsed) { jumpsLeft--; doJump(); if (!fxImg("wing")) ring(P.x, P.y - gh(P.x) + 5, "190,240,255", 60, 0.3, 3); spark(P.x, P.y + 10, "190,240,255", 8, 260, -200); fx("wing", { dur: 0.4 }); } // グライダーを だしたあとは にだんジャンプ なし
+  else if (nidanOK() && jumpsLeft > 0 && !glideUsed) { jumpsLeft--; doJump("nidan"); if (!fxImg("wing")) ring(P.x, P.y - gh(P.x) + 5, "190,240,255", 60, 0.3, 3); spark(P.x, P.y + 10, "190,240,255", 8, 260, -200); fx("wing", { dur: 0.4 }); } // グライダーを だしたあとは にだんジャンプ なし
   else jumpBuf = t; // ちょっと はやく おしても ちゃくちで とぶ
 }
-function doJump() { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND.jump(); }
+function doJump(oto = "jump") { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND[oto](); }
 
 cv.addEventListener("pointerdown", e => { e.preventDefault(); gStart(e); });
 cv.addEventListener("pointermove", e => gMove(e));
@@ -2182,7 +2234,7 @@ function hitGate(gt, g = gt.g) {
   const good = g.shiki === "+" || g.shiki === "×";
   if (good) {
     crystals = g.shiki === "+" ? crystals + g.kazu : crystals * g.kazu;
-    SND.good(); setKazu(crystals, "pop");
+    SND.gate(); setKazu(crystals, "pop");
     pop(P.x, 150, g.shiki + g.kazu, "#8fe3ff", g.kazu >= 30 || g.shiki === "×" ? 66 : 52);
     ring(gt.x, 70, "143,227,255", g.kazu >= 30 || g.shiki === "×" ? 110 : 75);
     for (let i = 0; i < (g.kazu >= 30 || g.shiki === "×" ? 30 : 14); i++) parts.push({ x: gt.x, h: 60 + Math.random() * 60, vx: (Math.random() - .5) * 300, vh: Math.random() * 400, life: 1, kind: "star" });
@@ -2199,7 +2251,7 @@ function hitGate(gt, g = gt.g) {
   if (crystals <= 0) { crash("クリスタル 0 で<br>あか ゲートに ふれた"); return; }
   crystals = g.shiki === "-" ? Math.max(0, crystals - g.kazu) : Math.floor(crystals / g.kazu);
   const lost = before - crystals;
-  SND.bad(); setKazu(crystals, "ouch"); shake = lost >= 20 ? 0.6 : 0.35;
+  SND.gateBad(); setKazu(crystals, "ouch"); shake = lost >= 20 ? 0.6 : 0.35;
   pop(P.x, 150, g.shiki + g.kazu, "#ff7a7a", 52); doFlash("255,60,60", 0.18);
   for (let i = 0; i < Math.min(lost, 40); i++)
     parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
@@ -2252,7 +2304,7 @@ function kudakeOto(vol = 0.5) { // いわが くだける おと：ひくい ど
   beep(160, 45, 0.35, "sine", 0.35 * vol / 0.5); beep(90, 40, 0.25, "triangle", 0.2 * vol / 0.5);
 }
 function tekiTaosu(x, h, col) {
-  const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); SND.get();
+  const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); SND.teki();
   pop(x, h + 40, "+" + v, "#bff3ff", 40, true); fx("baku", { x0: x, h0: h, dur: 0.6 }); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
   for (let i = 0; i < 18; i++) parts.push({ x, h, b: 0, vx: (Math.random() - .5) * 420, vh: Math.random() * 420, life: 0.9, kind: "star" });
 }
@@ -2260,7 +2312,7 @@ function tekiHit(x, nani = "しょうがいぶつ") { // てき・いわ・い�
   gateMiss++;
   if (crystals <= 0) { crash("クリスタル 0 で<br>" + nani + "に ぶつかった"); return; }
   const before = crystals; crystals = Math.floor(crystals / 2); const lost = before - crystals;
-  SND.bad(); setKazu(crystals, "ouch"); shake = 0.5; doFlash("255,60,60", 0.22); pop(P.x, 150, "÷2", "#ff7a7a", 52);
+  SND.kurau(); setKazu(crystals, "ouch"); shake = 0.5; doFlash("255,60,60", 0.22); pop(P.x, 150, "÷2", "#ff7a7a", 52);
   P.hitT = t; if (P.onGround) { P.vy = 330; P.onGround = false; lastGround = -9; } // くらった：すこし はねて のけぞる
   for (let i = 0; i < Math.min(lost, 40); i++) parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
@@ -2293,7 +2345,7 @@ function updateTeki(dt) {
     if (!P.crashed && WAZA.shield > 0 && Math.abs(m.cx - P.x) < 85 && m.ch - P.y < 175 && m.ch - P.y > 40) { // バリアで はじく（あたまの うえの かさ）
       m.ph = "gone"; WAZA.shieldHit = t; WAZA.hitX = m.cx; WAZA.hitH = m.ch; // バリアで うけた いんせきは その ばで くだける
       const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(P.x, P.y + 210, "+" + v, "#bff3ff", 40, true);
-      kudakeOto(0.5); shake = Math.max(shake, 0.28); doFlash("255,225,190", 0.16); fx("baku", { x0: m.cx, h0: m.ch, dur: 0.45 });
+      se("inseki") || kudakeOto(0.5); shake = Math.max(shake, 0.28); doFlash("255,225,190", 0.16); fx("baku", { x0: m.cx, h0: m.ch, dur: 0.45 });
       for (let i = 0; i < 11; i++) { const a = Math.PI * (0.05 + Math.random() * 0.9); parts.push({ x: m.cx, h: m.ch, b: 0, vx: Math.cos(a) * (120 + Math.random() * 320) + 60, vh: Math.sin(a) * (150 + Math.random() * 330), life: 1.1 + Math.random() * 0.4, kind: "rock", s: 8 + Math.random() * 12, rot: Math.random() * 6, sh: Math.floor(Math.random() * 3) }); }
       for (let i = 0; i < 14; i++) { const a = Math.PI * (0.1 + Math.random() * 0.8); parts.push({ x: m.cx, h: m.ch, b: 0, vx: Math.cos(a) * (200 + Math.random() * 300), vh: Math.sin(a) * (150 + Math.random() * 300), life: 0.45, kind: "spark", col: "255,190,120" }); }
       for (let i = 0; i < 8; i++) parts.push({ x: m.cx + (Math.random() - .5) * 40, h: m.ch - 10, b: 0, vx: (Math.random() - .5) * 120, vh: 20 + Math.random() * 60, life: 0.8, kind: "kemuri", s: 14 + Math.random() * 14 });
@@ -2470,7 +2522,7 @@ const NORU_TAKASA = 46; // あいぼうに のる ときの たかさ
 function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
 function kowasu(r) { // いわ・かべを こわす
   r.done = true; r.broken = true; const i = Math.floor(r.x / B); if (MAP[i] === "#") setCell(i, "-");
-  shake = Math.max(shake, 0.2); beep(200, 60, 0.3, "sawtooth", 0.12); ring(r.x, 40, "255,213,74", 80, 0.4, 5);
+  shake = Math.max(shake, 0.2); se(r.kabe ? "tetsu" : "iwa") || beep(200, 60, 0.3, "sawtooth", 0.12); ring(r.x, 40, "255,213,74", 80, 0.4, 5);
   for (let k = 0; k < 16; k++) parts.push({ x: r.x, h: 20 + Math.random() * 60, vx: (Math.random() - .3) * 400, vh: Math.random() * 400, life: 1, kind: "iron" });
 }
 function hashi(kind, onlyMagma, maxN = 99) { // まえの あなに はしを かける（maxN マスより ながい あなは むり）
@@ -2547,7 +2599,7 @@ function waza(kind) {
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
   if (kind === "right" && has("kabe") && WAZA.cdDash <= 0 && (P.onGround || t - lastGround < 0.1)) { // ダッシュは じめんの うえだけ
-    WAZA.dash = 0.3; WAZA.toppa = 0.6; WAZA.cdDash = 0.5; fx("dash", { dur: 0.35 }); beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
+    WAZA.dash = 0.3; WAZA.toppa = 0.6; WAZA.cdDash = 0.5; fx("dash", { dur: 0.35 }); se("dash") || beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
@@ -2637,7 +2689,7 @@ function classify(pts) {
 }
 function ochitaWhy() { const ks = STAGES[STG].keshiki; return ks === "magma" ? "マグマに おちた" : ks === "kumo" || ks === "tenku" ? "くもの したに おちた" : "あなに おちた"; }
 function crash(why) {
-  P.crashed = true; SND.bad(); shake = 0.5;
+  P.crashed = true; SND.kurau(); shake = 0.5;
   doFlash("255,40,40", 0.4); ring(P.x, 30, "255,120,120", 90, 0.5, 6);
   endGame(why);
 }
@@ -4392,7 +4444,8 @@ $("mSet").onclick = () => {
   const box = document.createElement("div");
   box.innerHTML = `<div class="setRow"><span>ぜんがめん</span><button class="btn2" id="setFs"></button></div>
     <div class="setRow"><span>おと</span><button class="btn2" id="setOto"></button></div>
-    <div class="setRow"><span>きろくを けして はじめから<br><small style="opacity:.6;font-weight:500">レベル・クリスタル・モンスター・ずかんが きえる</small></span><button class="btn2 danger" id="setReset">けす</button></div>`;
+    <div class="setRow"><span>きろくを けして はじめから<br><small style="opacity:.6;font-weight:500">レベル・クリスタル・モンスター・ずかんが きえる</small></span><button class="btn2 danger" id="setReset">けす</button></div>
+    <p class="small" style="text-align:center;opacity:.6;margin:14px 0 0">おんがく：Suno　こうかおん：elevenlabs.io</p>`;
   $("mText").appendChild(box);
   const upd = () => { $("setFs").textContent = fsEl() ? "オン" : "オフ"; $("setOto").textContent = otoOn ? "オン" : "オフ"; };
   upd();
@@ -4419,7 +4472,7 @@ $("mSet").onclick = () => {
   startDemo();
   sp.addEventListener("pointerdown", e => {
     e.preventDefault(); sp.classList.add("hide"); showMenu();
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (er) {}
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (er) {}
     setTimeout(() => sp.remove(), 600);
   });
 })();
@@ -4815,7 +4868,7 @@ function start(i = STG, k = SUB) {
   pop(P.x + 150, 230, stName(STG, SUB), "#ffffff", 72); pop(P.x + 150, 175, STAGES[STG].namae, "#bff3ff", 26);
   const tk = STAGES[STG].teki;
   if (tk) { const ap = aibouPower(), ok = ap >= tk.tsuyosa; pop(P.x + 150, 135, "てき " + "★".repeat(tk.tsuyosa) + "　あいぼう " + (ap ? "★".repeat(ap) : "ー"), ok ? "#8fe3ff" : "#ffb0a0", 24); }
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (e) {}
 }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
