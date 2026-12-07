@@ -1445,7 +1445,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.26"; // ばんごう
+const BAN = "v28.27"; // ばんごう
 </script>
 <style>
 /*
@@ -4095,7 +4095,7 @@ $("shopBtn").onclick = () => {
   showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "ショップ", "", [["とじる", closeModal]]);
   const box = document.createElement("div");
   box.innerHTML = `<p class="small">もっている クリスタル ${SAVE.wallet}</p>`;
-  TAMAGO.forEach((tk, k) => {
+  TAMAGO.map((tk, k) => [tk, k]).sort((p, q) => (p[0].area || 0) - (q[0].area || 0)).forEach(([tk, k]) => { // でる エリアの じゅんに ならべる（TAMAGO の ならびは かえない）
     const row = document.createElement("div"); row.className = "shopRow";
     const open = tamagoOpen(tk);
     row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "しんか コスト はんがく" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと でる" : "まだ"}</small></div>`;
