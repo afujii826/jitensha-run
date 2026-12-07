@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.35"; // ばんごう
+const BAN = "v28.36"; // ばんごう
 </script>
 <style>
 /*
@@ -1945,7 +1945,7 @@ function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
   } catch (e) {}
 }
 // こうかおん（ElevenLabs で つくった おと。よみこめて いない ときは beep の おと）
-const OTO_SE = { jump: 0.45, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.5, tetsu: 0.6, iwa: 0.6, inseki: 0.65 }; // なまえ: おおきさ
+const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6 }; // なまえ: おおきさ
 const otoBuf = {}; let otoYomu = false;
 function otoLoad() { // さいしょに がめんに ふれた ときに よみこむ
   if (otoYomu || !ac) return; otoYomu = true;
@@ -2326,7 +2326,7 @@ function updateTeki(dt) {
     if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - 90 * dt); e.b = gh(e.x); e.ph += dt * 10; }
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
       e.alive = false;
-      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); continue; }
+      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
       tekiHit(e.x, "てき");
     }
@@ -2824,7 +2824,7 @@ function update(dt) {
           if (Math.abs(P.x - r.x) < 26 || ((WAZA.slide > 0 || WAZA.toppa > 0) && r.x - P.x < 70 && r.x > P.x - 26)) {
             r.done = true;
             if (WAZA.kage > 0) continue;
-            if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; shake = 0.3; beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
+            if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; shake = 0.3; if (se("tetsu")) se("smash"); else beep(200, 60, 0.35, "sawtooth", 0.14); doFlash("255,255,255", 0.35); ring(r.x, 60, "255,213,74", 100, 0.45, 6);
               for (let i = 0; i < 26; i++) parts.push({ x: r.x, h: Math.random() * 300, vx: 100 + Math.random() * 400, vh: Math.random() * 400, life: 1.2, kind: "iron" }); }
             else crash("てつの かべに ぶつかった<br><span class='small'>" + (has("kabe") ? "かべの まえで みぎに スワイプ（ダッシュ）" : "のうりょく「ダッシュ」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）") + "</span>");
           }
@@ -2832,7 +2832,7 @@ function update(dt) {
         }
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4 && WAZA.kage > 0) { r.done = true; continue; }
         if (Math.abs(P.x - r.x) < 50 && WAZA.noru > 0) { r.done = true; kowasu(r); continue; }
-        if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; kowasu(r); doFlash("255,255,255", 0.2); continue; } // ダッシュで いわを くだく
+        if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; kowasu(r); se("smash"); doFlash("255,255,255", 0.2); continue; } // ダッシュで いわを くだく
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; tekiHit(r.x, "いわ"); if (!P.crashed) kowasu(r); } // いわ：クリスタル はんぶん（0 なら ゲームオーバー）
       }
       updateTeki(dt); wazaTick(dt);
