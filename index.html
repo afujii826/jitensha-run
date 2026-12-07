@@ -1446,7 +1446,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.38"; // ばんごう
+const BAN = "v28.39"; // ばんごう
 </script>
 <style>
 /*
@@ -2326,7 +2326,7 @@ function updateTeki(dt) {
     if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - 90 * dt); e.b = gh(e.x); e.ph += dt * 10; }
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
       e.alive = false;
-      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); continue; }
+      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); if (WAZA.toppa > 0) { se("smash"); impact(0.8); } continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
       tekiHit(e.x, "てき");
     }
@@ -2520,8 +2520,11 @@ function drawFX() {
 // ---------- あいぼうの とくぎ ----------
 const NORU_TAKASA = 46; // あいぼうに のる ときの たかさ
 function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
+function impact(k = 1) { // ダッシュで こわした しゅんかん：いっしゅん とまる → すこし スロー → もとに もどる＋ライダーが はんどうで のけぞる
+  hitStop = Math.max(hitStop, 0.11 * k); slowMo = slowLen = 0.34 * k; P.hanT = t; P.hanK = k; shake = Math.max(shake, 0.45 * k);
+}
 function kabeKudaku(r) { // てつの はしらが くだける：え が いくつかの かたまりに わかれて とぶ＋ひばな・はへん・けむり
-  shake = Math.max(shake, 0.45); hitStop = 0.07; doFlash("255,236,200", 0.3);
+  impact(1); doFlash("255,236,200", 0.3);
   const hit = Math.min(P.y - r.b + 60, S.KABE_TAKASA * 0.6); // ぶつかった たかさ
   ring(r.x - 10, hit, "255,255,255", 120, 0.35, 8); ring(r.x - 10, hit, "255,190,90", 170, 0.55, 5);
   spark(r.x - 8, hit, "255,200,110", 34, 820, 120);
@@ -2848,7 +2851,7 @@ function update(dt) {
         }
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4 && WAZA.kage > 0) { r.done = true; continue; }
         if (Math.abs(P.x - r.x) < 50 && WAZA.noru > 0) { r.done = true; kowasu(r); continue; }
-        if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; kowasu(r); se("smash"); doFlash("255,255,255", 0.2); continue; } // ダッシュで いわを くだく
+        if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; kowasu(r); se("smash"); impact(0.7); doFlash("255,255,255", 0.2); continue; } // ダッシュで いわを くだく
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; tekiHit(r.x, "いわ"); if (!P.crashed) kowasu(r); } // いわ：クリスタル はんぶん（0 なら ゲームオーバー）
       }
       updateTeki(dt); wazaTick(dt);
@@ -3632,7 +3635,9 @@ function drawBike() {
     const Hh = GAZOU.ookisa.rider, w = Hh * rim.naturalWidth / rim.naturalHeight;
     const hk = P.hitT != null && t - P.hitT < 0.7 ? 1 - (t - P.hitT) / 0.7 : 0; // くらった あと：のけぞり・うしろに ずれる・てんめつ
     ctx.save(); if (hk > 0 && Math.floor((t - P.hitT) / 0.07) % 2) ctx.globalAlpha *= 0.35;
-    ctx.translate(x - 16 * hk * hk, y); ctx.rotate((P.crashed ? -0.5 : WAZA.slide > 0 ? 0.12 : WAZA.drill ? 0.35 : P.tilt) - 0.45 * hk * hk);
+    const rk = P.hanT != null && t - P.hanT < 0.4 ? (1 - (t - P.hanT) / 0.4) * (P.hanK || 1) : 0; // こわした はんどう：うしろに おされて のけぞる
+    ctx.translate(x - 16 * hk * hk - 18 * rk * rk, y); ctx.rotate((P.crashed ? -0.5 : WAZA.slide > 0 ? 0.12 : WAZA.drill ? 0.35 : P.tilt) - 0.45 * hk * hk - 0.28 * rk * rk);
+    if (rk > 0) ctx.scale(1 + 0.07 * rk, 1 - 0.07 * rk);
     if (hk > 0.5) ctx.filter = `sepia(1) saturate(4) hue-rotate(-50deg) brightness(${1 + (hk - 0.5)})`;
     if (WAZA.slide > 0) ctx.scale(1.08, 0.86);
     ctx.drawImage(rim, -w / 2, -Hh, w, Hh); ctx.restore(); return;
@@ -3801,10 +3806,10 @@ function draw() {
   drawProgress();
   drawCutIn();
 }
-let last = performance.now(), pauseVis = false, dtLast = 1 / 60, hitStop = 0; // hitStop：こわした しゅんかんに ほんの すこし とめる
+let last = performance.now(), pauseVis = false, dtLast = 1 / 60, hitStop = 0, slowMo = 0, slowLen = 1; // hitStop：こわした しゅんかんに ほんの すこし とめる
 function loop(now) {
   const dt = Math.min(0.033, (now - last) / 1000); last = now; dtLast = dt || 1 / 60;
-  let ud = dt; if (hitStop > 0) { hitStop -= dt; ud = dt * 0.08; }
+  let ud = dt; if (hitStop > 0) { hitStop -= dt; ud = dt * 0.04; } else if (slowMo > 0) { slowMo -= dt; ud = dt * (0.3 + 0.7 * (1 - Math.max(0, slowMo) / slowLen)); }
   if (state !== "pause") update(WAZA.slowT > 0 ? ud * 0.5 : ud); draw();
   const pv = state === "play" && !DEMO;
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
