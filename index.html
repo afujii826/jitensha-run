@@ -1430,7 +1430,7 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hajiku: "img/fx_hajiku.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   teki: { kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
@@ -1451,7 +1451,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.54"; // ばんごう
+const BAN = "v28.55"; // ばんごう
 </script>
 <style>
 /*
@@ -2352,7 +2352,7 @@ function updateTeki(dt) {
     const eh = e.b + e.h;
     if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - eh < 44 && eh - P.y < 72) { // うえを とびこす か、したを くぐれば あたらない
       if (e.kind === "katai" && !mamoriMae() && WAZA.kage <= 0 && (WAZA.slide > 0 || WAZA.toppa > 0 || (WAZA.drill && P.vy < 0))) { // かたい てき：ダッシュでは たおせない
-        e.alive = false; ring(e.x, eh + 30 - gh(e.x), "200,215,235", 50, 0.35, 4); pop(e.x, eh + 70, "✕", "#c8d4e8", 40, true); beep(900, 700, 0.08, "square", 0.07); beep(1300, 1100, 0.06, "square", 0.05);
+        e.alive = false; hajikare(e.x - 20, eh + 30); impact(1.4, false, 0.3);
         WAZA.toppa = 0; WAZA.dash = 0; tekiHit(e.x, "はがねの てき"); continue; }
       e.alive = false;
       if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, eh + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); impact(0.8); continue; }
@@ -2401,8 +2401,8 @@ function updateTeki(dt) {
       o.done = true;
       const alive = o.kind === "teki" ? tg.alive : tg.ph === "fall";
       if (!alive) continue;
-      if (o.ok || o.super) { if (o.kind === "teki") tg.alive = false; else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(0.6, false); } // あいぼうが たおした：スローだけ（ライダーは のけぞらない）
-      else { ring(tx, th - gh(tx), "180,180,190", 45, 0.35, 3); pop(tx, th + 30, "✕", "#c8c8d0", 34, true); beep(300, 200, 0.12, "square", 0.06); }
+      if (o.ok || o.super) { if (o.kind === "teki") tg.alive = false; else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
+      else { hajikare(tx, th); impact(1.6, false, 0.18); } // はじかれた：スローで わかりやすく
     }
   }
   orbs = orbs.filter(o => !o.done);
@@ -2468,6 +2468,7 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   if (f.k === "slide") { S = 270; L = x + 10 - 0.9 * S; T = y - 0.86 * S; }
   else if (f.k === "dash") { S = 270; L = x - 0.62 * S; T = y - 50 - 0.5 * S; }
   else if (f.k === "rocket") { S = 240; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.82 * S; }
+  else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まんなかが あたった ところ）
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.k === "honoo") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320; L = cx - camX - 0.6 * S; T = sy(gh(cx)) - 0.83 * S; }
@@ -2549,9 +2550,14 @@ function drawFX() {
 // ---------- あいぼうの とくぎ ----------
 const NORU_TAKASA = 46; // あいぼうに のる ときの たかさ
 function setCell(i, ch) { MAP = MAP.slice(0, i) + ch + MAP.slice(i + 1); }
-function impact(k = 1, han = true) { // こわした・たおした しゅんかん：すこし スロー → もとに もどる（とめる のは ラグに みえるので なし）＋ライダーが はんどうで のけぞる（han）
+function hajikare(x, h) { // こうげきが はじかれた：カキン（え が あれば チャッピーの え）
+  if (fxImg("hajiku")) fx("hajiku", { x0: x, h0: h, dur: 0.55 });
+  else { ring(x, h - gh(x), "200,215,235", 50, 0.35, 4); for (let i = 0; i < 14; i++) { const a = Math.PI * (0.55 + Math.random() * 0.9); parts.push({ x, h, b: 0, vx: Math.cos(a) * (220 + Math.random() * 320), vh: Math.sin(a) * (180 + Math.random() * 260), life: 0.45, kind: "spark", col: "220,235,255" }); } }
+  pop(x, h + 50, "✕", "#d6e2f5", 40, true); beep(1400, 1200, 0.07, "square", 0.06); beep(2100, 1900, 0.05, "triangle", 0.05); beep(700, 600, 0.1, "square", 0.04);
+}
+function impact(k = 1, han = true, sh = null) { // こわした・たおした しゅんかん：すこし スロー → もとに もどる（とめる のは ラグに みえるので なし）＋ライダーが はんどうで のけぞる（han）
   if (slowMo > 0 && 0.34 * k < slowMo) return; // いま つよい スロー ちゅう なら そのまま
-  slowMo = slowLen = 0.34 * k; if (han) { P.hanT = t; P.hanK = k; } shake = Math.max(shake, 0.45 * k);
+  slowMo = slowLen = 0.34 * k; if (han) { P.hanT = t; P.hanK = k; } shake = Math.max(shake, sh == null ? 0.45 * k : sh);
 }
 function hibiware(W, H, n, ix, iy) { // え（W×H）を n こ の ふきそくな はへんに わる。ix,iy＝ぶつかった ところ（その まわりほど こまかく）
   let polys = [[[0, 0], [W, 0], [W, H], [0, H]]];
@@ -2641,6 +2647,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   WAZA.cdTokugi = [0, 6, 5, 4][st]; ring(a.x, 40, col, 160, 0.6, 10); ring(a.x, 40, "255,255,255", 100, 0.4, 5);
   cutIn((TOKUGI[tp] || {}).namae || "とくぎ", col);
   const edge = Math.max(far, camX + viewW), mae = e => e.alive && e.x > P.x - 40 && e.x < edge; // がめんに みえている てきは ぜんぶ ねらう
+  if (teki.some(mae) || inseki.some(m => m.ph !== "gone" && m.ph !== "hajiku" && m.x > P.x - 40 && m.x < edge)) impact(0.8, false, 0); // ねらう あいてが いる ときだけ はつどうで すこし スロー（からうちは スロー なし）
   if (tp === "ほのお") { fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: far, dur: 0.75 });
     for (let k = 0; k < 40; k++) parts.push({ x: P.x + 30, h: P.y + 40, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
     for (const e of teki) if (mae(e)) utsu(e, "teki");
@@ -2719,7 +2726,7 @@ function waza(kind) {
   if (kind === "two_circle" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.cdNoru > 0) return matsu(WAZA.cdNoru);
   if (kind === "two_circle" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら がめんの てきを ぜんぶ たおす
-    WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5; fx("hissatsu", { dur: 1.2 });
+    WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5; impact(1.3, false, 0.5); fx("hissatsu", { dur: 1.2 });
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || m.ph === "yokoku" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph !== "fall") { m.ph = "gone"; continue; } shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
     const a = aibouPos(); ring(a.x, 40, "255,255,255", 140, 0.6, 8); return true;
