@@ -1383,7 +1383,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "うえに スワイプ",
   tapfall: "おちたら タップ", circle: "まるを かく", zigzag: "よこに ジグザグ", side2: "よこに 2かい スワイプ", left: "ひだりに スワイプ", right: "みぎに スワイプ", left2: "ひだりに 2かい スワイプ",
-  two: "2ほんゆびで タップ", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "2ほんゆびで タップ（PC は みぎクリック）", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは いまの え（プログラムで かいた え）の まま
@@ -1452,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.58"; // ばんごう
+const BAN = "v28.59"; // ばんごう
 </script>
 <style>
 /*
@@ -2168,7 +2168,8 @@ function tryJump() {
 }
 function doJump(oto = "jump") { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND[oto](); }
 
-cv.addEventListener("pointerdown", e => { e.preventDefault(); gStart(e); });
+cv.addEventListener("pointerdown", e => { e.preventDefault(); if (e.button === 2) { if (state === "play") waza("two"); return; } gStart(e); }); // PC：みぎクリック（タッチパッドの 2ほんゆび タップ）＝ あいぼうの とくぎ
+addEventListener("contextmenu", e => e.preventDefault()); // ながおし・みぎクリックで「がぞうを ほぞん」などの メニューを ださない
 cv.addEventListener("pointermove", e => gMove(e));
 addEventListener("pointerup", e => gEnd(e)); addEventListener("pointercancel", () => { hold = false; G = null; });
 // うごかさずに おしつづけたら すぐ ジャンプ（グライダーの ため）
