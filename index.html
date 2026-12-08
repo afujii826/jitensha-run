@@ -1390,6 +1390,8 @@ const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで 
 //   monster："ばんごう-すがた" ＝ ファイル（れい "1-3": "img/mon1_3.png" ＝ 1ばんめの モンスターの さいごの すがた）
 //   rider：koki ＝ こいでいる え（じゅんばんに ぱらぱら かわる）、jump ＝ ジャンプの え
 //   ookisa：monster は え の よこはば（すがた 1・2・3 の じゅん。しんかすると おおきく なる）、rider は たかさ
+// ---------- ランキング（Firebase。apiKey は こうかい ぜんていの せつぞく ID。かきこみは ルールで じぶんの ぶんだけ） ----------
+const RANKING = { apiKey: "AIzaSyCewLG0HfwYQ3PKB4PmZ4wPunCdZm1Spjg", projectId: "jitensha-run", kazu: 100 };
 const GAZOU = {
   monster: {
     "1-1": "img/mon1_1.webp", "1-2": "img/mon1_2.webp", "1-3": "img/mon1_3.webp",
@@ -1449,7 +1451,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.52"; // ばんごう
+const BAN = "v28.53"; // ばんごう
 </script>
 <style>
 /*
@@ -1689,6 +1691,12 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .mGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.mGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt b{font-size:17px}.mt.big b{font-size:22px}}
 @media(max-height:500px){.menu{gap:6px}.mt{padding:9px 12px}.mt.big{padding:10px 16px}.mt.big b{font-size:20px}.mt b{font-size:16px}.mt small{font-size:11px}.mLogo{font-size:26px}}
+.mt.wide{grid-column:1/-1}
+.rkList{max-height:min(52vh,440px);overflow-y:auto;margin:6px 0 4px;text-align:left;-webkit-overflow-scrolling:touch}
+.rkRow{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700}
+.rkRow .rn{text-align:center;font-size:18px;opacity:.85}.rkRow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkRow .rl{font-size:13px;opacity:.75}.rkRow .tt{color:#bff3ff;min-width:70px;text-align:right}
+.rkRow.me{background:rgba(127,240,255,.12);border-radius:10px}.rkRow.top .rn{color:#ffd54a}
+.rkName{width:100%;box-sizing:border-box;font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;margin:8px 0}
 .setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:700;text-align:left}
 .setRow .btn2{margin:0;min-width:110px}
 .setRow .danger.arm{background:rgba(200,40,40,.9);border-color:#ff8a8a;color:#fff}
@@ -1743,6 +1751,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mStat"><b>ステータス</b><small>きろく</small></button>
     <button class="mt" id="mNou"><b>のうりょく</b><small id="mNouN"></small></button>
     <button class="mt" id="mSet"><b>せってい</b><small>がめん・おと・きろく</small></button>
+    <button class="mt wide" id="mRank"><b>ランキング</b><small>ともだちと レベル・クリスタルを くらべる</small></button>
   </div>
   <div id="titleStages" style="display:none"></div>
   <div class="copy mCopy">© aoto fujii</div>
@@ -2100,7 +2109,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     const b = gh(cx);
-    if (ch === "c") items.push({ x: cx, h: (MAP[i - 1] === "^" || MAP[i + 1] === "^" ? 125 : 40) + b, got: false }); // ^ の となりの c は やまなりの とちゅう（1かいの ジャンプで 3つ とれる たかさ）
+    if (ch === "c") items.push({ x: cx, h: (MAP[i - 1] === "^" || MAP[i + 1] === "^" ? 105 : 40) + b, got: false }); // ^ の となりの c は やまなりの とちゅう（1かいの ジャンプで 3つ とれる たかさ）
     if (ch === "^") items.push({ x: cx, h: 165 + b, got: false });
     if (ch === "*") items.push(stg.ooki > 0 ? { x: cx, h: 56 + b, got: false, big: true } : { x: cx, h: 40 + b, got: false });
     if (ch === "#") rocks.push({ x: cx, b, done: false });
@@ -2787,6 +2796,7 @@ function goal() {
   }
   const before = getExp(), after = before + crystals;
   localStorage.setItem("jr_exp", after);
+  setTimeout(rkSend, 1500); // ランキングに きろくを おくる（さんか している ときだけ）
   for (let i = nouKazu(before); i < Math.min(nouKazu(after), NOURYOKU.length); i++) nouQueue.push(i);
   SAVE.wallet += crystals;
   const nx = nextSub(STG, SUB), wasOpen = nx && subOpen(nx[0], nx[1], before);
@@ -4563,6 +4573,87 @@ $("stageSelBtn").onclick = () => {
 ["toRoom1", "toRoom2"].forEach(id => $(id).onclick = openRoom);
 
 // ---------- メニュー ----------
+// ---------- ランキング ----------
+const rkOn = () => !!(RANKING.apiKey && RANKING.projectId);
+let RK; try { RK = JSON.parse(localStorage.getItem("jr_rk") || "null"); } catch (e) { RK = null; } // { uid, rt, name, sent }
+const rkSave = () => { try { RK ? localStorage.setItem("jr_rk", JSON.stringify(RK)) : localStorage.removeItem("jr_rk"); } catch (e) {} };
+let rkTok = null, rkTokT = 0;
+const FS = () => `https://firestore.googleapis.com/v1/projects/${RANKING.projectId}/databases/(default)/documents`;
+async function rkToken() { // とくめいの ログイン（なまえ・メールは つかわない）
+  if (rkTok && Date.now() < rkTokT) return rkTok;
+  const k = encodeURIComponent(RANKING.apiKey);
+  if (RK && RK.rt) {
+    const r = await fetch("https://securetoken.googleapis.com/v1/token?key=" + k, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(RK.rt) });
+    if (r.ok) { const j = await r.json(); RK.rt = j.refresh_token; RK.uid = j.user_id; rkSave(); rkTok = j.id_token; rkTokT = Date.now() + (+j.expires_in - 120) * 1000; return rkTok; }
+  }
+  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + k, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) throw new Error("signup " + r.status);
+  const j = await r.json(); RK = Object.assign(RK || {}, { uid: j.localId, rt: j.refreshToken }); rkSave();
+  rkTok = j.idToken; rkTokT = Date.now() + (+j.expiresIn - 120) * 1000; return rkTok;
+}
+async function rkSend(force) { // じぶんの きろくを おくる
+  if (!rkOn() || !RK || !RK.name) return false;
+  const total = getExp(); if (!force && RK.sent === total) return true;
+  try {
+    const tok = await rkToken();
+    const body = { writes: [{ update: { name: `projects/${RANKING.projectId}/databases/(default)/documents/ranking/${RK.uid}`,
+      fields: { name: { stringValue: RK.name }, lv: { integerValue: String(lvOf(total)) }, total: { integerValue: String(total) } } },
+      updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }] }] };
+    const r = await fetch(FS() + ":commit?key=" + encodeURIComponent(RANKING.apiKey), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(body) });
+    if (!r.ok) return false;
+    RK.sent = total; rkSave(); return true;
+  } catch (e) { return false; }
+}
+async function rkLoad() { // うえから RANKING.kazu にん（レベルは クリスタルの ごうけいで きまるので、ならびは おなじ）
+  const r = await fetch(FS() + ":runQuery?key=" + encodeURIComponent(RANKING.apiKey), { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "ranking" }], orderBy: [{ field: { fieldPath: "total" }, direction: "DESCENDING" }], limit: RANKING.kazu } }) });
+  if (!r.ok) throw new Error("load " + r.status);
+  return (await r.json()).filter(x => x.document).map(x => { const f = x.document.fields || {}; return { id: x.document.name.split("/").pop(), name: (f.name || {}).stringValue || "?", lv: +((f.lv || {}).integerValue || 1), total: +((f.total || {}).integerValue || 0) }; });
+}
+const rkEsc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+function rkNameForm(box, after) { // ニックネームを きめる
+  box.innerHTML = `<p class="small" style="margin:4px 0 2px">ランキングに だす なまえ（8もじ まで）<br>ほんみょうは つかわない。ニックネームに する。</p>
+    <input class="rkName" id="rkNm" maxlength="8" autocomplete="off" value="${rkEsc((RK && RK.name) || "")}" placeholder="ニックネーム">
+    <div class="btns" style="margin-top:4px"><button class="btn" id="rkOk">けってい</button>${RK && RK.name ? '<button class="btn2" id="rkBack">もどる</button>' : ""}</div><p class="small" id="rkMsg" style="opacity:.75;min-height:1.2em"></p>`;
+  $("rkOk").onclick = async () => {
+    const nm = [...$("rkNm").value.trim().replace(/\s+/g, " ")].slice(0, 8).join("");
+    if (!nm) { $("rkMsg").textContent = "なまえを いれる"; return; }
+    $("rkOk").disabled = true; $("rkMsg").textContent = "おくって いる…";
+    RK = Object.assign(RK || {}, { name: nm }); rkSave();
+    const ok = await rkSend(true); $("rkOk").disabled = false;
+    if (!ok) { $("rkMsg").textContent = "つながらない。あとで もう いちど。"; return; }
+    after();
+  };
+  if ($("rkBack")) $("rkBack").onclick = after;
+}
+async function rkShow(box) { // ランキングの いちらん
+  box.innerHTML = `<p class="small" style="opacity:.7">よみこみ ちゅう…</p>`;
+  if (RK && RK.name) await rkSend();
+  let list;
+  try { list = await rkLoad(); } catch (e) { box.innerHTML = `<p class="small">つながらない。あとで もう いちど。</p>`; return; }
+  const me = RK && RK.uid, total = getExp(), i = list.findIndex(x => x.id === me);
+  const row = (x, n) => `<div class="rkRow${x.id === me ? " me" : ""}${n <= 3 ? " top" : ""}"><span class="rn">${n}</span><span class="nm">${rkEsc(x.name)}</span><span class="rl">Lv ${x.lv}</span><span class="tt">${x.total.toLocaleString()}</span></div>`;
+  box.innerHTML = `<div class="rkRow" style="opacity:.6;font-size:12px;border:0;padding-bottom:2px"><span class="rn"></span><span>なまえ</span><span>レベル</span><span class="tt" style="color:inherit">クリスタル ごうけい</span></div>
+    <div class="rkList">${list.map((x, n) => row(x, n + 1)).join("") || '<p class="small" style="text-align:center;opacity:.7">まだ だれも いない</p>'}</div>
+    ${RK && RK.name ? (i < 0 ? `<p class="small" style="opacity:.75">${rkEsc(RK.name)}　Lv ${lvOf(total)}　${total.toLocaleString()}（${RANKING.kazu}い より した）</p>` : "") +
+      `<div class="btns" style="margin-top:6px"><button class="btn2" id="rkRename">なまえを かえる</button><button class="btn2" id="rkLeave">ランキングから ぬける</button></div>`
+    : `<div class="btns" style="margin-top:6px"><button class="btn" id="rkJoin">さんか する</button></div>`}`;
+  const sc = box.querySelector(".rkList .me"); if (sc) sc.scrollIntoView({ block: "center" });
+  if ($("rkJoin")) $("rkJoin").onclick = () => rkNameForm(box, () => rkShow(box));
+  if ($("rkRename")) $("rkRename").onclick = () => rkNameForm(box, () => rkShow(box));
+  if ($("rkLeave")) $("rkLeave").onclick = async () => {
+    const b = $("rkLeave"); if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = "もう1かい おす"; return; }
+    try { const tok = await rkToken(); await fetch(FS() + "/ranking/" + RK.uid + "?key=" + encodeURIComponent(RANKING.apiKey), { method: "DELETE", headers: { Authorization: "Bearer " + tok } }); } catch (e) {}
+    RK = { uid: RK.uid, rt: RK.rt }; rkSave(); rkShow(box);
+  };
+}
+$("mRank").onclick = () => {
+  showModal(() => {}, "ランキング", "", [["とじる", closeModal]]);
+  $("mcv").style.display = "none";
+  const box = document.createElement("div"); $("mText").appendChild(box);
+  if (!rkOn()) { box.innerHTML = `<p class="small">じゅんび ちゅう。</p>`; return; }
+  rkShow(box);
+};
 function showMenu() {
   setTimeout(tryReload, 0);
   if ($("splash")) $("splash").remove();
