@@ -1451,7 +1451,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.53"; // ばんごう
+const BAN = "v28.54"; // ばんごう
 </script>
 <style>
 /*
@@ -1691,6 +1691,10 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .mGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:600px){.mGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.mt b{font-size:17px}.mt.big b{font-size:22px}}
 @media(max-height:500px){.menu{gap:6px}.mt{padding:9px 12px}.mt.big{padding:10px 16px}.mt.big b{font-size:20px}.mt b{font-size:16px}.mt small{font-size:11px}.mLogo{font-size:26px}}
+.akGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:min(46vh,380px);overflow-y:auto;margin-bottom:4px}
+.akMon{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}
+.akMon canvas{width:100%;height:70px}.akMon b{font-size:14px}.akMon small{font-size:11px;opacity:.75}
+.akMon.on{border-color:#7ff0ff;background:rgba(127,240,255,.14);box-shadow:0 0 14px rgba(127,240,255,.35)}.akMon.weak small{color:#ffb4a8;opacity:.9}
 .mt.wide{grid-column:1/-1}
 .rkList{max-height:min(52vh,440px);overflow-y:auto;margin:6px 0 4px;text-align:left;-webkit-overflow-scrolling:touch}
 .rkRow{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700}
@@ -2115,7 +2119,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
     if (ch === "#") rocks.push({ x: cx, b, done: false });
     if (ch === "|") rocks.push({ x: cx, b, done: false, kabe: true });
     if (GATES[ch]) gates.push({ x: cx, b, g: GATES[ch], done: false, hit: false });
-    if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6 });
+    if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6, kind: tekiKind(STG, i, MAP.slice(Math.max(0, i - 9), i).includes("|"), MAP.slice(Math.max(0, i - 6), i).includes("o")), h: 0, vh: 0, jt: 0.4 + hash(i) * 0.8 });
     if (ch === "m") inseki.push({ x: cx, b, ph: "wait", t: 0, tried: false });
   }
   bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; CUT = null; GHOST = [];
@@ -2332,15 +2336,26 @@ function tekiHit(x, nani = "しょうがいぶつ") { // てき・いわ・い�
 }
 const mamori = () => WAZA.shield > 0 || WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // うえからの いんせきを ふせぐ
 const mamoriMae = () => WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // まえからの てき（バリアは うえだけ なので はいらない）
+const tekiKind = (a, i, kabeMae, anaMae) => { const r = hash(i * 13 + a * 7); if (anaMae) return "aruku"; // あなを こえた すぐ あとは ふつうの てき // てきの うごき：aruku あるく・fuyo ふよふよ うえした・jump はねて くる・katai ダッシュが きかない（あいぼうの とくぎで たおす）
+  if (a >= 13 && r < 0.22) return kabeMae ? "aruku" : "katai"; // てつの はしらを ダッシュで こわした すぐ あとには おかない
+  if (a >= 7 && r < 0.45) return "jump";
+  if (a >= 5 && r > 0.72) return "fuyo";
+  return "aruku"; };
 const INSEKI_YOKOKU = 1.1; // いんせきが おちて くる まえの よこくの びょうすう
 function updateTeki(dt) {
   const ap = aibouMon();
   for (const e of teki) {
     if (!e.alive) continue;
-    if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - 90 * dt); e.b = gh(e.x); e.ph += dt * 10; }
-    if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - e.b < 44) {
+    if (e.x - P.x < viewW) { e.x = Math.max(e.x0 - 150, e.x - (e.kind === "fuyo" ? 60 : 90) * dt); e.b = gh(e.x); e.ph += dt * 10;
+      if (e.kind === "fuyo") e.h = 55 - 55 * Math.cos(e.ph * 0.35); // ふよふよ：じめん〜110 を ゆっくり うえした
+      else if (e.kind === "jump") { if (e.h <= 0 && e.vh <= 0) { e.h = 0; e.vh = 0; e.jt -= dt; if (e.jt <= 0) { e.vh = 560; e.jt = 0.55; } } else { e.h += e.vh * dt; e.vh -= 1500 * dt; if (e.h <= 0) { e.h = 0; e.vh = 0; } } } } // はねる：たかさ 約100、0.75びょう とんで 0.55びょう まつ
+    const eh = e.b + e.h;
+    if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - eh < 44 && eh - P.y < 72) { // うえを とびこす か、したを くぐれば あたらない
+      if (e.kind === "katai" && !mamoriMae() && WAZA.kage <= 0 && (WAZA.slide > 0 || WAZA.toppa > 0 || (WAZA.drill && P.vy < 0))) { // かたい てき：ダッシュでは たおせない
+        e.alive = false; ring(e.x, eh + 30 - gh(e.x), "200,215,235", 50, 0.35, 4); pop(e.x, eh + 70, "✕", "#c8d4e8", 40, true); beep(900, 700, 0.08, "square", 0.07); beep(1300, 1100, 0.06, "square", 0.05);
+        WAZA.toppa = 0; WAZA.dash = 0; tekiHit(e.x, "はがねの てき"); continue; }
       e.alive = false;
-      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, e.b + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); impact(0.8); continue; }
+      if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, eh + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); impact(0.8); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
       tekiHit(e.x, "てき");
     }
@@ -2379,7 +2394,7 @@ function updateTeki(dt) {
     }
   }
   for (const o of orbs) {
-    o.t += dt; const tg = o.target, tx = o.kind === "inseki" ? tg.cx : tg.x, th = o.kind === "inseki" ? tg.ch : tg.b + 24;
+    o.t += dt; const tg = o.target, tx = o.kind === "inseki" ? tg.cx : tg.x, th = o.kind === "inseki" ? tg.ch : tg.b + (tg.h || 0) + 24;
     const u = Math.min(1, o.t / o.dur);
     o.x = o.x0 + (tx - o.x0) * u; o.h = o.h0 + (th - o.h0) * u + Math.sin(u * Math.PI) * 60;
     if (o.t >= o.dur && !o.done) {
@@ -2674,7 +2689,7 @@ function wazaTick(dt) {
   if (WAZA.shield <= 0) WAZA.sup = 0;
   if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; if (fxImg("kyukouka")) fx("kyukouka", { x0: P.x, h0: P.y, dur: 0.5 }); else { fx("slide", { dur: 0.55 }); ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); } doFlash("255,255,255", 0.3); beep(180, 60, 0.25, "sawtooth", 0.1);
     spark(P.x, P.y + 5, "255,220,150", 30, 650, 250); if (!fxImg("kyukouka")) for (let i = 0; i < 18; i++) parts.push({ x: P.x, h: P.y + 5, b: 0, vx: (Math.random() - .5) * 600, vh: 200 + Math.random() * 400, life: 0.9, kind: "iron" });
-    for (const e of teki) if (e.alive && Math.abs(e.x - P.x) < 110) { e.alive = false; tekiTaosu(e.x, e.b + 20, "255,255,255"); impact(0.8, false); } } }
+    for (const e of teki) if (e.alive && e.kind !== "katai" && Math.abs(e.x - P.x) < 110 && (e.h || 0) < 60) { e.alive = false; tekiTaosu(e.x, e.b + (e.h || 0) + 20, "255,255,255"); impact(0.8, false); } } }
 }
 function waza(kind) {
   if (state !== "play" || P.crashed || DEMO) return false;
@@ -3360,7 +3375,7 @@ const TEKI_YOKOKU = 1.3; // てきが がめんに はいる まえの よこく
 function drawTekiYokoku() { // がめんの そとから くる てき：みぎはしに しるし（ちかづくほど こく・おおきく）
   if (state !== "play" || DEMO) return;
   for (const e of teki) { if (!e.alive) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * TEKI_YOKOKU) continue;
-    const k = 1 - out / (HAYASA * TEKI_YOKOKU), blink = 0.5 + 0.5 * Math.sin(t * 14), x = viewW - 26, y = Math.max(topV + 90, Math.min(GROUND_Y - 20, sy(e.b + 40)));
+    const k = 1 - out / (HAYASA * TEKI_YOKOKU), blink = 0.5 + 0.5 * Math.sin(t * 14), x = viewW - 26, y = Math.max(topV + 90, Math.min(GROUND_Y - 20, sy(e.b + (e.h || 0) + 40)));
     if (!e.yokoku) { e.yokoku = true; beep(520, 660, 0.09, "triangle", 0.05); }
     ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * k; ctx.translate(x - 4, y); const r = 17 + 6 * k;
     ctx.fillStyle = "rgba(20,10,10,.6)"; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 7); ctx.fill();
@@ -3374,17 +3389,19 @@ function drawTeki(e) {
   if (imgOK(tim)) { // え が ある ときは え を つかう（ゆれと ふみこみは コードで）
     rel(e.b, () => {
       const asp = tim.naturalWidth / tim.naturalHeight, H = Math.min(96, 140 / asp), W = H * asp;
-      const by = GROUND_Y - (fly ? 34 + Math.sin(e.ph * 0.5) * 6 : 0), bob = fly ? 0 : Math.abs(Math.sin(e.ph)) * 3, sq = fly ? 1 : 1 - Math.abs(Math.sin(e.ph)) * 0.04;
-      ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.4, 5, 0, 0, 7); ctx.fill();
+      const ue = (e.h || 0), uku = fly || e.kind === "fuyo", by = GROUND_Y - ue - (fly ? 34 + Math.sin(e.ph * 0.5) * 6 : 0), bob = uku || ue > 0 ? 0 : Math.abs(Math.sin(e.ph)) * 3, sq = e.kind === "jump" ? (ue > 0 ? 1.06 : 1 - Math.max(0, Math.sin(Math.max(0, 0.55 - e.jt) * 6)) * 0.1) : uku ? 1 : 1 - Math.abs(Math.sin(e.ph)) * 0.04;
+      ctx.fillStyle = `rgba(0,0,0,${0.3 * Math.max(0.35, 1 - ue / 160)})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.4 * Math.max(0.5, 1 - ue / 220), 5, 0, 0, 7); ctx.fill();
       ctx.save(); ctx.translate(x, by - bob + 2); ctx.scale(1 / sq, sq); ctx.rotate(fly ? Math.sin(e.ph * 0.5) * 0.06 : Math.sin(e.ph) * 0.03);
       const atsui = ks === "kazan" || ks === "magma"; // あかい はいけいと まざらない ように りんかく と ひかり
-      ctx.filter = atsui ? "brightness(1.2) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,250,235,.7))" : "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,225,.45))";
-      ctx.drawImage(tim, -W / 2, -H, W, H); ctx.restore();
+      ctx.filter = e.kind === "katai" ? "grayscale(1) brightness(2.3) contrast(1.15) sepia(0.25) hue-rotate(180deg) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2.5px rgba(215,232,255,1)) drop-shadow(0 0 10px rgba(170,200,255,.6))" // かたい てき：はがねいろ
+        : atsui ? "brightness(1.2) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,250,235,.7))" : "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,225,.45))";
+      ctx.drawImage(tim, -W / 2, -H, W, H);
+      ctx.restore();
     });
     return;
   }
   rel(e.b, () => {
-    const by = GROUND_Y - (fly ? 34 + Math.sin(e.ph * 0.5) * 6 : 0), bob = fly ? 0 : Math.abs(Math.sin(e.ph)) * 3;
+    const by = GROUND_Y - (e.h || 0) - (fly ? 34 + Math.sin(e.ph * 0.5) * 6 : 0), bob = fly ? 0 : Math.abs(Math.sin(e.ph)) * 3;
     ctx.save(); ctx.translate(x, by - bob);
     ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.beginPath(); ctx.ellipse(0, (fly ? 34 : 0) + bob + 2, 26, 5, 0, 0, 7); ctx.fill();
     if (!fly) { ctx.strokeStyle = C[0]; ctx.lineWidth = 5; ctx.lineCap = "round"; // あし
@@ -3539,11 +3556,13 @@ function drawWaza() {
   if (has("rocket") && WAZA.cdRocket <= 0 && !WAZA.rocketAir) { const i0 = Math.floor(P.x / B); for (let i = i0 + 1; i <= i0 + 6; i++) if (MAP[i] === "k" && P.y < GH[i] - 4) { hint = "up"; break; } }
   const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 && P.onGround ? "right" : null;
   if (yoke) for (const m of inseki) if ((m.ph === "fall" || m.ph === "yokoku") && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
+  if (has("tokugi") && aibouMon() && WAZA.cdTokugi <= 0) for (const e of teki) if (e.alive && e.kind === "katai" && !e.uta && e.x - P.x > 80 && e.x - P.x < viewW * 0.9) hint = "two"; // かたい てき：あいぼうの とくぎ
   if (hint && state === "play") {
     const hx = x + 70, hy = y - 150, a = 0.6 + 0.4 * Math.sin(t * 8);
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "rgba(10,20,40,.6)"; ctx.beginPath(); ctx.roundRect(hx - 30, hy - 30, 60, 60, 14); ctx.fill();
     ctx.strokeStyle = "#8fe3ff"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath();
-    if (hint === "up") { ctx.moveTo(hx, hy + 16); ctx.lineTo(hx, hy - 16); ctx.moveTo(hx - 10, hy - 6); ctx.lineTo(hx, hy - 16); ctx.lineTo(hx + 10, hy - 6); }
+    if (hint === "two") { ctx.stroke(); ctx.fillStyle = "#8fe3ff"; for (const dx of [-9, 9]) { ctx.beginPath(); ctx.arc(hx + dx, hy, 6.5, 0, 7); ctx.fill(); } ctx.beginPath(); } // 2ほんゆびで タップ
+    else if (hint === "up") { ctx.moveTo(hx, hy + 16); ctx.lineTo(hx, hy - 16); ctx.moveTo(hx - 10, hy - 6); ctx.lineTo(hx, hy - 16); ctx.lineTo(hx + 10, hy - 6); }
     else if (hint === "down") { ctx.moveTo(hx, hy - 16); ctx.lineTo(hx, hy + 16); ctx.moveTo(hx - 10, hy + 6); ctx.lineTo(hx, hy + 16); ctx.lineTo(hx + 10, hy + 6); }
     else if (hint === "left") { ctx.moveTo(hx + 18, hy); ctx.lineTo(hx - 18, hy); ctx.moveTo(hx - 8, hy - 9); ctx.lineTo(hx - 18, hy); ctx.lineTo(hx - 8, hy + 9); }
     else { ctx.moveTo(hx - 18, hy); ctx.lineTo(hx + 18, hy); ctx.moveTo(hx + 8, hy - 9); ctx.lineTo(hx + 18, hy); ctx.lineTo(hx + 8, hy + 9); }
@@ -4293,6 +4312,33 @@ function paint(cvEl, fn, scale = 1, footY = 0.92) {
   c.translate(w / 2 + 6, h * footY); const k = Math.min(w / 230, h / 170) * scale; c.scale(k, k); fn(c);
 }
 
+function aibouPowerOf(mon, a) { // mon を つれて いった ときの つよさ（aibouPower と おなじ けいさん）
+  const tk = STAGES[a] && STAGES[a].teki, tp = MONSTERS[mon.sp].taipu;
+  let p = mon.st + (has("power") ? 1 : 0);
+  if (tk && tp && (tk.tsuyoi || []).includes(tp)) p += 1;
+  if (tk && tp && (tk.yowai || []).includes(tp)) p -= 1;
+  return Math.max(0, p);
+}
+function aibouKakunin(a, k, go) { // ステージを えらんだ あと：あいぼうを えらびなおす（2ひき いじょう いる とき）
+  const kouho = SAVE.mons.filter(m => m.st >= 1 && MONSTERS[m.sp]);
+  if (kouho.length < 2 || isNaN(a)) return go();
+  const tk = STAGES[a].teki, tsuyosa = (tk && tk.tsuyosa) || 0, hasTeki = STAGES[a].course.join("").includes("e");
+  showModal(() => {}, stName(a, k) + "　" + STAGES[a].namae, "", [["スタート", go], ["マップ", () => $("stageSelBtn").onclick()]]);
+  $("mcv").style.display = "none";
+  const box = document.createElement("div");
+  box.innerHTML = `<p class="small" style="margin:2px 0 8px;opacity:.85">${hasTeki ? `てきの つよさ ${tsuyosa}` + (a >= 13 ? "<br>はがねの てきは ダッシュが きかない" : "") : "てきは でない"}</p><p class="small" style="margin:0 0 6px">つれて いく あいぼう</p><div class="akGrid"></div>`;
+  $("mText").appendChild(box);
+  const grid = box.querySelector(".akGrid");
+  kouho.forEach((mon, idx) => {
+    const m = MONSTERS[mon.sp], pw = aibouPowerOf(mon, a), ok = !hasTeki || pw >= tsuyosa, b = document.createElement("button");
+    b.className = "akMon" + (SAVE.partner === mon.id ? " on" : "");
+    b.innerHTML = `<canvas></canvas><b>${monName(mon)}</b><small>${m.taipu || ""}　つよさ ${pw}${hasTeki ? (ok ? "" : "　とどかない") : ""}</small>`;
+    if (hasTeki && !ok) b.classList.add("weak");
+    b.onclick = () => { SAVE.partner = mon.id; save(); grid.querySelectorAll(".akMon").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
+    grid.appendChild(b);
+    requestAnimationFrame(() => paint(b.querySelector("canvas"), c => drawMon(c, m, mon.st, idx)));
+  });
+}
 function stageBtns(box, small) { // マップ
   box.innerHTML = ""; box.className = "map";
   const [pa, pk] = playable();
@@ -4309,7 +4355,7 @@ function stageBtns(box, small) { // マップ
       const pf = SAVE.perfect && SAVE.perfect[a + "-" + k];
       b.className = "node" + (done ? " done" : "") + (pf ? " perfect" : "") + (a === pa && k === pk && !done ? " now" : "");
       b.innerHTML = (pf ? "<i>◆</i>" : done ? "<i>★</i>" : "") + stName(a, k);
-      b.disabled = !ok; b.onclick = () => start(a, k);
+      b.disabled = !ok; b.onclick = () => start(a, k); b.dataset.a = a; b.dataset.k = k;
       path.appendChild(b);
     }
     row.appendChild(path); box.appendChild(row);
@@ -4566,7 +4612,7 @@ $("dexClose").onclick = () => { $("dex").classList.remove("show"); if ($("start"
 $("stageSelBtn").onclick = () => {
   showModal(() => {}, "ステージを えらぶ", "", [["もどる", closeModal]]);
   const box = document.createElement("div"); box.className = "stg"; stageBtns(box);
-  box.querySelectorAll("button").forEach(b => { const f = b.onclick; b.onclick = () => { closeModal(); f(); }; });
+  box.querySelectorAll("button").forEach(b => { const f = b.onclick; b.onclick = () => aibouKakunin(+b.dataset.a, +b.dataset.k, () => { closeModal(); f(); }); });
   $("mText").appendChild(box);
   $("mcv").style.display = "none";
 };
