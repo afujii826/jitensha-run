@@ -1437,6 +1437,7 @@ const GAZOU = {
   inseki: "img/inseki.webp",
   kabe: "img/kabe.webp",
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
+  tobu: "img/tobu.webp",     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.2, 13: 0.3, 16: 0.5, 17: 0.5, 18: 0.5 },
@@ -1451,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.56"; // ばんごう
+const BAN = "v28.57"; // ばんごう
 </script>
 <style>
 /*
@@ -1928,7 +1929,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -2306,10 +2307,18 @@ const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // 
 function aibouPos() { const px = P.x - aibouKyori(); return { x: px, h: gh(px) + 40 }; }
 function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
-  const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), hide = KAKUSU_TAMA; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
+  const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
+  if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st); // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
   orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
-let KAKUSU_TAMA = false; const TP_R = { "ほのお": "honoo", "みず": "mizu", "もり": "mori", "かみなり": "kami", "こおり": "kori", "いわ": "iwa", "やみ": "yami", "そら": "sora" }, SUGATA_OOKISA = [1, 1, 1.25, 1.5];
+let KAKUSU_TAMA = false; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"];
+function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
+  const a = aibouPos(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
+  if (tp === "ほのお") fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: e.x + 40, dur: 0.6, sc });
+  else if (tp === "みず") fx("nami", { x0: P.x - 60, x1: e.x, dur: 0.7, sc });
+  else if (tp === "こおり") fx("kori", { x0: P.x + 40, x1: e.x - 40, dur: 0.7, sc });
+  else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc });
+} const TP_R = { "ほのお": "honoo", "みず": "mizu", "もり": "mori", "かみなり": "kami", "こおり": "kori", "いわ": "iwa", "やみ": "yami", "そら": "sora" }, SUGATA_OOKISA = [1, 1, 1.25, 1.5];
 function utsu(tg, kind) { if (tg.uta) return; tg.uta = true; tg.tried = true; shoot(tg, kind); } // とくぎの こうげき（1かいだけ）
 function kudakeOto(vol = 0.5) { // いわが くだける おと：ひくい どすん＋ノイズの ばりっ
   if (!otoOn || DEMO) return;
@@ -2720,7 +2729,7 @@ function wazaTick(dt) {
     for (const m of inseki) if (m.ph === "fall" && !m.sup) { m.sup = true; m.tried = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
   }
   if (WAZA.nerai > 0) { WAZA.nerai -= dt; const edge = camX + viewW;
-    for (const e of teki) if (WAZA.neraiN > 0 && e.alive && !e.uta && e.x > P.x - 40 && e.x < edge) { KAKUSU_TAMA = !!WAZA.neraiKami; utsu(e, "teki"); KAKUSU_TAMA = false; WAZA.neraiN--; if (WAZA.neraiKami && aibouPower() >= tekiTsuyosa()) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc: SUGATA_OOKISA[Math.max(1, Math.min(3, (aibouMon() || {}).st || 1))] }); }
+    for (const e of teki) if (WAZA.neraiN > 0 && e.alive && !e.uta && e.x > P.x - 40 && e.x < edge) { utsu(e, "teki"); WAZA.neraiN--; }
     for (const m of inseki) if (m.ph === "fall" && !m.uta) utsu(m, "inseki"); }
   if (WAZA.noru > 0) { WAZA.noru -= dt; if (WAZA.noru <= 0) { if (isHole(P.x) || isHole(P.x + B)) WAZA.noru = 0.05; else { WAZA.noru = 0; P.vy = 200; } } } // あなの うえでは おりない
   if (WAZA.shield <= 0) WAZA.sup = 0;
@@ -3625,9 +3634,9 @@ function drawOrb(o) { // あいぼうが とばす もの（タイプで かた�
   const x = o.x - camX, y = sy(o.h), kk = o.bounce != null ? Math.max(0, o.bounce / o.bMax) : 1, sc = 1.45 * SUGATA_OOKISA[o.st || 1] * (0.5 + 0.5 * kk);
   const p0 = o.tr[0] || [o.x - 10, o.h], dx = o.x - p0[0], dy = -(o.h - p0[1]), ang = Math.atan2(dy, dx || 0.001);
   ctx.save(); ctx.globalAlpha = kk;
-  ctx.globalCompositeOperation = "lighter"; // おびき（とおった あと）
-  o.tr.forEach((q, i) => { const a = (i + 1) / (o.tr.length + 1), r = (4 + 7 * a) * sc; ctx.fillStyle = `rgba(${o.col},${0.28 * a})`; ctx.beginPath(); ctx.arc(q[0] - camX, sy(q[1]), r, 0, 7); ctx.fill(); });
-  ctx.globalCompositeOperation = "source-over";
+  const ti = ["もり", "いわ", "やみ", "そら"].indexOf(o.tp), tim = ti >= 0 && GAZOU.tobu && loadImg(GAZOU.tobu);
+  if (imgOK(tim)) { const fw = tim.naturalWidth / 4, W = 100 * sc, H = W * tim.naturalHeight / fw; // チャッピーの とびどうぐ（みぎむき、ひだりに おびき）
+    ctx.translate(x, y); ctx.rotate(ang + (o.bounce != null ? (o.rot || 0) : 0)); /* はじかれると くるくる まわりながら もどる */ ctx.drawImage(tim, ti * fw, 0, fw, tim.naturalHeight, -W * 0.7, -H / 2, W, H); ctx.restore(); return; }
   ctx.translate(x, y); ctx.scale(sc, sc); ctx.shadowColor = `rgb(${o.col})`; ctx.shadowBlur = 14;
   const rot = o.bounce != null ? (o.rot || 0) : 0, tp = o.tp;
   if (tp === "いわ") { const im = loadImg(GAZOU.iwa); ctx.rotate(t * 10 + rot); ctx.shadowColor = "rgba(255,240,220,.7)"; ctx.shadowBlur = 6;
