@@ -1452,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.59"; // ばんごう
+const BAN = "v28.60"; // ばんごう
 </script>
 <style>
 /*
@@ -2318,8 +2318,8 @@ function wazaFx(tp, e, st) { // わざ そのものを その てきに むけ�
   if (tp === "ほのお") fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: e.x + 40, dur: 0.6, sc });
   else if (tp === "みず") fx("nami", { x0: P.x - 60, x1: e.x, dur: 0.7, sc });
   else if (tp === "こおり") fx("kori", { x0: P.x + 40, x1: e.x - 40, dur: 0.7, sc });
-  else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc });
-} const TP_R = { "ほのお": "honoo", "みず": "mizu", "もり": "mori", "かみなり": "kami", "こおり": "kori", "いわ": "iwa", "やみ": "yami", "そら": "sora" }, SUGATA_OOKISA = [1, 1, 1.25, 1.5];
+  else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc, w: KAMI_W[st] });
+} const TP_R = { "ほのお": "honoo", "みず": "mizu", "もり": "mori", "かみなり": "kami", "こおり": "kori", "いわ": "iwa", "やみ": "yami", "そら": "sora" }, SUGATA_OOKISA = [1, 1, 1.25, 1.5], KAMI_W = [1, 1, 0.6, 0.45];
 function utsu(tg, kind) { if (tg.uta) return; tg.uta = true; tg.tried = true; shoot(tg, kind); } // とくぎの こうげき（1かいだけ）
 function kudakeOto(vol = 0.5) { // いわが くだける おと：ひくい どすん＋ノイズの ばりっ
   if (!otoOn || DEMO) return;
@@ -2508,7 +2508,7 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320 * (f.sc || 1); drawKomaFade(im, Math.min(5, Math.floor(e * 6)), cx - camX - 0.6 * S, sy(gh(cx)) - 0.83 * S, S, S); return true; } // みぎの ふちが まっすぐ きれて みえるので ぼかす
   else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
   else if (f.k === "kori") { const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.72 * H, W, H); return true; }
-  else if (f.k === "kami") { S = 330 * (f.sc || 1); L = f.x0 - camX - 0.56 * S; T = sy(f.h0) - 0.8 * S; }
+  else if (f.k === "kami") { S = 330 * (f.sc || 1); const W = S * (f.w || 1); drawFxKoma(im, e, f.x0 - camX - 0.56 * W, sy(f.h0) - 0.8 * S, W, S); return true; } /* なんぼんも おちる ときは よこを ほそく（かさならない） */
   else if (f.k === "kyukouka") { S = 300; drawKoma(im, 1 + Math.min(4, Math.floor(e * 5)), f.x0 - camX - 0.5 * S, sy(f.h0) - 0.84 * S, S, S); return true; } // ちゃくち（コマ 2〜6）
   else if (f.k === "iwa") return true; // やねは drawWaza で かく
   else if (f.k === "hissatsu") { const W = 260, H = 520; drawFxKoma(im, e, x - W / 2, y - 0.6 * H, W, H); return true; }
@@ -2705,11 +2705,11 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   } else if (tp === "かみなり") {
     const tg = [...teki.filter(e => e.alive && e.x > P.x - 100 && e.x < P.x + viewW).map(e => ({ e, d: Math.abs(e.x - P.x) })), ...inseki.filter(m => m.ph === "fall").map(m => ({ m, d: Math.abs(m.cx - P.x) - 200 }))].sort((p, q) => p.d - q.d).slice(0, [0, 1, 3, 99][st]);
     for (const { e, m } of tg) {
-      if (e) { utsu(e, "teki"); if (aibouPower() >= tekiTsuyosa()) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc }); /* とどかない ときは あたまで はじかれる え（hj_kami）だけ */ if (!fxImg("kami")) parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
-      else { utsu(m, "inseki"); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6, sc }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      if (e) { utsu(e, "teki"); if (aibouPower() >= tekiTsuyosa()) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc, w: KAMI_W[st] }); /* とどかない ときは あたまで はじかれる え（hj_kami）だけ */ if (!fxImg("kami")) parts.push({ x: e.x, h: e.b, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
+      else { utsu(m, "inseki"); fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6, sc, w: KAMI_W[st] }); if (!fxImg("kami")) parts.push({ x: m.cx, h: m.ch, b: 0, vx: 0, vh: 0, life: 0.35, kind: "bolt" }); }
     }
     const hon = [0, 1, 3, 5][st]; // すがたで おちる かず（てきが いなくても まえに おとして、しんかが みて わかる ように）
-    for (let i = tg.length; i < hon; i++) { const m = hon - tg.length, j = i - tg.length, x0 = P.x + 280, x1 = Math.max(x0 + 1, camX + viewW - 90), xx = m === 1 ? x0 : x0 + (x1 - x0) * j / (m - 1) + (Math.random() - 0.5) * 30; fx("kami", { x0: xx, h0: gh(xx), dur: 0.6, sc, t0: t + (i - tg.length) * 0.09 }); }
+    for (let i = tg.length; i < hon; i++) { const m = hon - tg.length, j = i - tg.length, x1 = camX + viewW - 60, x0 = Math.max(P.x + 140, Math.min(P.x + 280, x1 - 130 * (m - 1))), xx = m === 1 ? Math.min(P.x + 280, x1) : x0 + (x1 - x0) * j / (m - 1) + (Math.random() - 0.5) * 20; fx("kami", { x0: xx, h0: gh(xx), dur: 0.75, sc, w: KAMI_W[st], t0: t + j * 0.05 }); /* せまい がめん（スマホ たて）では ライダーの すぐ まえから ならべて 5ほんを かぞえられる ように */ }
     WAZA.neraiN = [0, 1, 3, 99][st] - tg.length; WAZA.neraiKami = true;
   } else if (tp === "いわ") { fx("iwa", { dur: 0.5 }); WAZA.yane = [0, 2, 3, 4.5][st]; WAZA.yaneT0 = t;
   } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st]; WAZA.kageT0 = t;
