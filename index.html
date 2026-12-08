@@ -1449,7 +1449,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.51"; // ばんごう
+const BAN = "v28.52"; // ばんごう
 </script>
 <style>
 /*
@@ -2100,7 +2100,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     const b = gh(cx);
-    if (ch === "c") items.push({ x: cx, h: 40 + b, got: false });
+    if (ch === "c") items.push({ x: cx, h: (MAP[i - 1] === "^" || MAP[i + 1] === "^" ? 125 : 40) + b, got: false }); // ^ の となりの c は やまなりの とちゅう（1かいの ジャンプで 3つ とれる たかさ）
     if (ch === "^") items.push({ x: cx, h: 165 + b, got: false });
     if (ch === "*") items.push(stg.ooki > 0 ? { x: cx, h: 56 + b, got: false, big: true } : { x: cx, h: 40 + b, got: false });
     if (ch === "#") rocks.push({ x: cx, b, done: false });
