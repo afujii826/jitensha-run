@@ -1450,11 +1450,12 @@ const GAZOU = {
     12: { mid: "img/kumo12_mid.webp", L: "img/kumo12_L.webp", R: "img/kumo12_R.webp", surf: 0.256 },
     13: { mid: "img/kumo13_mid.webp", L: "img/kumo13_L.webp", R: "img/kumo13_R.webp", surf: 0.286 } },
   jimen: { 1: { src: "img/jimen_1.webp", surf: 0.0359, soko: "#2a1b13" }, 2: { src: "img/jimen_2.webp", surf: 0.0451, soko: "#371b18" }, 3: { src: "img/jimen_3.webp", surf: 0.0123, soko: "#26211f" }, 4: { src: "img/jimen_4.webp", surf: 0.0359, soko: "#111728" }, 5: { src: "img/jimen_5.webp", surf: 0.0486, soko: "#181418" }, 6: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 7: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 8: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 9: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 10: { src: "img/jimen_10.webp", surf: 0.0124, soko: "#190f0a" }, 11: { src: "img/jimen_11.webp", surf: 0.0124, soko: "#0e0a0d" }, 12: { src: "img/jimen_12.webp", surf: 0.0428, soko: "" }, 13: { src: "img/jimen_13.webp", surf: 0.0428, soko: "" }, 14: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 15: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 16: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 17: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 18: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 19: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" }, 20: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" } }, // じめんの え（よこに くりかえす だんめん。surf＝みちの たかさ、soko＝したの いろ）
+  gake: { 17: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 18: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 19: { src: "img/gake_19.webp", haba: 340, face: 22.6, surf: 3.9, soko: "#0b0c15" }, 20: { src: "img/gake_19.webp", haba: 340, face: 22.6, surf: 3.9, soko: "#0b0c15" } }, // たかい がけ（k〜v）の え：ひだりはしの がけ（みぎは はんてん）。haba＝がめんでの はば、face＝え の なかの かべの いち、surf＝みちの ひょうめん（どちらも え の px）
   jimen_haba: 300, // じめんの え 1まいの よこはば // エリアの はいけい（よこに くりかえす え。した 25% は じめんで かくれる） // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.71"; // ばんごう
+const BAN = "v28.72"; // ばんごう
 </script>
 <style>
 /*
@@ -1931,7 +1932,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.gake || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -3269,6 +3270,30 @@ function fuchiE() {
   }
   return { ...c, g: (GAZOU.jimen_haba || 300) / ji.naturalWidth, s0: J.surf * (GAZOU.jimen_haba || 300) * ji.naturalHeight / ji.naturalWidth };
 }
+let gakeC = null, gakeT = null;
+function drawGakeE(GK, i, iv) { // たかい がけの かたまり：ひだりの がけの え を ずらして かさね、みぎはしは はんてん した え の かべ（まんなかで かがみうつしに みえない ように）
+  const im = loadImg(GK.src); if (!imgOK(im)) return;
+  const g = GK.haba / im.naturalWidth, w = GK.haba, h = im.naturalHeight * g;
+  const X0 = i * B - camX, X1 = (iv + 1) * B - camX, ty = sy(GH[i]) - GK.surf * g, f = GK.face * g;
+  if (X1 + f < 0 || X0 - f > viewW + 40) return;
+  ctx.fillStyle = GK.soko; ctx.fillRect(X0, ty + h - 2, X1 - X0, Math.max(0, 1400 - (ty + h))); // え の した
+  const L = X0 - f, R = X1 + f, cw = Math.ceil(R - L) + 2, ch = Math.ceil(h) + 2;
+  const mk = c => { if (!c) c = document.createElement("canvas"); if (c.width < cw || c.height < ch) { c.width = Math.max(c.width, cw); c.height = Math.max(c.height, ch); } return c; };
+  gakeC = mk(gakeC); gakeT = mk(gakeT);
+  const c = gakeC.getContext("2d"), t = gakeT.getContext("2d"); c.clearRect(0, 0, gakeC.width, gakeC.height);
+  const fadeL = (x0, x1) => { t.globalCompositeOperation = "destination-out"; const gr = t.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); t.fillStyle = gr; t.fillRect(0, 0, x1, ch); t.globalCompositeOperation = "source-over"; };
+  const put = () => c.drawImage(gakeT, 0, 0);
+  c.drawImage(im, 0, 0, w, h); // ひだりの かべ
+  const kabeW = 110; // みぎの かべ に つかう はば
+  for (let sx = w - 90; sx < R - L - kabeW + 40; sx += w - f - 180) { // なかみ：おなじ え の おくの ぶぶんを ずらして つなぐ
+    t.clearRect(0, 0, gakeT.width, gakeT.height); const off = sx - (f + 150);
+    t.drawImage(im, off, 0, w, h); t.globalCompositeOperation = "destination-out"; t.fillStyle = "#000"; t.fillRect(0, 0, Math.max(0, sx - 60), ch); t.globalCompositeOperation = "source-over"; fadeL(sx - 60, sx + 20); put();
+  }
+  t.clearRect(0, 0, gakeT.width, gakeT.height); t.save(); t.translate(R - L, 0); t.scale(-1, 1); t.drawImage(im, 0, 0, w, h); t.restore(); // みぎの かべ（はんてん）
+  const kx = R - L - kabeW; t.globalCompositeOperation = "source-atop"; t.fillStyle = "rgba(0,0,0,.18)"; t.fillRect(0, 0, cw, ch); // みぎの かべは すこし かげ
+  t.globalCompositeOperation = "destination-out"; t.fillStyle = "#000"; t.fillRect(0, 0, Math.max(0, kx - 45), ch); t.globalCompositeOperation = "source-over"; fadeL(kx - 45, kx + 40); put();
+  ctx.drawImage(gakeC, 0, 0, cw, ch, L, ty, cw, ch);
+}
 function drawFuchiE(FC, ex, ey, dir) { // ex：あなの はじまり（がめん x）、dir 1＝あなが みぎ、-1＝あなが ひだり
   ctx.save(); ctx.translate(ex, ey); ctx.scale(dir, 1);
   ctx.drawImage(FC.cv, -(FC.tip * FC.g) + 2, -FC.s0, FC.cv.width * FC.g, FC.cv.height * FC.g);
@@ -3403,8 +3428,9 @@ function drawGround() {
     const eJ = (GAZOU.jimen || {})[STG + 1], eImg = eJ && imgOK(loadImg(eJ.src)); // え の じめん は anaFuchi で ふちを かく
     if (!eImg && (MAP[i - 1] === "o" || MAP[i - 1] === "b")) edge(x, yl, 1);
     if (!eImg && (MAP[i + 1] === "o" || MAP[i + 1] === "b")) edge(x + B, yr, -1);
-    if (MAP[i] === "k") edge(x, yl, 1); // たかい がけ
-    if (MAP[i] === "v") edge(x + B, yr, -1);
+    const gkE = (GAZOU.gake || {})[STG + 1] && imgOK(loadImg(GAZOU.gake[STG + 1].src));
+    if (MAP[i] === "k" && !gkE) edge(x, yl, 1); // たかい がけ
+    if (MAP[i] === "v" && !gkE) edge(x + B, yr, -1);
     if (MAP[i] === "p" && !(GAZOU.kumoShima || {})[STG + 1]) { // だんさ（おちる）：みぎの はしに がけ
       ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(x + B - 2, yr, 6, S.SAKA * 2);
     }
@@ -3445,6 +3471,8 @@ function drawGround() {
     if (isA(i + 1)) drawFuchiE(FC, (i + 1) * B - camX, sy(top(i)[1]), 1);
     if (isA(i - 1)) drawFuchiE(FC, i * B - camX, sy(top(i)[0]), -1);
   }
+  const GK = !kumo && (GAZOU.gake || {})[STG + 1]; // たかい がけ（k〜v）の え（v28.72）
+  if (GK) for (let i = i0 - 12; i <= i1 + 3; i++) if (MAP[i] === "k") { const iv = MAP.indexOf("v", i); if (iv > i) drawGakeE(GK, i, iv); }
   later.forEach(f => f());
 }
 
