@@ -30,6 +30,7 @@ const SETTINGS = {
   MASU: 60,           // コースの 1マスの おおきさ
   GAKE: 360,          // たかい がけ（k のぼり・v おりる）の たかさ。ロケット ジャンプで ないと のぼれない
   SAKA: 30,           // さか（u のぼり・d くだり）1マスで かわる たかさ。p は 2だんぶん おちる だんさ
+  DASH_YASUMI: 3,     // ダッシュを つかった あと、つぎに つかえるまでの びょう（れんぱつ できないように）
   BANE: 1.45,         // ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）
   FUWAFUWA: 0.25,     // グライダーで おちる はやさ（ふつうの なんばいか。ちいさいほど ゆっくり）
   KABE_TAKASA: 420,   // てつの かべの たかさ（とびこせない）
@@ -294,7 +295,7 @@ const STAGES = [
     "------#------cec-----^-^-^----",
     "--c-c-c------------|--------c-",
     "c-c--dd--uu---|---c--uuu--ddd-",
-    "-|-dd--uu--",
+    "-------|-dd--uu--",
     "/",
     "------c-c-c-c-c---c-----------",
     "-ooooooooo-u-u--d-d-D------c-c",
@@ -1363,7 +1364,7 @@ const TAMAGO = [
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべと いわを くだき、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない" },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべと いわを くだき、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない。つかうと 3びょう やすみ（うしろの わが たまると また つかえる）" },
   { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "あたまの うえに はる。うえから おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
   { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
@@ -1452,7 +1453,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.65"; // ばんごう
+const BAN = "v28.66"; // ばんごう
 </script>
 <style>
 /*
@@ -2281,6 +2282,8 @@ function anaHaba(x) { // x の マスが あななら その はば（マス）�
   const i = Math.floor(x / B); if (MAP[i] !== "o") return 0;
   let l = i, r = i; while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++; return r - l + 1;
 }
+const DASH_YOIN = 0.5; // ダッシュの あと もとの はやさに もどるまでの びょう
+const yoinK = () => { const r = Math.min(1, (WAZA.yoin || 0) / DASH_YOIN); return r * r * (3 - 2 * r); }; // なめらかに へる
 const GLIDE_MATSU = 180; // くうちゅうで これ（ミリびょう）いじょう おしつづけたら グライダー
 const DASH_ANA = 1; // ダッシュで こえられる あなの はば（これより ひろい あなの うえでは ダッシュが きれる）
 function holeHint(x) {
@@ -2726,7 +2729,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
 // ---------- わざ（ゆびの うごきで つかう のうりょく） ----------
 function wazaTick(dt) {
   for (const k of ["cdTokugi"]) { const v = WAZA[k] || 0; if (v > 0) { WAZA[k] = Math.max(0, v - dt); if (WAZA[k] === 0 && aibouMon()) junbi(); } } // あいぼうの わざ：また つかえる
-  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "yane", "kage", "kaze", "guard", "dash", "toppa", "cdDash", "aura", "hissatsuT"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
+  for (const k of ["slide", "shield", "cdSlide", "cdShield", "cdRocket", "slowT", "yane", "kage", "kaze", "guard", "dash", "toppa", "cdDash", "yoin", "dashNG", "dashOK", "aura", "hissatsuT"]) WAZA[k] = Math.max(0, (WAZA[k] || 0) - dt);
   if ((WAZA.dash > 0 || WAZA.slide > 0 || WAZA.drill) && (WAZA.ghostT -= dt) <= 0) { WAZA.ghostT = 0.035; ghost(); }
   if (WAZA.hissatsuT > 0 && aibouMon()) { // ひっさつ ちゅう：がめんに でて きた てきも たおす
     for (const e of teki) if (e.alive && !e.sup && e.x - P.x < viewW * 0.8 && e.x > P.x - 50) { e.sup = true; e.tried = true; shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
@@ -2747,8 +2750,9 @@ function waza(kind) {
     if (false) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
   }
-  if (kind === "right" && has("kabe") && WAZA.cdDash <= 0 && (P.onGround || t - lastGround < 0.1)) { // ダッシュは じめんの うえだけ
-    WAZA.dash = 0.3; WAZA.toppa = 0.6; WAZA.cdDash = 0.5; fx("dash", { dur: 0.35 }); se("dash") || beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
+  if (kind === "right" && has("kabe") && WAZA.cdDash > 0) { if (WAZA.cdDash > 0.25) WAZA.dashNG = 0.35; return false; } // やすみ ちゅう：ゲージが ゆれる だけ
+  if (kind === "right" && has("kabe") && (P.onGround || t - lastGround < 0.1)) { // ダッシュは じめんの うえだけ
+    WAZA.dash = 0.2; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.6; WAZA.cdDash = S.DASH_YASUMI; fx("dash", { dur: 0.35 }); se("dash") || beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
@@ -2908,8 +2912,8 @@ function update(dt) {
   t += dt; demoTick();
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
-    if (WAZA.dash > 0 && anaHaba(P.x + 10) > DASH_ANA) WAZA.dash = 0; // ひろい あなは ダッシュで こえられない（ジャンプで）
-    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : 1);
+    if ((WAZA.dash > 0 || WAZA.yoin > 0) && anaHaba(P.x + 10) > DASH_ANA) WAZA.dash = WAZA.yoin = 0; // ひろい あなは ダッシュで こえられない（ジャンプで）
+    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : WAZA.yoin > 0 ? 1 + 2.2 * yoinK() : 1); // ダッシュの あとは じわっと もとの はやさへ（v28.66）
     { const ci = Math.floor((P.x + 14) / B); if (MAP[ci] === "k" && P.y < GH[ci] - 4 && !P.falling && !P.crashed) { // たかい がけに ぶつかる
       if (WAZA.noru > 0 || state === "goalrun") P.y = GH[ci];
       else if (state === "play") { P.x = ci * B - 15; P.vy = Math.min(P.vy, 0); crash("たかい がけに ぶつかった<br><span class='small'>" + (has("rocket") ? "がけの てまえで うえに スワイプ（ロケット ジャンプ）" : "のうりょく「ロケット ジャンプ」が ひつよう") + "</span>"); } } }
@@ -3835,6 +3839,24 @@ function wheel(x, y, rot) {
   ctx.fillStyle = "#c8cdd3"; ctx.beginPath(); ctx.arc(x, y, 2.8, 0, 7); ctx.fill();
 }
 
+function drawDashGauge() { // ダッシュの やすみ：ライダーの うしろうえに ちいさい わ が たまっていく（v28.66）
+  if (!has("kabe") || DEMO) return;
+  const cd = WAZA.cdDash || 0, Y = S.DASH_YASUMI || 1;
+  if ((WAZA._cdPrev || 0) > 0 && cd <= 0) WAZA.dashOK = 0.45; // たまった しゅんかん
+  WAZA._cdPrev = cd;
+  const ok = WAZA.dashOK || 0, ng = WAZA.dashNG || 0;
+  if (cd <= 0 && ok <= 0) return;
+  const f = cd > 0 ? 1 - cd / Y : 1, gx = P.x - camX - 44 + (ng > 0 ? Math.sin(ng * 60) * 4 : 0), gy = sy(P.y) - 128, R = 13;
+  ctx.save();
+  ctx.globalAlpha = cd > 0 ? 0.85 : ok / 0.45;
+  ctx.fillStyle = "rgba(10,16,30,.6)"; ctx.beginPath(); ctx.arc(gx, gy, R + 3, 0, 7); ctx.fill();
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(gx, gy, R, 0, 7); ctx.stroke();
+  ctx.strokeStyle = cd > 0 ? (ng > 0 ? "#ff6b6b" : "#8fe3ff") : "#ffffff"; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(gx, gy, R, -Math.PI / 2, -Math.PI / 2 + f * Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = cd > 0 ? "rgba(200,230,255,.55)" : "#fff"; ctx.font = "900 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("»", gx + 1, gy + 1);
+  if (cd <= 0) { ctx.globalAlpha = ok / 0.45 * 0.8; ctx.strokeStyle = "#8fe3ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx, gy, R + 3 + (1 - ok / 0.45) * 14, 0, 7); ctx.stroke(); }
+  ctx.restore();
+}
 function drawBike() {
   const x = P.x - camX, y = sy(P.y);
   // かげ
@@ -3972,7 +3994,7 @@ function draw() {
   if (WAZA.guard <= 0) drawPartner();
   drawGhosts(); drawFXusiro();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "back")); }
-  ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore();
+  ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore(); drawDashGauge();
   if (WAZA.guard > 0) drawPartner();
   for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => drawKabe(x)); } // てつの はしらは みちの まんなか（ライダーより てまえ）
   drawWaza(); drawFX();
@@ -5002,7 +5024,7 @@ const SET_SETSUMEI = {
   ANA_YASASHISA: "あなの はしっこの おまけ（おおきいと おちにくい）", LEVEL_HAJIME: "レベル1→2に いる クリスタル",
   LEVEL_FUERU: "レベルが 1 あがるごとに、つぎに いる かずが ふえる ぶん", MASU: "コースの 1マスの おおきさ",
   BANE: "ジャンプだいの つよさ（ふつうの ジャンプの なんばいか）", FUWAFUWA: "グライダーで おちる はやさ（ちいさいほど ゆっくり）",
-  KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
+  DASH_YASUMI: "ダッシュの あと つぎに つかえるまでの びょう", KABE_TAKASA: "てつの かべの たかさ", IWA_TAKASA: "いわの たかさ", UE_TAKASA: "2だんゲートの うえの ぶぶんの たかさ",
   NOURYOKU_GOTO: "レベルが いくつ あがるごとに のうりょくが もらえるか", BARIA_KAISU: "バリアで ふせげる あかゲートの かず",
   MAGNET_HIROSA: "マグネットで すいよせる ひろさ（ふつうは 42）",
   KUGIRI: "1つの エリアを いくつの ステージに わけるか", HAJIME_BONUS: "はじめて クリアした ときの ボーナス（× めんの さいこうてん）", PERFECT_BONUS: "クリスタル ぜんぶ＋ゲート ぜんぶ あお の ときの ボーナス（× めんの さいこうてん）",
