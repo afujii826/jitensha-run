@@ -1454,7 +1454,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.70"; // ばんごう
+const BAN = "v28.71"; // ばんごう
 </script>
 <style>
 /*
@@ -2283,6 +2283,7 @@ function anaHaba(x) { // x の マスが あななら その はば（マス）�
   const i = Math.floor(x / B); if (MAP[i] !== "o") return 0;
   let l = i, r = i; while (MAP[l - 1] === "o") l--; while (MAP[r + 1] === "o") r++; return r - l + 1;
 }
+const GAKE_OMAKE = 80; // たかい がけの うえまで あと これだけ（px）なら のぼれる
 const DASH_YOIN = 0.5; // ダッシュの あと もとの はやさに もどるまでの びょう
 const yoinK = () => { const r = Math.min(1, (WAZA.yoin || 0) / DASH_YOIN); return r * r * (3 - 2 * r); }; // なめらかに へる
 const GLIDE_MATSU = 180; // くうちゅうで これ（ミリびょう）いじょう おしつづけたら グライダー
@@ -2313,11 +2314,12 @@ function aibouPos() { const px = P.x - aibouKyori(); return { x: px, h: gh(px) +
 function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
   const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
-  if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st); // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
+  if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st);
+  if (kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x + 20, h0: a.h + 20, x1: target.cx, h1: target.ch, ang: true, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
   if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
   orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
-let KAKUSU_TAMA = false; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"];
+let KAKUSU_TAMA = false; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
   const a = aibouPos(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
   if (tp === "ほのお") fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: e.x + 40, dur: 0.6, sc });
@@ -2529,6 +2531,9 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   else if (f.k === "wareru") { const S = 190; drawKomaIro(im, Math.min(5, Math.floor(e * 6)), f.x0 - camX - 0.6 * S, sy(f.h0) - 0.5 * S, S, S, f.col); return true; } // はじかれて われる（あたった ところ＝コマの よこ 60%・たて まんなか）
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まんなかが あたった ところ）
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
+  else if (f.ang) { // ななめに むけた わざ（あいぼう → いんせき）
+    const dx = f.x1 - f.x0, dh = f.h1 - f.h0, L = Math.hypot(dx, dh) * 1.08, H = (f.k === "nami" ? 150 : 170) * (f.sc || 1);
+    ctx.save(); ctx.translate(f.x0 - camX, sy(f.h0)); ctx.rotate(-Math.atan2(dh, dx)); drawFxKoma(im, e, -0.03 * L, -0.54 * H, L, H); ctx.restore(); return true; }
   else if (f.k === "honoo") { const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320 * (f.sc || 1); drawKomaFade(im, Math.min(5, Math.floor(e * 6)), cx - camX - 0.6 * S, sy(gh(cx)) - 0.83 * S, S, S); return true; } // みぎの ふちが まっすぐ きれて みえるので ぼかす
   else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
@@ -2936,6 +2941,7 @@ function update(dt) {
     if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : WAZA.yoin > 0 ? 1 + 2.2 * yoinK() : 1); // ダッシュの あとは じわっと もとの はやさへ（v28.66）
     { const ci = Math.floor((P.x + 14) / B); if (MAP[ci] === "k" && P.y < GH[ci] - 4 && !P.falling && !P.crashed) { // たかい がけに ぶつかる
       if (WAZA.noru > 0 || state === "goalrun") P.y = GH[ci];
+      else if (P.y >= GH[ci] - GAKE_OMAKE) { P.y = GH[ci]; P.vy = Math.max(P.vy, 0); spark(P.x + 10, GH[ci] + 4, "255,240,200", 10, 220, 120); } // あと すこしで とどく ときは のぼらせる（v28.71、ユーザー「がけに のぼる はんていが きびしい」）
       else if (state === "play") { P.x = ci * B - 15; P.vy = Math.min(P.vy, 0); crash("たかい がけに ぶつかった<br><span class='small'>" + (has("rocket") ? "がけの てまえで うえに スワイプ（ロケット ジャンプ）" : "のうりょく「ロケット ジャンプ」が ひつよう") + "</span>"); } } }
     const cell = Math.floor(P.x / B), cch = MAP[cell];
     if (state === "play" && P.onGround && cell !== lastCell) {
