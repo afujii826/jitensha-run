@@ -1452,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.64"; // ばんごう
+const BAN = "v28.65"; // ばんごう
 </script>
 <style>
 /*
@@ -1648,7 +1648,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .nouRow{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
 .nouRow .lvl{display:block;font-weight:900;color:#ffd54a;font-size:13px;margin-top:2px}.nouRow.lock{opacity:.5}.nouRow.lock .lvl{color:#bbb}.nouRow b{display:block;font-size:17px}
 .nouRow span{display:block}.tokHyou{margin:14px 0 4px;text-align:left}.tokHyou h4{margin:0 0 6px;font-size:15px}.tokRow{display:flex;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:5px 0;font-size:13px;line-height:1.45}.tokRow>b{min-width:58px;font-size:14px}.tokRow span b{display:block;font-size:14px}.tokRow.my{outline:2px solid rgba(143,227,255,.7)}.tokRow i{display:block;font-style:normal;color:#ffd54a;font-size:12.5px}
-.nouRow .how{color:#8fe3ff;font-weight:900;font-size:14px}.nouRow .gcv{flex:none}
+.nouRow .how{color:#8fe3ff;font-weight:900;font-size:14px}.nouRow .pckey{display:inline-block;color:#ffd54a;font-weight:900;font-size:13px;border:1px solid rgba(255,213,74,.55);border-radius:6px;padding:0 6px;margin:2px 0}.nouRow.big .pckey{font-size:16px;margin-bottom:6px}.nouRow .gcv{flex:none}
 .nouRow.big{flex-direction:column;text-align:center;background:none;font-size:16px}.nouRow.big b{font-size:24px;margin:6px 0}.nouRow.big .how{font-size:18px;margin-bottom:6px}
 #pause{z-index:15}
 /* はじめの がめん */
@@ -2221,7 +2221,7 @@ $("wazaBtn").onclick = () => { // ポーズ ちゅうに つかえる わざを 
   $("mcv").style.display = "none";
   const box = document.createElement("div"), mon = aibouMon();
   const ok = NOURYOKU.map((n, i) => i).filter(i => NOURYOKU[i].sousa && has(NOURYOKU[i].id));
-  box.innerHTML = ok.length ? `<p class="small">つかえる わざ ${ok.length}こ。1ぽんゆび＝じぶん、2ほんゆび＝あいぼう</p>` : `<p class="small">まだ つかえる わざは ない。タップで ジャンプ</p>`;
+  box.innerHTML = ok.length ? `<p class="small">つかえる わざ ${ok.length}こ。1ぽんゆび＝じぶん、2ほんゆび＝あいぼう</p>` : `<p class="small">まだ つかえる わざは ない。タップで ジャンプ</p>`; if (IS_PC) box.innerHTML += `<p class="small" style="color:#ffd54a">${PC_KIHON}</p>`;
   ok.forEach(i => box.appendChild(nouCard(i)));
   if (has("tokugi") && mon) { const tp = MONSTERS[mon.sp].taipu, tg = TOKUGI[tp]; if (tg) { const d = document.createElement("div"); d.className = "tokHyou"; d.innerHTML = `<div class="tokRow my"><b style="color:rgb(${TAIPU_IRO[tp]})">${tp}</b><span><b>いまの とくぎ：${tg.namae}</b>${tg.setsumei}<i>${tg.tsuyoku || ""}（いま すがた ${mon.st}）</i></span></div>`; box.appendChild(d); } }
   $("mText").appendChild(box);
@@ -2659,7 +2659,7 @@ function kowasu(r) { // いわ・かべを こわす
   shake = Math.max(shake, 0.2); se(r.kabe ? "tetsu" : "iwa") || beep(200, 60, 0.3, "sawtooth", 0.12); ring(r.x, 40, "255,213,74", 80, 0.4, 5);
   const iim = GAZOU.iwa && loadImg(GAZOU.iwa);
   if (!r.kabe && imgOK(iim)) { // いわ：え を わって とばす＋こまかい いしの つぶ・すなけむり
-    const W = 100, H = W * iim.naturalHeight / iim.naturalWidth; kudakeE(GAZOU.iwa, r.x, -5, W, H, 10, W * 0.2, H * 0.55, 480, false);
+    const W = 108, H = W * iim.naturalHeight / iim.naturalWidth; kudakeE(GAZOU.iwa, r.x, -IWA_Y - 3, W, H, 10, W * 0.2, H * 0.55, 480, false);
     for (let k = 0; k < 10; k++) parts.push({ kind: "rock", x: r.x, h: 20 + Math.random() * 50, vx: 80 + Math.random() * 420, vh: 100 + Math.random() * 380, life: 0.9, s: 3 + Math.random() * 5, rot: Math.random() * 6, sh: k, iro: "#6b5a4e", fuchi: "rgba(30,22,18,.6)" });
     for (let k = 0; k < 6; k++) parts.push({ kind: "kemuri", x: r.x + (Math.random() - 0.3) * 50, h: Math.random() * 30, vx: 30 + Math.random() * 120, vh: 15 + Math.random() * 50, life: 0.8, s: 18 + Math.random() * 18 });
   } else for (let k = 0; k < 16; k++) parts.push({ x: r.x, h: 20 + Math.random() * 60, vx: (Math.random() - .3) * 400, vh: Math.random() * 400, life: 1, kind: "iron", a: Math.random() * 6, va: (Math.random() - 0.5) * 20, s: 5 + Math.random() * 6 });
@@ -3508,11 +3508,12 @@ function drawInseki(m) {
   const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 18); g.addColorStop(0, "#fff6d8"); g.addColorStop(0.4, `rgb(${col})`); g.addColorStop(1, ks === "chika" ? "#4a3a2a" : "#5a1a08");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fill(); ctx.restore();
 }
-function drawIwaImg(im, cx, f) { // いわの え：あしもとに かげ、そこを じめんに すこし うめる
-  const W = 100, H = W * im.naturalHeight / im.naturalWidth;
-  ctx.save(); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(cx, GROUND_Y + 2, W * 0.52, 7, 0, 0, 7); ctx.fill();
-  ctx.filter = (f ? f + " " : "") + "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))"; // りんかくを くっきり＋うすく ひかる
-  ctx.drawImage(im, cx - W / 2, GROUND_Y + 5 - H, W, H); ctx.restore();
+const IWA_Y = 16; // いわの あしもと：てつの はしらと おなじ みちの まんなか（v28.65、ユーザー「みちの まんなかに」）
+function drawIwaImg(im, cx, f) { // いわの え：あしもとに こい かげ、くろい ふち＋あかるい ふちで はいけいから うかせる
+  const W = 108, H = W * im.naturalHeight / im.naturalWidth, by = GROUND_Y + IWA_Y;
+  ctx.save(); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.beginPath(); ctx.ellipse(cx + 4, by - 2, W * 0.55, 9, 0, 0, 7); ctx.fill();
+  ctx.filter = (f ? f + " " : "") + "brightness(1.08) contrast(1.1) drop-shadow(0 0 2px rgba(0,0,0,1)) drop-shadow(0 0 1px rgba(0,0,0,1)) drop-shadow(0 0 6px rgba(255,236,190,.75))"; // くろい りんかく＋あかるい ふち
+  ctx.drawImage(im, cx - W / 2, by + 3 - H, W, H); ctx.restore();
 }
 function drawMeteorRock(r) {
   const x = r.x - camX; if (x < -60 || x > viewW + 60) return;
@@ -4623,12 +4624,17 @@ function drawGesture(c, k, tt) {
   if (k === "two_hold") { const f = Math.min(1, cyc * 1.5); dot(38, 55, 1, 7); dot(62, 55, 1, 7); x.strokeStyle = "rgba(143,227,255,.9)"; x.lineWidth = 5 * u; x.beginPath(); x.arc(50 * u, 55 * u, 30 * u, -Math.PI / 2, -Math.PI / 2 + f * 7); x.stroke(); return; }
   if (k === "two") { const f = cyc * 2, i = Math.floor(f), r = f - i, on = i < 1; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35); }
 }
+// PC（マウス・タッチパッドが おもな にゅうりょく）の ときだけ キーも だす（v28.65）
+const IS_PC = (() => { try { return matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) { return false; } })();
+const PC_KEY = { tap2: "スペース（くうちゅうで もう1かい）", hold: "スペースを おしつづける", right: "→ キー", left: "← キー", down: "↓ キー", up: "↑ キー", two: "S キー", two_circle: "W キー" };
+const PC_KIHON = "PC：スペース＝ジャンプ、P か Esc＝いちじていし";
+const pcKey = k => IS_PC && PC_KEY[k] ? `<span class="pckey">PC は ${PC_KEY[k]}</span>` : "";
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
   const nr = NOURYOKU[i], ok = has(nr.id), d = document.createElement("div");
   d.className = "nouRow" + (ok ? "" : " lock") + (big ? " big" : "");
   d.appendChild(gestureCanvas(nr.sousa, big ? 150 : 64));
   const tx = document.createElement("div");
-  tx.innerHTML = `<b>${nr.namae}</b><span class="how">${nr.sousa ? SOUSA[nr.sousa] : TAMAGO.some(tk => tk.nouryoku === nr.id) ? "ショップに ついか" : "いつでも はたらく"}</span><span>${nr.setsumei}</span><span class="lvl">${ok ? "✓ かくとく ずみ" : "レベル " + nouLv(i) + " で かいほう"}</span>`;
+  tx.innerHTML = `<b>${nr.namae}</b><span class="how">${nr.sousa ? SOUSA[nr.sousa] : TAMAGO.some(tk => tk.nouryoku === nr.id) ? "ショップに ついか" : "いつでも はたらく"}</span>${pcKey(nr.sousa)}<span>${nr.setsumei}</span><span class="lvl">${ok ? "✓ かくとく ずみ" : "レベル " + nouLv(i) + " で かいほう"}</span>`;
   d.appendChild(tx); return d;
 }
 function tokugiHyou() { // タイプごとの とくぎ
@@ -4650,7 +4656,7 @@ $("nouBtn").onclick = () => {
   showModal(() => {}, "のうりょく", "", [["もどる", closeModal]]);
   $("mcv").style.display = "none";
   const lv = lvOf(getExp()), n = Math.min(nouKazu(), NOURYOKU.length), box = document.createElement("div");
-  box.innerHTML = `<p class="small">いま レベル ${lv}。かくとく ${n} / ${NOURYOKU.length}。レベルが あがると かいほう。</p>`;
+  box.innerHTML = `<p class="small">いま レベル ${lv}。かくとく ${n} / ${NOURYOKU.length}。レベルが あがると かいほう。</p>` + (IS_PC ? `<p class="small" style="color:#ffd54a">${PC_KIHON}</p>` : "");
   NOURYOKU.forEach((nr, i) => box.appendChild(nouCard(i)));
   box.appendChild(tokugiHyou()); $("mText").appendChild(box);
 };
