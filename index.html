@@ -1453,7 +1453,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.68"; // ばんごう
+const BAN = "v28.69"; // ばんごう
 </script>
 <style>
 /*
@@ -1773,7 +1773,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div class="over" id="over"><div class="card glass">
   <h1>ミス</h1>
   <p id="overWhy"></p>
-  <div class="btns"><button class="btn" id="againBtn1">リトライ</button><button class="btn2" id="toRoom1">たまごの へや</button></div>
+  <div class="btns"><button class="btn" id="againBtn1">リトライ</button><button class="btn2" id="toRoom1">たまごの へや</button><button class="btn2" id="toMenu1">メニュー</button></div>
 </div></div>
 
 <div class="over" id="goal"><div class="card glass">
@@ -1786,7 +1786,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <p id="goalNou" class="nou" style="display:none"></p>
   <div class="lv" id="goalLv"></div>
   <div class="bar"><i id="goalBar"></i></div>
-  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど はしる</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">たまごの へや</button></div>
+  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど はしる</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">たまごの へや</button><button class="btn2" id="toMenu2">メニュー</button></div>
 </div></div>
 
 <div id="room">
@@ -4869,6 +4869,7 @@ $("mDex").onclick = () => $("dexBtn").onclick();
 $("mStat").onclick = () => $("jimanBtn").onclick();
 $("mNou").onclick = () => $("nouBtn").onclick();
 $("menuBtn").onclick = showMenu;
+["toMenu1", "toMenu2"].forEach(id => $(id).onclick = () => { TEST = null; state = "title"; showMenu(); }); // クリア・ミス がめんから メニューへ（v28.69）
 $("mSet").onclick = () => {
   showModal(() => {}, "せってい", "", [["とじる", closeModal]]);
   $("mcv").style.display = "none";
