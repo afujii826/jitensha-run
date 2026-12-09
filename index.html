@@ -1458,7 +1458,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.78"; // ばんごう
+const BAN = "v28.79"; // ばんごう
 </script>
 <style>
 /*
@@ -2331,7 +2331,7 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
   orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide: hide && !tama, tama, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
-let KAKUSU_TAMA = false; const TAMA_TP = ["ほのお", "みず", "こおり"]; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
+let KAKUSU_TAMA = false; const BURESU_MAE = 62; const TAMA_TP = ["ほのお", "みず", "こおり"]; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
   const a = aibouKuchi(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
   if (tp === "ほのお") fx("honoo", { x0: a.x - 10, h0: a.h, follow: true, x1: e.x + 40, dur: 0.6, sc });
@@ -2547,7 +2547,7 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
     if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
     const dx = f.x1 - f.x0, dh = f.h1 - f.h0, L = Math.hypot(dx, dh) * 1.08, H = (f.k === "nami" ? 150 : 170) * (f.sc || 1);
     ctx.save(); ctx.translate(f.x0 - camX, sy(f.h0)); ctx.rotate(-Math.atan2(dh, dx)); drawFxKoma(im, e, -0.03 * L, -0.54 * H, L, H); ctx.restore(); return true; }
-  else if (f.k === "honoo") { if (f.follow) { const a = aibouKuchi(), d = a.x - 10 - f.x0; f.x0 += d; f.x1 += d; f.h0 = a.h; } const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
+  else if (f.k === "honoo") { if (f.follow) { const a = aibouKuchi(), d = Math.max(a.x - 10, P.x + BURESU_MAE) - f.x0; f.x0 += d; f.x1 += d; f.h0 = a.h; } /* ライダーの かおに かぶらない よう、ライダーの まえから だす（v28.79、ユーザー「かおに かぶるなら はなれてる ほうが いい」） */ const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320 * (f.sc || 1); drawKomaFade(im, Math.min(5, Math.floor(e * 6)), cx - camX - 0.6 * S, sy(gh(cx)) - 0.83 * S, S, S); return true; } // みぎの ふちが まっすぐ きれて みえるので ぼかす
   else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
   else if (f.k === "kori") { const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.72 * H, W, H); return true; }
