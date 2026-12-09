@@ -1453,12 +1453,12 @@ const GAZOU = {
     12: { mid: "img/kumo12_mid.webp", L: "img/kumo12_L.webp", R: "img/kumo12_R.webp", surf: 0.256 },
     13: { mid: "img/kumo13_mid.webp", L: "img/kumo13_L.webp", R: "img/kumo13_R.webp", surf: 0.286 } },
   jimen: { 1: { src: "img/jimen_1.webp", surf: 0.0359, soko: "#2a1b13" }, 2: { src: "img/jimen_2.webp", surf: 0.0451, soko: "#371b18" }, 3: { src: "img/jimen_3.webp", surf: 0.0123, soko: "#26211f" }, 4: { src: "img/jimen_4.webp", surf: 0.0359, soko: "#111728" }, 5: { src: "img/jimen_5.webp", surf: 0.0486, soko: "#181418" }, 6: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 7: { src: "img/jimen_6.webp", surf: 0.0686, soko: "#0f192c" }, 8: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 9: { src: "img/jimen_8.webp", surf: 0.0514, soko: "#140f13" }, 10: { src: "img/jimen_10.webp", surf: 0.0124, soko: "#190f0a" }, 11: { src: "img/jimen_11.webp", surf: 0.0124, soko: "#0e0a0d" }, 12: { src: "img/jimen_12.webp", surf: 0.0428, soko: "" }, 13: { src: "img/jimen_13.webp", surf: 0.0428, soko: "" }, 14: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 15: { src: "img/jimen_14.webp", surf: 0.0401, soko: "" }, 16: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 17: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 18: { src: "img/jimen_16.webp", surf: 0.02, soko: "#150d1e" }, 19: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" }, 20: { src: "img/jimen_19.webp", surf: 0.0184, soko: "#282c39" } }, // じめんの え（よこに くりかえす だんめん。surf＝みちの たかさ、soko＝したの いろ）
-  gake: { 17: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 18: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 19: { src: "img/gake_19.webp", haba: 340, face: 22.6, surf: 3.9, soko: "#0b0c15" }, 20: { src: "img/gake_19.webp", haba: 340, face: 22.6, surf: 3.9, soko: "#0b0c15" } }, // たかい がけ（k〜v）の え：ひだりはしの がけ（みぎは はんてん）。haba＝がめんでの はば、face＝え の なかの かべの いち、surf＝みちの ひょうめん（どちらも え の px）
+  gake: { 17: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 18: { src: "img/gake_16.webp", haba: 340, face: 28, surf: 3.8, soko: "#0a0610" }, 19: { blk: 1, src: "img/gakeblk_19.webp", L: 40, R: 593, surf: 4.3, bot: 809, soko: "#1c1c27" }, 20: { blk: 1, src: "img/gakeblk_19.webp", L: 40, R: 593, surf: 4.3, bot: 809, soko: "#1c1c27" } }, // たかい がけ（k〜v）の え：ひだりはしの がけ（みぎは はんてん）。haba＝がめんでの はば、face＝え の なかの かべの いち、surf＝みちの ひょうめん（どちらも え の px）
   jimen_haba: 300, // じめんの え 1まいの よこはば // エリアの はいけい（よこに くりかえす え。した 25% は じめんで かくれる） // グライダーの え（とうか PNG） // わざの エフェクトの え（よこ 6コマ・くろい はいけい。lighter で すかす）
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.75"; // ばんごう
+const BAN = "v28.76"; // ばんごう
 </script>
 <style>
 /*
@@ -2314,20 +2314,27 @@ function aibouPower(a = STG) { // あいぼうの つよさ ＝ すがた（1〜
 }
 const tekiTsuyosa = () => (STAGES[STG].teki && STAGES[STG].teki.tsuyosa) || 1;
 const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // たおした ときの クリスタル
+const KUCHI = {"1-1":[0.977,0.397],"1-2":[0.974,0.404],"1-3":[0.981,0.55],"2-1":[0.978,0.438],"2-2":[0.961,0.414],"2-3":[0.954,0.449],"3-1":[0.942,0.475],"3-2":[0.88,0.419],"3-3":[0.908,0.265],"4-1":[0.959,0.533],"4-2":[0.981,0.439],"4-3":[0.973,0.383],"5-1":[0.944,0.472],"5-2":[0.893,0.4],"5-3":[0.931,0.468],"6-1":[0.974,0.475],"6-2":[0.975,0.314],"6-3":[0.964,0.364],"7-1":[0.934,0.493],"7-2":[0.961,0.521],"7-3":[0.973,0.549],"8-1":[0.973,0.538],"8-2":[0.994,0.53],"8-3":[0.913,0.328]}; // はしる え の くち（いちばん まえ）の いち：コマの よこ・たての わりあい
+function aibouKuchi() { // わざの でどころ＝あいぼうの くち（v28.76、ユーザー「ブレスの でどころが くちと ずれてる」）
+  const mon = aibouMon(), a = aibouPos(); if (!mon) return a;
+  const st = Math.max(1, Math.min(3, mon.st || 1)), key = (mon.sp + 1) + "-" + st, q = KUCHI[key] || [0.95, 0.45], sp = runImg(MONSTERS[mon.sp], st);
+  const w = (GAZOU.ookisa.monster[st] || 150) * aibouK(mon), h = imgOK(sp) ? w * sp.naturalHeight / (sp.naturalWidth / (GAZOU.hashiru_koma || 6)) : w * 0.7, px = a.x, g = gh(px);
+  return { x: px + (q[0] - 0.5) * w, h: g + (1 - q[1]) * h };
+}
 function aibouPos() { const px = P.x - aibouKyori(); return { x: px, h: gh(px) + 40 }; }
 function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
-  const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
+  const a = aibouKuchi(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
   if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st);
   const tama = kind === "inseki" && TAMA_TP.includes(tp) && GAZOU.tama && imgOK(loadImg(GAZOU.tama)); // いんせきへは ひのたま・みずの たま・こおりの だんを とばす（v28.74、ユーザー「いんせきには きゅうじょうの ほのお」）
-  if (!tama && kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x + 20, h0: a.h + 20, x1: target.cx, h1: target.ch, ang: true, m: target, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
+  if (!tama && kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x, h0: a.h, x1: target.cx, h1: target.ch, ang: true, m: target, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
   if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
   orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide: hide && !tama, tama, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
 let KAKUSU_TAMA = false; const TAMA_TP = ["ほのお", "みず", "こおり"]; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
-  const a = aibouPos(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
-  if (tp === "ほのお") fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: e.x + 40, dur: 0.6, sc });
+  const a = aibouKuchi(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
+  if (tp === "ほのお") fx("honoo", { x0: a.x - 10, h0: a.h, follow: true, x1: e.x + 40, dur: 0.6, sc });
   else if (tp === "みず") fx("nami", { x0: P.x - 60, x1: e.x, dur: 0.7, sc });
   else if (tp === "こおり") fx("kori", { x0: P.x + 40, x1: e.x - 40, dur: 0.7, sc });
   else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc, w: KAMI_W[st] });
@@ -2537,10 +2544,10 @@ function fxE(f, e) { // え が ある エフェクト（ない ときは false 
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まんなかが あたった ところ）
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.ang) { // ななめに むけた わざ（あいぼう → いんせき）。あいぼうも いんせきも うごくので まいかい いまの いちに あわせる（v28.73、ユーザー「ぜんぜん ちがう ところに でてる」）
-    if (f.m) { const a = aibouPos(); f.x0 = a.x + 20; f.h0 = a.h + 20; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
+    if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
     const dx = f.x1 - f.x0, dh = f.h1 - f.h0, L = Math.hypot(dx, dh) * 1.08, H = (f.k === "nami" ? 150 : 170) * (f.sc || 1);
     ctx.save(); ctx.translate(f.x0 - camX, sy(f.h0)); ctx.rotate(-Math.atan2(dh, dx)); drawFxKoma(im, e, -0.03 * L, -0.54 * H, L, H); ctx.restore(); return true; }
-  else if (f.k === "honoo") { const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
+  else if (f.k === "honoo") { if (f.follow) { const a = aibouKuchi(), d = a.x - 10 - f.x0; f.x0 += d; f.x1 += d; f.h0 = a.h; } const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320 * (f.sc || 1); drawKomaFade(im, Math.min(5, Math.floor(e * 6)), cx - camX - 0.6 * S, sy(gh(cx)) - 0.83 * S, S, S); return true; } // みぎの ふちが まっすぐ きれて みえるので ぼかす
   else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
   else if (f.k === "kori") { const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.72 * H, W, H); return true; }
@@ -2723,8 +2730,8 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   const edge = Math.max(far, camX + viewW), mae = e => e.alive && e.x > P.x - 40 && e.x < edge; // がめんに みえている てきは ぜんぶ ねらう
   if (teki.some(mae) || inseki.some(m => m.ph !== "gone" && m.ph !== "hajiku" && m.x > P.x - 40 && m.x < edge)) impact(0.8, false, 0); // ねらう あいてが いる ときだけ はつどうで すこし スロー（からうちは スロー なし）
   const tooku = Math.max(far, ...teki.filter(mae).map(e => e.x + 40)); // わざ そのものが いちばん とおい てきまで とどく
-  if (tp === "ほのお") { fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: tooku, dur: 0.75, sc });
-    for (let k = 0; k < 40; k++) parts.push({ x: P.x + 30, h: P.y + 40, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
+  if (tp === "ほのお") { const ku = aibouKuchi(); fx("honoo", { x0: ku.x - 10, h0: ku.h, follow: true, x1: tooku, dur: 0.75, sc });
+    for (let k = 0; k < 40; k++) parts.push({ x: ku.x, h: ku.h, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
     for (const e of teki) if (mae(e)) utsu(e, "teki");
     for (const r of rocks) if (!r.done && r.x > P.x && r.x < far) kowasu(r);
   } else if (tp === "みず") { fx("nami", { x0: P.x - 60, x1: tooku, dur: 0.9, sc });
@@ -3276,7 +3283,15 @@ function fuchiE() {
   return { ...c, g: (GAZOU.jimen_haba || 300) / ji.naturalWidth, s0: J.surf * (GAZOU.jimen_haba || 300) * ji.naturalHeight / ji.naturalWidth };
 }
 let gakeC = null, gakeT = null;
-function drawGakeE(GK, i, iv) { // たかい がけの かたまり：ひだりの がけの え を ずらして かさね、みぎはしは はんてん した え の かべ（まんなかで かがみうつしに みえない ように）
+function drawGakeE(GK, i, iv) {
+  if (GK.blk) { // ひだり・みぎ りょうほうに めんが ある 1まいの え（v28.76、ユーザー「がけの イラスト くるってる」）
+    const im = loadImg(GK.src); if (!imgOK(im)) return;
+    const X0 = i * B - camX, X1 = (iv + 1) * B - camX, g = (X1 - X0) / (GK.R - GK.L); // GK.L・R・surf は え の px
+    const w = im.naturalWidth * g, h = im.naturalHeight * g, L = X0 - GK.L * g, ty = sy(GH[i]) - GK.surf * g;
+    if (L > viewW + 40 || L + w < -40) return;
+    const yb = ty + GK.bot * g; ctx.fillStyle = GK.soko; ctx.fillRect(X0, yb - 3, X1 - X0, Math.max(0, 1400 - yb));
+    ctx.drawImage(im, L, ty, w, h); return;
+  } // たかい がけの かたまり：ひだりの がけの え を ずらして かさね、みぎはしは はんてん した え の かべ（まんなかで かがみうつしに みえない ように）
   const im = loadImg(GK.src); if (!imgOK(im)) return;
   const g = GK.haba / im.naturalWidth, w = GK.haba, h = im.naturalHeight * g;
   const X0 = i * B - camX, X1 = (iv + 1) * B - camX, ty = sy(GH[i]) - GK.surf * g, f = GK.face * g;
