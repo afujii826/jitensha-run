@@ -1452,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.63"; // ばんごう
+const BAN = "v28.64"; // ばんごう
 </script>
 <style>
 /*
@@ -2995,7 +2995,7 @@ function update(dt) {
     if (TEST) { if (endTimer <= 0 && !TEST.shown) { TEST.shown = true; testOwari(); } }
     else if (endTimer <= 0 && !$("over").classList.contains("show") && !$("goal").classList.contains("show")) {
       $(state === "end" ? "over" : "goal").classList.add("show");
-      if (state !== "end" && nouQueue.length) setTimeout(showNewNou, 500);
+      if (state !== "end") setTimeout(showNewNou, 500); // のうりょくの おしらせ → ランキングの あんない（はじめて クリアした とき 1かいだけ）
     }
   }
   for (const p of pops) { p.life -= dt; p.h += 40 * dt; }
@@ -4639,7 +4639,7 @@ function tokugiHyou() { // タイプごとの とくぎ
 }
 let nouQueue = [];
 function showNewNou() { // あたらしい のうりょくの おしらせ
-  if (!nouQueue.length) return;
+  if (!nouQueue.length) { if (rkAnnaiNeed()) rkAnnai(); return; }
   const i = nouQueue.shift();
   showModal(() => {}, "あたらしい のうりょく", "", [[nouQueue.length ? "つぎへ" : "OK", () => { closeModal(); showNewNou(); }]]);
   $("mcv").style.display = "none"; $("mText").appendChild(nouCard(i, true));
@@ -4780,6 +4780,17 @@ async function rkShow(box) { // ランキングの いちらん
     try { const tok = await rkToken(); await fetch(FS() + "/ranking/" + RK.uid + "?key=" + encodeURIComponent(RANKING.apiKey), { method: "DELETE", headers: { Authorization: "Bearer " + tok } }); } catch (e) {}
     RK = { uid: RK.uid, rt: RK.rt }; rkSave(); rkShow(box);
   };
+}
+const rkAnnaiNeed = () => { try { return rkOn() && !(typeof TEST !== "undefined" && TEST) && !DEMO && !(RK && RK.name) && !localStorage.getItem("jr_rk_annai") && $("goal").classList.contains("show") && !$("modal").classList.contains("show"); } catch (e) { return false; } };
+function rkAnnai() { // はじめて めんを クリアした ときに 1かいだけ ランキングを しらせる
+  try { localStorage.setItem("jr_rk_annai", "1"); } catch (e) {}
+  showModal(() => {}, "ランキング", "", [["あとで", closeModal]]);
+  $("mcv").style.display = "none";
+  const box = document.createElement("div"); $("mText").appendChild(box);
+  box.innerHTML = `<p style="margin:2px 0 6px">ともだちと レベルと クリスタルの ごうけいを くらべる ランキングが ある。ニックネームで さんか できる。</p>
+    <p class="small" style="opacity:.75;margin:0 0 6px">あとからでも メニューの「ランキング」で さんか・ぬける が できる。</p>
+    <div class="btns"><button class="btn" id="rkJoin2">さんか する</button></div>`;
+  $("rkJoin2").onclick = () => rkNameForm(box, () => rkShow(box));
 }
 $("mRank").onclick = () => {
   showModal(() => {}, "ランキング", "", [["とじる", closeModal]]);
