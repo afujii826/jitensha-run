@@ -44,6 +44,8 @@ const SETTINGS = {
   PERFECT_BONUS: 0.15, // クリスタルを ぜんぶ とって、ゲートも ぜんぶ あおで ゴールした ときの ボーナス（× その めんの さいこうてん。なんかいでも もらえる）
   AIBOU_KYORI: 110,   // あいぼうが うしろを はしる きょり（いちばん ちかい とき。おおきい すがたは じどうで はなれる）
   AIBOU_OOKISA: 0.6,  // はしる ときの あいぼうの おおきさ
+  AIBOU_DAI_YOKO: [1, 1, 1.4, 1.55], // すがた 1・2・3 を よこ がめんで これ ばい に する
+  AIBOU_DAI_TATE: [1, 1, 1.1, 1.12],  // たて がめんで これ ばい に する
   // ふか・しんかに いる クリスタル（この あいだの かずに なる）
   //   [たまご→1ばんめ]  [1→2ばんめ]  [2→さいご]
   SHINKA_WARIAI: 2.7, // かえす・しんかに いる クリスタル ＝ いま いちばん さきの めんの さいこうてん × これ（2.7 → 9わり とる めんを 3かいで 1だんかい。v28.46 で 0.9 から 3ばいに）
@@ -1439,7 +1441,8 @@ const GAZOU = {
   inseki: "img/inseki.webp",
   kabe: "img/kabe.webp",
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
-  tobu: "img/tobu.webp",     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
+  tobu: "img/tobu.webp",
+  tama: "img/tama.webp",     // いんせきに とばす たま（ほのお・みず・こおり の じゅん、みぎむき、チャッピー）     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
   haikei_kage: { 5: 0.6, 7: 0.4, 12: 0.2, 13: 0.3, 16: 0.5, 17: 0.5, 18: 0.5 },
@@ -1455,7 +1458,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.73"; // ばんごう
+const BAN = "v28.74"; // ばんごう
 </script>
 <style>
 /*
@@ -1932,7 +1935,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.gake || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.tama); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.gake || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで うえを あける ぶん // DEMO：はじめの がめんの うしろで かってに はしる
 const GROUND_Y = 430;          // じめんの たかさ（がめんの なか）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも まえが みえるように
@@ -2316,11 +2319,12 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
   const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
   if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st);
-  if (kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x + 20, h0: a.h + 20, x1: target.cx, h1: target.ch, ang: true, m: target, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
+  const tama = kind === "inseki" && TAMA_TP.includes(tp) && GAZOU.tama && imgOK(loadImg(GAZOU.tama)); // いんせきへは ひのたま・みずの たま・こおりの だんを とばす（v28.74、ユーザー「いんせきには きゅうじょうの ほのお」）
+  if (!tama && kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x + 20, h0: a.h + 20, x1: target.cx, h1: target.ch, ang: true, m: target, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
   if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
-  orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
+  orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide: hide && !tama, tama, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
-let KAKUSU_TAMA = false; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
+let KAKUSU_TAMA = false; const TAMA_TP = ["ほのお", "みず", "こおり"]; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
   const a = aibouPos(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
   if (tp === "ほのお") fx("honoo", { x0: a.x + 30, h0: a.h + 10, x1: e.x + 40, dur: 0.6, sc });
@@ -3710,8 +3714,8 @@ function drawOrb(o) { // あいぼうが とばす もの（タイプで かた�
   const x = o.x - camX, y = sy(o.h), kk = o.bounce != null ? Math.max(0, o.bounce / o.bMax) : 1, sc = 1.45 * SUGATA_OOKISA[o.st || 1] * (0.5 + 0.5 * kk);
   const p0 = o.tr[0] || [o.x - 10, o.h], dx = o.x - p0[0], dy = -(o.h - p0[1]), ang = Math.atan2(dy, dx || 0.001);
   ctx.save(); ctx.globalAlpha = kk;
-  const ti = ["もり", "いわ", "やみ", "そら"].indexOf(o.tp), tim = ti >= 0 && GAZOU.tobu && loadImg(GAZOU.tobu);
-  if (imgOK(tim)) { const fw = tim.naturalWidth / 4, W = 100 * sc, H = W * tim.naturalHeight / fw; // チャッピーの とびどうぐ（みぎむき、ひだりに おびき）
+  const tt = o.tama ? TAMA_TP.indexOf(o.tp) : -1, ti = tt >= 0 ? tt : ["もり", "いわ", "やみ", "そら"].indexOf(o.tp), tim = tt >= 0 ? loadImg(GAZOU.tama) : ti >= 0 && GAZOU.tobu && loadImg(GAZOU.tobu), NK = tt >= 0 ? 3 : 4;
+  if (imgOK(tim)) { const fw = tim.naturalWidth / NK, W = (tt >= 0 ? 120 : 100) * sc, H = W * tim.naturalHeight / fw; // チャッピーの とびどうぐ（みぎむき、ひだりに おびき）
     ctx.translate(x, y); ctx.rotate(ang + (o.bounce != null ? (o.rot || 0) : 0)); /* はじかれると くるくる まわりながら もどる */ ctx.drawImage(tim, ti * fw, 0, fw, tim.naturalHeight, -W * 0.7, -H / 2, W, H); ctx.restore(); return; }
   ctx.translate(x, y); ctx.scale(sc, sc); ctx.shadowColor = `rgb(${o.col})`; ctx.shadowBlur = 14;
   const rot = o.bounce != null ? (o.rot || 0) : 0, tp = o.tp;
@@ -4961,12 +4965,27 @@ stageBtns($("titleStages"));
 //   しゅじんこうの とおった みち（x と たかさ）を おぼえて、AIBOU_KYORI うしろで おなじ みちを はしる
 let trail = [];
 // あいぼうと じてんしゃが かさならない きょり（AIBOU_KYORI より ちかくは ならない）
+function tokugiJotai(mon) { // あいぼうの とくぎ：f＝たまり ぐあい（0〜1）、on＝つかえる（v28.74、ユーザー「つぎに わざが だせるまでが わかると いい、ゲージ では ない ほうが いい」）
+  if (!has("tokugi") || DEMO || state !== "play") return { f: 1, on: false };
+  const st = Math.max(1, Math.min(3, mon.st || 1)), cd = WAZA.cdTokugi || 0;
+  return { f: cd > 0 ? Math.max(0, 1 - cd / [0, 6, 5, 4][st]) : 1, on: cd <= 0 };
+}
+function tameTsubu(cx, cy, col, u) { // たまる まえ：ひかりの つぶが あいぼうに すいこまれる
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 7; i++) { const ph = (t * 1.6 + i / 7) % 1, a = i * 2.4 + Math.floor(t * 1.6 + i / 7) * 1.7, r = 70 * (1 - ph) + 6;
+    ctx.fillStyle = `rgba(${col},${0.75 * u * Math.sin(ph * Math.PI)})`; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7, 2.2 + 1.5 * ph, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function aibouK(mon) { // はしる ときの あいぼうの おおきさ。さいしゅう けいたい（すがた3）は おおきく（v28.74、ユーザー「よこ がめんなら 1.5〜1.6ばい」）
+  const st = mon ? Math.min(3, mon.st || 1) : 1, yoko = innerWidth > innerHeight; // すがた2 も（ユーザー「2ばんめも」）
+  return S.AIBOU_OOKISA * ((yoko ? S.AIBOU_DAI_YOKO : S.AIBOU_DAI_TATE)[st] || 1);
+}
 function aibouKyori() {
   const mon = curMon();
   if (!mon || mon.st < 1) return S.AIBOU_KYORI;
   const rim = loadImg((GAZOU.rider.koki || [])[0]);
   const riderHalf = imgOK(rim) ? GAZOU.ookisa.rider * rim.naturalWidth / rim.naturalHeight / 2 : 45;
-  const monHalf = (GAZOU.ookisa.monster[mon.st] || 150) / 2 * S.AIBOU_OOKISA;
+  const monHalf = (GAZOU.ookisa.monster[mon.st] || 150) / 2 * aibouK(mon);
   return Math.max(S.AIBOU_KYORI, riderHalf + monHalf + 16);
 }
 function auraOn(mon) { // わざを つかった あとや ガード・のる あいだは あいぼうが ひかる
@@ -4990,16 +5009,20 @@ function drawPartner() {
     if (a.x <= px && px <= b.x) { y = a.y + (b.y - a.y) * (px - a.x) / Math.max(1e-6, b.x - a.x); break; }
   }
   if (WAZA.noru > 0 || WAZA.guard > 0) { // のる：じてんしゃの した ／ ガード：あたまの うえ
-    const k = S.AIBOU_OOKISA, gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
+    const k = aibouK(mon), gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
     ctx.save(); ctx.translate(P.x - camX + (WAZA.noru > 0 ? 6 : 0), sy(gy)); ctx.scale(k, k);
     auraOn(mon); drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); return;
   }
-  const x = px - camX, k = S.AIBOU_OOKISA, gb = gh(px), sora = y - gb > 3;
+  const x = px - camX, k = aibouK(mon), gb = gh(px), sora = y - gb > 3;
   if (y - gb > -5 && !isHole(px)) { // かげ
     const kk = Math.max(0.3, 1 - Math.max(0, y - gb) / 250);
     rel(gb, () => { ctx.fillStyle = `rgba(0,0,0,${0.3 * kk})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, 34 * k / 0.6 * kk, 5 * kk, 0, 0, 7); ctx.fill(); });
   }
+  const tk = tokugiJotai(mon), TC = TAIPU_IRO[m.taipu] || "255,255,255";
+  if (tk.f < 1 && tk.f > 0.55) tameTsubu(x, sy(y) - (GAZOU.ookisa.monster[mon.st] || 150) * k * 0.35, TC, (tk.f - 0.55) / 0.45);
   ctx.save(); ctx.translate(x, sy(y)); ctx.scale(k, k);
+  if (tk.f < 1) ctx.filter = `brightness(${0.62 + 0.38 * tk.f}) saturate(${0.45 + 0.55 * tk.f})`; // わざの まち：すこし くらい → だんだん もとの いろに
+  else if (tk.on) { ctx.shadowColor = `rgba(${TC},${0.55 + 0.3 * Math.sin(t * 5)})`; ctx.shadowBlur = 16 + 6 * Math.sin(t * 5); } // つかえる：タイプの いろで ふんわり ひかる
   auraOn(mon); drawMon(ctx, m, mon.st, t * 2, { ph: px / 18, sora }); ctx.restore();
 }
 
