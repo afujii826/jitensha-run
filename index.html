@@ -1458,7 +1458,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.77"; // ばんごう
+const BAN = "v28.78"; // ばんごう
 </script>
 <style>
 /*
@@ -2718,20 +2718,19 @@ function hashi(kind, onlyMagma, maxN = 99) { // まえの あなに はしを �
 }
 function junbi() { // あいぼうの わざが また つかえる：あいぼうが ひかる
   const mon = aibouMon(), a = aibouPos(), col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255";
-  ring(a.x, 50, col, 70, 0.4, 5); beep(880, 1320, 0.12, "triangle", 0.06); WAZA.aura = Math.max(WAZA.aura || 0, 0.35);
+  beep(880, 1320, 0.12, "triangle", 0.06); WAZA.aura = Math.max(WAZA.aura || 0, 0.35);
 }
 function tokugi(tp) { // すがた（1〜3）が あがるほど つよい
   const mon = aibouMon(), st = Math.max(1, Math.min(3, mon ? mon.st : 1)), a = aibouPos(), col = TAIPU_IRO[tp] || "255,255,255", far = P.x + [0, 400, 600, 850][st];
   const maxN = [0, 4, 8, 99][st];
   let ok = true;
-  WAZA.cdTokugi = [0, 6, 5, 4][st]; ring(a.x, 40, col, 160, 0.6, 10); ring(a.x, 40, "255,255,255", 100, 0.4, 5);
+  WAZA.cdTokugi = [0, 6, 5, 4][st]; // コードの まる（ring）は かかない（v28.78、ユーザー「くそしょぼい まる」）
   cutIn((TOKUGI[tp] || {}).namae || "とくぎ", col); se("w_" + TP_R[tp]);
   const sc = SUGATA_OOKISA[st]; KAKUSU_TAMA = tp === "ほのお" || tp === "みず" || tp === "こおり" || tp === "かみなり";
   const edge = Math.max(far, camX + viewW), mae = e => e.alive && e.x > P.x - 40 && e.x < edge; // がめんに みえている てきは ぜんぶ ねらう
   if (teki.some(mae) || inseki.some(m => m.ph !== "gone" && m.ph !== "hajiku" && m.x > P.x - 40 && m.x < edge)) impact(0.8, false, 0); // ねらう あいてが いる ときだけ はつどうで すこし スロー（からうちは スロー なし）
   const tooku = Math.max(far, ...teki.filter(mae).map(e => e.x + 40)); // わざ そのものが いちばん とおい てきまで とどく
   if (tp === "ほのお") { const ku = aibouKuchi(); fx("honoo", { x0: ku.x - 10, h0: ku.h, follow: true, x1: tooku, dur: 0.75, sc });
-    for (let k = 0; k < 40; k++) parts.push({ x: ku.x, h: ku.h, vx: 500 + Math.random() * 500, vh: (Math.random() - .3) * 160, life: 0.6, kind: "fire" });
     for (const e of teki) if (mae(e)) utsu(e, "teki");
     for (const r of rocks) if (!r.done && r.x > P.x && r.x < far) kowasu(r);
   } else if (tp === "みず") { fx("nami", { x0: P.x - 60, x1: tooku, dur: 0.9, sc });
