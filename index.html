@@ -1458,7 +1458,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.82"; // ばんごう
+const BAN = "v28.83"; // ばんごう
 </script>
 <style>
 /*
@@ -1726,7 +1726,7 @@ body.fs{--st:max(env(safe-area-inset-top,0px),36px)}
 body.menuOn #topR{display:none} /* メニューでは せってい から */
 /* バトル（v28.81、おにいちゃんの あん） */
 #battle{background:#05080f;z-index:30}
-#battle [hidden]{display:none!important}
+#battle [hidden]{display:none!important}#btLvs button:disabled{opacity:.38;filter:grayscale(1)}
 #battle .bt{position:absolute;inset:0;display:flex;flex-direction:column;background-size:cover;background-position:center bottom}
 #battle .bt::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,10,24,.55),rgba(5,10,24,.15) 40%,rgba(5,10,24,.35))}
 .btTop{position:relative;display:flex;align-items:center;gap:12px;padding:calc(var(--st,0px) + 12px) 16px 8px}
@@ -5014,12 +5014,14 @@ const BATTLE = {
   SP_TAME: [0, 6, 10, 15],      // これだけ ダメージを あたえると ひっさつわざ
   SP_DMG: [0, 3, 6, 10],        // ひっさつわざの ダメージ
   KACHI: 30, MAKE: 30,          // かつと もらえる・まけると へる クリスタル
-  // バトルの レベル 1〜5（かり）：あいての すがた と、1びょうに なんかい こうげき するか
-  LV: [null, { st: 1, hayasa: 1.0 }, { st: 1, hayasa: 1.7 }, { st: 2, hayasa: 2.2 }, { st: 3, hayasa: 2.6 }, { st: 3, hayasa: 3.4 }],
+  // バトルの レベル 1〜5：あいての すがた と、1びょうに なんかい こうげき するか（おにいちゃん：2・3・5・7・9）
+  LV: [null, { st: 1, hayasa: 2 }, { st: 1, hayasa: 3 }, { st: 2, hayasa: 5 }, { st: 3, hayasa: 7 }, { st: 3, hayasa: 9 }],
+  KAISU: 2, YASUMI: 30,         // 1ぴき KAISU かい バトルしたら YASUMI ぷん やすむ
 };
 const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"];
 const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの てき", fukamori: "もりの てき", kumo: "くもの てき", tenku: "てんくうの てき", yami: "やみの てき", saigo: "さいごの てき" };
 let BT = null;
+function btYasumi(mon) { const t = (mon.btKyu || 0) - Date.now(); return t > 0 ? Math.ceil(t / 60000) : 0; } // のこり なんぷん やすみ
 function btMonDiv(el, side, f) { // f：{ mon: {sp,st} } か { teki: keshiki }
   el.className = "btMon " + side; el.style.backgroundImage = ""; el.style.aspectRatio = "";
   let src, n = 6;
@@ -5034,17 +5036,21 @@ function openBattle() {
   const mon = aibouMon();
   $("start").classList.remove("show"); $("battle").classList.add("show"); document.body.classList.add("menuOn");
   const a = Math.max(1, Math.min(20, playable()[0] + 1)); $("battle").querySelector(".bt").style.backgroundImage = `url(${GAZOU.haikei[a] || GAZOU.haikei[1]})`;
-  $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
+  $("btTitle").textContent = "バトル"; $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
   const me = $("btMe"); me.innerHTML = "";
   if (!mon) { me.textContent = "たまごを かえして あいぼうを きめると バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   const d = document.createElement("div"); btMonDiv(d, "", { mon: { sp: mon.sp, st: mon.st } }); d.style.position = "relative"; me.appendChild(d);
   const t = document.createElement("div"); t.innerHTML = `${MONSTERS[mon.sp].namae[mon.st - 1]}<br><small>たいりょく ${BATTLE.HP[mon.st]}・1こうげき ${BATTLE.DMG[mon.st]}</small>`; me.appendChild(t);
-  $("btLvs").innerHTML = [1, 2, 3, 4, 5].map(l => `<button class="mt" data-lv="${l}"><b>Lv ${l}</b><small>あいて すがた ${BATTLE.LV[l].st}</small></button>`).join("");
+  $("btLvs").innerHTML = [1, 2, 3, 4, 5].map(l => `<button class="mt" data-lv="${l}"><b>Lv ${l}</b><small>あいて すがた ${BATTLE.LV[l].st}・1びょうに ${BATTLE.LV[l].hayasa}かい</small></button>`).join("");
   $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => btStart(+b.dataset.lv));
-  $("btSelNote").textContent = `かつと +${BATTLE.KACHI}、まけると −${BATTLE.MAKE}。ダメージを あたえるたびに 1ダメージ＝1クリスタル`;
+  const y = btYasumi(mon), nokori = BATTLE.KAISU - (y ? BATTLE.KAISU : (mon.btN || 0));
+  if (y) $("btLvs").querySelectorAll("button").forEach(b => b.disabled = true);
+  $("btSelNote").textContent = (y ? `${MONSTERS[mon.sp].namae[mon.st - 1]}は やすみ ちゅう。あと ${y} ぷん。` : `この あいぼうは あと ${nokori} かい バトル できる（${BATTLE.KAISU} かい で ${BATTLE.YASUMI} ぷん やすみ）。`) + `かつと +${BATTLE.KACHI}、まけると −${BATTLE.MAKE}。1ダメージ＝1クリスタル`;
 }
 function btStart(lv) {
   const mon = aibouMon(); if (!mon) return;
+  if (btYasumi(mon)) { openBattle(); return; }
+  if (!TEST) { mon.btN = (mon.btN || 0) + 1; if (mon.btN >= BATTLE.KAISU) { mon.btN = 0; mon.btKyu = Date.now() + BATTLE.YASUMI * 60000; } save(); }
   const L = BATTLE.LV[lv], useMon = Math.random() < 0.5;
   const foe = useMon ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length), st: L.st } } : { teki: BT_TEKI[Math.floor(Math.random() * BT_TEKI.length)] };
   const me = { mon: { sp: mon.sp, st: mon.st } };
@@ -5102,7 +5108,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
   setTimeout(() => { s.d.remove(); hit(); }, 230);
 }
 function btHit(from, to, dmg, sp) {
-  if (!BT || BT.over) return;
+  if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
   const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR");
   el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 90);
