@@ -1452,7 +1452,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.62"; // ばんごう
+const BAN = "v28.63"; // ばんごう
 </script>
 <style>
 /*
@@ -2310,6 +2310,7 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const mon = aibouMon(); if (!mon) return;
   const a = aibouPos(), ok = aibouPower() >= tekiTsuyosa(), tp = MONSTERS[mon.sp].taipu, st = Math.max(1, Math.min(3, mon.st || 1)), kougeki = KOUGEKI_TP.includes(tp), hide = kougeki; // hide：わざ そのもの（ほのお・なみ・こおり・いなずま）が あたるので たまは かかない
   if (kougeki && !KAKUSU_TAMA && kind === "teki") wazaFx(tp, target, st); // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
+  if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
   orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32, ok, tp, st, hide, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
 let KAKUSU_TAMA = false; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"];
@@ -2320,7 +2321,7 @@ function wazaFx(tp, e, st) { // わざ そのものを その てきに むけ�
   else if (tp === "こおり") fx("kori", { x0: P.x + 40, x1: e.x - 40, dur: 0.7, sc });
   else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc, w: KAMI_W[st] });
 } const TP_R = { "ほのお": "honoo", "みず": "mizu", "もり": "mori", "かみなり": "kami", "こおり": "kori", "いわ": "iwa", "やみ": "yami", "そら": "sora" }, SUGATA_OOKISA = [1, 1, 1.25, 1.5], KAMI_W = [1, 1, 0.6, 0.45];
-const insekiMieru = m => { if (m.ph !== "fall") return false; const mon = aibouMon(), kami = mon && MONSTERS[mon.sp].taipu === "かみなり"; return kami ? (sy(m.ch) > 110 - oy || m.t > 1.0) : (sy(m.ch) > 30 - oy || m.t > 0.72); }; /* いんせきは がめんに はいってから こわす（そらの うえで きえない）。おそくとも 0.72びょう（いなずまは すぐ とどくので 1びょう）で うつ（あたる まえに まにあう） */
+const insekiMieru = m => { if (m.ph !== "fall") return false; const mon = aibouMon(), kami = mon && MONSTERS[mon.sp].taipu === "かみなり"; const x = m.cx - camX < viewW - 60; /* たての スマホは みぎの そとから くる */ return kami ? ((x && sy(m.ch) > 110 - oy) || m.t > 1.0) : ((x && sy(m.ch) > 30 - oy) || m.t > 0.72); }; /* いんせきは がめんに はいってから こわす（そらの うえで きえない）。おそくとも 0.72びょう（いなずまは すぐ とどくので 1びょう）で うつ（あたる まえに まにあう） */
 function utsu(tg, kind) { if (tg.uta) return; tg.uta = true; tg.tried = true; shoot(tg, kind); } // とくぎの こうげき（1かいだけ）
 function kudakeOto(vol = 0.5) { // いわが くだける おと：ひくい どすん＋ノイズの ばりっ
   if (!otoOn || DEMO) return;
@@ -2431,26 +2432,26 @@ function cutIn(name, col) { // あいぼうの えと わざの なまえが が
 }
 function drawCutIn() {
   if (!CUT) return;
-  const e = t - CUT.t0, D = 1.05; if (e > D) { CUT = null; return; }
+  const e = t - CUT.t0, D = 0.85; if (e > D) { CUT = null; return; }
   const a = Math.min(1, e / 0.14), b = Math.max(0, (e - (D - 0.2)) / 0.2);
   const slide = Math.pow(1 - a, 3) * viewW - b * b * viewW * 1.2, col = CUT.col;
-  const y0 = 108, h = 124;
+  const y0 = 116, h = 92; /* ひかえめ：ほそく・うすく・みじかく */
   ctx.save(); ctx.setTransform(sc, 0, 0, sc, 0, oy * sc); ctx.translate(slide, 0);
   ctx.beginPath(); ctx.moveTo(-60, y0 + 22); ctx.lineTo(viewW + 60, y0 - 22); ctx.lineTo(viewW + 60, y0 + h - 22); ctx.lineTo(-60, y0 + h + 22); ctx.closePath();
-  const g = ctx.createLinearGradient(0, y0, viewW, y0); g.addColorStop(0, `rgba(${col},.95)`); g.addColorStop(0.35, "rgba(8,12,26,.92)"); g.addColorStop(1, "rgba(8,12,26,.8)");
+  const g = ctx.createLinearGradient(0, y0, viewW, y0); g.addColorStop(0, `rgba(${col},.6)`); g.addColorStop(0.3, "rgba(8,12,26,.55)"); g.addColorStop(1, "rgba(8,12,26,.18)");
   ctx.fillStyle = g; ctx.fill();
   ctx.save(); ctx.clip();
-  ctx.strokeStyle = `rgba(${col},.55)`; ctx.lineWidth = 3;
+  ctx.strokeStyle = `rgba(${col},.3)`; ctx.lineWidth = 2;
   for (let k = 0; k < 14; k++) { const yy = y0 + 8 + hash(k) * (h - 16), xx = ((hash(k * 3) * viewW - e * 2400) % (viewW + 300) + viewW + 300) % (viewW + 300) - 150; ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx + 90 + hash(k * 5) * 120, yy); ctx.stroke(); }
   ctx.restore();
-  ctx.strokeStyle = `rgba(${col},1)`; ctx.lineWidth = 4;
+  ctx.strokeStyle = `rgba(${col},.7)`; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(-60, y0 + 22); ctx.lineTo(viewW + 60, y0 - 22); ctx.moveTo(-60, y0 + h + 22); ctx.lineTo(viewW + 60, y0 + h - 22); ctx.stroke();
   const m = MONSTERS[CUT.mon.sp];
-  if (m) { ctx.save(); ctx.translate(viewW * 0.24, y0 + h + 14); const k2 = 0.95; ctx.scale(k2, k2); ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 30; drawMon(ctx, m, CUT.mon.st, t * 4, { ph: t * 22 }); ctx.restore(); }
+  if (m) { ctx.save(); ctx.translate(viewW * 0.24, y0 + h + 8); const k2 = 0.72; ctx.scale(k2, k2); ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 16; drawMon(ctx, m, CUT.mon.st, t * 4, { ph: t * 22 }); ctx.restore(); }
   ctx.save(); ctx.translate(viewW * 0.62, y0 + h / 2 + 4); ctx.transform(1, 0, -0.18, 1, 0, 0);
-  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.min(52, viewW / 13)}px ${FONT}`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.min(40, viewW / 15)}px ${FONT}`;
   ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(CUT.name, 0, 0);
-  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 24; ctx.fillStyle = "#ffffff"; ctx.fillText(CUT.name, 0, 0); ctx.restore();
+  ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 12; ctx.fillStyle = "#ffffff"; ctx.fillText(CUT.name, 0, 0); ctx.restore();
   ctx.restore();
 }
 function spark(x, h, col, n, sp = 500, up = 0) { // ひかる ひばな
