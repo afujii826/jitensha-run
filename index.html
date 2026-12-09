@@ -1458,7 +1458,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.81"; // ばんごう
+const BAN = "v28.82"; // ばんごう
 </script>
 <style>
 /*
@@ -1751,7 +1751,13 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon{position:absolute;bottom:22%;width:min(34vw,300px);aspect-ratio:1.3;background-repeat:no-repeat;background-size:600% 100%;animation:btRun .6s steps(6) infinite;transition:transform .12s}
 .btMon.one{background-size:contain;background-position:center bottom;animation:btFuyo 1.4s ease-in-out infinite}
 .btMon.L{left:8%}.btMon.R{right:8%}
-@media(orientation:portrait){.btMon{width:46vw;bottom:30%}.btMon.L{left:2%}.btMon.R{right:2%}.btBar{width:44vw}}
+@media(orientation:portrait){ /* たて がめん：おくゆきの ある むきあい（じぶんは てまえ ひだりした おおきく、あいては おく みぎうえ ちいさく） */
+  .btMon.L{left:-2%;bottom:20%;width:66vw}
+  .btMon.R{right:4%;top:24%;bottom:auto;width:42vw}
+  .btBar.R{left:16px;right:auto;top:6px;text-align:left;width:52vw}
+  .btBar.L{left:auto;right:16px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));text-align:right;width:52vw}
+  .btBar.L .hp i{margin-left:auto}
+}
 .btMon.R.flip{scale:-1 1}
 .btMon.hit{filter:brightness(2.2) saturate(.4)}
 .btMon.down{opacity:.25;filter:grayscale(1);animation:none}
