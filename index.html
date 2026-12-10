@@ -1459,7 +1459,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.91"; // ばんごう
+const BAN = "v28.92"; // ばんごう
 </script>
 <style>
 /*
@@ -2414,7 +2414,10 @@ function shoot(target, kind) { // あいぼうが ひかりの たまを うつ
   const tama = kind === "inseki" && TAMA_TP.includes(tp) && GAZOU.tama && imgOK(loadImg(GAZOU.tama)); // いんせきへは ひのたま・みずの たま・こおりの だんを とばす（v28.74、ユーザー「いんせきには きゅうじょうの ほのお」）
   if (!tama && kougeki && kind === "inseki" && tp !== "かみなり") fx(TP_FX[tp], { x0: a.x, h0: a.h, x1: target.cx, h1: target.ch, ang: true, m: target, dur: 0.55, sc: SUGATA_OOKISA[st] || 1 }); // いんせきへは わざを ななめ うえに むけて うつ（v28.71、ユーザー「あいぼうの こうげきが みえず とつぜん こわれる」） // あとから ねらった てき（ねらい・ひっさつ）にも わざ そのものを だす
   if (kind === "inseki" && CUT) { const d = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.32; CUT.t0 = Math.min(CUT.t0, t + Math.max(0, d - 0.22) - (0.85 - 0.2)); } /* いんせきを こわす ときは わざの おびを さきに ひっこめて、くだける ところを みせる */
-  orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur: hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.22, ok, tp, st, hide: hide && !tama, tama, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
+  const dur = hide ? (tp === "かみなり" ? 0.06 : 0.38) : 0.22;
+  let ax = null, ah = null; // いんせきは つく ときに いる ばしょを さきに けいさんして、そこへ まっすぐ とばす（v28.92、ユーザー「弧を描くのが嫌」）
+  if (kind === "inseki" && target.ph === "fall") { const k = Math.min(1, (target.t + dur) / 1.25); ax = target.tx + 300 * (1 - k); ah = target.tb + 45 + 650 * (1 - k * k); }
+  orbs.push({ x0: a.x, h0: a.h, x: a.x, h: a.h, target, kind, t: 0, dur, ax, ah, ok, tp, st, hide: hide && !tama, tama, tr: [], col: TAIPU_IRO[tp] || "255,255,255" });
 }
 let KAKUSU_TAMA = false; const BURESU_MAE = 62; const TAMA_TP = ["ほのお", "みず", "こおり"]; const KOUGEKI_TP = ["ほのお", "みず", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "みず": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて だす（チャッピーの え）
@@ -2531,7 +2534,7 @@ function updateTeki(dt) {
   for (const o of orbs) {
     if (o.bounce != null) { o.bounce -= dt; o.x += o.vx * dt; o.h += o.vh * dt; o.vh -= 1300 * dt; o.rot = (o.rot || 0) - 14 * dt; o.tr.push([o.x, o.h]); if (o.tr.length > 6) o.tr.shift(); if (o.bounce <= 0) o.done = true; continue; } // はじかれた わざの たま：ひだり うえへ はねかえって ちいさく なって きえる
     o.tr.push([o.x, o.h]); if (o.tr.length > 6) o.tr.shift();
-    o.t += dt; const tg = o.target, tx = o.kind === "inseki" ? tg.cx : tg.x, th = o.kind === "inseki" ? tg.ch : tg.b + (tg.h || 0) + 24;
+    o.t += dt; const tg = o.target, tx = o.ax != null ? o.ax : o.kind === "inseki" ? tg.cx : tg.x, th = o.ah != null ? o.ah : o.kind === "inseki" ? tg.ch : tg.b + (tg.h || 0) + 24;
     const u = Math.min(1, o.t / o.dur);
     o.x = o.x0 + (tx - o.x0) * u; o.h = o.h0 + (th - o.h0) * u; // まっすぐ ビシッと（v28.89、ユーザー「弧を描くのが嫌」）
     if (o.t >= o.dur && !o.done) {
@@ -2539,7 +2542,7 @@ function updateTeki(dt) {
       const alive = o.kind === "teki" ? tg.alive : tg.ph === "fall";
       if (!alive) continue;
       if (o.ok || o.super) { if (o.kind === "teki") tg.alive = false; else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
-      else { hajikare(tx, th, o.col, o.kind === "teki" ? tg : null, o.tp, SUGATA_OOKISA[o.st || 1]); impact(1.6, false, 0.18); if (o.hide) continue; o.done = false; o.bounce = o.bMax = 0.5; o.x = tx - 26; o.h = th; o.vx = -240 - Math.random() * 80; o.vh = 330 + Math.random() * 120; } // はじかれた：わざが はねかえる（てきは そのまま あるく）
+      else { hajikare(tx, th, o.col, o.kind === "teki" ? tg : null, o.tp, SUGATA_OOKISA[o.st || 1]); impact(1.6, false, 0.18); } // はじかれた：その ばで はじける だけ（やまなりに はねかえるのは やめた v28.92、ユーザー「弧を描くのが嫌」）
     }
   }
   orbs = orbs.filter(o => !o.done);
