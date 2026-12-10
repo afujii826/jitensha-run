@@ -1440,7 +1440,7 @@ const GAZOU = {
   teki: { kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
   kabe: "img/kabe.webp",
-  hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.7 }, ice: { src: "img/hashi_kori.webp", k: 0.7 }, cool: { src: "img/hashi_magma.webp", k: 0.7 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。うえの はしが みちの たかさ）
+  hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。うえの はしが みちの たかさ）
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
   tobu: "img/tobu.webp",
   tama: "img/tama.webp",     // いんせきに とばす たま（ほのお・みず・こおり の じゅん、みぎむき、チャッピー）     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
@@ -1459,7 +1459,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.89"; // ばんごう
+const BAN = "v28.90"; // ばんごう
 </script>
 <style>
 /*
@@ -3707,6 +3707,7 @@ function drawMeteorRock(r) {
     for (let k = 0; k < 2; k++) { const ph = (t * 0.7 + k * 0.5 + r.x * 0.01) % 1; ctx.fillStyle = `rgba(90,80,80,${0.4 * (1 - ph)})`; ctx.beginPath(); ctx.arc(cx + k * 8 - 4, GROUND_Y - hR - ph * 50, 6 + ph * 10, 0, 7); ctx.fill(); }
   });
 }
+const HASHI_MAE = 14; // はしの え を みちの まんなか（てまえ）に さげる（ユーザー「がめんの おくに かかる」）
 function drawHashi(i, x, y) { // とくぎで できた はし
   const br = BRIDGE[i] || { kind: "ice", t0: 0 }, k = Math.max(0, Math.min(1, (t - br.t0) / 0.15));
   if (k <= 0) return;
@@ -3717,7 +3718,7 @@ function drawHashi(i, x, y) { // とくぎで できた はし
     const TW = him.naturalWidth * hz.k, TH = him.naturalHeight * hz.k;
     let wx = i * B, xs = x, rest = w;
     for (let g = 0; rest > 0.5 && g < 8; g++) { let off = ((wx % TW) + TW) % TW; if (TW - off < 0.5) off = 0; const n = Math.min(rest, TW - off);
-      ctx.drawImage(him, off / hz.k, 0, n / hz.k, him.naturalHeight, xs, y - 3, n, TH); wx += n; xs += n; rest -= n; }
+      ctx.drawImage(him, off / hz.k, 0, n / hz.k, him.naturalHeight, xs, y + HASHI_MAE, n, TH); wx += n; xs += n; rest -= n; }
   } else if (br.kind === "ice") {
     const g = ctx.createLinearGradient(0, y - 4, 0, y + 22); g.addColorStop(0, "#f2fdff"); g.addColorStop(0.4, "#a8e6ff"); g.addColorStop(1, "rgba(80,170,230,.5)");
     ctx.fillStyle = g; ctx.fillRect(x - 0.5, y - 4, w, 24);
