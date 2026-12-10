@@ -1461,7 +1461,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.94"; // ばんごう
+const BAN = "v28.95"; // ばんごう
 </script>
 <style>
 /*
@@ -2809,7 +2809,7 @@ function hashi(kind, onlyMagma, maxN = 99) { // まえの あなに はしを �
 }
 function junbi() { // あいぼうの わざが また つかえる：あいぼうが ひかる
   const mon = aibouMon(), a = aibouPos(), col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255";
-  beep(660, 990, 0.12, "triangle", 0.09); setTimeout(() => beep(990, 1480, 0.22, "triangle", 0.09), 110); WAZA.aura = Math.max(WAZA.aura || 0, 0.8);
+  beep(1320, 1320, 0.1, "sine", 0.1); beep(1980, 1980, 0.28, "sine", 0.08, 0.09); /* たかさが かわらない「キン・キーン」（すべる おとは ぽよんに きこえた v28.95） */ WAZA.aura = Math.max(WAZA.aura || 0, 0.8);
   WAZA.junbiT = t; doFlash(col, 0.14); // v28.94（ユーザー「さいチャージの エフェクトを もうすこし つよく」）：しろく ひかって ぽんと ふくらむ＋がめんが タイプの いろに ひかる
 }
 const TOKUGI_MACHI = [0, 8, 7, 6]; // とくぎの あと つぎに つかえるまでの びょう（すがた 1・2・3）
