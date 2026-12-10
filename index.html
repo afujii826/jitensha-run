@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="text-scale" content="scale"><!-- v28.96：スマホの もじの おおきさ せってい で がめん ぜんたいが ズームされない ように（Chrome は この タグが あると ページ ズームを しない。ここの もじは px なので かわらない） -->
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d1726">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1461,9 +1462,10 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.95"; // ばんごう
+const BAN = "v28.96"; // ばんごう
 </script>
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /*
 VOICE: かっこよく、すこし リアル。ゆうがたの やまみちを はしる
 IDEA: ほんものの ロードバイクの レース中けい
