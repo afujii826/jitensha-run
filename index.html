@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.27"; // ばんごう
+const BAN = "v29.28"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1784,7 +1784,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btHyoG .ti.sm{--s:calc(var(--c) * .62)}
 .btHyoG>div.kado{position:relative}.btHyoG>div.kado .ti{position:absolute;--s:calc(var(--c) * .62)}.btHyoG>div.kado .ti:first-child{left:0;bottom:0}.btHyoG>div.kado .ti:last-child{right:0;top:0}
 .btKo .tp{font-size:12px;opacity:.95}
-.btKo .ai{display:block;margin:6px auto 0;width:fit-content;font-style:normal;font-weight:800;font-size:13px;padding:1px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.dn{background:#8a3b3b}
+.btKo .ai{display:block;margin:6px auto 0;width:fit-content;max-width:100%;font-style:normal;font-weight:800;font-size:12px;padding:1px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.ot{background:#7a5a20}.btKo .ai.dn{background:#8a3b3b}
 .btKo b{font-size:15px}.btKo small{font-size:11px;opacity:.85}
 .btKo{position:relative}.btKo.yasumi{opacity:.55;border-style:dashed}.btKo.yasumi img{filter:grayscale(1) brightness(.45)}.btKo.yasumi b,.btKo.yasumi small{opacity:.6}
 .btKo .ya{position:absolute;left:6px;right:6px;top:18px;padding:5px 0 6px;border-radius:10px;background:rgba(20,24,40,.85);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:800;font-size:15px;line-height:1.15;opacity:1!important}
@@ -5156,7 +5156,7 @@ const BT_AISHO = { BAI: 1.25, // こうげき する タイプ → つよい／�
   "もり": { tsuyoi: ["いわ", "みず"], yowai: ["ほのお", "そら"] }, "かみなり": { tsuyoi: ["みず", "そら"], yowai: ["いわ"] },
   "こおり": { tsuyoi: ["かみなり", "そら"], yowai: ["ほのお"] }, "いわ": { tsuyoi: ["かみなり", "こおり"], yowai: ["みず"] },
   "やみ": { tsuyoi: ["そら"], yowai: ["やみ"] }, "そら": { tsuyoi: ["もり", "やみ"], yowai: ["かみなり"] } };
-function btAiLabel(at) { const ft = btTp(btAiteKime()), t = btBai(at, ft) / btBai(ft, at); return t > 1 ? ' <i class="ai up">つよい</i>' : t < 1 ? ' <i class="ai dn">よわい</i>' : ""; } // えらぶ がめんの あいしょう
+function btAiLabel(at) { const ft = btTp(btAiteKime()), a = btBai(at, ft), d = btBai(ft, at), t = a / d; return t > 1 ? ' <i class="ai up">つよい</i>' : t < 1 ? ' <i class="ai dn">よわい</i>' : a > 1 ? ' <i class="ai ot">おたがい つよい</i>' : a < 1 ? ' <i class="ai ot">おたがい よわい</i>' : ""; } // えらぶ がめんの あいしょう
 const BT_TI = t => { const k = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"].indexOf(t); return k < 0 ? "" : `<i class="ti" style="--k:${k};--s:22px;margin-right:4px"></i>`; }; // タイプの アイコン
 function btHyo(e, mt0, ft0) { // v29.26：ひだりの タイプを タップ＝じぶん、うえ＝あいて、ます＝りょうほう を かえる（はじめは いまの あいぼう と あいて）。 あいしょう ひょう：たて＝こうげき（けん）、よこ＝うける（たて）。みどりの うえやじるし＝つよい、あかの したやじるし＝よわい。いまの あいぼう と つぎの あいて の タイプを わくで しめす
   const T = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"], g = $("btHyoG"), mon = btSelMon(), mt = mt0 || (mon ? MONSTERS[mon.sp].taipu : null), ft = ft0 || btTp(btAiteKime());
