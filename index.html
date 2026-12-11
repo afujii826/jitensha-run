@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.4"; // ばんごう
+const BAN = "v29.5"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5191,7 +5191,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
 function btHit(from, to, dmg, sp, kaunta) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
   if (to === BT.me && to.yoke > 0) {
-    btLog("DODGE", "blue"); se("nidan");
+    btLog("SAFE", "blue"); se("nidan");
     return; }
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
   if (to === BT.me) { btLog(`DAMAGE −${dmg}`, "red"); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
