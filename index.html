@@ -1389,7 +1389,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "うえに スワイプ",
   tapfall: "おちたら タップ", circle: "まるを かく", zigzag: "よこに ジグザグ", side2: "よこに 2かい スワイプ", left: "ひだりに スワイプ", right: "みぎに スワイプ", left2: "ひだりに 2かい スワイプ",
-  two: "2ほんゆびで タップ（PC は みぎクリック）", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "がめんの わざ ボタンを タップ（PC は S キー）", two_up: "2ほんゆびで うえに スワイプ", two_circle: "2ほんゆびで まるを かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで みぎに スワイプ", two_left: "2ほんゆびで ひだりに スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは いまの え（プログラムで かいた え）の まま
@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.22"; // ばんごう
+const BAN = "v29.23"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1496,6 +1496,22 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
 #tag{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;line-height:18px;color:rgba(255,255,255,.6);font-weight:700}
+/* v29.23 あいぼうの わざ ボタン（ユーザー「必殺技は残し、通常技をボタンで選べるように」）：よこ＝ひだりしたの じめんの うえに よこ3つ、たて＝じめんの したの あいた ところに */
+#wzBar{position:absolute;left:calc(16px + var(--sl));bottom:calc(10px + env(safe-area-inset-bottom));display:none;gap:12px;pointer-events:auto;touch-action:none}
+body.wzOn #wzBar{display:flex}body.wzOn #tag{left:auto;right:calc(24px + env(safe-area-inset-right))}
+.wz{--w:60px;position:relative;width:var(--w);height:var(--w);border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;overflow:hidden;transition:transform .1s,box-shadow .2s,opacity .2s}
+.wz .ti{--s:calc(var(--w) * .8);transition:filter .2s}
+.wz::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--cd,0%);background:rgba(5,10,20,.62)}
+.wz b{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--w) * .36) "Zen Kaku Gothic New",sans-serif;text-shadow:0 2px 4px #000;z-index:1}
+.wz.mada .ti{filter:grayscale(.85) brightness(.6)}
+.wz.on{box-shadow:0 0 14px 3px rgba(var(--c),.85),0 6px 20px rgba(0,0,0,.25);border-color:rgba(var(--c),1)}
+.wz.on.hint{animation:wzHint .6s ease-in-out infinite alternate}
+@keyframes wzHint{to{transform:scale(1.14);box-shadow:0 0 26px 8px rgba(var(--c),1)}}
+.wz:active{transform:scale(.9)}
+.wz.kara{opacity:.5;pointer-events:none}
+#wzBar kbd{position:absolute;right:2px;bottom:0;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:1}
+@media (orientation:portrait){#wzBar{left:0;right:0;justify-content:center;gap:22px;bottom:calc(64px + env(safe-area-inset-bottom))}.wz{--w:76px}}
+@media (orientation:landscape) and (min-height:600px){.wz{--w:72px}}
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;
   background:rgba(5,10,20,.45);padding:16px}
 .over.show{display:flex}
@@ -1867,6 +1883,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
   <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="pauseBtn" class="glass">ていし</button><button id="oto" class="glass">おと：オン</button></div>
   <div id="tag"></div>
+  <div id="wzBar"><button class="wz glass" data-i="0"></button><button class="wz glass" data-i="1"></button><button class="wz glass" data-i="2"></button></div>
 </div>
 
 
@@ -3875,12 +3892,12 @@ function drawWaza() {
   }
   if (WAZA.slowT > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(90,110,255,${Math.min(0.14, WAZA.slowT * 0.1)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
   // わざの ヒント（つかえる ときだけ）
-  let hint = null;
+  let hint = null; WZ_HINT = false;
   if (has("kabe") && WAZA.cdDash <= 0) for (const r of rocks) if (r.kabe && !r.done && r.x - P.x > 60 && r.x - P.x < 330) hint = "right";
   if (has("rocket") && WAZA.cdRocket <= 0 && !WAZA.rocketAir) { const i0 = Math.floor(P.x / B); for (let i = i0 + 1; i <= i0 + 6; i++) if (MAP[i] === "k" && P.y < GH[i] - 4) { hint = "up"; break; } }
   const yoke = has("baria") && WAZA.shield <= 0 ? "left" : has("kabe") && WAZA.cdDash <= 0 && P.onGround ? "right" : null;
   if (yoke) for (const m of inseki) if ((m.ph === "fall" || m.ph === "yokoku") && (!m.tried || !aibouMon() || aibouPower() < tekiTsuyosa()) && !mamori()) hint = yoke;
-  if (has("tokugi") && aibouMon() && WAZA.cdTokugi <= 0) for (const e of teki) if (e.alive && e.kind === "katai" && !e.uta && e.x - P.x > 80 && e.x - P.x < viewW * 0.9) hint = "two"; // かたい てき：あいぼうの とくぎ
+  if (has("tokugi") && aibouMon() && WAZA.cdTokugi <= 0) for (const e of teki) if (e.alive && e.kind === "katai" && !e.uta && e.x - P.x > 80 && e.x - P.x < viewW * 0.9) WZ_HINT = true; // かたい てき：あいぼうの わざ ボタンを ひからせる
   if (hint && state === "play") {
     const hx = x + 70, hy = y - 150, a = 0.6 + 0.4 * Math.sin(t * 8);
     ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = "rgba(10,20,40,.6)"; ctx.beginPath(); ctx.roundRect(hx - 30, hy - 30, 60, 60, 14); ctx.fill();
@@ -4310,6 +4327,7 @@ function loop(now) {
   if (state !== "pause") update(WAZA.slowT > 0 ? ud * 0.5 : ud); draw();
   const pv = state === "play" && !DEMO;
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
+  wzTick();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -5418,6 +5436,26 @@ stageBtns($("titleStages"));
 //   しゅじんこうの とおった みち（x と たかさ）を おぼえて、AIBOU_KYORI うしろで おなじ みちを はしる
 let trail = [];
 // あいぼうと じてんしゃが かさならない きょり（AIBOU_KYORI より ちかくは ならない）
+// ---------- あいぼうの わざ ボタン（v29.23）----------
+// mon.waza＝もっている わざ（3つまで）。いまは タイプの とくぎ 1つだけ（バトルで そだてて ふやすのは これから）
+const WZ_TAIPU = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"];
+let WZ_HINT = false, wzMae = "";
+function wzList(mon) { return mon ? [{ id: "tokugi", tp: MONSTERS[mon.sp].taipu }] : []; }
+function wzTick() {
+  const mon = aibouMon(), on = state === "play" && !DEMO && has("tokugi") && !!mon;
+  document.body.classList.toggle("wzOn", on); if (!on) { wzMae = ""; return; }
+  const L = wzList(mon), st = Math.max(1, Math.min(3, mon.st || 1)), cd = WAZA.cdTokugi || 0;
+  const key = mon.sp + ":" + L.map(w => w.id).join(",") + ":" + Math.ceil(cd) + ":" + (cd <= 0) + ":" + WZ_HINT + ":" + Math.round(cd / TOKUGI_MACHI[st] * 40);
+  if (key === wzMae) return; wzMae = key;
+  document.querySelectorAll("#wzBar .wz").forEach((b, i) => { const w = L[i];
+    b.classList.toggle("kara", !w); if (!w) { b.innerHTML = ""; return; }
+    const k = WZ_TAIPU.indexOf(w.tp), ready = cd <= 0;
+    b.style.setProperty("--c", TAIPU_IRO[w.tp] || "255,255,255"); b.style.setProperty("--cd", ready ? "0%" : Math.min(100, cd / TOKUGI_MACHI[st] * 100) + "%");
+    b.innerHTML = `<i class="ti" style="--k:${k}"></i>${ready ? "" : `<b>${Math.ceil(cd)}</b>`}${IS_PC ? `<kbd>${["S", "2", "3"][i]}</kbd>` : ""}`;
+    b.classList.toggle("on", ready); b.classList.toggle("mada", !ready); b.classList.toggle("hint", ready && WZ_HINT); });
+}
+function wzOsu(i) { const mon = aibouMon(), w = wzList(mon)[i]; if (!w || state !== "play") return; if (w.id === "tokugi") waza("two"); }
+document.querySelectorAll("#wzBar .wz").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); wzOsu(+b.dataset.i); }));
 function tokugiJotai(mon) { // あいぼうの とくぎ：f＝たまり ぐあい（0〜1）、on＝つかえる（v28.74、ユーザー「つぎに わざが だせるまでが わかると いい、ゲージ では ない ほうが いい」）
   if (!has("tokugi") || DEMO || state !== "play") return { f: 1, on: false };
   const st = Math.max(1, Math.min(3, mon.st || 1)), cd = WAZA.cdTokugi || 0;
@@ -5787,7 +5825,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（2ほんゆびで タップ）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（わざ ボタン）、W＝ひっさつわざ（2ほんゆびで まる）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
