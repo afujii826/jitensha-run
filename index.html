@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.15"; // ばんごう
+const BAN = "v29.16"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1744,6 +1744,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 @media(max-width:600px){.btKo{width:112px!important}.btKo img{height:64px!important}}
 .btKo{border:1px solid rgba(255,255,255,.3);background:rgba(10,20,40,.45);color:#fff;font:inherit;flex:0 0 auto;width:132px;padding:8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start;opacity:.75}
 .btKo img{width:100%;height:76px;object-fit:contain}
+.btAite{display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:16px;background:rgba(60,10,10,.45);border:1px solid rgba(255,120,120,.45)}
+.btAite img{height:96px;width:130px;object-fit:contain;transform:scaleX(-1)}
+.btAite img.teki{transform:none}
+.btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
+.btVs{margin:0;font-size:13px;opacity:.8}
+.btKo .tp{font-size:12px;opacity:.85}
 .btKo b{font-size:15px}.btKo small{font-size:11px;opacity:.85}
 .btKo.yasumi img{filter:grayscale(.8) brightness(.7)}.btKo .ya{color:#ffb0b0;font-weight:800;opacity:1}
 .btKo.on{opacity:1;outline:3px solid #ffd36b;background:rgba(255,211,107,.18)}
@@ -1885,6 +1891,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div class="over" id="battle"><div class="bt">
   <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span></div>
   <div id="btSel" class="btSel">
+    <div class="btAite" id="btAite"></div>
+    <p class="btVs" id="btVs">あいぼうを えらぶ</p>
     <div class="btMe" id="btMe"></div>
     <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
@@ -5100,6 +5108,9 @@ const BATTLE = {
 };
 const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"];
 const BT_TEKI_ST = { chika: 1, magma: 1, fukamori: 2, kumo: 2, tenku: 2, yami: 3, saigo: 3 }; // てきの レベル（でて くる エリアの じゅん）
+const BT_TEKI_TAIPU = { chika: "いわ", magma: "ほのお", fukamori: "もり", kumo: "かみなり", tenku: "そら", yami: "やみ", saigo: "やみ" }; // てきの タイプ（ひょうじ よう）
+let BT_AITE = null; // つぎの あいて（さきに きまって いて、それを みて あいぼうを えらぶ）
+function btAiteKime() { if (!BT_AITE) BT_AITE = Math.random() < 0.5 ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length) } } : { teki: BT_TEKI[Math.floor(Math.random() * (BT_TEKI.length - 1))] }; return BT_AITE; } // さいごの てき は ボス なので のぞく
 const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの てき", fukamori: "もりの てき", kumo: "くもの てき", tenku: "てんくうの てき", yami: "やみの てき", saigo: "さいごの てき" };
 let BT = null;
 let BT_MON = null; // バトルに だす モンスターの id
@@ -5122,9 +5133,12 @@ function openBattle() {
   const a = Math.max(1, Math.min(20, playable()[0] + 1)); $("battle").querySelector(".bt").style.backgroundImage = `url(${GAZOU.haikei[a] || GAZOU.haikei[1]})`;
   $("btTitle").textContent = "バトル"; $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
   const me = $("btMe"); me.innerHTML = "";
+  { const A = btAiteKime(), st = mon ? mon.st : 1, el = $("btAite");
+    el.innerHTML = A.mon ? `<img src="${GAZOU.monster[(A.mon.sp + 1) + "-" + st]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${MONSTERS[A.mon.sp].namae[st - 1]}</div><div class="t3">タイプ：${MONSTERS[A.mon.sp].taipu}</div></div>`
+      : `<img class="teki" src="${GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${BT_TEKI_NAMAE[A.teki]}</div><div class="t3">タイプ：${BT_TEKI_TAIPU[A.teki]}</div></div>`; }
   if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
-    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<small class="ya">やすみ ${y}ぷん</small>` : ""}<small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
+    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<small class="ya">やすみ ${y}ぷん</small>` : ""}<small class="tp">${MONSTERS[m.sp].taipu}</small><small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
     b.onclick = () => { BT_MON = m.id; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
     (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>たいりょく ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
@@ -5138,8 +5152,9 @@ function btStart(lv, boss) {
   if (btYasumi(mon)) { openBattle(); return; }
   lv = mon.st; boss = !!boss && mon.st === 3; const B = BATTLE.BOSS;
   if (!TEST) { mon.btKyu = Date.now() + BATTLE.YASUMI * 60000; save(); }
-  const L = BATTLE.LV[lv], useMon = Math.random() < 0.5;
-  const foe = boss ? { teki: B.teki, boss: true } : useMon ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length), st: L.st } } : (l => ({ teki: l[Math.floor(Math.random() * l.length)] }))(BT_TEKI.filter(k => BT_TEKI_ST[k] === L.st));
+  const L = BATTLE.LV[lv], A = btAiteKime();
+  const foe = boss ? { teki: B.teki, boss: true } : A.mon ? { mon: { sp: A.mon.sp, st: L.st } } : { teki: A.teki }; // えらぶ まえに みせた あいて（つよさは あいぼうの すがたに あわせる）
+  if (!boss) BT_AITE = null; // つぎは べつの あいて
   const me = { mon: { sp: mon.sp, st: mon.st } };
   BT = { lv, me: { ...me, st: mon.st, hp: BATTLE.HP[mon.st], max: BATTLE.HP[mon.st], tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] }, foe: { ...foe, st: L.st, hp: boss ? B.hp : BATTLE.HP[L.st], max: boss ? B.hp : BATTLE.HP[L.st], tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st], dmg: boss ? B.dmg : 0 }, boss, next: 1.2, t0: performance.now(), over: false };
   $("btSel").hidden = true; $("btEnd").hidden = true; $("btField").hidden = false; $("btFx").innerHTML = ""; btWarn(false); $("btLog").className = "btLog";
