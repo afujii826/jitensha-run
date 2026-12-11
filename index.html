@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.19"; // ばんごう
+const BAN = "v29.20"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5151,14 +5151,14 @@ function openBattle() {
       : `<img class="teki" src="${GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${BT_TEKI_NAMAE[A.teki]}</div><div class="t3">タイプ：${BT_TEKI_TAIPU[A.teki]}</div></div>`; }
   if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
-    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<div class="ya">やすみ ちゅう<small>あと ${y} ぷん</small></div>` : ""}<small class="tp">${MONSTERS[m.sp].taipu}${btAiLabel(MONSTERS[m.sp].taipu)}</small><small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
+    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<div class="ya">やすみ ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${MONSTERS[m.sp].taipu}${btAiLabel(MONSTERS[m.sp].taipu)}</small><small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
     (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>たいりょく ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
   $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => btStart(+b.dataset.lv || 3, !!b.dataset.boss));
   const y = btYasumi(mon);
-  if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.lv) b.innerHTML = `${MONSTERS[mon.sp].namae[mon.st - 1]}は やすみ ちゅう<small>あと ${y} ぷん。ほかの あいぼうを えらぶ</small>`; });
-  $("btSelNote").textContent = (y ? `${MONSTERS[mon.sp].namae[mon.st - 1]}は やすみ ちゅう。あと ${y} ぷん。ほかの モンスターなら できる。` : `バトルに だす モンスターを えらぶ。バトルした モンスターは ${BATTLE.YASUMI} ぷん やすむ。`) + `かつと +30（すがた1）・+50（すがた2）・+100（すがた3）、まけると −${BATTLE.MAKE}。1ダメージ＝1クリスタル`;
+  if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.lv) b.innerHTML = `${MONSTERS[mon.sp].namae[mon.st - 1]}は やすみ ちゅう<small>あと ${y}分。ほかの あいぼうを えらぶ</small>`; });
+  $("btSelNote").textContent = (y ? `${MONSTERS[mon.sp].namae[mon.st - 1]}は やすみ ちゅう。あと ${y}分。ほかの モンスターなら できる。` : `バトルに だす モンスターを えらぶ。バトルした モンスターは ${BATTLE.YASUMI}分 やすむ。`) + `かつと +30（すがた1）・+50（すがた2）・+100（すがた3）、まけると −${BATTLE.MAKE}。1ダメージ＝1クリスタル`;
 }
 function btStart(lv, boss) {
   const mon = btSelMon(); if (!mon) return;
