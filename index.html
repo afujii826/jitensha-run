@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.13"; // ばんごう
+const BAN = "v29.14"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1789,7 +1789,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.down{opacity:.25;filter:grayscale(1);animation:none}
 @keyframes btRun{from{background-position:0 0}to{background-position:120% 0}}
 @keyframes btFuyo{50%{translate:0 -10px}}
-.btFxL{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.btFxL{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .btFxL .pj{position:absolute;background-repeat:no-repeat;transition:left .4s linear,top .4s linear}
 .btFxL .sp{position:absolute;background-repeat:no-repeat;animation-timing-function:steps(6);animation-fill-mode:forwards}
 @keyframes btKoma{from{background-position:0 0}to{background-position:120% 0}}
@@ -5187,7 +5187,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
     setTimeout(hit, 380); return;
   }
   const tk = !tp && from.teki ? GAZOU.btTama[from.teki] : tp === "かみなり" ? GAZOU.btTama.kumo : null;
-  if (tk) { btTamaTobu(tk, A, T, dir, from.side === "L" ? "monL" : "monR", from.boss); setTimeout(hit, 520); return; } // てき（と かみなり）：じぶんの たまを とばす
+  if (tk) { const d = btTamaTobu(tk, A, T, dir, from.side === "L" ? "monL" : "monR", from.boss); setTimeout(() => { btTooru(d, to); hit(); }, 520); return; } // てき（と かみなり）：じぶんの たまを とばす
   if (!tp) { // てき：とびかかる（たまの え が ない とき）
     const el = $(from.side === "L" ? "monL" : "monR"), dist = Math.abs(T.x - A.x) * 0.55;
     el.animate([{ translate: "0 0" }, { translate: `${dir * dist}px -30px` }, { translate: "0 0" }], { duration: 560, easing: "ease-in-out" }); setTimeout(hit, 280); return;
@@ -5199,6 +5199,9 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
   s.d.style.transition = "none"; const sx = parseFloat(s.d.style.left), sy = parseFloat(s.d.style.top), ex = T.x - parseFloat(s.d.style.width) / 2, ey = T.y - s.h / 2;
   if (!iwa) s.d.style.rotate = btKakudo(ex - sx, ey - sy, dir) + "rad"; // え は みぎむき → すすむ むきに
   { const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`; s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k) }], { duration: 500, easing: "linear", fill: "forwards" }); } // まっすぐ とんで いく（とちゅうも みえる）
+  if (from === BT.foe) { const K = 3.2; s.d.getAnimations().forEach(a => a.cancel()); const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`;
+    s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k), offset: 1 / K }, { translate: `${(ex - sx) * K}px ${(ey - sy) * K}px`, scale: sc(Math.max(0.5, 1 + (k - 1) * K)) }], { duration: 500 * K, easing: "linear", fill: "forwards" });
+    setTimeout(() => s.d.remove(), 500 * K + 20); setTimeout(() => { btTooru(s.d, to); hit(); }, 500); return; }
   setTimeout(() => { s.d.remove(); hit(); }, 500);
 }
 function btOku(A, T) { return Math.max(0.6, Math.min(1.8, T.w / A.w)); } // うつ がわと うけた がわの おおきさの ひ（スマホは てきが おく）
@@ -5212,10 +5215,12 @@ function btTamaTobu(tk, A, T, dir, elId, boss) { // 6コマ ループの たま�
   d.style.rotate = btKakudo(T.x - sx, T.y - sy, dir) + "rad"; // すすむ むきに かたむける（スマホの たて がめん）
   $("btFx").appendChild(d);
   const k = btOku(A, T), sc = v => `${dir > 0 ? -v : v} ${v}`; // おくゆき：とおい あいて から ちかづく ほど おおきく
-  d.animate([{ translate: "0 0", opacity: 0.2, scale: sc(0.5) }, { opacity: 1, scale: sc(1 + (k - 1) * 0.15), offset: 0.15 }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: sc(k) }], { duration: 520, easing: "linear", fill: "forwards" });
+  const K = 3.2, k2 = Math.max(0.5, 1 + (k - 1) * K); // よけられたら そのまま がめんの そとへ（あいての いちの 3.2ばい さき まで）
+  d.animate([{ translate: "0 0", opacity: 0.2, scale: sc(0.5) }, { opacity: 1, scale: sc(1 + (k - 1) * 0.15), offset: 0.15 / K }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: sc(k), offset: 1 / K }, { translate: `${(T.x - sx) * K}px ${(T.y - sy) * K}px`, opacity: 1, scale: sc(k2) }], { duration: 520 * K, easing: "linear", fill: "forwards" });
   $(elId).animate([{ translate: "0 0" }, { translate: `${-dir * 14}px 0`, offset: 0.3 }, { translate: "0 0" }], { duration: 300, easing: "ease-out" }); // うった はんどう
-  setTimeout(() => d.remove(), 540);
+  setTimeout(() => d.remove(), 520 * 3.2 + 20); return d;
 }
+function btTooru(d, to) { if (!(to === BT.me && to.yoke > 0)) d.remove(); } // あたったら きえる・よけたら とおりすぎる
 function btHit(from, to, dmg, sp, kaunta) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
   if (to === BT.me && to.yoke > 0) {
