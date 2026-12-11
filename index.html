@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.17"; // ばんごう
+const BAN = "v29.18"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1764,7 +1764,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.R.boss{width:min(48vw,430px);filter:drop-shadow(0 0 18px rgba(255,60,60,.65))}
 .btLvs button b{display:block;font-size:22px}
 .btLvs button small{display:block;opacity:.8;margin-top:4px}
-.btField{position:relative;flex:1;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btField{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .btBar{position:absolute;top:6px;width:min(40vw,360px)}
 .btBar.L{left:16px}.btBar.R{right:16px;text-align:right}
 .btNm{font-weight:800;font-size:17px;text-shadow:0 1px 3px #000}
@@ -5334,6 +5334,7 @@ function btEnd(win) {
 let btPt = null; // タップで こうげき、うえ スワイプで よける（ゆびを はなした とき・うえに 40px うごいた とき）
 $("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp") || !BT || BT.over) return; e.preventDefault(); btPt = { y: e.clientY, done: false }; });
 $("btField").addEventListener("pointermove", e => { if (!btPt || btPt.done) return; if (btPt.y - e.clientY > 40) { btPt.done = true; btYokeru(); } });
+$("btField").addEventListener("pointercancel", () => { btPt = null; });
 $("btField").addEventListener("pointerup", e => { if (!btPt) return; const p = btPt; btPt = null; if (p.done || !BT || BT.over) return; if (p.y - e.clientY > 40) { btYokeru(); return; } btAttack(BT.me, false); });
 addEventListener("keydown", e => { // PC：スペース こうげき・↑ よける・Enter ひっさつわざ
   if (!BT || BT.over || $("btField").hidden || e.repeat) return;
