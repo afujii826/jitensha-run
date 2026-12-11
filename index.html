@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.97"; // ばんごう
+const BAN = "v28.98"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5204,6 +5204,13 @@ let btPt = null; // タップで こうげき、うえ スワイプで よける
 $("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp") || !BT || BT.over) return; e.preventDefault(); btPt = { y: e.clientY, done: false }; });
 $("btField").addEventListener("pointermove", e => { if (!btPt || btPt.done) return; if (btPt.y - e.clientY > 40) { btPt.done = true; btYokeru(); } });
 $("btField").addEventListener("pointerup", e => { if (!btPt) return; const p = btPt; btPt = null; if (p.done || !BT || BT.over) return; if (p.y - e.clientY > 40) { btYokeru(); return; } btAttack(BT.me, false); });
+addEventListener("keydown", e => { // PC：スペース こうげき・↑ よける・Enter ひっさつわざ
+  if (!BT || BT.over || $("btField").hidden || e.repeat) return;
+  if (e.code === "Space") { e.preventDefault(); btAttack(BT.me, false); }
+  else if (e.code === "ArrowUp") { e.preventDefault(); btYokeru(); }
+  else if (e.code === "Enter") { e.preventDefault(); if (!$("btSp").disabled) $("btSp").click(); }
+});
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースで こうげき・↑で よける・Enterで ひっさつわざ";
 $("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
 $("btAgain").onclick = () => btStart(1, BT && BT.boss);
 $("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
