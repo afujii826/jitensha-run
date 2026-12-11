@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.21"; // ばんごう
+const BAN = "v29.22"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1748,9 +1748,21 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite img{height:96px;width:130px;object-fit:contain;transform:scaleX(-1)}
 .btAite img.teki{transform:none}
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
-.btVs{margin:0;font-size:13px;opacity:.8}
+.btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
+.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}
+.btHyoB{display:flex;gap:2px;align-items:center;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,40,.55);--s:30px}
+.btHyo{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+.btHyo[hidden]{display:none}
+.btHyoIn{padding:14px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:96vw;max-height:94vh;overflow:auto}
+.btHyoG{display:grid;grid-template-columns:repeat(9,var(--c));gap:3px;--c:min(9.4vw,9vh,52px);--s:calc(var(--c) - 6px)}
+.btHyoG>div{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.06)}
+.btHyoG>div.h{background:none}
+.btHyoG>div.up{background:rgba(60,200,110,.28)}.btHyoG>div.dn{background:rgba(220,70,70,.28)}
+.btHyoG>div.me{outline:2px solid rgba(255,211,107,.9)}.btHyoG>div.foe{box-shadow:inset 0 0 0 2px rgba(255,120,120,.9)}
+.btHyoG .ti.sm{--s:calc(var(--c) * .62)}
+.btHyoG>div.kado{position:relative}.btHyoG>div.kado .ti{position:absolute;--s:calc(var(--c) * .62)}.btHyoG>div.kado .ti:first-child{left:0;bottom:0}.btHyoG>div.kado .ti:last-child{right:0;top:0}
 .btKo .tp{font-size:12px;opacity:.95}
-.btKo .ai{position:absolute;top:6px;right:6px;font-style:normal;font-weight:800;font-size:12px;padding:1px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.dn{background:#8a3b3b}
+.btKo .ai{position:absolute;top:4px;right:4px;--s:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.dn{background:#8a3b3b}
 .btKo b{font-size:15px}.btKo small{font-size:11px;opacity:.85}
 .btKo{position:relative}.btKo.yasumi{opacity:.55;border-style:dashed}.btKo.yasumi img{filter:grayscale(1) brightness(.45)}.btKo.yasumi b,.btKo.yasumi small{opacity:.6}
 .btKo .ya{position:absolute;left:6px;right:6px;top:18px;padding:5px 0 6px;border-radius:10px;background:rgba(20,24,40,.85);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:800;font-size:15px;line-height:1.15;opacity:1!important}
@@ -1893,9 +1905,10 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div class="over" id="battle"><div class="bt">
   <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span></div>
+  <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
   <div id="btSel" class="btSel">
     <div class="btAite" id="btAite"></div>
-    <p class="btVs" id="btVs">あいぼうを えらぶ</p>
+    <p class="btVs" id="btVs">あいぼうを えらぶ <button class="btHyoB" id="btHyoB" aria-label="あいしょう"><i class="ti" style="--k:10"></i><i class="ti" style="--k:8"></i></button></p>
     <div class="btMe" id="btMe"></div>
     <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
@@ -5112,15 +5125,23 @@ const BATTLE = {
 const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"];
 const BT_TEKI_ST = { chika: 1, magma: 1, fukamori: 2, kumo: 2, tenku: 2, yami: 3, saigo: 3 }; // てきの レベル（でて くる エリアの じゅん）
 const BT_TEKI_TAIPU = { chika: "いわ", magma: "ほのお", fukamori: "もり", kumo: "かみなり", tenku: "そら", yami: "やみ", saigo: "やみ" }; // てきの タイプ（ひょうじ よう）
-// あいしょう：うける がわの タイプ → つよい（1.25ばい）・よわい（0.8ばい）こうげきの タイプ（はしる ほうの エリアの つよい/よわい と おなじ かんがえ。ユーザー「差は1.25倍くらい、後だしなので」）
-const BT_AISHO = { BAI: 1.25,
-  "いわ": { tsuyoi: ["みず", "もり"], yowai: ["かみなり"] }, "ほのお": { tsuyoi: ["みず", "こおり"], yowai: ["ほのお", "もり"] },
-  "もり": { tsuyoi: ["ほのお", "そら"], yowai: ["みず"] }, "かみなり": { tsuyoi: ["いわ", "こおり"], yowai: ["そら"] },
-  "そら": { tsuyoi: ["かみなり", "こおり"], yowai: ["もり"] }, "やみ": { tsuyoi: ["そら", "ほのお"], yowai: ["やみ"] },
-  "みず": { tsuyoi: ["かみなり", "もり"], yowai: ["ほのお"] }, "こおり": { tsuyoi: ["ほのお", "いわ"], yowai: ["みず"] } };
-function btAiLabel(at) { const ft = btTp(btAiteKime()), t = btBai(at, ft) / btBai(ft, at); return t > 1 ? ' <i class="ai up">つよい</i>' : t < 1 ? ' <i class="ai dn">よわい</i>' : ""; } // えらぶ がめんの あいしょう
+// あいしょう（ユーザー「差は1.25倍くらい、後だしなので」）：つよい＝×1.25、よわい＝÷1.25
+const BT_AISHO = { BAI: 1.25, // こうげき する タイプ → つよい／よわい あいて（12-11 おにいちゃん かくてい）
+  "ほのお": { tsuyoi: ["もり", "こおり"], yowai: ["みず", "ほのお"] }, "みず": { tsuyoi: ["ほのお", "いわ"], yowai: ["もり", "こおり"] },
+  "もり": { tsuyoi: ["いわ", "みず"], yowai: ["ほのお", "そら"] }, "かみなり": { tsuyoi: ["みず", "そら"], yowai: ["いわ"] },
+  "こおり": { tsuyoi: ["かみなり", "そら"], yowai: ["ほのお"] }, "いわ": { tsuyoi: ["かみなり", "こおり"], yowai: ["みず"] },
+  "やみ": { tsuyoi: ["そら"], yowai: ["やみ"] }, "そら": { tsuyoi: ["もり", "やみ"], yowai: ["かみなり"] } };
+function btAiLabel(at) { const ft = btTp(btAiteKime()), t = btBai(at, ft) / btBai(ft, at); return t > 1 ? ' <i class="ai ti" style="--k:8"></i>' : t < 1 ? ' <i class="ai ti" style="--k:9"></i>' : ""; } // えらぶ がめんの あいしょう
+const BT_TI = t => { const k = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"].indexOf(t); return k < 0 ? "" : `<i class="ti" style="--k:${k};--s:22px;margin-right:4px"></i>`; }; // タイプの アイコン
+function btHyo() { // あいしょう ひょう：たて＝こうげき（けん）、よこ＝うける（たて）。みどりの うえやじるし＝つよい、あかの したやじるし＝よわい。いまの あいぼう と つぎの あいて の タイプを わくで しめす
+  const T = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"], g = $("btHyoG"), mon = btSelMon(), mt = mon ? MONSTERS[mon.sp].taipu : null, ft = btTp(btAiteKime());
+  let h = `<div class="h kado"><i class="ti" style="--k:10"></i><i class="ti" style="--k:11"></i></div>` + T.map((t, j) => `<div class="h${t === ft ? " foe" : ""}"><i class="ti" style="--k:${j}"></i></div>`).join("");
+  T.forEach((a, i) => { h += `<div class="h${a === mt ? " me" : ""}"><i class="ti" style="--k:${i}"></i></div>`;
+    T.forEach(d => { const b = btBai(a, d); h += `<div class="${b > 1 ? "up" : b < 1 ? "dn" : ""}">${b > 1 ? '<i class="ti sm" style="--k:8"></i>' : b < 1 ? '<i class="ti sm" style="--k:9"></i>' : ""}</div>`; }); });
+  g.innerHTML = h; $("btHyo").hidden = false;
+}
 function btTp(f) { return f.mon ? MONSTERS[f.mon.sp].taipu : f.boss ? null : BT_TEKI_TAIPU[f.teki] || null; }
-function btBai(a, d) { const t = a && d && BT_AISHO[d]; return !t ? 1 : t.tsuyoi.includes(a) ? BT_AISHO.BAI : t.yowai.includes(a) ? 1 / BT_AISHO.BAI : 1; } // a が d を こうげき
+function btBai(a, d) { const t = a && d && BT_AISHO[a]; return !t ? 1 : t.tsuyoi.includes(d) ? BT_AISHO.BAI : t.yowai.includes(d) ? 1 / BT_AISHO.BAI : 1; } // a が d を こうげき
 let BT_AITE = null; // つぎの あいて（さきに きまって いて、それを みて あいぼうを えらぶ）
 function btAiteKime() { if (!BT_AITE) BT_AITE = Math.random() < 0.5 ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length) } } : { teki: BT_TEKI[Math.floor(Math.random() * (BT_TEKI.length - 1))] }; return BT_AITE; } // さいごの てき は ボス なので のぞく
 const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの てき", fukamori: "もりの てき", kumo: "くもの てき", tenku: "てんくうの てき", yami: "やみの てき", saigo: "さいごの てき" };
@@ -5147,11 +5168,11 @@ function openBattle() {
   $("btTitle").textContent = "バトル"; $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
   const me = $("btMe"); me.innerHTML = "";
   { const A = btAiteKime(), st = mon ? mon.st : 1, el = $("btAite");
-    el.innerHTML = A.mon ? `<img src="${GAZOU.monster[(A.mon.sp + 1) + "-" + st]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${MONSTERS[A.mon.sp].namae[st - 1]}</div><div class="t3">タイプ：${MONSTERS[A.mon.sp].taipu}</div></div>`
-      : `<img class="teki" src="${GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${BT_TEKI_NAMAE[A.teki]}</div><div class="t3">タイプ：${BT_TEKI_TAIPU[A.teki]}</div></div>`; }
+    el.innerHTML = A.mon ? `<img src="${GAZOU.monster[(A.mon.sp + 1) + "-" + st]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${MONSTERS[A.mon.sp].namae[st - 1]}</div><div class="t3">${BT_TI(MONSTERS[A.mon.sp].taipu)}${MONSTERS[A.mon.sp].taipu}</div></div>`
+      : `<img class="teki" src="${GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${BT_TEKI_NAMAE[A.teki]}</div><div class="t3">${BT_TI(BT_TEKI_TAIPU[A.teki])}${BT_TEKI_TAIPU[A.teki]}</div></div>`; }
   if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
-    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<div class="ya">やすみ ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${MONSTERS[m.sp].taipu}${btAiLabel(MONSTERS[m.sp].taipu)}</small><small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
+    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<div class="ya">やすみ ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}${y ? "" : btAiLabel(MONSTERS[m.sp].taipu)}</small><small>たいりょく ${BATTLE.HP[m.st]}</small><small>こうげき ${BATTLE.DMG[m.st]}</small>`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
     (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>たいりょく ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
@@ -5347,6 +5368,7 @@ addEventListener("keydown", e => { // PC：スペース こうげき・↑ よ�
 });
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースで こうげき・↑で よける・Enterで ひっさつわざ";
 $("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
+$("btHyoB").onclick = btHyo; $("btHyoX").onclick = () => { $("btHyo").hidden = true; }; $("btHyo").onclick = e => { if (e.target.id === "btHyo") $("btHyo").hidden = true; };
 $("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
 const btClose = () => { if (BT) { BT.over = true; cancelAnimationFrame(BT.raf); } BT = null; $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; showMenu(); };
 $("btBack").onclick = btClose; $("btMenu").onclick = btClose;
