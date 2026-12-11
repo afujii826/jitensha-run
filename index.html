@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.0"; // ばんごう
+const BAN = "v29.1"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5081,10 +5081,9 @@ const BATTLE = {
   LV: [null, { st: 1 }, { st: 2 }, { st: 3 }],
   MACHI: [0, 1.2, 1.0, 0.8],   // すばやさ：1かい こうげき したら つぎまで なんびょう やすむか（すがた 1・2・3。じぶんも あいても。パパ案 3/2/1 → Claude 案）
   CPU_OSOSA: [0.1, 0.5],        // コンピュータが つぎを うつまでの まよい（びょう、この あいだで ランダム）
-  CPU_BAI: [0, 3.2, 4.6, 4.8],                 // コンピュータの こうげきは かまえる ぶん つよい（ダメージ この ばい。よけないと まける）
-  KAMAE: [0.6, 1.1], RENZOKU: 0.5, RENZOKU_KAMAE: 0.45, // かまえは まいかい ながさが ちがう（わで わかる）。ほんきの とき RENZOKU の かくりつで すぐ もう いっぱつ                  // コンピュータは こうげきの まえに この びょう かまえて ひかる（みて よけられる）
-  YOKE: 0.7, YOKE_MACHI: 0, JUST: 0.2, JUST_BAI: 2, // よけた のが あたる まえ JUST びょう いない なら ジャスト：すぐ カウンター（こうげき×JUST_BAI）
-  PINCH: 0.3, IKARI_MACHI: 0.7, // たいりょく 3わり いかで ピンチ。あいては ほんきに なって やすみ ×0.7   // うえ スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
+  CPU_BAI: [0, 3.2, 4.6, 5.4],                 // コンピュータの こうげきは かまえる ぶん つよい（ダメージ この ばい。よけないと まける）
+  KAMAE: 0.9, //                  // コンピュータは こうげきの まえに この びょう かまえて ひかる（みて よけられる）
+  YOKE: 0.7, YOKE_MACHI: 0, PINCH: 0.3, // じぶんの たいりょく 3わり いかで ピンチの えんしゅつ   // うえ スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
   // ボス（すがた3 の モンスターだけ いどめる。かつと 200。え は いまは さいごの てき を おおきく）
   BOSS: { teki: "saigo", namae: "ボス", hp: 85, dmg: 2, machi: 0.6, kachi: 200 },
   YASUMI: 30,                   // バトルした モンスターは YASUMI ぷん やすむ（1たいごと。おにいちゃん 12-10）
@@ -5182,7 +5181,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
   }
   if (tp === "かみなり") { btAnim(GAZOU.fx.kami, T.x, T.y - T.h * 0.2, T.w * 0.9, 0.5); setTimeout(hit, 300); return; }
   const tama = tp in BT_TAMA, src = tama ? GAZOU.tama : GAZOU.tobu, n = tama ? 3 : 4, k = tama ? BT_TAMA[tp] : BT_TOBU[tp];
-  const s = btSprite(src, n, k, A.x + dir * A.w * 0.35, A.y - A.h * 0.1, Math.min(150, A.w * 0.55));
+  const s = btSprite(src, n, k, A.x + dir * A.w * 0.35, A.y - A.h * 0.1, Math.min(230, A.w * 0.8));
   if (dir < 0) s.d.style.scale = "-1 1";
   requestAnimationFrame(() => { s.d.style.left = (T.x - parseFloat(s.d.style.width) / 2) + "px"; s.d.style.top = (T.y - s.h / 2) + "px"; });
   setTimeout(() => { s.d.remove(); hit(); }, 400);
@@ -5190,22 +5189,16 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
 function btHit(from, to, dmg, sp, kaunta) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
   if (to === BT.me && to.yoke > 0) {
-    if (performance.now() - to.yokeAt <= BATTLE.JUST * 1000 && !sp) { // ジャスト よけ → カウンター
-      btLog("ジャスト カウンター", "blue"); se("nidan"); beep(1320, 1980, 0.12, "sine", 0.1);
-      const w = $("btRed"); w.className = "btRed just"; void w.offsetWidth; w.classList.add("on");
-      to.cd = 0; btMachi(to);
-      setTimeout(() => { if (!BT || BT.over) return; const T = btPos("R"); btAnim(GAZOU.fx.baku, T.x, T.y, T.w * 1.2, 0.5); btHit(BT.me, BT.foe, BATTLE.DMG[BT.me.st] * BATTLE.JUST_BAI, false, true); }, 380);
-    } else { btLog("よけた", "blue"); se("nidan"); }
+    btLog("よけた", "blue"); se("nidan");
     return; }
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
   if (to === BT.me) { btLog(`くらった −${dmg}`, "red"); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
-    $("btField").animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 220 }); }
+    $("battle").querySelector(".bt").animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 220 }); }
   else if (!kaunta) btLog(sp ? `ひっさつ −${dmg}` : `あたった −${dmg}`, "yel");
-  if (to === BT.foe && !to.ikari && to.hp > 0 && to.hp <= to.max * BATTLE.PINCH) { // あいては ほんきに なる
-    to.ikari = true; to.machi *= BATTLE.IKARI_MACHI; $("monR").classList.add("ikari"); setTimeout(() => BT && !BT.over && btLog("あいてが ほんきに なった", "red"), 900); }
-  const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR");
-  el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 90);
-  el.animate([{ translate: "0 0" }, { translate: `${to.side === "L" ? -10 : 10}px 0` }, { translate: "0 0" }], { duration: 140 });
+  const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR"), ftp = btTaipu(from), hj = ftp && GAZOU.fx["hj_" + TP_R[ftp]];
+  if (!sp) btAnim(hj || GAZOU.fx.baku, T.x, T.y, T.w * (hj ? 1.0 : 0.9), 0.45, !!hj && to.side === "L");
+  el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 160);
+  el.animate([{ translate: "0 0" }, { translate: `${to.side === "L" ? -40 : 40}px -10px`, offset: 0.25 }, { translate: "0 0" }], { duration: 380, easing: "ease-out" });
   const p = document.createElement("div"); p.className = "dmg"; p.textContent = "−" + dmg; p.style.left = (T.x - 20 + (Math.random() - .5) * 40) + "px"; p.style.top = (T.y - T.h * 0.5) + "px"; $("btFx").appendChild(p); setTimeout(() => p.remove(), 820);
   if (from === BT.me) { SAVE.wallet += dmg; save(); $("btWal").textContent = SAVE.wallet; // 1ダメージ＝1クリスタル
     const c = document.createElement("div"); c.className = "dmg k"; c.textContent = "◆+" + dmg; c.style.left = (T.x + 20) + "px"; c.style.top = (T.y - T.h * 0.2) + "px"; $("btFx").appendChild(c); setTimeout(() => c.remove(), 820); }
@@ -5233,14 +5226,14 @@ function btCpu(dt) { // コンピュータ：うてるように なったら す
   for (const f of [BT.me, BT.foe]) if (f.cd > 0) { f.cd -= dt; if (f.cd <= 0) { f.cd = 0; btMachi(f); } }
   const me = BT.me; if (me.yoke > 0) { me.yoke -= dt; if (me.yoke <= 0) me.yoke = 0; }
   const f = BT.foe; if (f.cd > 0 && !(f.kamae > 0)) return;
-  if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]);
-      if (f.ikari && !f.renzoku && Math.random() < BATTLE.RENZOKU) { f.renzoku = true; setTimeout(() => { if (!BT || BT.over || f !== BT.foe) return; f.cd = 0; btMachi(f); f.kamae = BATTLE.RENZOKU_KAMAE; $("monR").classList.add("kamae"); btWarn(true); }, 450); } else f.renzoku = false; } return; } // かまえ おわり → こうげき
+  if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]); } return; } // かまえ おわり → こうげき
   BT.next -= dt;
-  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA; BT.next = o[0] + Math.random() * (o[1] - o[0]); const K = BATTLE.KAMAE; f.kamae = K[0] + Math.random() * (K[1] - K[0]); $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
+  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA; BT.next = o[0] + Math.random() * (o[1] - o[0]); f.kamae = BATTLE.KAMAE; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
 }
 function btYokeru() { // うえ スワイプ：ジャンプして よける
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
   me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
+  { const A = btPos("L"); btAnim(GAZOU.fx.wing, A.x, A.y + A.h * 0.2, A.w * 1.1, 0.5); }
   $("monL").animate([{ translate: "0 0" }, { translate: "0 -120px", offset: 0.4 }, { translate: "0 -120px", offset: 0.6 }, { translate: "0 0" }], { duration: BATTLE.YOKE * 1000, easing: "ease-out" });
 }
 function btEnd(win) {
@@ -5248,7 +5241,7 @@ function btEnd(win) {
   const loser = $(win ? "monR" : "monL"), F = $("btField");
   if (win) { // とどめ：まっしろ・ズーム・あいてが ふっとぶ
     const w = $("btRed"); w.className = "btRed fin"; void w.offsetWidth; w.classList.add("on");
-    F.animate([{ scale: "1", translate: "0 0" }, { scale: "1.12", translate: "-4% 2%", offset: 0.25 }, { scale: "1.12", translate: "-4% 2%", offset: 0.7 }, { scale: "1", translate: "0 0" }], { duration: 1300, easing: "ease-out" });
+    $("battle").querySelector(".bt").animate([{ scale: "1", translate: "0 0" }, { scale: "1.12", translate: "-4% 2%", offset: 0.25 }, { scale: "1.12", translate: "-4% 2%", offset: 0.7 }, { scale: "1", translate: "0 0" }], { duration: 1300, easing: "ease-out" });
     loser.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "60px -50px", rotate: "25deg", offset: 0.3 }, { translate: "120px 10px", rotate: "80deg" }], { duration: 900, fill: "forwards", easing: "ease-out" });
     beep(160, 40, 0.5, "sawtooth", 0.12); se("smash");
     setTimeout(() => { $("monL").animate([{ translate: "0 0" }, { translate: "0 -70px" }, { translate: "0 0" }, { translate: "0 -45px" }, { translate: "0 0" }], { duration: 900 }); }, 900);
