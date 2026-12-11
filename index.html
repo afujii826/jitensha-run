@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.12"; // ばんごう
+const BAN = "v29.13"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1774,12 +1774,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.one{background-size:contain;background-position:center bottom;animation:btFuyo 1.4s ease-in-out infinite}
 .btMon.L{left:8%}.btMon.R{right:8%}
 @media(orientation:portrait){ /* たて がめん：おくゆきの ある むきあい（じぶんは てまえ ひだりした おおきく、あいては おく みぎうえ ちいさく） */
-  .btMon.L{left:-2%;bottom:20%;width:66vw}
+  .btMon.L{left:-2%;bottom:28%;width:62vw}
   .btMon.R{right:4%;top:24%;bottom:auto;width:42vw}
   .btMon.R.boss{width:58vw;top:20%}
-  .btBar.R{left:16px;right:auto;top:6px;text-align:left;width:52vw}
-  .btBar.L{left:auto;right:16px;top:auto;bottom:calc(20% + 66vw / 1.3 + 6px);text-align:right;width:52vw}
-  .btBar.L .gg{scale:-1 1}.btBar.R .gg{scale:1 1}
+  .btBar.R{left:auto;right:4%;top:calc(20% - 52px);text-align:right;width:50vw} /* HP は それぞれの モンスターの すぐ うえ */
+  .btBar.L{left:4%;right:auto;top:auto;bottom:calc(28% - 44px);text-align:left;width:56vw;z-index:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px} /* じぶんの HP は じぶんの モンスターの した（なまえ と かず を 1ぎょうに） */
+  .btBar.L .gg{order:3;flex-basis:100%;margin-top:2px}
 }
 .btMon.R.flip{scale:-1 1}
 .btMon.machi{filter:brightness(.6) saturate(.5)}
