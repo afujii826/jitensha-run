@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.24"; // ばんごう
+const BAN = "v29.25"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1767,6 +1767,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
 .ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}
 .btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
+.btHyoW{text-align:center;margin:10px 0 0}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px}
 .btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
 .btHyoM .ar{color:#ffd54a;font-size:18px}.btHyoM .kk{margin-left:auto;padding:2px 10px;border-radius:8px;background:rgba(255,255,255,.12)}.btHyoM .kk.up{background:#2f9e5b}.btHyoM .kk.dn{background:#8a3b3b}
 .btHyoL{font-size:12px;font-weight:700;opacity:.85;text-align:center}
@@ -1930,9 +1931,10 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoM" id="btHyoM"></div><div class="btHyoL">ひだり＝こうげき する がわ　うえ＝うける がわ</div><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
   <div id="btSel" class="btSel">
     <div class="btAite" id="btAite"></div>
-    <p class="btVs" id="btVs">あいぼうを えらぶ <button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></p>
+    <p class="btVs" id="btVs">あいぼうを えらぶ</p>
     <div class="btMe" id="btMe"></div>
     <div class="btLvs" id="btLvs"></div>
+    <p class="btHyoW"><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></p>
     <p class="small" id="btSelNote"></p>
   </div>
   <div id="btField" class="btField" hidden>
