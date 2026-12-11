@@ -1436,7 +1436,7 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.10"; // ばんごう
+const BAN = "v29.11"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1778,7 +1778,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   .btMon.R{right:4%;top:24%;bottom:auto;width:42vw}
   .btMon.R.boss{width:58vw;top:20%}
   .btBar.R{left:16px;right:auto;top:6px;text-align:left;width:52vw}
-  .btBar.L{left:auto;right:16px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));text-align:right;width:52vw}
+  .btBar.L{left:auto;right:16px;top:auto;bottom:calc(20% + 66vw / 1.3 + 6px);text-align:right;width:52vw}
   .btBar.L .gg{scale:-1 1}.btBar.R .gg{scale:1 1}
 }
 .btMon.R.flip{scale:-1 1}
@@ -1793,6 +1793,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btFxL .pj{position:absolute;background-repeat:no-repeat;transition:left .4s linear,top .4s linear}
 .btFxL .sp{position:absolute;background-repeat:no-repeat;animation-timing-function:steps(6);animation-fill-mode:forwards}
 @keyframes btKoma{from{background-position:0 0}to{background-position:120% 0}}
+.btZanzo{pointer-events:none}
 @keyframes btKoma12{from{background-position:0 0}to{background-position:109.0909% 0}}
 .btFxL .dmg{position:absolute;font:900 34px sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 12px rgba(255,120,80,.9);animation:btDmg .8s ease-out forwards}
 .btFxL .dmg.k{color:#bff3ff;font-size:22px;text-shadow:0 2px 6px #000,0 0 10px rgba(120,220,255,.9)}
@@ -5163,10 +5164,10 @@ function btSprite(src, n, k, x, y, w) { // え の コマ k を (x,y) まんな�
   Object.assign(d.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${src})`, backgroundSize: `${n * 100}% 100%`, backgroundPosition: `${n > 1 ? k / (n - 1) * 100 : 0}% 0` });
   $("btFx").appendChild(d); return { d, h };
 }
-function btAnim(src, x, y, w, dur, flip, futsu) { // 6コマの え を いちど ながす
+function btAnim(src, x, y, w, dur, flip, futsu, n = 6) { // 6（か 12）コマの え を いちど ながす
   const im = loadImg(src), d = document.createElement("div"); d.className = "sp";
-  const h = imgOK(im) ? w * im.naturalHeight / (im.naturalWidth / 6) : w;
-  Object.assign(d.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${src})`, backgroundSize: "600% 100%", animation: `btKoma ${dur}s steps(6) forwards` });
+  const h = imgOK(im) ? w * im.naturalHeight / (im.naturalWidth / n) : w;
+  Object.assign(d.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${src})`, backgroundSize: `${n * 100}% 100%`, animation: n === 12 ? `btKoma12 ${dur}s steps(12) forwards` : `btKoma ${dur}s steps(6) forwards` });
   if (flip) d.style.scale = "-1 1"; if (!futsu) d.style.mixBlendMode = "screen";
   $("btFx").appendChild(d); setTimeout(() => d.remove(), dur * 1000 + 50);
 }
@@ -5196,17 +5197,22 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
   const iwa = tp === "いわ", s = btSprite(iwa ? "img/bt_iwa_tama.webp" : src, iwa ? 1 : n, iwa ? 0 : k, A.x + dir * A.w * 0.35, A.y - A.h * 0.1, Math.min(iwa ? 150 : 230, A.w * (iwa ? 0.5 : 0.8)));
   if (dir < 0) s.d.style.scale = "-1 1";
   s.d.style.transition = "none"; const sx = parseFloat(s.d.style.left), sy = parseFloat(s.d.style.top), ex = T.x - parseFloat(s.d.style.width) / 2, ey = T.y - s.h / 2;
-  s.d.animate([{ translate: "0 0" }, { translate: `${ex - sx}px ${ey - sy}px` }], { duration: 500, easing: "linear", fill: "forwards" }); // まっすぐ とんで いく（とちゅうも みえる）
+  if (!iwa) s.d.style.rotate = btKakudo(ex - sx, ey - sy, dir) + "rad"; // え は みぎむき → すすむ むきに
+  { const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`; s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k) }], { duration: 500, easing: "linear", fill: "forwards" }); } // まっすぐ とんで いく（とちゅうも みえる）
   setTimeout(() => { s.d.remove(); hit(); }, 500);
 }
+function btOku(A, T) { return Math.max(0.6, Math.min(1.8, T.w / A.w)); } // うつ がわと うけた がわの おおきさの ひ（スマホは てきが おく）
+function btKakudo(dx, dy, dir) { return dir > 0 ? Math.atan2(dy, dx) : Math.atan2(-dy, -dx); } // ひだりむきの え（みぎむきは はんてん ずみ）を (dx,dy) に むける
 function btTamaTobu(tk, A, T, dir, elId, boss) { // 6コマ ループの たまを A から T へ 0.52びょうで とばす
   const w = Math.min(boss ? 300 : 240, A.w * (boss ? 1.1 : 0.9)), h = w, d = document.createElement("div"); d.className = "pj";
   const sx = A.x + dir * A.w * 0.3, sy = A.y - A.h * 0.05;
   Object.assign(d.style, { width: w + "px", height: h + "px", left: (sx - w / 2) + "px", top: (sy - h / 2) + "px", backgroundImage: `url(${tk.src})`, backgroundSize: `${(tk.n || 6) * 100}% 100%`, animation: tk.n === 12 ? "btKoma12 .48s steps(12) infinite" : "btKoma .3s steps(6) infinite", transition: "none" });
   if (!tk.futsu) d.style.mixBlendMode = "screen";
   if (dir > 0) d.style.scale = "-1 1"; // え は ひだりむき
+  d.style.rotate = btKakudo(T.x - sx, T.y - sy, dir) + "rad"; // すすむ むきに かたむける（スマホの たて がめん）
   $("btFx").appendChild(d);
-  d.animate([{ translate: "0 0", opacity: 0.2, scale: dir > 0 ? "-0.5 0.5" : "0.5 0.5" }, { opacity: 1, scale: dir > 0 ? "-1 1" : "1 1", offset: 0.15 }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: dir > 0 ? "-1 1" : "1 1" }], { duration: 520, easing: "linear", fill: "forwards" });
+  const k = btOku(A, T), sc = v => `${dir > 0 ? -v : v} ${v}`; // おくゆき：とおい あいて から ちかづく ほど おおきく
+  d.animate([{ translate: "0 0", opacity: 0.2, scale: sc(0.5) }, { opacity: 1, scale: sc(1 + (k - 1) * 0.15), offset: 0.15 }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: sc(k) }], { duration: 520, easing: "linear", fill: "forwards" });
   $(elId).animate([{ translate: "0 0" }, { translate: `${-dir * 14}px 0`, offset: 0.3 }, { translate: "0 0" }], { duration: 300, easing: "ease-out" }); // うった はんどう
   setTimeout(() => d.remove(), 540);
 }
@@ -5259,7 +5265,9 @@ function btCpu(dt) { // コンピュータ：うてるように なったら す
 function btYokeru() { // うえ スワイプ：ジャンプして よける
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
   me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
-  { const A = btPos("L"); btAnim(GAZOU.fx.wing, A.x, A.y + A.h * 0.2, A.w * 1.1, 0.5); }
+  { const A = btPos("L"), w = A.w * 1.4, h = w * 267 / 300; btAnim(GAZOU.fx.bt_yoke, A.x, A.y + A.h * 0.5 - h * 0.38, w, 0.6, false, true, 12); // あしもとから かぜ（チャッピーの え）
+    const el = $("monL"), g = el.cloneNode(true); g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g); // ざんぞう：もとの いちに うすく のこって きえる
+    g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400); }
   $("monL").animate([{ translate: "0 0" }, { translate: "0 -120px", offset: 0.4 }, { translate: "0 -120px", offset: 0.6 }, { translate: "0 0" }], { duration: BATTLE.YOKE * 1000, easing: "ease-out" });
 }
 function btEnd(win) {
