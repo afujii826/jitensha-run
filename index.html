@@ -1436,7 +1436,7 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", bt_yokoku: "img/fx_bt_yokoku.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -1445,7 +1445,7 @@ const GAZOU = {
   kabe: "img/kabe.webp",
   hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。うえの はしが みちの たかさ）
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
-  tobu: "img/tobu.webp",
+  tobu: "img/tobu.webp", tobu_bt: "img/tobu_bt.webp",
   tama: "img/tama.webp",     // いんせきに とばす たま（ほのお・みず・こおり の じゅん、みぎむき、チャッピー）     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.6"; // ばんごう
+const BAN = "v29.7"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1801,13 +1801,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btSp:disabled{background:rgba(255,255,255,.14);box-shadow:none;color:rgba(255,255,255,.7)}
 .btHint{font-size:14px;opacity:.75}
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
-.btWarn{position:absolute;width:86px;height:86px;pointer-events:none;translate:-50% -50%;z-index:3}
-.btWarn b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 54px sans-serif;color:#fff;text-shadow:0 0 12px #ff3030,0 2px 4px #000;animation:btWarnP .3s ease-in-out infinite alternate}
-.btWarn svg{position:absolute;inset:0;rotate:-90deg}
-.btWarn circle{fill:rgba(200,20,20,.55);stroke:#ff5050;stroke-width:8;stroke-dasharray:277;stroke-dashoffset:0}
-.btWarn.go circle{animation:btWarnT var(--d,.9s) linear forwards}
-@keyframes btWarnT{to{stroke-dashoffset:277}}
-@keyframes btWarnP{to{scale:1.15}}
+.btWarn{position:absolute;pointer-events:none;z-index:3;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen}
+.btWarn.go{animation:btKoma var(--d,.9s) steps(6) forwards}
 .btLog{position:absolute;left:50%;top:34%;translate:-50% -100%;z-index:4;font-weight:900;font-size:30px;font-style:italic;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0}
 .btLog.show{animation:btLogA 1s ease-out forwards}
 .btLog.red{color:#ff8080}.btLog.blue{color:#bff3ff}.btLog.yel{color:#ffe27a}
@@ -1827,9 +1822,14 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btField.pinch::after{content:"";position:fixed;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 110px 20px rgba(255,0,0,.55);animation:btPinchA .75s ease-in-out infinite}
 @keyframes btPinchA{0%,100%{opacity:.35}20%{opacity:1}}
 .btMon.ikari:not(.kamae){filter:drop-shadow(0 0 14px rgba(255,40,40,.9)) saturate(1.3)}
-.btKira{position:fixed;z-index:60;pointer-events:none;top:-30px;color:#bff3ff;text-shadow:0 0 10px #6fd8ff;animation:btKiraA 1.5s ease-in forwards}
+.btKira img{width:1.2em;display:block;filter:drop-shadow(0 0 6px #6fd8ff)}
+.btKira{position:fixed;z-index:60;pointer-events:none;top:-40px;color:#bff3ff;text-shadow:0 0 10px #6fd8ff;animation:btKiraA 1.5s ease-in forwards}
 @keyframes btKiraA{to{translate:0 110vh;rotate:540deg}}
-.btEnd.win h1{font-size:56px;color:#ffe27a;text-shadow:0 0 24px rgba(255,210,80,.9),0 3px 8px #000;animation:btWinA .5s cubic-bezier(.2,1.6,.4,1)}
+.btEnd h1 .btLogo{display:block;width:min(420px,70vw);margin:0 auto}
+.btEnd h1 small{display:block;font:italic 900 22px sans-serif;letter-spacing:6px;color:#ffe27a;margin-top:-6px}
+.btEnd.win h1{animation:btWinA .5s cubic-bezier(.2,1.6,.4,1)}
+.btEnd:not(.win) h1{animation:btLoseA .6s ease-out}
+@keyframes btLoseA{from{translate:0 -30px;opacity:0}to{translate:0 0;opacity:1}}
 .btEnd.win #btEndP{font-size:30px;font-weight:900;color:#bff3ff}
 @keyframes btWinA{from{scale:2.4;opacity:0}to{scale:1;opacity:1}}
 .btEnd{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:22px 26px;border-radius:20px;text-align:center;min-width:min(480px,90vw)}
@@ -1890,7 +1890,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="btBar L"><div class="btNm" id="btNmL"></div><div class="gg midori" id="hpL"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNL"></div></div>
     <div class="btBar R"><div class="btNm" id="btNmR"></div><div class="gg aka" id="hpR"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNR"></div></div>
     <div class="btMon L" id="monL"></div><div class="btMon R" id="monR"></div>
-    <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden><b>!</b><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
+    <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">タップで こうげき・うえに スワイプで よける</div></div>
   </div>
   <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btns"><button class="btn" id="btAgain">もう いちど</button><button class="btn2" id="btLvBtn">モンスターを えらぶ</button><button class="btn2" id="btMenu">メニュー</button></div></div>
@@ -5187,11 +5187,12 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
     el.animate([{ translate: "0 0" }, { translate: `${dir * dist}px -30px` }, { translate: "0 0" }], { duration: 560, easing: "ease-in-out" }); setTimeout(hit, 280); return;
   }
   if (tp === "かみなり") { btAnim(GAZOU.fx.kami, T.x, T.y - T.h * 0.2, T.w * 0.9, 0.5); setTimeout(hit, 300); return; }
-  const tama = tp in BT_TAMA, src = tama ? GAZOU.tama : GAZOU.tobu, n = tama ? 3 : 4, k = tama ? BT_TAMA[tp] : BT_TOBU[tp];
-  const s = btSprite(src, n, k, A.x + dir * A.w * 0.35, A.y - A.h * 0.1, Math.min(230, A.w * 0.8));
+  const tama = tp in BT_TAMA, src = tama ? GAZOU.tama : (GAZOU.tobu_bt || GAZOU.tobu), n = tama ? 3 : 4, k = tama ? BT_TAMA[tp] : BT_TOBU[tp];
+  const iwa = tp === "いわ", s = btSprite(iwa ? "img/bt_iwa_tama.webp" : src, iwa ? 1 : n, iwa ? 0 : k, A.x + dir * A.w * 0.35, A.y - A.h * 0.1, Math.min(iwa ? 150 : 230, A.w * (iwa ? 0.5 : 0.8)));
   if (dir < 0) s.d.style.scale = "-1 1";
-  requestAnimationFrame(() => { s.d.style.left = (T.x - parseFloat(s.d.style.width) / 2) + "px"; s.d.style.top = (T.y - s.h / 2) + "px"; });
-  setTimeout(() => { s.d.remove(); hit(); }, 400);
+  s.d.style.transition = "none"; const sx = parseFloat(s.d.style.left), sy = parseFloat(s.d.style.top), ex = T.x - parseFloat(s.d.style.width) / 2, ey = T.y - s.h / 2;
+  s.d.animate([{ translate: "0 0" }, { translate: `${ex - sx}px ${ey - sy}px` }], { duration: 500, easing: "linear", fill: "forwards" }); // まっすぐ とんで いく（とちゅうも みえる）
+  setTimeout(() => { s.d.remove(); hit(); }, 500);
 }
 function btHit(from, to, dmg, sp, kaunta) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
@@ -5217,7 +5218,7 @@ function btHit(from, to, dmg, sp, kaunta) {
 function btLog(t, c, side) { const l = $("btLog"), T = btPos(side); l.style.left = T.x + "px"; l.style.top = (T.y - T.h * 0.62) + "px"; l.textContent = t; l.className = "btLog " + c; void l.offsetWidth; l.classList.add("show"); }
 function btWarn(on) { const w = $("btWarn"), au = $("btAura"); if (!on) { w.hidden = true; w.classList.remove("go"); au.hidden = true; return; }
   { const T = btPos("R"), aw = T.w * 1.25, ah = aw * 332 / 300 * 1.0; Object.assign(au.style, { width: aw + "px", height: ah + "px", left: (T.x - aw / 2) + "px", top: (T.y + T.h * 0.5 - ah * 0.92) + "px", backgroundImage: `url(${GAZOU.fx.bt_kamae})` }); au.hidden = false; }
-  const T = btPos("R"); w.style.left = T.x + "px"; w.style.top = (T.y - T.h * 0.55) + "px"; w.style.setProperty("--d", BT.foe.kamae + "s");
+  const T = btPos("R"), ww = T.w * 0.95, wh = ww * 332 / 300; Object.assign(w.style, { width: ww + "px", height: wh + "px", left: (T.x - ww / 2) + "px", top: (T.y - wh / 2) + "px", backgroundImage: `url(${GAZOU.fx.bt_yokoku})` }); w.style.setProperty("--d", BT.foe.kamae + "s");
   w.hidden = false; w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
   $("monR").animate([{ translate: "0 0" }, { translate: "24px 6px" }], { duration: BT.foe.kamae * 1000, fill: "forwards", easing: "ease-out" }); // うしろに ためる
   beep(880, 880, 0.08, "square", 0.05); setTimeout(() => BT && !BT.over && beep(880, 880, 0.08, "square", 0.05), 160); }
@@ -5251,7 +5252,7 @@ function btEnd(win) {
     const w = $("btRed"); w.className = "btRed fin"; void w.offsetWidth; w.classList.add("on");
     $("battle").querySelector(".bt").animate([{ scale: "1", translate: "0 0" }, { scale: "1.12", translate: "-4% 2%", offset: 0.25 }, { scale: "1.12", translate: "-4% 2%", offset: 0.7 }, { scale: "1", translate: "0 0" }], { duration: 1300, easing: "ease-out" });
     loser.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "60px -50px", rotate: "25deg", offset: 0.3 }, { translate: "120px 10px", rotate: "80deg" }], { duration: 900, fill: "forwards", easing: "ease-out" });
-    beep(160, 40, 0.5, "sawtooth", 0.12); se("smash");
+    beep(160, 40, 0.5, "sawtooth", 0.12); se("smash"); { const T = btPos("R"); btAnim(GAZOU.fx.bt_kachi, T.x, T.y, T.w * 1.8, 0.7); }
     setTimeout(() => { $("monL").animate([{ translate: "0 0" }, { translate: "0 -70px" }, { translate: "0 0" }, { translate: "0 -45px" }, { translate: "0 0" }], { duration: 900 }); }, 900);
   } else loser.animate([{ translate: "0 0", opacity: 1 }, { translate: "0 40px", opacity: 0.3 }], { duration: 900, fill: "forwards" });
   loser.classList.add("down");
@@ -5259,11 +5260,12 @@ function btEnd(win) {
   const kachi = BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st];
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
-  setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").textContent = win ? (BT.boss ? "ボスに かった" : "かち") : "まけ";
+  setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
+    if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
     if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
     se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
     const iv = setInterval(() => { n = Math.min(kachi, n + step); P.textContent = `+${n} クリスタル`; beep(1400 + n * 3, 1400 + n * 3, 0.04, "sine", 0.05); if (n >= kachi) { clearInterval(iv); P.animate([{ scale: "1" }, { scale: "1.35" }, { scale: "1" }], { duration: 300 }); } }, 40);
-    for (let i = 0; i < (BT.boss ? 60 : 30); i++) { const c = document.createElement("div"); c.className = "btKira"; c.textContent = "◆"; // クリスタルが ふる
+    for (let i = 0; i < (BT.boss ? 60 : 30); i++) { const c = document.createElement("div"); c.className = "btKira"; c.innerHTML = `<img src="${GAZOU.crystal}" alt="">`; // クリスタルが ふる
       c.style.left = Math.random() * 100 + "%"; c.style.animationDelay = Math.random() * 0.8 + "s"; c.style.animationDuration = 1.2 + Math.random() * 0.8 + "s"; c.style.fontSize = 14 + Math.random() * 18 + "px";
       $("battle").appendChild(c); setTimeout(() => c.remove(), 3000); }
   }, win ? 1300 : 900);
