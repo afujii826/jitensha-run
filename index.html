@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.29"; // ばんごう
+const BAN = "v29.30"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2181,6 +2181,7 @@ let bgmNow = null; // { name, el, g }
 function bgmWant() {
   if (!otoOn || document.hidden) return null;
   if (!DEMO && (state === "play" || state === "pause")) return BGM[STG + 1] || BGM[((STG % 20) + 1)] || null;
+  const btO = $("battle"); if (btO && btO.classList.contains("show")) { if (!$("btField").hidden) return BT && BT.boss ? "bgm_boss" : "bgm_battle"; if (!$("btEnd").hidden) return null; } // v29.30 バトルの きょく（Suno）、おわりの がめんは むおん
   if (!DEMO && (state === "goalrun" || state === "end" || $("goal").classList.contains("show") || $("over").classList.contains("show"))) return null;
   return BGM.title;
 }
