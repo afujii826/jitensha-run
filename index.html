@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.28"; // ばんごう
+const BAN = "v29.29"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5151,11 +5151,12 @@ const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"]
 const BT_TEKI_ST = { chika: 1, magma: 1, fukamori: 2, kumo: 2, tenku: 2, yami: 3, saigo: 3 }; // てきの レベル（でて くる エリアの じゅん）
 const BT_TEKI_TAIPU = { chika: "いわ", magma: "ほのお", fukamori: "もり", kumo: "かみなり", tenku: "そら", yami: "やみ", saigo: "やみ" }; // てきの タイプ（ひょうじ よう）
 // あいしょう（ユーザー「差は1.25倍くらい、後だしなので」）：つよい＝×1.25、よわい＝÷1.25
-const BT_AISHO = { BAI: 1.25, // こうげき する タイプ → つよい／よわい あいて（12-11 おにいちゃん かくてい）
-  "ほのお": { tsuyoi: ["もり", "こおり"], yowai: ["みず", "ほのお"] }, "みず": { tsuyoi: ["ほのお", "いわ"], yowai: ["もり", "こおり"] },
-  "もり": { tsuyoi: ["いわ", "みず"], yowai: ["ほのお", "そら"] }, "かみなり": { tsuyoi: ["みず", "そら"], yowai: ["いわ"] },
-  "こおり": { tsuyoi: ["かみなり", "そら"], yowai: ["ほのお"] }, "いわ": { tsuyoi: ["かみなり", "こおり"], yowai: ["みず"] },
-  "やみ": { tsuyoi: ["そら"], yowai: ["やみ"] }, "そら": { tsuyoi: ["もり", "やみ"], yowai: ["かみなり"] } };
+// v29.29（ユーザー「たいかくは あかと みどりが はんたいに なる はず・おなじ タイプどうしは むじるし」）：「A は B に つよい」だけを かく → B は A に よわい を じどうで つくる。おなじ タイプは ふつう。
+// 12-11 おにいちゃんの ひょうから。そら と やみ は おたがい つよい に なっていた → そら が やみ に つよい（かり、おにいちゃんの こたえ まち）。こおり→みず は「みずは こおりに よわい」から。
+const BT_TSUYOI = { "ほのお": ["もり", "こおり"], "みず": ["ほのお", "いわ"], "もり": ["いわ", "みず"], "かみなり": ["みず", "そら"], "こおり": ["かみなり", "そら", "みず"], "いわ": ["かみなり", "こおり"], "やみ": [], "そら": ["もり", "やみ"] };
+const BT_AISHO = { BAI: 1.25 };
+for (const t in BT_TSUYOI) BT_AISHO[t] = { tsuyoi: [], yowai: [] };
+for (const [a, L] of Object.entries(BT_TSUYOI)) for (const d of L) { if (BT_TSUYOI[d].includes(a)) console.warn("あいしょう：おたがい つよい", a, d); BT_AISHO[a].tsuyoi.push(d); BT_AISHO[d].yowai.push(a); }
 function btAiLabel(at) { const ft = btTp(btAiteKime()), a = btBai(at, ft), d = btBai(ft, at), t = a / d; return t > 1 ? ' <i class="ai up">つよい</i>' : t < 1 ? ' <i class="ai dn">よわい</i>' : a > 1 ? ' <i class="ai ot">おたがい つよい</i>' : a < 1 ? ' <i class="ai ot">おたがい よわい</i>' : ""; } // えらぶ がめんの あいしょう
 const BT_TI = t => { const k = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"].indexOf(t); return k < 0 ? "" : `<i class="ti" style="--k:${k};--s:22px;margin-right:4px"></i>`; }; // タイプの アイコン
 function btHyo(e, mt0, ft0) { // v29.26：ひだりの タイプを タップ＝じぶん、うえ＝あいて、ます＝りょうほう を かえる（はじめは いまの あいぼう と あいて）。 あいしょう ひょう：たて＝こうげき（けん）、よこ＝うける（たて）。みどりの うえやじるし＝つよい、あかの したやじるし＝よわい。いまの あいぼう と つぎの あいて の タイプを わくで しめす
