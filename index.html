@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.11"; // ばんごう
+const BAN = "v29.12"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5268,7 +5268,13 @@ function btYokeru() { // うえ スワイプ：ジャンプして よける
   { const A = btPos("L"), w = A.w * 1.4, h = w * 267 / 300; btAnim(GAZOU.fx.bt_yoke, A.x, A.y + A.h * 0.5 - h * 0.38, w, 0.6, false, true, 12); // あしもとから かぜ（チャッピーの え）
     const el = $("monL"), g = el.cloneNode(true); g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g); // ざんぞう：もとの いちに うすく のこって きえる
     g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400); }
-  $("monL").animate([{ translate: "0 0" }, { translate: "0 -120px", offset: 0.4 }, { translate: "0 -120px", offset: 0.6 }, { translate: "0 0" }], { duration: BATTLE.YOKE * 1000, easing: "ease-out" });
+  $("monL").style.transformOrigin = "50% 100%"; // ほうぶつせん：かがむ → ふわっと うえ（だんだん おそく）→ だんだん はやく おりる → ちゃくちで すこし つぶれる
+  $("monL").animate([
+    { translate: "0 0", scale: "1 1", rotate: "0deg", easing: "ease-out" },
+    { translate: "0 4px", scale: "1.06 0.92", rotate: "0deg", offset: 0.08, easing: "cubic-bezier(.25,.8,.45,1)" },
+    { translate: "0 -125px", scale: "0.97 1.04", rotate: "-5deg", offset: 0.5, easing: "cubic-bezier(.55,0,.75,.45)" },
+    { translate: "0 0", scale: "1.05 0.94", rotate: "0deg", offset: 0.9, easing: "ease-out" },
+    { translate: "0 0", scale: "1 1", rotate: "0deg" }], { duration: BATTLE.YOKE * 1000 });
 }
 function btEnd(win) {
   BT.over = true; cancelAnimationFrame(BT.raf); btWarn(false); $("btField").classList.remove("pinch");
