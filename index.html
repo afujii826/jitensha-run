@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.3"; // ばんごう
+const BAN = "v29.4"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1760,9 +1760,14 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btBar{position:absolute;top:6px;width:min(40vw,360px)}
 .btBar.L{left:16px}.btBar.R{right:16px;text-align:right}
 .btNm{font-weight:800;font-size:17px;text-shadow:0 1px 3px #000}
-.btBar .hp{height:14px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px}
-.btBar .hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4be38a,#bdf76b);transition:width .2s}
-.btBar.R .hp i{margin-left:auto;background:linear-gradient(90deg,#ff9a5a,#ff5a5a)}
+.gg{position:relative;width:100%;aspect-ratio:2152/225;margin-top:4px;--p:1}
+.gg::after{content:"";position:absolute;inset:0;background:url(img/ui_gauge_waku.webp) center/100% 100% no-repeat;pointer-events:none}
+.gg .ggIn{position:absolute;inset:0;background:rgba(0,0,0,.6);clip-path:polygon(10.2% 19.6%,95.4% 19.6%,97.1% 50.2%,95.1% 80.9%,5.4% 80.9%)}
+.gg .ggCut{position:absolute;left:5.4%;top:19.6%;width:91.7%;height:61.3%;clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0);transition:clip-path .15s ease-out}
+.gg .ggCut i{position:absolute;inset:0;background:url(img/ui_gauge_midori.webp) center/100% 100%}
+.gg.aka .ggCut i{background-image:url(img/ui_gauge_aka.webp)}
+.gg .ggCut.ghost{background:rgba(255,240,220,.75);transition:clip-path .6s ease-in .25s}
+.btBar.R .gg{scale:-1 1}
 .btHpN{font-size:13px;opacity:.85;margin-top:2px}
 .btMon{position:absolute;bottom:22%;width:min(34vw,300px);aspect-ratio:1.3;background-repeat:no-repeat;background-size:600% 100%;animation:btRun .6s steps(6) infinite;transition:transform .12s}
 .btMon.one{background-size:contain;background-position:center bottom;animation:btFuyo 1.4s ease-in-out infinite}
@@ -1773,10 +1778,10 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   .btMon.R.boss{width:58vw;top:20%}
   .btBar.R{left:16px;right:auto;top:6px;text-align:left;width:52vw}
   .btBar.L{left:auto;right:16px;top:auto;bottom:calc(150px + env(safe-area-inset-bottom));text-align:right;width:52vw}
-  .btBar.L .hp i{margin-left:auto}
+  .btBar.L .gg{scale:-1 1}.btBar.R .gg{scale:1 1}
 }
 .btMon.R.flip{scale:-1 1}
-.btMon.machi{filter:brightness(.8) saturate(.7)}
+.btMon.machi{filter:brightness(.6) saturate(.5)}
 .btMon.kamae{filter:brightness(1.5) drop-shadow(0 0 22px rgba(255,60,60,1));animation-play-state:paused}
 .btFxL .dmg.yk{color:#bff3ff;font-size:26px}
 .btMon.hit{filter:brightness(2.2) saturate(.4)}
@@ -1795,10 +1800,6 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btSp b{font-size:20px;display:block}.btSp small{opacity:.9}
 .btSp:disabled{background:rgba(255,255,255,.14);box-shadow:none;color:rgba(255,255,255,.7)}
 .btHint{font-size:14px;opacity:.75}
-.btCd{height:6px;margin-top:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
-.btCd i{display:block;height:100%;width:100%;background:#ffd84a;border-radius:4px}
-.btCd i.ok{background:#7dffb0;box-shadow:0 0 8px #7dffb0}
-.btBar.L .btCd i{margin-left:auto}
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
 .btWarn{position:absolute;width:86px;height:86px;pointer-events:none;translate:-50% -50%;z-index:3}
 .btWarn b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 54px sans-serif;color:#fff;text-shadow:0 0 12px #ff3030,0 2px 4px #000;animation:btWarnP .3s ease-in-out infinite alternate}
@@ -1881,8 +1882,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <p class="small" id="btSelNote"></p>
   </div>
   <div id="btField" class="btField" hidden>
-    <div class="btBar L"><div class="btNm" id="btNmL"></div><div class="hp"><i id="hpL"></i></div><div class="btHpN" id="hpNL"></div><div class="btCd"><i id="cdL"></i></div></div>
-    <div class="btBar R"><div class="btNm" id="btNmR"></div><div class="hp"><i id="hpR"></i></div><div class="btHpN" id="hpNR"></div><div class="btCd"><i id="cdR"></i></div></div>
+    <div class="btBar L"><div class="btNm" id="btNmL"></div><div class="gg midori" id="hpL"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNL"></div></div>
+    <div class="btBar R"><div class="btNm" id="btNmR"></div><div class="gg aka" id="hpR"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNR"></div></div>
     <div class="btMon L" id="monL"></div><div class="btMon R" id="monR"></div>
     <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden><b>!</b><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/></svg></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">タップで こうげき・うえに スワイプで よける</div></div>
@@ -5143,7 +5144,7 @@ function btStart(lv, boss) {
   BT.raf = requestAnimationFrame(loop);
 }
 function btDraw() {
-  for (const [k, s] of [["me", "L"], ["foe", "R"]]) { const f = BT[k]; $("hp" + s).style.width = Math.max(0, f.hp / f.max * 100) + "%"; $("hpN" + s).textContent = `${Math.max(0, f.hp)} / ${f.max}`; }
+  for (const [k, s] of [["me", "L"], ["foe", "R"]]) { const f = BT[k]; $("hp" + s).style.setProperty("--p", Math.max(0, f.hp / f.max).toFixed(3)); $("hpN" + s).textContent = `${Math.max(0, f.hp)} / ${f.max}`; }
   const need = BATTLE.SP_TAME[BT.me.st], ok = BT.me.tame >= need;
   $("btSp").disabled = !ok || BT.over || BT.me.cd > 0; $("btSpN").textContent = ok ? `${BATTLE.SP_DMG[BT.me.st]} ダメージ` : `あと ${need - BT.me.tame} ダメージ で つかえる`;
 }
@@ -5218,7 +5219,7 @@ function btWarn(on) { const w = $("btWarn"), au = $("btAura"); if (!on) { w.hidd
   beep(880, 880, 0.08, "square", 0.05); setTimeout(() => BT && !BT.over && beep(880, 880, 0.08, "square", 0.05), 160); }
 function btPinch(dt) { const me = BT.me, on = me.hp > 0 && me.hp <= me.max * BATTLE.PINCH; $("btField").classList.toggle("pinch", on);
   if (!on) return; BT.dokun = (BT.dokun || 0) - dt; if (BT.dokun <= 0) { BT.dokun = 0.75; beep(70, 50, 0.12, "sine", 0.35); beep(70, 50, 0.1, "sine", 0.25, 0.16); } }
-function btGauge() { for (const f of [BT.me, BT.foe]) { const i = $("cd" + f.side), k = f.cd > 0 ? 1 - f.cd / Math.max(f.machi, 0.01) : 1; i.style.width = Math.min(100, k * 100) + "%"; i.classList.toggle("ok", !(f.cd > 0)); } }
+function btGauge() {}
 function btMachi(f) { // やすみ ちゅうは くらく、うてるように なったら ひかる
   const el = $(f.side === "L" ? "monL" : "monR"), m = f.cd > 0;
   if (el.classList.contains("machi") === m) return;
