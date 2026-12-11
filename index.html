@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.14"; // ばんごう
+const BAN = "v29.15"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1896,7 +1896,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">タップで こうげき・うえに スワイプで よける</div></div>
   </div>
-  <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btns"><button class="btn" id="btAgain">もう いちど</button><button class="btn2" id="btLvBtn">モンスターを えらぶ</button><button class="btn2" id="btMenu">メニュー</button></div></div>
+  <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btns"><button class="btn" id="btLvBtn">つぎの バトル</button><button class="btn2" id="btMenu">メニュー</button></div></div>
 </div></div>
 
 <div class="over" id="pause"><div class="card glass">
@@ -5318,7 +5318,6 @@ addEventListener("keydown", e => { // PC：スペース こうげき・↑ よ�
 });
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースで こうげき・↑で よける・Enterで ひっさつわざ";
 $("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
-$("btAgain").onclick = () => btStart(1, BT && BT.boss);
 $("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
 const btClose = () => { if (BT) { BT.over = true; cancelAnimationFrame(BT.raf); } BT = null; $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; showMenu(); };
 $("btBack").onclick = btClose; $("btMenu").onclick = btClose;
