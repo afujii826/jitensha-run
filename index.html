@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.23"; // ばんごう
+const BAN = "v29.24"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1766,7 +1766,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
 .ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}
-.btHyoB{display:flex;gap:2px;align-items:center;padding:4px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(10,20,40,.55);--s:30px}
+.btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
+.btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
+.btHyoM .ar{color:#ffd54a;font-size:18px}.btHyoM .kk{margin-left:auto;padding:2px 10px;border-radius:8px;background:rgba(255,255,255,.12)}.btHyoM .kk.up{background:#2f9e5b}.btHyoM .kk.dn{background:#8a3b3b}
+.btHyoL{font-size:12px;font-weight:700;opacity:.85;text-align:center}
+.btHyoG>div.h.me,.btHyoG>div.h.foe{position:relative}.btHyoG>div.h .tg{position:absolute;font-style:normal;font-size:10px;font-weight:900;padding:0 4px;border-radius:6px;white-space:nowrap;z-index:1}
+.btHyoG>div.h.me .tg{left:-2px;bottom:-4px;background:#c99a2e}.btHyoG>div.h.foe .tg{top:-8px;left:50%;transform:translateX(-50%);background:#b84a4a}
 .btHyo{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .btHyo[hidden]{display:none}
 .btHyoIn{padding:14px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:96vw;max-height:94vh;overflow:auto}
@@ -1778,7 +1783,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btHyoG .ti.sm{--s:calc(var(--c) * .62)}
 .btHyoG>div.kado{position:relative}.btHyoG>div.kado .ti{position:absolute;--s:calc(var(--c) * .62)}.btHyoG>div.kado .ti:first-child{left:0;bottom:0}.btHyoG>div.kado .ti:last-child{right:0;top:0}
 .btKo .tp{font-size:12px;opacity:.95}
-.btKo .ai{position:absolute;top:4px;right:4px;--s:30px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.dn{background:#8a3b3b}
+.btKo .ai{position:absolute;top:6px;right:6px;font-style:normal;font-weight:800;font-size:12px;padding:1px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)} /* つよい／よわい は カードの みぎうえ（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.dn{background:#8a3b3b}
 .btKo b{font-size:15px}.btKo small{font-size:11px;opacity:.85}
 .btKo{position:relative}.btKo.yasumi{opacity:.55;border-style:dashed}.btKo.yasumi img{filter:grayscale(1) brightness(.45)}.btKo.yasumi b,.btKo.yasumi small{opacity:.6}
 .btKo .ya{position:absolute;left:6px;right:6px;top:18px;padding:5px 0 6px;border-radius:10px;background:rgba(20,24,40,.85);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:800;font-size:15px;line-height:1.15;opacity:1!important}
@@ -1922,10 +1927,10 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div class="over" id="battle"><div class="bt">
   <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span></div>
-  <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
+  <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoM" id="btHyoM"></div><div class="btHyoL">ひだり＝こうげき する がわ　うえ＝うける がわ</div><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
   <div id="btSel" class="btSel">
     <div class="btAite" id="btAite"></div>
-    <p class="btVs" id="btVs">あいぼうを えらぶ <button class="btHyoB" id="btHyoB" aria-label="あいしょう"><i class="ti" style="--k:10"></i><i class="ti" style="--k:8"></i></button></p>
+    <p class="btVs" id="btVs">あいぼうを えらぶ <button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></p>
     <div class="btMe" id="btMe"></div>
     <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
@@ -5149,14 +5154,17 @@ const BT_AISHO = { BAI: 1.25, // こうげき する タイプ → つよい／�
   "もり": { tsuyoi: ["いわ", "みず"], yowai: ["ほのお", "そら"] }, "かみなり": { tsuyoi: ["みず", "そら"], yowai: ["いわ"] },
   "こおり": { tsuyoi: ["かみなり", "そら"], yowai: ["ほのお"] }, "いわ": { tsuyoi: ["かみなり", "こおり"], yowai: ["みず"] },
   "やみ": { tsuyoi: ["そら"], yowai: ["やみ"] }, "そら": { tsuyoi: ["もり", "やみ"], yowai: ["かみなり"] } };
-function btAiLabel(at) { const ft = btTp(btAiteKime()), t = btBai(at, ft) / btBai(ft, at); return t > 1 ? ' <i class="ai ti" style="--k:8"></i>' : t < 1 ? ' <i class="ai ti" style="--k:9"></i>' : ""; } // えらぶ がめんの あいしょう
+function btAiLabel(at) { const ft = btTp(btAiteKime()), t = btBai(at, ft) / btBai(ft, at); return t > 1 ? ' <i class="ai up">つよい</i>' : t < 1 ? ' <i class="ai dn">よわい</i>' : ""; } // えらぶ がめんの あいしょう
 const BT_TI = t => { const k = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"].indexOf(t); return k < 0 ? "" : `<i class="ti" style="--k:${k};--s:22px;margin-right:4px"></i>`; }; // タイプの アイコン
 function btHyo() { // あいしょう ひょう：たて＝こうげき（けん）、よこ＝うける（たて）。みどりの うえやじるし＝つよい、あかの したやじるし＝よわい。いまの あいぼう と つぎの あいて の タイプを わくで しめす
   const T = ["ほのお", "みず", "もり", "かみなり", "こおり", "いわ", "やみ", "そら"], g = $("btHyoG"), mon = btSelMon(), mt = mon ? MONSTERS[mon.sp].taipu : null, ft = btTp(btAiteKime());
-  let h = `<div class="h kado"><i class="ti" style="--k:10"></i><i class="ti" style="--k:11"></i></div>` + T.map((t, j) => `<div class="h${t === ft ? " foe" : ""}"><i class="ti" style="--k:${j}"></i></div>`).join("");
-  T.forEach((a, i) => { h += `<div class="h${a === mt ? " me" : ""}"><i class="ti" style="--k:${i}"></i></div>`;
+  let h = `<div class="h kado"><i class="ti" style="--k:10"></i><i class="ti" style="--k:11"></i></div>` + T.map((t, j) => `<div class="h${t === ft ? " foe" : ""}"><i class="ti" style="--k:${j}"></i>${t === ft ? '<i class="tg">あいて</i>' : ""}</div>`).join("");
+  T.forEach((a, i) => { h += `<div class="h${a === mt ? " me" : ""}"><i class="ti" style="--k:${i}"></i>${a === mt ? '<i class="tg">じぶん</i>' : ""}</div>`;
     T.forEach(d => { const b = btBai(a, d); h += `<div class="${b > 1 ? "up" : b < 1 ? "dn" : ""}">${b > 1 ? '<i class="ti sm" style="--k:8"></i>' : b < 1 ? '<i class="ti sm" style="--k:9"></i>' : ""}</div>`; }); });
   g.innerHTML = h; $("btHyo").hidden = false;
+  const kk = (a, d) => { const b = btBai(a, d); return b > 1 ? '<span class="kk up">つよい</span>' : b < 1 ? '<span class="kk dn">よわい</span>' : '<span class="kk">ふつう</span>'; };
+  const ic = t => `<i class="ti" style="--k:${T.indexOf(t)}"></i>`;
+  $("btHyoM").innerHTML = mt && ft ? `<div>じぶんの こうげき ${ic(mt)}<span class="ar">→</span>${ic(ft)}${kk(mt, ft)}</div><div>あいての こうげき ${ic(ft)}<span class="ar">→</span>${ic(mt)}${kk(ft, mt)}</div>` : "";
 }
 function btTp(f) { return f.mon ? MONSTERS[f.mon.sp].taipu : f.boss ? null : BT_TEKI_TAIPU[f.teki] || null; }
 function btBai(a, d) { const t = a && d && BT_AISHO[a]; return !t ? 1 : t.tsuyoi.includes(d) ? BT_AISHO.BAI : t.yowai.includes(d) ? 1 / BT_AISHO.BAI : 1; } // a が d を こうげき
