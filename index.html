@@ -1446,7 +1446,7 @@ const GAZOU = {
   hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。うえの はしが みちの たかさ）
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
   tobu: "img/tobu.webp", tobu_bt: "img/tobu_bt.webp",
-  btTama: { chika: { src: "img/bt_tama_chika.webp", futsu: true }, magma: { src: "img/bt_tama_magma.webp", futsu: true }, fukamori: { src: "img/bt_tama_fukamori.webp", futsu: true }, kumo: { src: "img/bt_tama_kumo.webp", futsu: true }, tenku: { src: "img/bt_tama_tenku.webp", futsu: true }, yami: { src: "img/bt_tama_yami.webp", futsu: true }, saigo: { src: "img/bt_tama_saigo.webp", futsu: true } }, // バトルで てきが とばす たま（よこ6コマ・ループ、futsu＝とうか PNG で screen に しない）
+  btTama: { chika: { src: "img/bt_tama_chika.webp", futsu: true, n: 12 }, magma: { src: "img/bt_tama_magma.webp", futsu: true, n: 12 }, fukamori: { src: "img/bt_tama_fukamori.webp", futsu: true, n: 12 }, kumo: { src: "img/bt_tama_kumo.webp", futsu: true, n: 12 }, tenku: { src: "img/bt_tama_tenku.webp", futsu: true, n: 12 }, yami: { src: "img/bt_tama_yami.webp", futsu: true, n: 12 }, saigo: { src: "img/bt_tama_saigo.webp", futsu: true, n: 12 } }, // バトルで てきが とばす たま（よこ6コマ・ループ、futsu＝とうか PNG で screen に しない）
   tama: "img/tama.webp",     // いんせきに とばす たま（ほのお・みず・こおり の じゅん、みぎむき、チャッピー）     // あいぼうの とびどうぐ（もり・いわ・やみ・そら の じゅん、みぎむき、チャッピー）
   iwa: "img/iwa.webp",        // みちの いわ（とうか PNG）
   crystal: "img/crystal.webp", // クリスタル（とうか） // いんせきの え（とうか、いわは みぎうえから おちる むき）
@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.9"; // ばんごう
+const BAN = "v29.10"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5202,7 +5202,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
 function btTamaTobu(tk, A, T, dir, elId, boss) { // 6コマ ループの たまを A から T へ 0.52びょうで とばす
   const w = Math.min(boss ? 300 : 240, A.w * (boss ? 1.1 : 0.9)), h = w, d = document.createElement("div"); d.className = "pj";
   const sx = A.x + dir * A.w * 0.3, sy = A.y - A.h * 0.05;
-  Object.assign(d.style, { width: w + "px", height: h + "px", left: (sx - w / 2) + "px", top: (sy - h / 2) + "px", backgroundImage: `url(${tk.src})`, backgroundSize: "600% 100%", animation: "btKoma .3s steps(6) infinite", transition: "none" });
+  Object.assign(d.style, { width: w + "px", height: h + "px", left: (sx - w / 2) + "px", top: (sy - h / 2) + "px", backgroundImage: `url(${tk.src})`, backgroundSize: `${(tk.n || 6) * 100}% 100%`, animation: tk.n === 12 ? "btKoma12 .48s steps(12) infinite" : "btKoma .3s steps(6) infinite", transition: "none" });
   if (!tk.futsu) d.style.mixBlendMode = "screen";
   if (dir > 0) d.style.scale = "-1 1"; // え は ひだりむき
   $("btFx").appendChild(d);
