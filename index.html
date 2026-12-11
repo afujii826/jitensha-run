@@ -1462,7 +1462,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v28.96"; // ばんごう
+const BAN = "v28.97"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1776,6 +1776,9 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   .btBar.L .hp i{margin-left:auto}
 }
 .btMon.R.flip{scale:-1 1}
+.btMon.machi{filter:brightness(.8) saturate(.7)}
+.btMon.kamae{filter:brightness(1.6) drop-shadow(0 0 16px rgba(255,80,80,.95));animation-play-state:paused}
+.btFxL .dmg.yk{color:#bff3ff;font-size:26px}
 .btMon.hit{filter:brightness(2.2) saturate(.4)}
 .btMon.down{opacity:.25;filter:grayscale(1);animation:none}
 @keyframes btRun{from{background-position:0 0}to{background-position:120% 0}}
@@ -1851,7 +1854,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="btBar R"><div class="btNm" id="btNmR"></div><div class="hp"><i id="hpR"></i></div><div class="btHpN" id="hpNR"></div></div>
     <div class="btMon L" id="monL"></div><div class="btMon R" id="monR"></div>
     <div id="btFx" class="btFxL"></div>
-    <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint">タップで こうげき</div></div>
+    <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">タップで こうげき・うえに スワイプで よける</div></div>
   </div>
   <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btns"><button class="btn" id="btAgain">もう いちど</button><button class="btn2" id="btLvBtn">モンスターを えらぶ</button><button class="btn2" id="btMenu">メニュー</button></div></div>
 </div></div>
@@ -5044,10 +5047,15 @@ const BATTLE = {
   SP_TAME: [0, 6, 10, 15],      // これだけ ダメージを あたえると ひっさつわざ
   SP_DMG: [0, 3, 6, 10],        // ひっさつわざの ダメージ
   KACHI: [0, 30, 50, 100], MAKE: 30, // かつと もらえる（じぶんの すがた 1・2・3 で）・まけると へる クリスタル
-  // あいては じぶんと おなじ すがた で でる（おにいちゃん 12-10）。1びょうに なんかい こうげき するか
-  LV: [null, { st: 1, hayasa: 3 }, { st: 2, hayasa: 5 }, { st: 3, hayasa: 7 }],
+  // あいては じぶんと おなじ すがた で でる（おにいちゃん 12-10）
+  LV: [null, { st: 1 }, { st: 2 }, { st: 3 }],
+  MACHI: [0, 0.6, 0.45, 0.3],   // すばやさ：1かい こうげき したら つぎまで なんびょう やすむか（すがた 1・2・3。じぶんも あいても。パパ案 3/2/1 → Claude 案）
+  CPU_OSOSA: [0, 0.25],        // コンピュータが つぎを うつまでの まよい（びょう、この あいだで ランダム）
+  CPU_BAI: 2.5,                   // コンピュータの こうげきは かまえる ぶん つよい（ダメージ この ばい。よけないと まける）
+  KAMAE: 0.45,                  // コンピュータは こうげきの まえに この びょう かまえて ひかる（みて よけられる）
+  YOKE: 0.55, YOKE_MACHI: 0,   // うえ スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
   // ボス（すがた3 の モンスターだけ いどめる。かつと 200。え は いまは さいごの てき を おおきく）
-  BOSS: { teki: "saigo", namae: "ボス", hp: 80, hayasa: 5, kachi: 200 },
+  BOSS: { teki: "saigo", namae: "ボス", hp: 70, dmg: 2, machi: 0.3, kachi: 200 },
   YASUMI: 30,                   // バトルした モンスターは YASUMI ぷん やすむ（1たいごと。おにいちゃん 12-10）
 };
 const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"];
@@ -5093,7 +5101,7 @@ function btStart(lv, boss) {
   const L = BATTLE.LV[lv], useMon = Math.random() < 0.5;
   const foe = boss ? { teki: B.teki, boss: true } : useMon ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length), st: L.st } } : (l => ({ teki: l[Math.floor(Math.random() * l.length)] }))(BT_TEKI.filter(k => BT_TEKI_ST[k] === L.st));
   const me = { mon: { sp: mon.sp, st: mon.st } };
-  BT = { lv, me: { ...me, st: mon.st, hp: BATTLE.HP[mon.st], max: BATTLE.HP[mon.st], tame: 0, side: "L" }, foe: { ...foe, st: L.st, hp: boss ? B.hp : BATTLE.HP[L.st], max: boss ? B.hp : BATTLE.HP[L.st], tame: 0, side: "R" }, boss, next: 1.2, t0: performance.now(), over: false };
+  BT = { lv, me: { ...me, st: mon.st, hp: BATTLE.HP[mon.st], max: BATTLE.HP[mon.st], tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] }, foe: { ...foe, st: L.st, hp: boss ? B.hp : BATTLE.HP[L.st], max: boss ? B.hp : BATTLE.HP[L.st], tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st], dmg: boss ? B.dmg : 0 }, boss, next: 1.2, t0: performance.now(), over: false };
   $("btSel").hidden = true; $("btEnd").hidden = true; $("btField").hidden = false; $("btFx").innerHTML = "";
   btMonDiv($("monL"), "L", me); btMonDiv($("monR"), "R", foe); $("monR").classList.toggle("boss", boss);
   $("btNmL").textContent = MONSTERS[mon.sp].namae[mon.st - 1];
@@ -5106,7 +5114,7 @@ function btStart(lv, boss) {
 function btDraw() {
   for (const [k, s] of [["me", "L"], ["foe", "R"]]) { const f = BT[k]; $("hp" + s).style.width = Math.max(0, f.hp / f.max * 100) + "%"; $("hpN" + s).textContent = `${Math.max(0, f.hp)} / ${f.max}`; }
   const need = BATTLE.SP_TAME[BT.me.st], ok = BT.me.tame >= need;
-  $("btSp").disabled = !ok || BT.over; $("btSpN").textContent = ok ? `${BATTLE.SP_DMG[BT.me.st]} ダメージ` : `あと ${need - BT.me.tame} ダメージ で つかえる`;
+  $("btSp").disabled = !ok || BT.over || BT.me.cd > 0; $("btSpN").textContent = ok ? `${BATTLE.SP_DMG[BT.me.st]} ダメージ` : `あと ${need - BT.me.tame} ダメージ で つかえる`;
 }
 function btTaipu(f) { return f.mon ? MONSTERS[f.mon.sp].taipu : null; }
 function btPos(side) { const el = $(side === "L" ? "monL" : "monR"), r = el.getBoundingClientRect(), fr = $("btField").getBoundingClientRect(); return { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height * 0.5, w: r.width, h: r.height }; }
@@ -5127,7 +5135,9 @@ const BT_TAMA = { "ほのお": 0, "みず": 1, "こおり": 2 }, BT_TOBU = { "�
 function btAttack(from, sp) { // from：BT.me か BT.foe
   if (!BT || BT.over) return;
   const to = from === BT.me ? BT.foe : BT.me, A = btPos(from.side), T = btPos(to.side), dir = from.side === "L" ? 1 : -1;
-  const dmg = sp ? BATTLE.SP_DMG[from.st] : BATTLE.DMG[from.st], tp = btTaipu(from);
+  if (from.cd > 0) return;
+  from.cd = from.machi; btMachi(from);
+  const dmg = (sp ? BATTLE.SP_DMG[from.st] : (from.dmg || BATTLE.DMG[from.st])) * (from === BT.foe && !sp ? BATTLE.CPU_BAI : 1), tp = btTaipu(from);
   const hit = () => btHit(from, to, dmg, sp);
   if (sp) { // ひっさつわざ：タイプの わざの え を おおきく
     const fxk = tp ? TP_R[tp] : null, src = fxk && GAZOU.fx[{ mizu: "nami", mori: "tsuru" }[fxk] || fxk];
@@ -5148,6 +5158,7 @@ function btAttack(from, sp) { // from：BT.me か BT.foe
 }
 function btHit(from, to, dmg, sp) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
+  if (to === BT.me && to.yoke > 0) { const T = btPos("L"), p = document.createElement("div"); p.className = "dmg yk"; p.textContent = "よけた"; p.style.left = (T.x - 40) + "px"; p.style.top = (T.y - T.h * 0.9) + "px"; $("btFx").appendChild(p); setTimeout(() => p.remove(), 820); se("nidan"); return; }
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
   const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR");
   el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 90);
@@ -5160,9 +5171,24 @@ function btHit(from, to, dmg, sp) {
   btDraw();
   if (to.hp <= 0) btEnd(to === BT.foe);
 }
-function btCpu(dt) { // コンピュータ：レベルの はやさで こうげき、ためたら ひっさつ
-  const L = BT.boss ? BATTLE.BOSS : BATTLE.LV[BT.lv]; BT.next -= dt;
-  if (BT.next <= 0) { BT.next = (0.7 + Math.random() * 0.6) / L.hayasa; const f = BT.foe; btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]); }
+function btMachi(f) { // やすみ ちゅうは くらく、うてるように なったら ひかる
+  const el = $(f.side === "L" ? "monL" : "monR"), m = f.cd > 0;
+  if (el.classList.contains("machi") === m) return;
+  el.classList.toggle("machi", m);
+  if (f === BT.me) btDraw();
+}
+function btCpu(dt) { // コンピュータ：うてるように なったら すこし まよってから こうげき、ためたら ひっさつ
+  for (const f of [BT.me, BT.foe]) if (f.cd > 0) { f.cd -= dt; if (f.cd <= 0) { f.cd = 0; btMachi(f); } }
+  const me = BT.me; if (me.yoke > 0) { me.yoke -= dt; if (me.yoke <= 0) me.yoke = 0; }
+  const f = BT.foe; if (f.cd > 0 && !(f.kamae > 0)) return;
+  if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]); } return; } // かまえ おわり → こうげき
+  BT.next -= dt;
+  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA; BT.next = o[0] + Math.random() * (o[1] - o[0]); f.kamae = BATTLE.KAMAE; $("monR").classList.add("kamae"); } // まず かまえる
+}
+function btYokeru() { // うえ スワイプ：ジャンプして よける
+  const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
+  me.yoke = BATTLE.YOKE; me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
+  $("monL").animate([{ translate: "0 0" }, { translate: "0 -120px", offset: 0.4 }, { translate: "0 -120px", offset: 0.6 }, { translate: "0 0" }], { duration: BATTLE.YOKE * 1000, easing: "ease-out" });
 }
 function btEnd(win) {
   BT.over = true; cancelAnimationFrame(BT.raf);
@@ -5174,7 +5200,10 @@ function btEnd(win) {
   setTimeout(() => { $("btEnd").hidden = false; $("btEndH").textContent = win ? "かち" : "まけ";
     $("btEndP").textContent = win ? `+${kachi} クリスタル` : `−${before - SAVE.wallet} クリスタル`; }, 700);
 }
-$("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp") || !BT || BT.over) return; e.preventDefault(); btAttack(BT.me, false); });
+let btPt = null; // タップで こうげき、うえ スワイプで よける（ゆびを はなした とき・うえに 40px うごいた とき）
+$("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp") || !BT || BT.over) return; e.preventDefault(); btPt = { y: e.clientY, done: false }; });
+$("btField").addEventListener("pointermove", e => { if (!btPt || btPt.done) return; if (btPt.y - e.clientY > 40) { btPt.done = true; btYokeru(); } });
+$("btField").addEventListener("pointerup", e => { if (!btPt) return; const p = btPt; btPt = null; if (p.done || !BT || BT.over) return; if (p.y - e.clientY > 40) { btYokeru(); return; } btAttack(BT.me, false); });
 $("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
 $("btAgain").onclick = () => btStart(1, BT && BT.boss);
 $("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
