@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.52"; // ばんごう
+const BAN = "v29.53"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5577,7 +5577,7 @@ function ikuOpen(mon) {
   const stat = (k, nm, v) => `<div class="ikuSt"><span>${nm}</span><b>${v}</b><small>＋${mon[k] || 0}</small><button class="btn2 ikuUp" data-k="${k}" ${mon.pt > 0 ? "" : "disabled"}>＋</button></div>`;
   const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${/wzNm/.test(wzIcon(id, mon)) ? `<i class="ikuNoIc"></i>` : wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small>${extra}</span></button>`;
   const oboe = wzOboeru(mon), nai = mon.wz.filter(id => !mon.set.includes(id));
-  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `あと ${nokori}かい かつと Lv ${mon.lv + 1}`}</small></div><div class="ikuPt">けいけんち<b>${mon.pt}</b></div></div>
+  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `バトルで あと ${nokori}回 かつと Lv ${mon.lv + 1}（ボスは 2回ぶん）`}</small></div><div class="ikuPt">けいけんち<b>${mon.pt}</b></div></div>
     <div class="ikuSec">強さ（けいけんち 1で 1つ あげる）</div>
     ${stat("hpU", "体力", Math.round(BATTLE.HP[st] * ikuHp(mon)))}${stat("atU", "こうげき", (BATTLE.DMG[st] * ikuAtk(mon)).toFixed(1))}${stat("spU", "すばやさ", `${(BATTLE.MACHI[st] * ikuSpd(mon)).toFixed(2)}びょう`)}
     <div class="ikuSec">セット ちゅうの わざ（3つまで・タップで はずす）</div>
