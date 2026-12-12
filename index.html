@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.38"; // ばんごう
+const BAN = "v29.39"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1845,6 +1845,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 @keyframes btKoma12{from{background-position:0 0}to{background-position:109.0909% 0}}
 .btFxL .dmg{position:absolute;font:900 34px sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 12px rgba(255,120,80,.9);animation:btDmg .8s ease-out forwards}
 .btFxL .dmg.k{color:#bff3ff;font-size:22px;text-shadow:0 2px 6px #000,0 0 10px rgba(120,220,255,.9)}
+.btFxL .dmg.k.minus{color:#ffb3b3;text-shadow:0 2px 6px #000,0 0 10px rgba(255,80,80,.9)}
 @keyframes btDmg{to{translate:0 -60px;opacity:0}}
 .btBottom{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
 .btSp{padding:12px 28px;border-radius:16px;border:0;font:inherit;color:#fff;background:linear-gradient(#ffb347,#ff6a3d);box-shadow:0 0 24px rgba(255,140,60,.7)}
@@ -5170,9 +5171,9 @@ const BATTLE = {
   // あいては じぶんと おなじ すがた で でる（おにいちゃん 12-10）
   LV: [null, { st: 1 }, { st: 2 }, { st: 3 }],
   MACHI: [0, 1.2, 1.0, 0.8],   // すばやさ：1かい こうげき したら つぎまで なんびょう やすむか（すがた 1・2・3。じぶんも あいても。パパ案 3/2/1 → Claude 案）
-  CPU_OSOSA: [0.1, 0.5],        // コンピュータが つぎを うつまでの まよい（びょう、この あいだで ランダム）
+  CPU_OSOSA: [0.1, 0.9],        // コンピュータが つぎを うつまでの まよい（びょう、この あいだで ランダム）
   CPU_BAI: [0, 3.2, 4.6, 5.4],                 // コンピュータの こうげきは かまえる ぶん つよい（ダメージ この ばい。よけないと まける）
-  KAMAE: 0.9, //                  // コンピュータは こうげきの まえに この びょう かまえて ひかる（みて よけられる）
+  KAMAE: [0.5, 0.9, 1.3], // v29.39 はやい・ふつう・おそい を ランダム（ユーザー「こうげき スピードに バリエーション」）                 // コンピュータは こうげきの まえに この びょう かまえて ひかる（みて よけられる）
   YOKE: 0.7, YOKE_MACHI: 0, PINCH: 0.3, // じぶんの たいりょく 3わり いかで ピンチの えんしゅつ   // うえ スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
   // ボス（すがた3 の モンスターだけ いどめる。かつと 200。え は いまは さいごの てき を おおきく）
   BOSS: { teki: "saigo", namae: "ボス", hp: 85, dmg: 2, machi: 0.6, kachi: 200 },
@@ -5332,6 +5333,10 @@ function btTamaTobu(tk, A, T, dir, elId, boss) { // 6コマ ループの たま�
   setTimeout(() => d.remove(), 520 * 3.2 + 20); return d;
 }
 function btTooru(d, to) { if (!(to === BT.me && to.yoke > 0)) d.remove(); } // あたったら きえる・よけたら とおりすぎる
+function btCryMinus(dmg) { // v29.39 くらった ダメージ ぶん クリスタルが へる（ユーザー）
+  const n = Math.min(dmg, SAVE.wallet); if (n <= 0) return; SAVE.wallet -= n; save(); $("btWal").textContent = SAVE.wallet;
+  const A = btPos("L"), c = document.createElement("div"); c.className = "dmg k minus"; c.textContent = "◆−" + n; c.style.left = (A.x + 20) + "px"; c.style.top = (A.y - A.h * 0.2) + "px"; $("btFx").appendChild(c); setTimeout(() => c.remove(), 820);
+}
 function btHit(from, to, dmg, sp, kaunta) {
   if (!BT || BT.over || (from !== BT.me && from !== BT.foe)) return; // まえの バトルの おそい こうげきは むし
   if (to === BT.me && to.yoke > 0) {
@@ -5343,7 +5348,7 @@ function btHit(from, to, dmg, sp, kaunta) {
     return; }
   if (to === BT.me && to.halfT > 0) dmg = Math.max(1, Math.ceil(dmg / 2)); // こおりの よろい・かたくなる
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
-  if (to === BT.me) { btLog(`DAMAGE −${dmg}`, "red", "L"); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
+  if (to === BT.me) { btLog(`DAMAGE −${dmg}`, "red", "L"); btCryMinus(dmg); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
     $("battle").querySelector(".bt").animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 220 }); }
   else if (!kaunta) btLog(sp ? `SPECIAL −${dmg}` : `HIT −${dmg}`, "yel", "R");
   const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR"), ftp = btTaipu(from), hj = ftp && (GAZOU.fx["bt_" + TP_R[ftp]] || GAZOU.fx["hj_" + TP_R[ftp]]);
@@ -5382,7 +5387,7 @@ function btCpu(dt) { // コンピュータ：うてるように なったら す
   const f = BT.foe; if (f.cd > 0 && !(f.kamae > 0)) return;
   if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]); } return; } // かまえ おわり → こうげき
   BT.next -= dt * (f.slowT > 0 ? 0.5 : 1);
-  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA; BT.next = o[0] + Math.random() * (o[1] - o[0]); f.kamae = BATTLE.KAMAE; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
+  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA; BT.next = o[0] + Math.random() * (o[1] - o[0]); f.kamae = BATTLE.KAMAE[Math.floor(Math.random() * BATTLE.KAMAE.length)]; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
 }
 function btYokeru() { // うえ スワイプ：ジャンプして よける
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
@@ -5416,7 +5421,7 @@ function btEnd(win) {
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
-    $("btIkuE").hidden = !win; $("btEndL").innerHTML = win && BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>ポイント +${up}。「そだてる・わざ」で つかう</small>` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${ikuNeed(BT.me.ref.lv) - BT.me.ref.exp}かい</small>`) : "";
+    $("btIkuE").hidden = !win; $("btEndL").innerHTML = win && BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>けいけんち +${up}。「そだてる・わざ」で つかう</small>` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${ikuNeed(BT.me.ref.lv) - BT.me.ref.exp}かい</small>`) : "";
     if (up) setTimeout(() => { se("junbi"); $("btEndL").animate([{ scale: "0.6", opacity: 0 }, { scale: "1.15", opacity: 1 }, { scale: "1" }], { duration: 500 }); }, 700);
     if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
     se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
@@ -5523,19 +5528,19 @@ function ikuOpen(mon) {
   const stat = (k, nm, v) => `<div class="ikuSt"><span>${nm}</span><b>${v}</b><small>＋${mon[k] || 0}</small><button class="btn2 ikuUp" data-k="${k}" ${mon.pt > 0 ? "" : "disabled"}>＋</button></div>`;
   const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${/wzNm/.test(wzIcon(id, mon)) ? `<i class="ikuNoIc"></i>` : wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small>${extra}</span></button>`;
   const oboe = wzOboeru(mon), nai = mon.wz.filter(id => !mon.set.includes(id));
-  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `あと ${nokori}かい かつと Lv ${mon.lv + 1}`}</small></div><div class="ikuPt">ポイント<b>${mon.pt}</b></div></div>
-    <div class="ikuSec">つよさ（1ポイントで 1つ あげる）</div>
+  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `あと ${nokori}かい かつと Lv ${mon.lv + 1}`}</small></div><div class="ikuPt">けいけんち<b>${mon.pt}</b></div></div>
+    <div class="ikuSec">つよさ（けいけんち 1で 1つ あげる）</div>
     ${stat("hpU", "たいりょく", Math.round(BATTLE.HP[st] * ikuHp(mon)))}${stat("atU", "こうげき", (BATTLE.DMG[st] * ikuAtk(mon)).toFixed(1))}${stat("spU", "すばやさ", `${(BATTLE.MACHI[st] * ikuSpd(mon)).toFixed(2)}びょう`)}
     <div class="ikuSec">セット ちゅうの わざ（3つまで・タップで はずす）</div>
     <div class="ikuSet">${[0, 1, 2].map(i => mon.set[i] ? wzB(mon.set[i], "set") : `<div class="ikuWz kara">あき</div>`).join("")}</div>
     ${nai.length ? `<div class="ikuSec">おぼえた わざ（タップで セット）</div><div class="ikuL">${nai.map(id => wzB(id, "nai")).join("")}</div>` : ""}
-    <div class="ikuSec">おぼえられる わざ（1ポイント）</div><div class="ikuL">${oboe.map(id => wzB(id, "oboe" + (mon.pt > 0 ? "" : " dame"), `<i class="ikuCost">${mon.pt > 0 ? "おぼえる" : "ポイント なし"}</i>`)).join("") || "<small>ぜんぶ おぼえた</small>"}</div>
+    <div class="ikuSec">おぼえられる わざ（けいけんち 3〜5）</div><div class="ikuL">${oboe.map(id => wzB(id, "oboe" + (mon.pt >= wzP(id) ? "" : " dame"), `<i class="ikuCost">けいけんち ${wzP(id)}${mon.pt >= wzP(id) ? "　おぼえる" : ""}</i>`)).join("") || "<small>ぜんぶ おぼえた</small>"}</div>
     <p class="ikuMsg" id="ikuMsg"></p><button class="btn2" id="btIkuX">とじる</button>`;
   const msg = t => { $("ikuMsg").textContent = t; };
   el.querySelectorAll(".ikuUp").forEach(b => b.onclick = () => { if (mon.pt <= 0) return; mon.pt--; mon[b.dataset.k] = (mon[b.dataset.k] || 0) + 1; save(); se("get"); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.set").forEach(b => b.onclick = () => { if (mon.set.length <= 1) { msg("わざは 1つ いじょう セット する"); return; } mon.set = mon.set.filter(x => x !== b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.nai").forEach(b => b.onclick = () => { if (mon.set.length >= 3) { msg("セットが いっぱい。さきに 1つ はずす"); return; } mon.set.push(b.dataset.id); save(); ikuOpen(mon); });
-  el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { if (mon.pt <= 0) { msg("ポイントが ない。バトルに かつと たまる"); return; } mon.pt--; mon.wz.push(b.dataset.id); if (mon.set.length < 3) mon.set.push(b.dataset.id); save(); se("goal"); ikuOpen(mon); });
+  el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { const p = wzP(b.dataset.id); if (mon.pt < p) { msg(`けいけんちが たりない（あと ${p - mon.pt}）。バトルで レベルを あげると たまる`); return; } mon.pt -= p; mon.wz.push(b.dataset.id); if (mon.set.length < 3) mon.set.push(b.dataset.id); save(); se("goal"); ikuOpen(mon); });
   $("btIkuX").onclick = () => { $("btIku").hidden = true; if (!$("btSel").hidden) openBattle(); };
   $("btIku").hidden = false;
 }
@@ -5616,27 +5621,28 @@ const ikuHp = m => 1 + IKU.HP * (ikuMon(m).hpU || 0), ikuAtk = m => 1 + IKU.ATK 
 // わざ：tp＝タイプの わざ（その タイプだけ）、なし＝どの タイプでも。cd＝ランの まち（びょう）、bcd＝バトルの まち
 const WZ = {
   tokugi: { cd: 0, bcd: 9 },
-  mamoru: { namae: "まもる", ic: 11, cd: 9, bcd: 8, s: "1かい ふせぐ" },
-  niramu: { namae: "にらむ", cd: 9, bcd: 8, s: "あいてを とめる" },
-  suiyose: { namae: "すいよせ", cd: 12, bcd: 99, s: "クリスタルが ふえる" },
-  kasoku: { namae: "かそく", cd: 12, bcd: 12, s: "しばらく はやく なる" },
-  kaen: { namae: "かえんほうしゃ", tp: "ほのお", cd: 10, bcd: 9, s: "3かい つづけて ダメージ／まえの てきを やく" },
-  honokabe: { namae: "ほのおのかべ", tp: "ほのお", cd: 10, bcd: 9, s: "ふせいで はんげき／ほのおの かべ" },
-  takinobori: { namae: "たきのぼり", tp: "みず", cd: 8, bcd: 9, s: "つよい いちげき／おおきく ジャンプ" },
-  iyashi: { namae: "いやしのあめ", tp: "みず", cd: 14, bcd: 14, s: "たいりょく かいふく／クリスタルが へらない" },
-  tsuru: { namae: "つるしばり", tp: "もり", cd: 10, bcd: 10, s: "あいてが うごけない／てきを つかまえる" },
-  kogo: { namae: "こうごうせい", tp: "もり", cd: 14, bcd: 14, s: "かいふく／わざの まちが おわる" },
-  denji: { namae: "でんじほう", tp: "かみなり", cd: 11, bcd: 10, s: "あいてが しびれる／がめんの てきを たおす" },
-  denko: { namae: "でんこうせっか", tp: "かみなり", cd: 6, bcd: 7, s: "すぐ もう1かい／まえへ ダッシュ" },
-  koridzuke: { namae: "こおりづけ", tp: "こおり", cd: 11, bcd: 11, s: "あいてが 1かい やすみ／てきを こおらせる" },
-  yoroi: { namae: "こおりのよろい", tp: "こおり", cd: 14, bcd: 13, s: "ダメージ はんぶん／1かい あなに おちない" },
-  nadare: { namae: "いわなだれ", tp: "いわ", cd: 12, bcd: 11, s: "とても つよい いちげき／てきを ぜんぶ たおす" },
-  katai: { namae: "かたくなる", tp: "いわ", cd: 12, bcd: 13, s: "ダメージ はんぶん／いんせきが へいき" },
-  kageuchi: { namae: "かげうち", tp: "やみ", cd: 9, bcd: 8, s: "よけられない こうげき／てきを すりぬける" },
-  kieru: { namae: "きえる", tp: "やみ", cd: 11, bcd: 10, s: "つぎの こうげきを すりぬける／すりぬけて はしる" },
-  tatsumaki: { namae: "たつまき", tp: "そら", cd: 10, bcd: 9, s: "ふきとばして じかんを かせぐ／てきを ふきとばす" },
-  hayate: { namae: "はやて", tp: "そら", cd: 12, bcd: 12, s: "しばらく すばやさ アップ／とても はやく はしる" },
+  mamoru: { p: 3, namae: "まもる", ic: 11, cd: 9, bcd: 8, s: "1かい ふせぐ" },
+  niramu: { p: 3, namae: "にらむ", cd: 9, bcd: 8, s: "あいてを とめる" },
+  suiyose: { p: 3, namae: "すいよせ", cd: 12, bcd: 99, s: "クリスタルが ふえる" },
+  kasoku: { p: 3, namae: "かそく", cd: 12, bcd: 12, s: "しばらく はやく なる" },
+  kaen: { p: 4, namae: "かえんほうしゃ", tp: "ほのお", cd: 10, bcd: 9, s: "3かい つづけて ダメージ／まえの てきを やく" },
+  honokabe: { p: 4, namae: "ほのおのかべ", tp: "ほのお", cd: 10, bcd: 9, s: "ふせいで はんげき／ほのおの かべ" },
+  takinobori: { p: 5, namae: "たきのぼり", tp: "みず", cd: 8, bcd: 9, s: "つよい いちげき／おおきく ジャンプ" },
+  iyashi: { p: 5, namae: "いやしのあめ", tp: "みず", cd: 14, bcd: 14, s: "たいりょく かいふく／クリスタルが へらない" },
+  tsuru: { p: 4, namae: "つるしばり", tp: "もり", cd: 10, bcd: 10, s: "あいてが うごけない／てきを つかまえる" },
+  kogo: { p: 5, namae: "こうごうせい", tp: "もり", cd: 14, bcd: 14, s: "かいふく／わざの まちが おわる" },
+  denji: { p: 4, namae: "でんじほう", tp: "かみなり", cd: 11, bcd: 10, s: "あいてが しびれる／がめんの てきを たおす" },
+  denko: { p: 3, namae: "でんこうせっか", tp: "かみなり", cd: 6, bcd: 7, s: "すぐ もう1かい／まえへ ダッシュ" },
+  koridzuke: { p: 5, namae: "こおりづけ", tp: "こおり", cd: 11, bcd: 11, s: "あいてが 1かい やすみ／てきを こおらせる" },
+  yoroi: { p: 5, namae: "こおりのよろい", tp: "こおり", cd: 14, bcd: 13, s: "ダメージ はんぶん／1かい あなに おちない" },
+  nadare: { p: 5, namae: "いわなだれ", tp: "いわ", cd: 12, bcd: 11, s: "とても つよい いちげき／てきを ぜんぶ たおす" },
+  katai: { p: 5, namae: "かたくなる", tp: "いわ", cd: 12, bcd: 13, s: "ダメージ はんぶん／いんせきが へいき" },
+  kageuchi: { p: 3, namae: "かげうち", tp: "やみ", cd: 9, bcd: 8, s: "よけられない こうげき／てきを すりぬける" },
+  kieru: { p: 4, namae: "きえる", tp: "やみ", cd: 11, bcd: 10, s: "つぎの こうげきを すりぬける／すりぬけて はしる" },
+  tatsumaki: { p: 3, namae: "たつまき", tp: "そら", cd: 10, bcd: 9, s: "ふきとばして じかんを かせぐ／てきを ふきとばす" },
+  hayate: { p: 4, namae: "はやて", tp: "そら", cd: 12, bcd: 12, s: "しばらく すばやさ アップ／とても はやく はしる" },
 };
+function wzP(id) { return (WZ[id] && WZ[id].p) || 3; } // わざを おぼえる けいけんち（v29.39 ユーザー「3〜5くらい」）
 function wzNamae(id, mon) { return id === "tokugi" ? ((TOKUGI[MONSTERS[mon.sp].taipu] || {}).namae || "とくぎ") : WZ[id].namae; }
 function wzTp(id, mon) { return id === "tokugi" ? MONSTERS[mon.sp].taipu : WZ[id].tp || null; }
 function wzOboeru(mon) { const tp = MONSTERS[mon.sp].taipu; ikuMon(mon); return Object.keys(WZ).filter(k => k !== "tokugi" && (!WZ[k].tp || WZ[k].tp === tp) && !mon.wz.includes(k)); } // まだ おぼえて いない、おぼえられる わざ
