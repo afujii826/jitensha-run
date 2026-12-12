@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.37"; // ばんごう
+const BAN = "v29.38"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2389,7 +2389,7 @@ setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && !G.air && perfo
 addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
   if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; holdT = performance.now(); if (state === "play") tryJump(); }
-  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyC: "circle", KeyZ: "zigzag", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left", KeyX: "two_down" }[e.code]; if (k) { e.preventDefault(); waza(k); } const d = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; if (d != null) { e.preventDefault(); wzOsu(d); } }
+  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left" }[e.code]; if (k) { e.preventDefault(); waza(k); } const d = { KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; /* v29.38 わざ 3つは Z・X・C（ユーザー） */ if (d != null) { e.preventDefault(); wzOsu(d); } }
   if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
 });
 
@@ -4959,7 +4959,7 @@ function drawGesture(c, k, tt) {
 }
 // PC（マウス・タッチパッドが おもな にゅうりょく）の ときだけ キーも だす（v28.65）
 const IS_PC = (() => { try { return matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) { return false; } })();
-const PC_KEY = { tap2: "スペース（くうちゅうで もう1かい）", hold: "スペースを おしつづける", right: "→ キー", left: "← キー", down: "↓ キー", up: "↑ キー", two: "S キー", two_circle: "W キー" };
+const PC_KEY = { tap2: "スペース（くうちゅうで もう1かい）", hold: "スペースを おしつづける", right: "→ キー", left: "← キー", down: "↓ キー", up: "↑ キー", two: "Z キー（S でも）", two_circle: "W キー" };
 const PC_KIHON = "PC：スペース＝ジャンプ、P か Esc＝いちじていし";
 const pcKey = k => IS_PC && PC_KEY[k] ? `<span class="pckey">PC は ${PC_KEY[k]}</span>` : "";
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
@@ -5443,7 +5443,7 @@ function btWzDraw() {
     const cd = me.wcd[id] || 0, ready = cd <= 0 && !BT.over, tp = wzTp(id, mon);
     b.style.setProperty("--c", TAIPU_IRO[tp] || "255,255,255"); b.style.setProperty("--cd", cd <= 0 ? "0%" : Math.min(100, cd / btWzCdMax(id) * 100) + "%");
     const k = Math.ceil(cd) + ":" + ready + ":" + Math.round(cd / btWzCdMax(id) * 40); if (b.dataset.k === id + k) return; b.dataset.k = id + k;
-    b.innerHTML = `${wzIcon(id, mon)}${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ""}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${i + 1}</kbd>` : ""}`;
+    b.innerHTML = `${wzIcon(id, mon)}${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ""}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
     b.classList.toggle("on", ready); b.classList.toggle("mada", !ready); });
 }
 function btFoeTome(s) { const f = BT.foe; if (f.kamae > 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); } BT.next = Math.max(BT.next, s); f.tomeT = s; $("monR").classList.add("tome"); }
@@ -5514,7 +5514,7 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
   btWzDraw();
 }
 document.querySelectorAll("#btWz .wz").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); btWaza(+b.dataset.i); }));
-addEventListener("keydown", e => { if (!BT || BT.over || $("btField").hidden || e.repeat) return; const d = { Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; if (d != null) { e.preventDefault(); btWaza(d); } });
+addEventListener("keydown", e => { if (!BT || BT.over || $("btField").hidden || e.repeat) return; const d = { KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; if (d != null) { e.preventDefault(); btWaza(d); } });
 
 // ---------- そだてる・わざ がめん（#btIku）----------
 function ikuOpen(mon) {
@@ -5553,7 +5553,7 @@ addEventListener("keydown", e => { // PC：スペース こうげき・↑ よ�
   else if (e.code === "ArrowUp") { e.preventDefault(); btYokeru(); }
   else if (e.code === "Enter") { e.preventDefault(); if (!$("btSp").disabled) $("btSp").click(); }
 });
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースで こうげき・↑で よける・Enterで ひっさつわざ";
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースで こうげき・↑で よける・Enterで ひっさつわざ・Z X Cで わざ";
 $("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
 $("btHyoB").onclick = btHyo; $("btHyoX").onclick = () => { $("btHyo").hidden = true; }; $("btHyo").onclick = e => { if (e.target.id === "btHyo") $("btHyo").hidden = true; };
 $("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
@@ -5662,7 +5662,7 @@ function wzTick() {
     b.classList.toggle("kara", !id); if (!id) { b.innerHTML = ""; return; }
     const cd = cds[i], ready = cd <= 0, tp = wzTp(id, mon);
     b.style.setProperty("--c", TAIPU_IRO[tp] || "255,255,255"); b.style.setProperty("--cd", ready ? "0%" : Math.min(100, cd / wzCdMax(id, mon) * 100) + "%");
-    b.innerHTML = `${wzIcon(id, mon)}${ready ? "" : `<b>${Math.ceil(cd)}</b>`}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${["1", "2", "3"][i]}</kbd>` : ""}`;
+    b.innerHTML = `${wzIcon(id, mon)}${ready ? "" : `<b>${Math.ceil(cd)}</b>`}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
     b.classList.toggle("on", ready); b.classList.toggle("mada", !ready); b.classList.toggle("hint", ready && WZ_HINT && id === "tokugi"); });
 }
 function wzOsu(i) {
