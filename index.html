@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.36"; // ばんごう
+const BAN = "v29.37"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1516,6 +1516,7 @@ body.wzOn #wzBar{display:grid}
 #wzBar kbd{position:absolute;right:2px;bottom:0;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:1}
 @media (orientation:portrait){#wzBar{left:calc(12px + var(--sl));right:auto;justify-content:start;gap:14px 26px;bottom:calc(30px + env(safe-area-inset-bottom))}.wz{--w:64px}.wz .wzL{font-size:11px}} /* v29.36 おにいちゃん「まんなかは ジャンプで おすので ミス押しに なる、ひだりしたの すみに」 */
 @media (orientation:landscape) and (min-height:600px){.wz{--w:66px}}
+@media (orientation:landscape){#wzBar{grid-template-columns:repeat(3,auto);gap:0 30px;bottom:calc(20px + env(safe-area-inset-bottom))}#wzBar .wz[data-i="0"]{grid-column:auto}} /* v29.37 よこ がめん：あいぼうに かからない よう じめんの なかで よこ 1れつ */
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;
   background:rgba(5,10,20,.45);padding:16px}
 .over.show{display:flex}
