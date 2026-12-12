@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.48"; // ばんごう
+const BAN = "v29.49"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -4865,15 +4865,16 @@ function nigasu(mon) {
 }
 
 // v29.43 しんかの ミッション（ユーザー「しんかは クリスタル＋ミッション」）。すがた1→2・2→3 で ぜんぶ クリアが ひつよう
-const MISSION = {
-  1: [{ k: "teki", n: 5, s: "わざで てきを 5たい たおす" }, { k: "goal", n: 3, s: "コースを 3回 クリア" }, { k: "nodmg", n: 1, s: "バトルで ノーダメージ かち" }],
-  2: [{ k: "teki", n: 20, s: "わざで てきを 20たい たおす" }, { k: "nomiss", n: 1, s: "パーフェクト ゴール" }, { k: "nodmg", n: 3, s: "バトルで ノーダメージ かち" }],
+const MISSION = { // v29.49 ユーザー「イージーすぎる」→ ふやした・あいぼうの レベル と ボス を たした
+  1: [{ k: "teki", n: 15, s: "わざで てきを 15体 たおす" }, { k: "goal", n: 5, s: "コースを 5回 クリア" }, { k: "nodmg", n: 2, s: "バトルで ノーダメージ かち" }, { k: "lv", n: 5, s: "あいぼうを Lv5 に" }],
+  2: [{ k: "teki", n: 50, s: "わざで てきを 50体 たおす" }, { k: "nomiss", n: 3, s: "パーフェクト ゴール" }, { k: "nodmg", n: 5, s: "バトルで ノーダメージ かち" }, { k: "boss", n: 1, s: "バトルで ボスに かつ" }, { k: "lv", n: 15, s: "あいぼうを Lv15 に" }],
 };
 function msList(mon) { return mon && MISSION[mon.st] || []; }
-function msDone(mon) { return msList(mon).every(q => ((mon.ms || {})[q.k] || 0) >= q.n); }
+function msV(mon, k) { return k === "lv" ? (mon.lv || 1) : ((mon.ms || {})[k] || 0); }
+function msDone(mon) { return msList(mon).every(q => msV(mon, q.k) >= q.n); }
 function msAdd(mon, k) { if (!mon || TEST || (DEMO && k !== "nodmg") || !msList(mon).some(q => q.k === k)) return; mon.ms = mon.ms || {}; const q = msList(mon).find(q => q.k === k), was = (mon.ms[k] || 0) >= q.n; mon.ms[k] = (mon.ms[k] || 0) + 1; save();
   if (!was && mon.ms[k] >= q.n && state === "play") pop(P.x, 220, "ミッション クリア！", "#ffd54a", 38); }
-function msHtml(mon) { const L = msList(mon); if (!L.length) return ""; return `<div class="msL"><b>しんかの ミッション</b>${L.map(q => { const v = Math.min(q.n, (mon.ms || {})[q.k] || 0); return `<span class="${v >= q.n ? "ok" : ""}">${v >= q.n ? "✓" : "・"} ${q.s}　${v}/${q.n}</span>`; }).join("")}</div>`; }
+function msHtml(mon) { const L = msList(mon); if (!L.length) return ""; return `<div class="msL"><b>しんかの ミッション</b>${L.map(q => { const v = Math.min(q.n, msV(mon, q.k)); return `<span class="${v >= q.n ? "ok" : ""}">${v >= q.n ? "✓" : "・"} ${q.s}　${v}/${q.n}</span>`; }).join("")}</div>`; }
 function evolve(mon) {
   const cost = monCost(mon);
   if (SAVE.wallet < cost || !msDone(mon)) return;
@@ -5451,6 +5452,7 @@ function btEnd(win) {
   const before = SAVE.wallet;
   const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1)); // すいよせ：×1.5
   if (win && !BT.me.hurt && BT.me.ref) msAdd(BT.me.ref, "nodmg"); // ノーダメージで かった
+  if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = win && BT.me.ref ? ikuKatsu(BT.me.ref, BT.boss) : 0; // かつと けいけんち（ボスは 2）
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
   const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = BT_AITE && BT_AITE.teki ? itemErabu(BT_AITE.teki) : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
