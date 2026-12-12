@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.33"; // ばんごう
+const BAN = "v29.34"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1769,7 +1769,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite img.teki{transform:none}
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
-.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}
+.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza.webp);background-size:2000% 100%;background-position:calc(var(--k) / 19 * 100%) 0}
 .btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
 .btHyoW{text-align:center;margin:10px 0 0}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px}
 .btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
@@ -5594,7 +5594,9 @@ const WZ = {
 function wzNamae(id, mon) { return id === "tokugi" ? ((TOKUGI[MONSTERS[mon.sp].taipu] || {}).namae || "とくぎ") : WZ[id].namae; }
 function wzTp(id, mon) { return id === "tokugi" ? MONSTERS[mon.sp].taipu : WZ[id].tp || null; }
 function wzOboeru(mon) { const tp = MONSTERS[mon.sp].taipu; ikuMon(mon); return Object.keys(WZ).filter(k => k !== "tokugi" && (!WZ[k].tp || WZ[k].tp === tp) && !mon.wz.includes(k)); } // まだ おぼえて いない、おぼえられる わざ
-function wzIcon(id, mon, s) { const tp = wzTp(id, mon), k = WZ[id] && WZ[id].ic != null ? WZ[id].ic : WZ_TAIPU.indexOf(tp); return k >= 0 ? `<i class="ti" style="--k:${k}${s ? ";--s:" + s : ""}"></i>` : `<b class="wzNm">${wzNamae(id, mon)}</b>`; }
+const WZ_ICON = ["mamoru", "niramu", "suiyose", "kasoku", "kaen", "honokabe", "takinobori", "iyashi", "tsuru", "kogo", "denji", "denko", "koridzuke", "yoroi", "nadare", "katai", "kageuchi", "kieru", "tatsumaki", "hayate"]; // img/ui_waza.webp の ならび（v29.34 チャッピーの わざ アイコン）
+function wzIcon(id, mon, s) { const wi = WZ_ICON.indexOf(id); if (wi >= 0) return `<i class="ti wi" style="--k:${wi}${s ? ";--s:" + s : ""}"></i>`;
+  const tp = wzTp(id, mon), k = WZ[id] && WZ[id].ic != null ? WZ[id].ic : WZ_TAIPU.indexOf(tp); return k >= 0 ? `<i class="ti" style="--k:${k}${s ? ";--s:" + s : ""}"></i>` : `<b class="wzNm">${wzNamae(id, mon)}</b>`; }
 function ikuKatsu(mon, boss) { // バトルに かった：けいけんち。あがった レベルの かず を かえす
   ikuMon(mon); let up = 0; mon.exp += boss ? 2 : 1;
   while (mon.lv < IKU.LV_MAX && mon.exp >= ikuNeed(mon.lv)) { mon.exp -= ikuNeed(mon.lv); mon.lv++; mon.pt++; up++; }
