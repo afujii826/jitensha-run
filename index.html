@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.43"; // ばんごう
+const BAN = "v29.44"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -2149,7 +2149,7 @@ function runImg(m, st) {
   const im = loadImg(GAZOU.hashiru[(i + 1) + "-" + st]); return imgOK(im) ? im : null;
 }
 const RIDER_BIKE = ["mamori", "jishaku", "hikou", "fukkatsu", "kouun"]; // v29.43 のって いる じてんしゃの え（チャッピー、こぐ 4コマ＋ジャンプ）
-function riderSet() { let id = null; try { id = TEST && TEST.bike ? TEST.bike : bikeSave().cur; } catch (e) {} if (!id || !RIDER_BIKE.includes(id)) return GAZOU.rider; return { koki: [1, 2, 3, 4].map(i => `img/rider_${id}_${i}.webp`), jump: `img/rider_${id}_5.webp` }; }
+function riderSet() { let id = null; try { id = TEST && TEST.bike ? TEST.bike : bikeSave().cur; } catch (e) {} if (!id || !RIDER_BIKE.includes(id)) return GAZOU.rider; let sf = ""; try { sf = BIKE_E[id][Math.max(1, Math.min(3, bikeLv(id) || 1)) - 1] || ""; } catch (e) {} return { koki: [1, 2, 3, 4].map(i => `img/rider_${id}${sf}_${i}.webp`), jump: `img/rider_${id}${sf}_5.webp` }; }
 function riderImg() {
   const R = riderSet();
   if (!P.onGround || P.y - gh(P.x) > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
@@ -5759,7 +5759,9 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   hayate: (m, c) => { wzGuard(3, c); WAZA.kaze = 2.4; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: 2.4 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.6); P.onGround = false; lastGround = -9; } },
 };
 // v29.40 じてんしゃ 5だい（ユーザー：とくべつな のうりょくの じてんしゃを クリスタルで かう → てきが おとす アイテムで Lv3 まで つよく）
-const BIKE_NEDAN = 500, BIKE_KOUCHIN = [0, 800, 1500]; // かう ねだん・Lv2/Lv3 に する さぎょう だい（ユーザー「ざいりょうと クリスタル りょうほう」）
+const BIKE_KOUCHIN = [500, 800, 1500]; // v29.44 Lv1 じてんしゃ（フレーム）・Lv2 タイヤ・Lv3 ヘルメット を つくって もらう さぎょう だい（ユーザー「かうのでなく ざいりょうを もっていって つくって もらう」）
+const BIKE_TSUKURU = ["じてんしゃを つくる", "タイヤを つくる", "ヘルメットを つくる"];
+const BIKE_E = { mamori: ["", "", ""], jishaku: ["", "", ""], hikou: ["", "", ""], fukkatsu: ["", "", ""], kouun: ["", "", ""] }; // Lv ごとの え の なまえ（rider_<id><これ>_1〜5）。Lv1 フレームだけ そざい・Lv2 タイヤも・Lv3 ヘルメットも
 const BIKE = {
   mamori: { namae: "まもりの じてんしゃ", item: "teppan", k: [1.8, 1.6, 1.4], s: k => `てきや いわに あたっても クリスタルが ÷${k}（ふつうは ÷2）` },
   jishaku: { namae: "じしゃくの じてんしゃ", item: "jishaku", k: [90, 140, 200], s: (k, i) => `ちかくの クリスタルを すいよせる（${["ちかく", "すこし とおく", "とおく"][i]}まで）` },
@@ -5775,7 +5777,7 @@ function bikeLv(id) { const b = bikeSave(), cur = TEST && TEST.bike ? TEST.bike 
 function bikeK(id) { let lv = 0; try { lv = bikeLv(id); } catch (e) { return null; } return lv ? BIKE[id].k[lv - 1] : null; } // さいしょの よみこみ ちゅう（SAVE まえ）は なし
 function bikeNeed(id, lv) { // lv → lv+1 に ひつような アイテム
   const own = BIKE[id].item, next = ITEM_IDS[(ITEM_IDS.indexOf(own) + 1) % ITEM_IDS.length];
-  return lv === 1 ? { [own]: 3 } : lv === 2 ? { [own]: 5, [next]: 2 } : null;
+  return lv === 0 ? { [own]: 3 } : lv === 1 ? { [own]: 5 } : lv === 2 ? { [own]: 5, [next]: 2 } : null;
 }
 function itemIc(k, px = 28) { return `<i class="itIc" style="--k:${ITEM_IDS.indexOf(k)};width:${px}px;height:${px}px" title="${BIKE_ITEM[k]}"></i>`; }
 function itemGet(k, x, h) { // アイテムを ひろう
@@ -5809,20 +5811,18 @@ function bikeOpen() {
   showModal(() => {}, "じてんしゃや", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div"); box.className = "bkBox";
   const items = `<div class="bkItems">${ITEM_IDS.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
-  box.innerHTML = `<p class="small">クリスタル ◆${SAVE.wallet}。てきを たおすと アイテムが でる（バトルに かっても）。のれる のは 1だいだけ。</p>${items}` + BIKE_IDS.map((id, i) => {
-    const B = BIKE[id], lv = b.have[id] || 0, need = lv ? bikeNeed(id, lv) : null, kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
-    const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}">Lv${j + 1}：${B.s(B.k[j], j)}</li>`).join("");
-    const btn = !lv ? `<button class="btn bkBuy" data-id="${id}" ${SAVE.wallet >= BIKE_NEDAN ? "" : "disabled"}>かう ◆${BIKE_NEDAN}</button>`
-      : `${b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>Lv${lv + 1}に するのに ひつよう</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}こ${itemDoko(k) ? `<small class="bkDoko">（${itemDoko(k)}の てき）</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">さぎょうだい　◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>Lv${lv + 1}に する</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
+  box.innerHTML = `<p class="small">クリスタル ◆${SAVE.wallet}。てきが おとす ざいりょうを もっていくと つくって くれる（さぎょうだい も いる）。のれる のは 1だいだけ。</p>${items}` + BIKE_IDS.map((id, i) => {
+    const B = BIKE[id], lv = b.have[id] || 0, need = bikeNeed(id, lv), kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
+    const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}">Lv${j + 1}（${["じてんしゃ", "タイヤ", "ヘルメット"][j]}）：${B.s(B.k[j], j)}</li>`).join("");
+    const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>Lv${lv + 1}：${BIKE_TSUKURU[lv]}のに ひつよう</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}こ${itemDoko(k) ? `<small class="bkDoko">（${itemDoko(k)}の てき）</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">さぎょうだい　◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>${BIKE_TSUKURU[lv].replace("を つくる", "を つくって もらう")}</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic" style="--k:${i}"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
   const re = () => { save(); bikeOpen(); };
-  box.querySelectorAll(".bkBuy").forEach(e => e.onclick = () => { if (SAVE.wallet < BIKE_NEDAN) return; SAVE.wallet -= BIKE_NEDAN; b.have[e.dataset.id] = 1; b.cur = e.dataset.id; se("goal"); re(); });
   box.querySelectorAll(".bkOn").forEach(e => e.onclick = () => { b.cur = e.dataset.id; se("get"); re(); });
   box.querySelectorAll(".bkOff").forEach(e => e.onclick = () => { b.cur = null; re(); });
-  box.querySelectorAll(".bkUp").forEach(e => e.onclick = () => { const id = e.dataset.id, need = bikeNeed(id, b.have[id]), kc = BIKE_KOUCHIN[b.have[id]] || 0; if (!need || SAVE.wallet < kc || !Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n)) return;
-    for (const [k, n] of Object.entries(need)) b.items[k] -= n; SAVE.wallet -= kc; b.have[id]++; se("goal"); re(); });
+  box.querySelectorAll(".bkUp").forEach(e => e.onclick = () => { const id = e.dataset.id, need = bikeNeed(id, b.have[id] || 0), kc = BIKE_KOUCHIN[b.have[id] || 0] || 0; if (!need || SAVE.wallet < kc || !Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n)) return;
+    for (const [k, n] of Object.entries(need)) b.items[k] -= n; SAVE.wallet -= kc; b.have[id] = (b.have[id] || 0) + 1; if (b.have[id] === 1) b.cur = id; se("goal"); re(); });
 }
 // v29.35 わざの え（チャッピーと そうだんして 20こ。m：once＝いちど・loop＝くりかえす・hold＝できあがって のこる）
 const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once" }, suiyose: { n: 6, r: 1, m: "loop" }, kasoku: { n: 6, r: 1, m: "loop" }, kaen: { n: 6, r: 1, m: "loop" },
