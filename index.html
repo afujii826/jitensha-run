@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.32"; // ばんごう
+const BAN = "v29.33"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1867,7 +1867,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .ikuWz{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:1px solid rgba(var(--c,255,255,255),.6);background:rgba(10,20,40,.6);color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative}
 .ikuWz span{display:flex;flex-direction:column;min-width:0}.ikuWz b{font-size:14px}.ikuWz small{font-size:11px;opacity:.8;line-height:1.25}.ikuWz .wzNm{font-size:11px;width:34px;text-align:center;flex:0 0 34px}
 .ikuWz.set{background:rgba(var(--c),.22);box-shadow:0 0 8px rgba(var(--c),.5)}.ikuWz.kara{justify-content:center;opacity:.4;border-style:dashed;min-height:46px}
-.ikuWz.dame{opacity:.55}.ikuCost{position:absolute;right:6px;top:4px;font-style:normal;font-size:10px;font-weight:800;color:#ffd54a}
+.ikuWz.dame{opacity:.55}.ikuCost{font-style:normal;font-size:11px;font-weight:800;color:#ffd54a;margin-top:2px}.ikuNoIc{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}.ikuH small{white-space:nowrap}
 .ikuMsg{min-height:18px;margin:0;text-align:center;color:#ffb0b0;font-size:13px}
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
 .btWarn{position:absolute;pointer-events:none;z-index:3;background-repeat:no-repeat;background-size:1200% 100%;mix-blend-mode:screen}
@@ -5431,7 +5431,7 @@ const BT_WZ = { // bai＝ダメージの ばい（ふつうの こうげき＝1�
   kasoku: { haste: 5 }, hayate: { haste: 6 }, yoroi: { half: 6 }, katai: { half: 6 },
   iyashi: { heal: 0.25 }, kogo: { heal: 0.2 }, suiyose: { kane: 1.5 },
 };
-function btWzCdMax(id) { const me = BT.me; return (WZ[id] || WZ.tokugi).bcd * (me.spd || 1); }
+function btWzCdMax(id) { const me = BT.me, w = BT_WZ[id] || {}; return (WZ[id] || WZ.tokugi).bcd * (w.heal || w.kane ? 0.6 : 0.35) * (me.spd || 1); } // v29.33（ユーザー「わざの まちが ながすぎる、10びょう くらい」）：バトルは 3〜4びょう、かいふく は 8びょう くらい
 function btWzDraw() {
   if (!BT || !BT.me.ref) return; const me = BT.me, mon = me.ref;
   document.querySelectorAll("#btWz .wz").forEach((b, i) => { const id = me.set[i];
@@ -5475,9 +5475,9 @@ function ikuOpen(mon) {
   mon = mon || btSelMon(); if (!mon) return; ikuMon(mon); const el = $("btIkuIn"), tp = MONSTERS[mon.sp].taipu, st = mon.st;
   const full = mon.lv >= IKU.LV_MAX, nokori = full ? 0 : ikuNeed(mon.lv) - mon.exp;
   const stat = (k, nm, v) => `<div class="ikuSt"><span>${nm}</span><b>${v}</b><small>＋${mon[k] || 0}</small><button class="btn2 ikuUp" data-k="${k}" ${mon.pt > 0 ? "" : "disabled"}>＋</button></div>`;
-  const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small></span>${extra}</button>`;
+  const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${/wzNm/.test(wzIcon(id, mon)) ? `<i class="ikuNoIc"></i>` : wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small>${extra}</span></button>`;
   const oboe = wzOboeru(mon), nai = mon.wz.filter(id => !mon.set.includes(id));
-  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `つぎの レベルまで あと ${nokori}かい かつ`}</small></div><div class="ikuPt">ポイント<b>${mon.pt}</b></div></div>
+  el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><b>${MONSTERS[mon.sp].namae[st - 1]}</b><div class="ikuLv">Lv ${mon.lv}</div><small>${full ? "さいこう レベル" : `あと ${nokori}かい かつと Lv ${mon.lv + 1}`}</small></div><div class="ikuPt">ポイント<b>${mon.pt}</b></div></div>
     <div class="ikuSec">つよさ（1ポイントで 1つ あげる）</div>
     ${stat("hpU", "たいりょく", Math.round(BATTLE.HP[st] * ikuHp(mon)))}${stat("atU", "こうげき", (BATTLE.DMG[st] * ikuAtk(mon)).toFixed(1))}${stat("spU", "すばやさ", `${(BATTLE.MACHI[st] * ikuSpd(mon)).toFixed(2)}びょう`)}
     <div class="ikuSec">セット ちゅうの わざ（3つまで・タップで はずす）</div>
