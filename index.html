@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.50"; // ばんごう
+const BAN = "v29.51"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1565,7 +1565,7 @@ body.wzOn #wzBar{display:grid}
 .mon .btn{font-size:18px;padding:10px 14px;width:100%;margin-top:8px}
 .mon .btn2{font-size:15px;padding:6px 10px;width:100%;margin-top:6px}
 .mon .nigasu{font-size:13px;padding:4px 8px;opacity:.6;border-color:rgba(255,120,120,.4)}
-.mon.partner{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a,0 6px 20px rgba(0,0,0,.3)}.mon.aiPop{position:relative;animation:aiPop .9s cubic-bezier(.2,1.6,.4,1);z-index:2}.mon.aiPop::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:4px solid #ffd54a;pointer-events:none;animation:aiRing 1.1s ease-out forwards}@keyframes aiPop{0%{transform:scale(1)}25%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd54a,0 0 60px 18px rgba(255,213,74,.85)}100%{transform:scale(1)}}@keyframes aiRing{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.monSt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;font-size:12px;margin:6px 0;background:rgba(0,0,0,.22);border-radius:10px;padding:6px}.monSt b{color:#ffd54a;font-size:14px}.monSt em{width:100%;font-style:normal;color:#9ff0a8;font-weight:700}.monWz{width:100%;display:flex;justify-content:center;gap:2px;margin-top:4px}.monWz>i{display:flex;flex-direction:column;align-items:center;font-style:normal;flex:1;min-width:0;max-width:64px}.monWz small{font-size:9px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.monIku{margin-bottom:6px}.mon.partner{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a,0 6px 20px rgba(0,0,0,.3)}.mon.aiPop{position:relative;animation:aiPop .9s cubic-bezier(.2,1.6,.4,1);z-index:2}.mon.aiPop::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:4px solid #ffd54a;pointer-events:none;animation:aiRing 1.1s ease-out forwards}@keyframes aiPop{0%{transform:scale(1)}25%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd54a,0 0 60px 18px rgba(255,213,74,.85)}100%{transform:scale(1)}}@keyframes aiRing{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 .empty{grid-column:1/-1;text-align:center;opacity:.7;font-size:18px;padding:30px}
 #modal{z-index:30}
 #mcv{width:260px;height:220px;display:block;margin:0 auto}
@@ -1772,7 +1772,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
 .ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1200% 100%;background-position:calc(var(--k) / 11 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza.webp);background-size:2000% 100%;background-position:calc(var(--k) / 19 * 100%) 0}
 .btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
-.btHyoW{text-align:center;margin:10px 0 0}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px}
+.btHyoW{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px;flex:1;max-width:230px;justify-content:center;min-height:46px}
 .btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
 .btHyoM .ar{color:#ffd54a;font-size:18px}.btHyoM .kk{margin-left:auto;padding:2px 10px;border-radius:8px;background:rgba(255,255,255,.12)}.btHyoM .kk.up{background:#2f9e5b}.btHyoM .kk.dn{background:#8a3b3b}
 .btHyoL{font-size:12px;font-weight:700;opacity:.85;text-align:center}
@@ -1860,7 +1860,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.tome{filter:saturate(.4) brightness(.8) drop-shadow(0 0 10px rgba(170,235,255,.9))}.btMon.katai{filter:drop-shadow(0 0 12px rgba(200,230,255,.95)) brightness(1.1)}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
-.ikuIn{width:min(560px,96vw);align-items:stretch!important;gap:8px!important}
+#btIku{position:fixed;z-index:80;overflow-y:auto;padding:16px 0}.ikuIn{width:min(560px,96vw);margin:auto;align-items:stretch!important;gap:8px!important}
 .ikuH{display:flex;align-items:center;gap:10px}.ikuH img{width:84px;height:70px;object-fit:contain}.ikuH>div:nth-child(2){flex:1}.ikuH b{font-size:18px}.ikuLv{font-size:24px;font-weight:900;color:#ffd54a}.ikuH small{font-size:13px;opacity:.85}
 .ikuPt{text-align:center;font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;background:rgba(255,213,74,.15);border:1px solid rgba(255,213,74,.6)}.ikuPt b{display:block;font-size:26px;color:#ffd54a}
 .ikuSec{font-size:13px;font-weight:800;opacity:.8;margin-top:6px}
@@ -1968,13 +1968,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div class="over" id="battle"><div class="bt">
   <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span></div>
   <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoM" id="btHyoM"></div><div class="btHyoL">左＝こうげき する がわ　上＝うける がわ</div><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
-  <div id="btIku" class="btHyo" hidden><div class="btHyoIn glass ikuIn" id="btIkuIn"></div></div>
   <div id="btSel" class="btSel">
     <div class="btAite" id="btAite"></div>
     <p class="btVs" id="btVs">あいぼうを えらぶ</p>
     <div class="btMe" id="btMe"></div>
-    <div class="btLvs" id="btLvs"></div>
     <p class="btHyoW"><button class="btHyoB" id="btIkuB">そだてる・わざ</button><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></p>
+    <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
   </div>
   <div id="btField" class="btField" hidden>
@@ -2014,6 +2013,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど 走る</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">たまごの へや</button><button class="btn2" id="toMenu2">メニュー</button></div>
 </div></div>
 
+<div id="btIku" class="btHyo" hidden><div class="btHyoIn glass ikuIn" id="btIkuIn"></div></div>
 <div id="room">
   <div class="roomTop">
     <button class="btn2 backBtn" id="menuBtn">‹ メニュー</button>
@@ -4833,6 +4833,12 @@ function renderRoom() {
     const nm = document.createElement("div"); nm.className = "nm"; nm.innerHTML = monName(mon) + (mon.st > 0 ? ` <span class="bkLv">Lv${ikuMon(mon).lv || 1}</span>` : ""); card.appendChild(nm);
     const stx = document.createElement("div"); stx.className = "st";
     stx.textContent = (mon.st === 0 ? "たまご" : mon.st === 3 ? "さいしゅう けいたい" : `だい${mon.st} けいたい`) + (mon.st > 0 && m.taipu ? "・" + m.taipu : ""); card.appendChild(stx);
+    if (mon.st > 0) { // v29.51 あいぼうの ステータス（ユーザー「たまごの へやで もっと 見れる ように」）
+      ikuMon(mon); const d = document.createElement("div"); d.className = "monSt";
+      d.innerHTML = `<span>体力 <b>${Math.round(BATTLE.HP[mon.st] * ikuHp(mon))}</b></span><span>こうげき <b>${+(BATTLE.DMG[mon.st] * ikuAtk(mon)).toFixed(1)}</b></span><span>すばやさ <b>${(BATTLE.MACHI[mon.st] * ikuSpd(mon)).toFixed(2)}</b></span><div class="monWz">${mon.set.map(id => `<i title="${wzNamae(id, mon)}">${/wzNm/.test(wzIcon(id, mon)) ? "" : wzIcon(id, mon, "22px")}<small>${wzNamae(id, mon)}</small></i>`).join("")}</div>${mon.pt ? `<em>けいけんち ${mon.pt}</em>` : ""}`;
+      card.appendChild(d);
+      const ib = document.createElement("button"); ib.className = "btn2 monIku"; ib.textContent = "そだてる・わざ"; ib.onclick = () => ikuOpen(mon); card.appendChild(ib);
+    }
     if (mon.st < 3) {
       const cost = monCost(mon), b = document.createElement("button");
       b.className = "btn"; b.innerHTML = (mon.st === 0 ? "かえす" : "しんか") + `　${cost}`;
@@ -5584,7 +5590,7 @@ function ikuOpen(mon) {
   el.querySelectorAll(".ikuWz.set").forEach(b => b.onclick = () => { if (mon.set.length <= 1) { msg("わざは 1つ いじょう セット する"); return; } mon.set = mon.set.filter(x => x !== b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.nai").forEach(b => b.onclick = () => { if (mon.set.length >= 3) { msg("セットが いっぱい。先に 1つ はずす"); return; } mon.set.push(b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { const p = wzP(b.dataset.id); if (mon.pt < p) { msg(`けいけんちが たりない（あと ${p - mon.pt}）。バトルで レベルを あげると たまる`); return; } mon.pt -= p; mon.wz.push(b.dataset.id); if (mon.set.length < 3) mon.set.push(b.dataset.id); save(); se("goal"); ikuOpen(mon); });
-  $("btIkuX").onclick = () => { $("btIku").hidden = true; if (!$("btSel").hidden) openBattle(); };
+  $("btIkuX").onclick = () => { $("btIku").hidden = true; if ($("battle").classList.contains("show") && !$("btSel").hidden) openBattle(); else if ($("room").classList.contains("show")) renderRoom(); };
   $("btIku").hidden = false;
 }
 $("btIku").onclick = e => { if (e.target.id === "btIku") $("btIkuX").click(); };
