@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.41"; // ばんごう
+const BAN = "v29.42"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1915,6 +1915,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .bkTx{flex:1;min-width:0}.bkTx b{font-size:15px}.bkLv{color:#ffd54a}.bkTx ul{margin:4px 0;padding-left:16px;font-size:12px;opacity:.75}.bkTx li.on{opacity:1;color:#bff3ff}
 .bkBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkBtns .btn,.bkBtns .btn2{font-size:13px;padding:6px 12px}.bkMax{color:#ffd54a}
 .btItm{display:block;color:#ffe08a}
+.bkNeed{width:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}.bkNeed b{font-size:12px;color:#ffd54a}.bkNeed span{display:flex;align-items:center;gap:4px;opacity:.8}.bkNeed span.ok{color:#9ff0a8;opacity:1}
 @media (max-width:520px){.bkRow{flex-direction:column;align-items:stretch}.bkPic{width:100%;height:90px;background-size:auto 100%;background-position:calc(var(--k) / 4 * 100%) 50%}}
 </style>
 </head>
@@ -1955,7 +1956,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mStat"><b>ステータス</b><small>きろく</small></button>
     <button class="mt" id="mNou"><b>のうりょく</b><small id="mNouN"></small></button>
     <button class="mt" id="mSet"><b>せってい</b><small>がめん・おと・きろく</small></button>
-    <button class="mt wide" id="mBike" hidden><b>じてんしゃや</b><small>とくべつな じてんしゃ・アイテムで つよく</small></button>
+    <button class="mt wide" id="mBike"><b>じてんしゃや</b><small>とくべつな じてんしゃ・アイテムで つよく</small></button>
     <button class="mt wide" id="mBattle"><b>バトル</b><small>コンピュータと たいせん</small></button>
     <button class="mt wide" id="mRank"><b>ランキング</b><small>ともだちと レベル・クリスタルを くらべる</small></button>
   </div>
@@ -5741,7 +5742,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   hayate: (m, c) => { wzGuard(3, c); WAZA.kaze = 2.4; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: 2.4 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.6); P.onGround = false; lastGround = -9; } },
 };
 // v29.40 じてんしゃ 5だい（ユーザー：とくべつな のうりょくの じてんしゃを クリスタルで かう → てきが おとす アイテムで Lv3 まで つよく）
-const BIKE_NEDAN = 500;
+const BIKE_NEDAN = 500, BIKE_KOUCHIN = [0, 300, 600]; // かう ねだん・Lv2/Lv3 に する さぎょう だい（ユーザー「ざいりょうと クリスタル りょうほう」）
 const BIKE = {
   mamori: { namae: "まもりの じてんしゃ", item: "teppan", k: [1.8, 1.6, 1.4], s: k => `てきや いわに あたっても クリスタルが ÷${k}（ふつうは ÷2）` },
   jishaku: { namae: "じしゃくの じてんしゃ", item: "jishaku", k: [90, 140, 200], s: (k, i) => `ちかくの クリスタルを すいよせる（${["ちかく", "すこし とおく", "とおく"][i]}まで）` },
@@ -5749,7 +5750,7 @@ const BIKE = {
   fukkatsu: { namae: "ふっかつの じてんしゃ", item: "shizuku", k: [1, 2, 3], s: k => `あな・てつの かべ・たかい がけ・クリスタル 0 の あか ゲートや てき でも ${k}かい へいき（1コース）` },
   kouun: { namae: "こううんの じてんしゃ", item: "clover", k: [[0.15, 0.8], [0.3, 0.65], [0.45, 0.5]], s: k => `あか ゲートが ${Math.round(k[0] * 100)}% あお に かわる・のこりの あかは マイナスが ×${k[1]}` },
 };
-const BIKE_ITEM = { teppan: "てっぱん", jishaku: "じしゃくいし", hane: "かぜの はね", shizuku: "いのちの しずく", clover: "よつばの クローバー" };
+const BIKE_ITEM = { teppan: "まもりの プレート", jishaku: "じしゃくの コア", hane: "ひこうの はね", shizuku: "いのちの いし", clover: "こううんの クローバー" }; // なまえ は チャッピー案
 const BIKE_IDS = Object.keys(BIKE), ITEM_IDS = Object.keys(BIKE_ITEM);
 const ITEM_DROP = 0.3; // てきを たおすと この かくりつで アイテム
 function bikeSave() { SAVE.bike = SAVE.bike || {}; const b = SAVE.bike; b.have = b.have || {}; b.items = b.items || {}; if (b.cur && !b.have[b.cur]) b.cur = null; return b; }
@@ -5787,10 +5788,10 @@ function bikeOpen() {
   const box = document.createElement("div"); box.className = "bkBox";
   const items = `<div class="bkItems">${ITEM_IDS.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
   box.innerHTML = `<p class="small">クリスタル ◆${SAVE.wallet}。てきを たおすと アイテムが でる（バトルに かっても）。のれる のは 1だいだけ。</p>${items}` + BIKE_IDS.map((id, i) => {
-    const B = BIKE[id], lv = b.have[id] || 0, need = lv ? bikeNeed(id, lv) : null, can = need && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
+    const B = BIKE[id], lv = b.have[id] || 0, need = lv ? bikeNeed(id, lv) : null, kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
     const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}">Lv${j + 1}：${B.s(B.k[j], j)}</li>`).join("");
     const btn = !lv ? `<button class="btn bkBuy" data-id="${id}" ${SAVE.wallet >= BIKE_NEDAN ? "" : "disabled"}>かう ◆${BIKE_NEDAN}</button>`
-      : `${b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>Lv${lv + 1}に する ${Object.entries(need).map(([k, n]) => `${itemIc(k, 20)}${b.items[k] || 0}/${n}`).join(" ")}</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
+      : `${b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>Lv${lv + 1}に するのに ひつよう</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}こ</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">さぎょうだい　◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>Lv${lv + 1}に する</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic" style="--k:${i}"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
@@ -5798,8 +5799,8 @@ function bikeOpen() {
   box.querySelectorAll(".bkBuy").forEach(e => e.onclick = () => { if (SAVE.wallet < BIKE_NEDAN) return; SAVE.wallet -= BIKE_NEDAN; b.have[e.dataset.id] = 1; b.cur = e.dataset.id; se("goal"); re(); });
   box.querySelectorAll(".bkOn").forEach(e => e.onclick = () => { b.cur = e.dataset.id; se("get"); re(); });
   box.querySelectorAll(".bkOff").forEach(e => e.onclick = () => { b.cur = null; re(); });
-  box.querySelectorAll(".bkUp").forEach(e => e.onclick = () => { const id = e.dataset.id, need = bikeNeed(id, b.have[id]); if (!need || !Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n)) return;
-    for (const [k, n] of Object.entries(need)) b.items[k] -= n; b.have[id]++; se("goal"); re(); });
+  box.querySelectorAll(".bkUp").forEach(e => e.onclick = () => { const id = e.dataset.id, need = bikeNeed(id, b.have[id]), kc = BIKE_KOUCHIN[b.have[id]] || 0; if (!need || SAVE.wallet < kc || !Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n)) return;
+    for (const [k, n] of Object.entries(need)) b.items[k] -= n; SAVE.wallet -= kc; b.have[id]++; se("goal"); re(); });
 }
 // v29.35 わざの え（チャッピーと そうだんして 20こ。m：once＝いちど・loop＝くりかえす・hold＝できあがって のこる）
 const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once" }, suiyose: { n: 6, r: 1, m: "loop" }, kasoku: { n: 6, r: 1, m: "loop" }, kaen: { n: 6, r: 1, m: "loop" },
