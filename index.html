@@ -1370,9 +1370,9 @@ const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1かい タップ。ひろい あなを こえられる" },
   { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても ひろい あなを こえられる" },
   { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "みぎに スワイプ。いっしゅんで まえへ とびだす。てつの かべと いわを くだき、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない。つかうと 2.5びょう やすみ（うしろの わが たまると また つかえる）" },
-  { id: "drill", lv: 5,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
+  { id: "drill", lv: 6,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "あたまの うえに はる。うえから おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
-  { id: "tokugi", lv: 9,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
+  { id: "tokugi", lv: 5,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど つよく なる（したの ひょう）" },
   { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_circle", setsumei: "あいぼうに のって 5びょう むてきで はしる。がめんの てきと いんせきは ぜんぶ たおし、あなの うえも いわも かべも あか ゲートも へいき（1つの コースで 1かい）" },
   { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "うえに スワイプ。とても たかく とぶ。ふつうの ジャンプでは のぼれない たかい がけを のぼれる（くうちゅうでも 1かい）" },
 ];
@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.42"; // ばんごう
+const BAN = "v29.43"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1915,8 +1915,9 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .bkTx{flex:1;min-width:0}.bkTx b{font-size:15px}.bkLv{color:#ffd54a}.bkTx ul{margin:4px 0;padding-left:16px;font-size:12px;opacity:.75}.bkTx li.on{opacity:1;color:#bff3ff}
 .bkBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkBtns .btn,.bkBtns .btn2{font-size:13px;padding:6px 12px}.bkMax{color:#ffd54a}
 .btItm{display:block;color:#ffe08a}
-.bkNeed{width:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}.bkNeed b{font-size:12px;color:#ffd54a}.bkNeed span{display:flex;align-items:center;gap:4px;opacity:.8}.bkNeed span.ok{color:#9ff0a8;opacity:1}
-@media (max-width:520px){.bkRow{flex-direction:column;align-items:stretch}.bkPic{width:100%;height:90px;background-size:auto 100%;background-position:calc(var(--k) / 4 * 100%) 50%}}
+.msL{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:left;background:rgba(0,0,0,.28);border-radius:8px;padding:5px 7px;margin:4px 0}.msL b{color:#ffd54a;font-size:11px}.msL span{opacity:.8}.msL span.ok{color:#9ff0a8;opacity:1}
+.bkNeed{width:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}.bkNeed b{font-size:12px;color:#ffd54a}.bkNeed span{display:flex;align-items:center;gap:4px;opacity:.8}.bkNeed span.ok{color:#9ff0a8;opacity:1}.bkDoko{font-size:10px;opacity:.75}
+@media (max-width:520px){.bkRow{flex-direction:column;align-items:stretch}.bkPic{width:140px;height:91px;align-self:center}}
 </style>
 </head>
 <body>
@@ -2147,8 +2148,10 @@ function runImg(m, st) {
   const i = MONSTERS.indexOf(m); if (i < 0 || !GAZOU.hashiru) return null;
   const im = loadImg(GAZOU.hashiru[(i + 1) + "-" + st]); return imgOK(im) ? im : null;
 }
+const RIDER_BIKE = ["mamori", "jishaku", "hikou", "fukkatsu", "kouun"]; // v29.43 のって いる じてんしゃの え（チャッピー、こぐ 4コマ＋ジャンプ）
+function riderSet() { let id = null; try { id = TEST && TEST.bike ? TEST.bike : bikeSave().cur; } catch (e) {} if (!id || !RIDER_BIKE.includes(id)) return GAZOU.rider; return { koki: [1, 2, 3, 4].map(i => `img/rider_${id}_${i}.webp`), jump: `img/rider_${id}_5.webp` }; }
 function riderImg() {
-  const R = GAZOU.rider;
+  const R = riderSet();
   if (!P.onGround || P.y - gh(P.x) > 2) { const j = loadImg(R.jump); if (imgOK(j)) return j; }
   const ks = (R.koki || []).map(loadImg).filter(Boolean);
   if (!ks.length || !ks.every(imgOK)) return null;
@@ -2680,7 +2683,7 @@ function updateTeki(dt) {
       o.done = true;
       const alive = o.kind === "teki" ? tg.alive : tg.ph === "fall";
       if (!alive) continue;
-      if (o.ok || o.super) { if (o.kind === "teki") tg.alive = false; else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
+      if (o.ok || o.super) { if (o.kind === "teki") { tg.alive = false; msAdd(aibouMon(), "teki"); } else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
       else { hajikare(tx, th, o.col, o.kind === "teki" ? tg : null, o.tp, SUGATA_OOKISA[o.st || 1]); impact(1.6, false, 0.18); } // はじかれた：その ばで はじける だけ（やまなりに はねかえるのは やめた v28.92、ユーザー「弧を描くのが嫌」）
     }
   }
@@ -3121,6 +3124,7 @@ function endGame(why) {
 function goal() {
   if (TEST) { state = "goalrun"; SND.goal(); endTimer = 1.6; TEST.kekka = "ゴール　クリスタル " + crystals + (gateMiss ? "　ゲート ミス " + gateMiss : ""); return; }
   state = "goalrun"; SND.goal();
+  { const am = aibouMon(); msAdd(am, "goal"); if (gateMiss === 0) msAdd(am, "nomiss"); }
   const br = bonusRitsu(), bonus = Math.round(crystals * br);
   if (bonus > 0) { pop(P.x, 190, "ボーナス +" + bonus, "#ffd54a", 44); crystals += bonus; setKazu(crystals, "pop"); }
   const first = !isDone(STG, SUB), hb = first ? Math.round(S.HAJIME_BONUS * stageMax(STG, SUB)) : 0;
@@ -4832,7 +4836,9 @@ function renderRoom() {
     if (mon.st < 3) {
       const cost = monCost(mon), b = document.createElement("button");
       b.className = "btn"; b.innerHTML = (mon.st === 0 ? "かえす" : "しんか") + `　${cost}`;
-      b.disabled = SAVE.wallet < cost; b.onclick = () => evolve(mon); card.appendChild(b);
+      const msOk = msDone(mon); b.disabled = SAVE.wallet < cost || !msOk; b.onclick = () => evolve(mon);
+      if (msList(mon).length) { const d = document.createElement("div"); d.innerHTML = msHtml(mon); card.appendChild(d.firstChild); }
+      card.appendChild(b);
       if (SAVE.wallet < cost) { const n = document.createElement("div"); n.className = "st"; n.textContent = `あと ${cost - SAVE.wallet} クリスタル`; card.appendChild(n); }
     }
     if (mon.st > 0) {
@@ -4858,12 +4864,22 @@ function nigasu(mon) {
     }]]);
 }
 
+// v29.43 しんかの ミッション（ユーザー「しんかは クリスタル＋ミッション」）。すがた1→2・2→3 で ぜんぶ クリアが ひつよう
+const MISSION = {
+  1: [{ k: "teki", n: 5, s: "わざで てきを 5たい たおす" }, { k: "goal", n: 3, s: "コースを 3かい クリア" }, { k: "nodmg", n: 1, s: "バトルで ノーダメージ かち" }],
+  2: [{ k: "teki", n: 20, s: "わざで てきを 20たい たおす" }, { k: "nomiss", n: 1, s: "パーフェクト ゴール" }, { k: "nodmg", n: 3, s: "バトルで ノーダメージ かち" }],
+};
+function msList(mon) { return mon && MISSION[mon.st] || []; }
+function msDone(mon) { return msList(mon).every(q => ((mon.ms || {})[q.k] || 0) >= q.n); }
+function msAdd(mon, k) { if (!mon || TEST || (DEMO && k !== "nodmg") || !msList(mon).some(q => q.k === k)) return; mon.ms = mon.ms || {}; const q = msList(mon).find(q => q.k === k), was = (mon.ms[k] || 0) >= q.n; mon.ms[k] = (mon.ms[k] || 0) + 1; save();
+  if (!was && mon.ms[k] >= q.n && state === "play") pop(P.x, 220, "ミッション クリア！", "#ffd54a", 38); }
+function msHtml(mon) { const L = msList(mon); if (!L.length) return ""; return `<div class="msL"><b>しんかの ミッション</b>${L.map(q => { const v = Math.min(q.n, (mon.ms || {})[q.k] || 0); return `<span class="${v >= q.n ? "ok" : ""}">${v >= q.n ? "✓" : "・"} ${q.s}　${v}/${q.n}</span>`; }).join("")}</div>`; }
 function evolve(mon) {
   const cost = monCost(mon);
-  if (SAVE.wallet < cost) return;
+  if (SAVE.wallet < cost || !msDone(mon)) return;
   SAVE.wallet -= cost;
   const m = MONSTERS[mon.sp], from = mon.st, before = monName(mon);
-  mon.st++; SAVE.dex[mon.sp] = Math.max(SAVE.dex[mon.sp] || 0, mon.st);
+  mon.st++; mon.ms = {}; SAVE.dex[mon.sp] = Math.max(SAVE.dex[mon.sp] || 0, mon.st);
   if (from === 0 && SAVE.partner < 0) SAVE.partner = mon.id;
   save(); renderRoom();
   const title = from === 0 ? `${m.namae[0]} たんじょう` : "しんか";
@@ -5365,7 +5381,7 @@ function btHit(from, to, dmg, sp, kaunta) {
     return; }
   if (to === BT.me && to.halfT > 0) dmg = Math.max(1, Math.ceil(dmg / 2)); // こおりの よろい・かたくなる
   to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0;
-  if (to === BT.me) { btLog(`DAMAGE −${dmg}`, "red", "L"); btCryMinus(dmg); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
+  if (to === BT.me) { to.hurt = true; btLog(`DAMAGE −${dmg}`, "red", "L"); btCryMinus(dmg); const r = $("btRed"); r.className = "btRed"; void r.offsetWidth; r.classList.add("on");
     $("battle").querySelector(".bt").animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 220 }); }
   else if (!kaunta) btLog(sp ? `SPECIAL −${dmg}` : `HIT −${dmg}`, "yel", "R");
   const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR"), ftp = btTaipu(from), hj = ftp && (GAZOU.fx["bt_" + TP_R[ftp]] || GAZOU.fx["hj_" + TP_R[ftp]]);
@@ -5434,9 +5450,10 @@ function btEnd(win) {
   loser.classList.add("down");
   const before = SAVE.wallet;
   const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1)); // すいよせ：×1.5
+  if (win && !BT.me.hurt && BT.me.ref) msAdd(BT.me.ref, "nodmg"); // ノーダメージで かった
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = win && BT.me.ref ? ikuKatsu(BT.me.ref, BT.boss) : 0; // かつと けいけんち（ボスは 2）
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
-  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
+  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = BT_AITE && BT_AITE.teki ? itemErabu(BT_AITE.teki) : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
@@ -5742,7 +5759,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   hayate: (m, c) => { wzGuard(3, c); WAZA.kaze = 2.4; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: 2.4 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.6); P.onGround = false; lastGround = -9; } },
 };
 // v29.40 じてんしゃ 5だい（ユーザー：とくべつな のうりょくの じてんしゃを クリスタルで かう → てきが おとす アイテムで Lv3 まで つよく）
-const BIKE_NEDAN = 500, BIKE_KOUCHIN = [0, 300, 600]; // かう ねだん・Lv2/Lv3 に する さぎょう だい（ユーザー「ざいりょうと クリスタル りょうほう」）
+const BIKE_NEDAN = 500, BIKE_KOUCHIN = [0, 800, 1500]; // かう ねだん・Lv2/Lv3 に する さぎょう だい（ユーザー「ざいりょうと クリスタル りょうほう」）
 const BIKE = {
   mamori: { namae: "まもりの じてんしゃ", item: "teppan", k: [1.8, 1.6, 1.4], s: k => `てきや いわに あたっても クリスタルが ÷${k}（ふつうは ÷2）` },
   jishaku: { namae: "じしゃくの じてんしゃ", item: "jishaku", k: [90, 140, 200], s: (k, i) => `ちかくの クリスタルを すいよせる（${["ちかく", "すこし とおく", "とおく"][i]}まで）` },
@@ -5750,7 +5767,7 @@ const BIKE = {
   fukkatsu: { namae: "ふっかつの じてんしゃ", item: "shizuku", k: [1, 2, 3], s: k => `あな・てつの かべ・たかい がけ・クリスタル 0 の あか ゲートや てき でも ${k}かい へいき（1コース）` },
   kouun: { namae: "こううんの じてんしゃ", item: "clover", k: [[0.15, 0.8], [0.3, 0.65], [0.45, 0.5]], s: k => `あか ゲートが ${Math.round(k[0] * 100)}% あお に かわる・のこりの あかは マイナスが ×${k[1]}` },
 };
-const BIKE_ITEM = { teppan: "まもりの プレート", jishaku: "じしゃくの コア", hane: "ひこうの はね", shizuku: "いのちの いし", clover: "こううんの クローバー" }; // なまえ は チャッピー案
+const BIKE_ITEM = { teppan: "まもりの うろこ", jishaku: "じしゃくの げんせき", hane: "ひこうの はね", shizuku: "いのちの いし", clover: "こううんの クローバー" }; // なまえ は チャッピー案
 const BIKE_IDS = Object.keys(BIKE), ITEM_IDS = Object.keys(BIKE_ITEM);
 const ITEM_DROP = 0.3; // てきを たおすと この かくりつで アイテム
 function bikeSave() { SAVE.bike = SAVE.bike || {}; const b = SAVE.bike; b.have = b.have || {}; b.items = b.items || {}; if (b.cur && !b.have[b.cur]) b.cur = null; return b; }
@@ -5766,7 +5783,12 @@ function itemGet(k, x, h) { // アイテムを ひろう
   if (x != null) { pop(x, h + 80, BIKE_ITEM[k] + " ゲット", "#ffe08a", 30, true); ITEM_POP.push({ k, x, h, t0: t }); }
   se("get");
 }
-function itemDrop(x, h) { if (state !== "play" || Math.random() > ITEM_DROP) return; itemGet(ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)], x, h); }
+// v29.43 てきごとに おとす アイテム（7わり その てきの もの、3わり ランダム）
+const TEKI_ITEM = { kougen: "jishaku", chika: "jishaku", kazan: "shizuku", magma: "shizuku", fukamori: "clover", kumo: "hane", tenku: "hane", yami: "teppan" };
+const ITEM_TOKU = 0.7;
+function itemErabu(ks) { const k = TEKI_ITEM[ks]; return k && Math.random() < ITEM_TOKU ? k : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; }
+function itemDoko(k) { const n = { kougen: "", chika: "どうくつ", kazan: "", magma: "マグマ", fukamori: "もり", kumo: "", tenku: "そら", yami: "やみ" }; return Object.keys(TEKI_ITEM).filter(ks => TEKI_ITEM[ks] === k && n[ks]).map(ks => n[ks]).join("・"); }
+function itemDrop(x, h) { if (state !== "play" || Math.random() > ITEM_DROP) return; itemGet(itemErabu(STAGES[STG].keshiki), x, h); }
 function drawItemPop() { // ひろった アイテムの え が うえに あがって きえる
   const im = loadImg("img/ui_item.webp"); ITEM_POP = ITEM_POP.filter(p => t - p.t0 < 1.1); if (!imgOK(im)) return;
   for (const p of ITEM_POP) { const e = (t - p.t0) / 1.1, S = 60, fw = im.naturalWidth / ITEM_IDS.length, x = p.x - camX, y = sy(p.h) - 40 - e * 90;
@@ -5791,7 +5813,7 @@ function bikeOpen() {
     const B = BIKE[id], lv = b.have[id] || 0, need = lv ? bikeNeed(id, lv) : null, kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
     const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}">Lv${j + 1}：${B.s(B.k[j], j)}</li>`).join("");
     const btn = !lv ? `<button class="btn bkBuy" data-id="${id}" ${SAVE.wallet >= BIKE_NEDAN ? "" : "disabled"}>かう ◆${BIKE_NEDAN}</button>`
-      : `${b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>Lv${lv + 1}に するのに ひつよう</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}こ</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">さぎょうだい　◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>Lv${lv + 1}に する</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
+      : `${b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>Lv${lv + 1}に するのに ひつよう</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}こ${itemDoko(k) ? `<small class="bkDoko">（${itemDoko(k)}の てき）</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">さぎょうだい　◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>Lv${lv + 1}に する</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic" style="--k:${i}"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
