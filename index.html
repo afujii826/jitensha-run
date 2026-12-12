@@ -1463,7 +1463,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.53"; // ばんごう
+const BAN = "v29.54"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1780,6 +1780,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btHyoG>div.h.me .tg{left:-2px;bottom:-4px;background:#c99a2e}.btHyoG>div.h.foe .tg{top:-8px;left:50%;transform:translateX(-50%);background:#b84a4a}
 .btHyo{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
 .btHyo[hidden]{display:none}
+.tut{position:fixed;z-index:80}.tutIn{max-width:min(560px,96vw);gap:10px}.tutIn h2{margin:2px 0 0;font-size:20px}.tutL{display:flex;flex-direction:column;gap:7px;width:100%}.tutL>div{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;line-height:1.45;text-align:left}.tutL b{flex:0 0 6.6em;white-space:nowrap;font-size:13px;padding:4px 8px;border-radius:9px;background:rgba(255,211,107,.18);color:#ffe9a8;font-size:14px;text-align:center}.tutPc{font-size:12px;opacity:.8}
 .btHyoIn{padding:14px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:96vw;max-height:94vh;overflow:auto}
 .btHyoG{display:grid;grid-template-columns:repeat(9,var(--c));gap:3px;--c:min(9.4vw,9vh,52px);--s:calc(var(--c) - 6px)}
 .btHyoG>div{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.06)}
@@ -1972,7 +1973,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="btAite" id="btAite"></div>
     <p class="btVs" id="btVs">あいぼうを えらぶ</p>
     <div class="btMe" id="btMe"></div>
-    <p class="btHyoW"><button class="btHyoB" id="btIkuB">そだてる・わざ</button><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></p>
+    <p class="btHyoW"><button class="btHyoB" id="btIkuB">そだてる・わざ</button><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button><button class="btHyoB" id="tutBBtn">あそびかた</button></p>
     <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
   </div>
@@ -1991,7 +1992,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <h1>ポーズ</h1>
   <p class="small">ここで やめると、この コースの クリスタルは もらえない。</p>
   <div class="btns"><button class="btn" id="resumeBtn">つづける</button><button class="btn2" id="quitBtn">やめる</button><button class="btn2" id="retryBtn">リトライ</button></div>
-  <button class="btn2" id="wazaBtn" style="margin-top:10px">わざ いちらん</button>
+  <button class="btn2" id="wazaBtn" style="margin-top:10px">わざ いちらん</button><button class="btn2" id="tutCBtn" style="margin-top:10px;margin-left:8px">あそびかた</button>
 </div></div>
 
 <div class="over" id="over"><div class="card glass">
@@ -2014,6 +2015,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 </div></div>
 
 <div id="btIku" class="btHyo" hidden><div class="btHyoIn glass ikuIn" id="btIkuIn"></div></div>
+<div id="tut" class="btHyo tut" hidden><div class="btHyoIn glass tutIn" id="tutIn"></div></div>
 <div id="room">
   <div class="roomTop">
     <button class="btn2 backBtn" id="menuBtn">‹ メニュー</button>
@@ -5289,6 +5291,7 @@ function openBattle() {
   $("btSelNote").textContent = (y ? `${MONSTERS[mon.sp].namae[mon.st - 1]}は 休み ちゅう。あと ${y}分。ほかの モンスターなら できる。` : `バトルに 出す モンスターを えらぶ。バトルした モンスターは ${BATTLE.YASUMI}分 休む。`) + `かつと +30（すがた1）・+50（すがた2）・+100（すがた3）、まけると −${BATTLE.MAKE}。1ダメージ＝1クリスタル`;
 }
 function btStart(lv, boss) {
+  if (tutMada("b")) { tutShow("b", () => btStart(lv, boss)); return; }
   const mon = btSelMon(); if (!mon) return;
   if (btYasumi(mon)) { openBattle(); return; }
   lv = mon.st; boss = !!boss && mon.st === 3; const B = BATTLE.BOSS; btWzFxAll(); ikuMon(mon).set.forEach(id => FXWZ[id] && loadImg(wzFxSrc(id)));
@@ -6267,7 +6270,38 @@ function demoTick() {
   if (P.onGround) for (let d = 30; d < 80; d += 10) if (MAP[Math.floor((P.x + d) / B)] === "^") { tryJump(); break; }
   if (P.x > GOAL_X - 60 * B) startDemo();
 }
+
+// v29.54 あそびかた（ユーザー「バトルも コースも むずかしく なったのに せつめいが ない。チュートリアルを 1回 全員に、その後も ヘルプ画めん」）
+const TUT = {
+  c: { h: "コースの あそびかた", l: [
+    ["タップ", "ジャンプ。バネの ジャンプだいで 高く とぶ"],
+    ["青 ゲート", "クリスタルが ふえる。赤 ゲートは へる"],
+    ["ミス", "あなに おちる・クリスタル 0 で 赤 ゲートや てきに ぶつかる"],
+    ["てき・岩", "当たると クリスタルが 半分。上から おちて くる いんせきにも 気をつける"],
+    ["わざ ボタン", "画めんの まるい ボタンで あいぼうの わざ。光ったら つかえる"],
+    ["スワイプ", "レベルが 上がると スワイプの わざが ふえる。ポーズ →「わざ いちらん」で 見られる"],
+    ["パーフェクト", "クリスタルを ぜんぶ とり、赤 ゲートに ふれずに ゴール"]],
+    pc: "PC：スペース ジャンプ・矢じるし キーで スワイプの わざ・Z X C で わざ" },
+  b: { h: "バトルの あそびかた", l: [
+    ["おしつづける", "画めんを おしつづけると 力が たまって こうげき。すばやさが 高いほど はやく たまる"],
+    ["上に スワイプ", "あいてが かまえて マークが 光ったら ジャンプで よける（ためた 力は 0に もどる）"],
+    ["ひっさつわざ", "ダメージを あたえると たまる。たまったら 右下の ボタンで 大ダメージ"],
+    ["わざ ボタン", "おぼえた わざを つかう。つかうと 少し 休み"],
+    ["あいしょう", "強い タイプには ダメージ 1.25ばい。「あいしょう ひょう」で 見られる"],
+    ["クリスタル", "うけた ダメージの ぶん、もらえる クリスタルが へる"]],
+    pc: "PC：スペースを おしつづけて こうげき・↑ よける・Enter ひっさつわざ・Z X C わざ" },
+};
+function tutShow(k, then) {
+  const T = TUT[k], pc = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  $("tutIn").innerHTML = `<h2>${T.h}</h2><div class="tutL">${T.l.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>${pc ? `<p class="tutPc">${T.pc}</p>` : ""}<button class="btn" id="tutOk">OK</button>`;
+  $("tut").hidden = false;
+  $("tutOk").onclick = () => { $("tut").hidden = true; SAVE.tut = SAVE.tut || {}; if (!SAVE.tut[k]) { SAVE.tut[k] = 1; save(); } if (then) then(); };
+}
+const tutMada = k => !TEST && !(SAVE.tut && SAVE.tut[k]);
+$("tutCBtn").onclick = () => tutShow("c");
+$("tutBBtn").onclick = () => tutShow("b");
 function start(i = STG, k = SUB) {
+  if (tutMada("c")) { tutShow("c", () => start(i, k)); return; }
   DEMO = false; document.body.classList.remove("demo", "menuOn");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
