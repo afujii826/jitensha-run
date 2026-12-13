@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.05"; // ばんごう
+const BAN = "v30.06"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6598,6 +6598,7 @@ const BATTLE = {
   SP_DMG: [0, 50, 100, 160],      // ひっさつわざの ダメージ（v29.88 わざだけに なったので 大きく。前は 30/60/100）
   SP_DMG_TEKI: [0, 30, 60, 100],  // あいての ひっさつわざ（前の まま）
   TEKI_HP: [0, 0.8, 1.1, 1.2],          // v29.88 あいての 体力の ばい（すがた 1・2・3）
+  KOU_YASUMI: 0.35,              // こうげきの わざの 休み＝bcd × これ（びょう）
   ME_LV: 0,                       // あいぼうの 1レベルで 体力・こうげき を この ぶん 上げる（0＝なし。12-14 相談中）
   FUTSU: 0,                       // v29.88（ユーザー「ふつうの こうげき いらん。わざの 長おしだけで いい」）：1＝画めんを おしつづける こうげきを もどす
   HASTE: 1.5,                     // かそく・はやての 間、わざの ためが この ばいの 速さ（前は 2。ずっと かかって いて 強すぎた）
@@ -6961,7 +6962,7 @@ function wzKouIru(mon) { // v29.88 セットに こうげきの わざが 1つ�
   ikuMon(mon); if (mon.set.some(wzKou)) return; const k = mon.wz.find(wzKou) || "tokugi"; if (!mon.wz.includes(k)) mon.wz.push(k);
   if (mon.set.length >= ikuWaku(mon)) mon.set.pop(); mon.set.unshift(k); save(); }
 function btWzYasumi(id, spd) { const w = BT_WZ[id] || {}; // わざの 休み（びょう）。とくぎも 休みが ある（ユーザー「休み いるやろ」）
-  return (WZ[id] || WZ.tokugi).bcd * (w.heal || w.kane ? 0.6 : !w.bai && (w.blk || w.dodge || w.half || w.tome || w.haste) ? BATTLE.WZ_MAMORI : 0.35) * (spd || 1); }
+  return (WZ[id] || WZ.tokugi).bcd * (w.heal || w.kane ? 0.6 : !w.bai && (w.blk || w.dodge || w.half || w.tome || w.haste) ? BATTLE.WZ_MAMORI : BATTLE.KOU_YASUMI) * (spd || 1); }
 function btWzCdMax(id) { return btWzYasumi(id, BT.me.spd); } // v29.33（ユーザー「わざの まちが ながすぎる、10びょう くらい」）：バトルは 3〜4びょう、かいふく は 8びょう くらい
 function btWzDraw() {
   if (!BT || !BT.me.ref) return; const me = BT.me, mon = me.ref;
@@ -7229,11 +7230,13 @@ const ikuWaku = m => Math.max(1, Math.min(3, m.st || 1)); // わざの わく：
 function ikuDisp(m) { const st = Math.max(1, m.st || 1), L = btMeLv(m); return { hp: Math.round(BATTLE.HP[st] * ikuHp(m) * L), atk: Math.round(BATTLE.DMG[st] * 5 * ikuAtk(m) * L), spd: Math.round(100 * BATTLE.MACHI[1] / (BATTLE.MACHI[st] * ikuSpd(m))) }; } // 大きいほど 強い・はやい（ユーザー「ポケモンスタイル」）
 function ikuMon(m) { if (!m) return m; if (m.lv == null) Object.assign(m, { lv: 1, exp: 0, pt: 0, hpU: 0, atU: 0, spU: 0, p5: 1 });
   if (!(m.exp >= 0)) m.exp = 0; if (!(m.pt >= 0)) m.pt = 0;
+  if (!m.p5) { for (const k of ["pt", "hpU", "atU", "spU"]) m[k] = (m[k] || 0) * IKU.PT; m.exp = Math.min(ikuNeed() - 1, (m.exp || 0) * 20); m.p5 = 1; } // まえの セーブ：ポイントを 5ばいに // v30.06 引き上げより 先に（前は 引き上げで たした ポイントまで 5ばいに なり、すがた3 は 95 の はずが 475 に なって いた）
   { const mn = SHINKA_LV[(m.st || 1) - 1] || 1; if (m.lv < mn) { m.pt = (m.pt || 0) + IKU.PT * (mn - m.lv); m.lv = mn; m.exp = 0; } } // v29.58 すがた2 は Lv10 から・すがた3 は Lv20 から（前に しんか した子に レベルと そだてポイントを たす。あいての レベルと そろえる）
-  if (!m.p5) { for (const k of ["pt", "hpU", "atU", "spU"]) m[k] = (m[k] || 0) * IKU.PT; m.exp = Math.min(ikuNeed() - 1, (m.exp || 0) * 20); m.p5 = 1; } // まえの セーブ：ポイントを 5ばいに
   if (!m.hk) { m.hk = 1; const mn = SHINKA_LV[(m.st || 1) - 1] || 1, hiki = IKU.PT * (mn - 1); // v30.05 引き上げ（すがた2＝Lv10・すがた3＝Lv20）で もらった そだてポイントを 体力・こうげき・すばやさに 同じだけ ふる（ユーザー「引き上げで 能力値が 低い まま」→ カードで「自動で 均等に ふる＋お知らせ」）。まだ 1つも ふって いない 子だけ・1回だけ
     if (hiki > 0 && m.st > 0 && !(m.hpU || m.atU || m.spU) && m.pt > 0) { const P = Math.min(m.pt, hiki), e = Math.floor(P / 3), r = P - e * 3; m.hpU = e + (r > 0 ? 1 : 0); m.atU = e + (r > 1 ? 1 : 0); m.spU = e; m.pt -= P; m.hkN = P; } }
- if (!m.wz) m.wz = ["tokugi"]; if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m)); return m; }
+ if (!m.wz) m.wz = ["tokugi"]; if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m));
+  { const kei = IKU.PT * (Math.max(1, m.lv) - 1), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta); } // v30.06 そだてポイントは ぜんぶで 5×（Lv−1）。多すぎる「のこり」だけ へらす（ふった ぶん・おぼえた わざは そのまま。ユーザーが カードで「正しい 数に もどす」）
+  return m; }
 const ikuHp = m => 1 + IKU.HP * (ikuMon(m).hpU || 0), ikuAtk = m => 1 + IKU.ATK * (ikuMon(m).atU || 0), ikuSpd = m => 1 / Math.min(IKU.SPD_MAX, 1 + IKU.SPD * (ikuMon(m).spU || 0));
 // わざ：tp＝タイプの わざ（その タイプだけ）、なし＝どの タイプでも。cd＝ランの まち（びょう）、bcd＝バトルの まち
 const WZ = {
