@@ -1995,7 +1995,7 @@ const TOKUGI = {
   "こおり": { namae: "こおりの 道", setsumei: "前の あなや マグマを こおらせて 道に する。てきも こおらせる", tsuyoku: "すがた 1は 4マス、2は 8マスまでの あな、3は どんな あなも こおらせる" },
   "岩": { namae: "岩の やね", setsumei: "頭の 上に 岩の やねを 作る。4びょう いんせきと てきを ふせぐ。前の てきには いしつぶてを とばす", tsuyoku: "すがたが あがると 長く もつ（2 → 3 → 4.5びょう）" },
   "やみ": { namae: "かげ わたり", setsumei: "3びょう かげに なる。てき・岩・かべ・赤 ゲートを すりぬける。前の てきには かげの やいばを とばす", tsuyoku: "すがたが あがると 長く もつ（1.5 → 2.5 → 3.5びょう）" },
-  "空": { namae: "おいかぜ", setsumei: "風に のって ふわりと とぶ。広い あなも こえられる。前の てきには 風の やいばを とばす", tsuyoku: "すがたが あがると 長く とべる" },
+  "空": { namae: "おいかぜ", setsumei: "風に のって ふわりと とぶ。広い あなも こえられる。とんで いる 間、下の クリスタルは 風で すいよせる。前の てきには 風の やいばを とばす", tsuyoku: "すがたが あがると 長く とべる" },
   "はがね": { namae: "てっぺき", setsumei: "鉄の 体で 前へ 体当たり。てつの かべと 岩を こわし、前の てきを たおす", tsuyoku: "すがたが あがると 遠くまで とどく" },
   "どく": { namae: "どくぎり", setsumei: "前に どくの きりを 出す。きりに 入った てきを まとめて たおす", tsuyoku: "すがたが あがると きりが 長く のこる（2 → 3 → 4びょう）" },
   "エスパー": { namae: "ねんりき", setsumei: "おちて くる いんせきを 止めて 前へ なげかえす。前の てきも たおす", tsuyoku: "すがたが あがると 長く つづく（2 → 3 → 4びょう）" },
@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.66"; // ばんごう
+const BAN = "v29.67"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3314,6 +3314,7 @@ const tekiKind = (a, i, kabeMae, anaMae) => { const r = hash(i * 13 + a * 7); if
   if (a >= 7 && r < 0.45) return TEKI_UGOKI[STAGES[a].keshiki] || "jump"; // キャラに あった うごき
   if (a >= 5 && r > 0.72 && TOBU_TEKI.includes(STAGES[a].keshiki)) return "fuyo"; // ふよふよは とべる え の てき だけ（v28.68、ユーザー「ダンゴムシが ふわふわ おかしい」）
   return "aruku"; };
+const KAZE_SUI = 70; // おいかぜ：左右 この はばの 下に ある クリスタルを すいよせる
 const INSEKI_YOKOKU = 1.1; // いんせきが おちて くる 前の よこくの びょうすう
 const netsuHani = m => { const kE = m.nkE != null ? m.nkE : Math.min(1, m.nt / m.ft); return [Math.max(0, (m.nt - m.nk) / m.ft), Math.min(kE, NETSU.K0)]; }; // ねっせんが のこって いる はんい（0＝空の 上、1＝地めん）
 function netsuUgoku(dt) { // ねっせん：いんせきが 通った 所に nk びょう のこる。さわると ダメージ（1こに つき 1回、いんせきに 当たった 時は なし）
@@ -3947,11 +3948,13 @@ function update(dt) {
 
     if (state === "play" && !P.crashed) {
       // クリスタル
+      if (WAZA.kaze > 0) WAZA.kazeSui = true; else if (P.onGround) WAZA.kazeSui = false; // おいかぜが 切れても、地めんに つくまでは すいよせる
       const pcx = P.x, pch = P.y + 45;
       for (const it of items) {
         if (it.got) continue;
         const mg = 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
-        if (R && !(Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55) && Math.hypot(it.x - pcx, it.h - pch) < R) { parts.push({ x: it.x, h: it.h, b: 0, vx: (pcx - it.x) * 4, vh: (pch - it.h) * 4, life: 0.25, kind: "cry" }); it.x = pcx; it.h = pch; }
+        const kz = WAZA.kazeSui && Math.abs(it.x - pcx) < KAZE_SUI && it.h < pch + 60; // v29.67 おいかぜ：とんで いる 間、下の クリスタルを 風で すいよせる（ユーザー「全部 取り逃がす」）
+        if ((kz || R) && !(Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55) && (kz || Math.hypot(it.x - pcx, it.h - pch) < R)) { parts.push({ x: it.x, h: it.h, b: 0, vx: (pcx - it.x) * 4, vh: (pch - it.h) * 4, life: 0.25, kind: "cry" }); it.x = pcx; it.h = pch; }
         if (Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55 + (mg - 42)) {
           const v = it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1;
           it.got = true; crystals += v; setKazu(crystals, "pop"); SND.get();
