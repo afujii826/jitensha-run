@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.90"; // ばんごう
+const BAN = "v29.91"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6234,8 +6234,8 @@ $("mRank").onclick = () => {
 // ながれ：あいてを えらぶ → 出す ものと ほしい ものを えらんで もうしこむ（出す ものは あずかる）→ あいてが「こうかん する／出し直す／ことわる」→ つぎに ひらいた 時に うけとる
 const KOKAN_Q = QS.get("kokan");
 const KOKAN = { on: KOKAN_Q !== "0", mock: KOKAN_Q === "mock", // v29.86 表に 出した（ユーザー「これで いいから 実装しよう」）。?kokan=0 で かくす・?kokan=mock で ためし
-  crystal: KOKAN_Q === "mock", // クリスタルも こうかん できるか（本物は まだ 切って ある）
-  crystalMax: 500, crystalKizami: 50, ichinichi: 1, kazu: 4, itemMax: 9, kigen: 7 }; // 1回の クリスタルの 上・1日の 回数・片がわの しゅるいの 数・へんじを まつ 日数
+  crystal: true, // v29.91 クリスタルも こうかん できる（ユーザー「5000 まで 出せて いい」）
+  crystalMax: 5000, crystalKizami: [100, 1000], ichinichi: 1, kazu: 4, itemMax: 9, kigen: 7 }; // 1回の クリスタルの 上・1日の 回数・片がわの しゅるいの 数・へんじを まつ 日数
 let KKS = null; // ためしの 時の にせの 持ちもの（SAVE の うつし）
 const kkS = () => KOKAN.mock ? KKS : SAVE;
 const kkSave = () => { if (!KOKAN.mock) save(); };
@@ -6398,19 +6398,19 @@ async function kkSagasu(box, q) { // あいてを さがす：ランキングの
 }
 function kkTsukuru(box, to, E) { // もうしこみを 作る。E＝{ dasu:[], hoshii:[], hiraku:"dasu"|"hoshii"|null, moto＝出し直す 元 }
   const S = kkInv(), full = L => L.length >= KOKAN.kazu, re = () => kkTsukuru(box, to, E);
-  const add = (L, x, max) => { const o = L.find(y => y.k === x.k && (x.k === "it" ? y.id === x.id : x.k === "cr")); if (o && (x.k === "it" || x.k === "cr")) { if (o.n + x.n <= max) o.n += x.n; } else if (!full(L)) L.push(x); };
+  const add = (L, x, max) => { const o = L.find(y => y.k === x.k && (x.k === "it" ? y.id === x.id : x.k === "cr")); if (o && (x.k === "it" || x.k === "cr")) { if (o.n + x.n <= max) o.n += x.n; else if (x.k === "cr") o.n = Math.max(o.n, max); } else if (!full(L)) L.push(x.k === "cr" ? { ...x, n: Math.min(x.n, max) } : x); };
   const pr = (html, k, v, off) => `<div class="kkP"><div>${html}</div><button class="btn2 kkAdd" data-k="${k}" data-v="${v}"${off ? " disabled" : ""}>＋</button></div>`;
   let pick = "";
   if (E.hiraku === "dasu") { // 自分の 持ちものから
     pick = ITEM_IDS.filter(k => (S.bike.items[k] || 0) > 0).map(k => pr(`${itemIc(k, 26)}<b>${BIKE_ITEM[k]}</b><small>もって いる ${S.bike.items[k]}</small>`, "it", k)).join("")
       + S.mons.filter(m => m.st === 0).map(m => pr(`<b>${monName(m)}</b>`, "egg", m.id, E.dasu.some(x => x.mid === m.id))).join("")
       + S.mons.filter(m => m.st > 0).map(m => pr(`<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st] || ""}" alt=""><b>${monName(m)}</b><small>Lv ${ikuMon(m).lv}${m.id === S.partner ? "　あいぼうは 出せない" : ""}</small>`, "mon", m.id, m.id === S.partner || E.dasu.some(x => x.mid === m.id))).join("")
-      + (KOKAN.crystal && S.wallet >= KOKAN.crystalKizami ? pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${KOKAN.crystalKizami}</b><small>もって いる ${S.wallet}</small>`, "cr", KOKAN.crystalKizami) : "");
+      + (KOKAN.crystal ? KOKAN.crystalKizami.filter(v => S.wallet >= v).map(v => pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${v}</b><small>もって いる ${S.wallet}</small>`, "cr", v)).join("") : "");
     pick = pick || `<p class="kkNashi">出せる ものが ない</p>`;
   } else if (E.hiraku === "hoshii") {
     pick = ITEM_IDS.map(k => pr(`${itemIc(k, 26)}<b>${BIKE_ITEM[k]}</b>`, "it", k)).join("") + TAMAGO.map((t, i) => pr(`<b>${t.namae}</b>`, "egg", i)).join("")
       + `<div class="kkP"><div><select id="kkSel">${MONSTERS.map((m, i) => [1, 2, 3].map(st => `<option value="${i}-${st}">${m.namae[st - 1]}（${m.taipu}・すがた${st}）</option>`).join("")).join("")}</select></div><button class="btn2 kkAdd" data-k="mon" data-v="sel">＋</button></div>`
-      + (KOKAN.crystal ? pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${KOKAN.crystalKizami}</b>`, "cr", KOKAN.crystalKizami) : "");
+      + (KOKAN.crystal ? KOKAN.crystalKizami.map(v => pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${v}</b>`, "cr", v)).join("") : "");
   }
   const sec = (w, t) => `<div class="kkSec">${t}</div><div class="kkRow">${kkList(E[w], w)}</div>${E.hiraku === w ? `<div class="kkPick">${pick}</div><div class="btns"><button class="btn2 kkToji">とじる</button></div>` : `<div class="btns"><button class="btn2 kkHiraku" data-w="${w}"${full(E[w]) ? " disabled" : ""}>＋ 足す</button></div>`}`;
   const ok = E.dasu.length && E.hoshii.length;
