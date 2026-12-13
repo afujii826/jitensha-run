@@ -2086,10 +2086,10 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.64"; // ばんごう
+const BAN = "v29.65"; // ばんごう
 </script>
 <style>
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
 /*
 VOICE: かっこよく、少し リアル。夕がたの 山道を 走る
 IDEA: 本ものの ロードバイクの レース中けい
@@ -2422,6 +2422,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btSel{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:10px}
 .btMe{display:flex;align-items:center;gap:10px;font-weight:800}
 .btMe{display:flex;gap:10px;overflow-x:auto;max-width:94vw;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.btSel>*{flex-shrink:0}#btSelNote{font-size:13px;line-height:1.5;margin:0;max-width:min(760px,94vw);opacity:.8;text-align:center}/* v29.65：あいぼうの 列が つぶれない（はみ出たら たてに スクロール） */
 @media(max-width:600px){.btKo{width:112px!important}.btKo img{height:64px!important}}
 .btKo{border:1px solid rgba(255,255,255,.3);background:rgba(10,20,40,.45);color:#fff;font:inherit;flex:0 0 auto;width:132px;padding:8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start;opacity:.75}
 .btKo img{width:100%;height:76px;object-fit:contain}
@@ -2466,6 +2467,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.R.boss{width:min(48vw,430px);filter:drop-shadow(0 0 18px rgba(255,60,60,.65))}
 .btLvs button b{display:block;font-size:22px}
 .btLvs button small{display:block;opacity:.8;margin-top:4px}
+@media (orientation:landscape) and (max-height:520px){/* v29.65：スマホの 横画面は 左＝あいて・スタート、右＝あいぼう */
+.btSel{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"aite vs" "aite me" "lvs me" "lvs hyo" "note note";align-content:safe center;align-items:center;justify-items:center;gap:6px 16px;padding:4px 16px 20px}
+.btAite{grid-area:aite}.btVs{grid-area:vs}.btMe{grid-area:me;justify-self:stretch;min-width:0;max-width:none;padding-bottom:4px}.btHyoW{grid-area:hyo;margin:0;width:100%}#btSelNote{grid-area:note}
+.btLvs{grid-area:lvs;width:100%;grid-template-columns:minmax(0,1fr);gap:8px}.btLvs .btGo{min-width:0;width:100%;font-size:20px}.btLvs button{padding:10px 6px}
+.btKo{padding:6px!important}.btKo img{height:54px!important}
+}
 .btField{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .btBar{position:absolute;top:6px;width:min(40vw,360px)}
 .btBar.L{left:16px}.btBar.R{right:16px;text-align:right}
@@ -5597,7 +5604,7 @@ function openRoom() {
   document.body.classList.remove("menuOn");
   DEMO = false; document.body.classList.remove("demo");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
-  state = "room"; $("room").classList.add("show");
+  state = "room"; $("room").classList.add("show"); $("room").scrollTop = 0;
   renderRoom();
   if (!SAVE.present) {
     SAVE.present = true; const egg = newEgg(); renderRoom();
@@ -5607,6 +5614,7 @@ function openRoom() {
 }
 
 function renderRoom() {
+  const scMae = $("room").scrollTop; // v29.65 作り直しても 見て いた 場所の まま（にがす・いっしょに 走るで 上に もどって いた）
   $("walletN").textContent = SAVE.wallet;
   const [na, nk] = playable();
   $("nextStageBtn").textContent = `${stName(na, nk)}　${STAGES[na].namae} へ`;
@@ -5648,6 +5656,7 @@ function renderRoom() {
     if (ROOM_POP === mon.id) { card.classList.add("aiPop"); setTimeout(() => card.classList.remove("aiPop"), 1200); }
   });
   ROOM_POP = null;
+  $("room").scrollTop = scMae;
 }
 let ROOM_POP = null; // えらんだ ばかりの あいぼう（エフェクト）
 
@@ -5658,7 +5667,8 @@ function nigasu(mon) {
     ["にがす", () => {
       SAVE.mons = SAVE.mons.filter(x => x.id !== mon.id);
       if (SAVE.partner === mon.id) { const n = SAVE.mons.find(x => x.st > 0); SAVE.partner = n ? n.id : -1; }
-      save(); renderRoom(); closeModal(); beep(600, 300, 0.4, "triangle", 0.1);
+      const nm = monName(mon); save(); renderRoom(); beep(600, 300, 0.4, "triangle", 0.1);
+      showModal(c => drawMon(c, m, mon.st, performance.now() / 1000), "にがした", nm + " を にがした。", [["OK", closeModal]]); // v29.65 にがした ことが わかる ように（おにいちゃん）
     }]]);
 }
 
