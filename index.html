@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.02"; // ばんごう
+const BAN = "v30.03"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3182,6 +3182,7 @@ function tryJump() {
     fukkatsuLeft--; P.falling = false; P.vy = S.JUMP * 1.35; jumpsLeft = airJumps(); SND.jump(); doFlash("255,213,74", 0.5); ring(P.x, -10, "255,213,74", 160, 0.6, 9); fx("rays", { dur: 0.8 }); spark(P.x, P.y + 40, "255,213,74", 40, 600); shake = 0.3; return;
   }
   if (state !== "play" || P.falling || P.crashed) return;
+  if (tutMatsu()) return; // v30.03 チュートリアル：説明の すぐ 手前では 自分で とばない（とんで しまうと 説明が とびこえた 後に 出た、ユーザー）
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
   else if (nidanOK() && jumpsLeft > 0 && !glideUsed) { jumpsLeft--; doJump("nidan"); if (!fxImg("wing")) ring(P.x, P.y - gh(P.x) + 5, "190,240,255", 60, 0.3, 3); spark(P.x, P.y + 10, "190,240,255", 8, 260, -200); fx("wing", { dur: 0.4 }); } // グライダーを だしたあとは にだんジャンプ なし
@@ -7867,7 +7868,10 @@ const TUT_STOP = [
   { c: "ao", mae: 5, t: "青い ゲートを 通ると クリスタルが ふえる" },
   { c: "aka", mae: 1.4, t: "赤い ゲートは クリスタルが へる。ジャンプで とびこえる", jump: true },
   { c: "o", mae: 1.0, t: "あなに おちると ミス。ジャンプで とびこえる", jump: true },
+  { c: "#", mae: 1.0, t: "岩に ぶつかると クリスタルが へる。ジャンプで とびこえる", jump: true }, // v30.03 ユーザー「石も とびこえる 話を 入れよう」
 ];
+const TUT_MATSU = 6; // 説明で 止まる 何マス 前から 自分の ジャンプを きかなく するか
+function tutMatsu() { const L = TEST && !TEST.stop && TEST.stops; return !!(L && L.length && L[0].jump && L[0].c && P.x > L[0].x - TUT_MATSU * B && P.x < L[0].x + B); }
 function tutTomaru() { const L = TEST.stops; if (!L.length || P.x < L[0].x || (L[0].jump && !P.onGround)) return false;
   const s = L.shift(); TEST.stop = s; state = "pause"; $("tutBoxT").textContent = s.t; $("tutBoxS").textContent = s.jump ? "タップで ジャンプ" : "タップで すすむ"; $("tutBox").classList.add("on"); return true; }
 function tutSusumu() { const s = TEST && TEST.stop; if (!s) return; TEST.stop = null; $("tutBox").classList.remove("on"); state = "play"; last = performance.now(); if (s.jump) doJump(); }
@@ -7891,8 +7895,8 @@ function start(i = STG, k = SUB) {
 const RENSHU = [ // v29.72 ユーザー「むずかしすぎる。やる人は 初めての 人だから、なれて いない 人向けに」：1-1 と 同じ くらい まばら・速さは エリア1・おちても つづく・手前で ヒント
   { id: "kihon", namae: "ジャンプと ゲート", s: "青 ゲートを 通り、赤 ゲートは とびこえる", a: 0,
     map: () => "------------c-c-c-c------------^-^-^------------c-c-c------------M------------c-c-c------------A------------c-c------------S------------c-c-c------------^-^-^------------U------------c-c-c------------B----------c-c-c-----" },
-  { id: "tut", namae: "ジャンプ・ゲート・あな", s: "", a: 0, kakusu: true, // v29.73 ユーザー「1-1 の 前は 強制的に チュートリアル。必要 ない 人は とばせる」：1-1 に 出る ものだけ。れんしゅうの 一らんには 出さない
-    map: () => "------------c-c-c-c------------^-^-^------------c-c-c------------M------------c-c-c------------S------------c-c-c------------oo------------c-c-c------------B------------c-c------------oo------------c-c-c------------S------------c-c-c-----" },
+  { id: "tut", namae: "ジャンプ・ゲート・あな・岩", s: "", a: 0, kakusu: true, // v29.73 ユーザー「1-1 の 前は 強制的に チュートリアル。必要 ない 人は とばせる」：1-1 に 出る ものだけ。れんしゅうの 一らんには 出さない
+    map: () => "------------c-c-c-c------------^-^-^------------c-c-c------------M------------c-c-c------------S------------c-c-c------------oo------------c-c-c------------#------------c-c-c------------B------------c-c------------oo------------c-c-c------------S------------c-c-c-----" },
   { id: "ana", namae: "あな・岩・かべ", s: "あなと 岩は ジャンプで とびこえる", a: 1,
     map: () => "------------c-c-c------------oo------------c-c------------oo------------c-c-c------------#------------c-c------------#------------c-c-c------------oo------------#------------" + (has("kabe") ? "c-c------------|------------c-c------------|------------" : "") + "c-c-c-----" },
   { id: "teki", namae: "てき", s: "ジャンプで よける", a: 3,
