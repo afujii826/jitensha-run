@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.85"; // ばんごう
+const BAN = "v29.86"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6231,7 +6231,7 @@ $("mRank").onclick = () => {
 // ---------- こうかん（v29.82 じゅんび。まだ 表に 出さない：?kokan=mock＝ためし（にせの あいて・セーブは かわらない）、?kokan=1＝本物（Firebase の ルールが いる）） ----------
 // ながれ：あいてを えらぶ → 出す ものと ほしい ものを えらんで もうしこむ（出す ものは あずかる）→ あいてが「こうかん する／出し直す／ことわる」→ つぎに ひらいた 時に うけとる
 const KOKAN_Q = QS.get("kokan");
-const KOKAN = { on: KOKAN_Q === "1" || KOKAN_Q === "mock", mock: KOKAN_Q === "mock",
+const KOKAN = { on: KOKAN_Q !== "0", mock: KOKAN_Q === "mock", // v29.86 表に 出した（ユーザー「これで いいから 実装しよう」）。?kokan=0 で かくす・?kokan=mock で ためし
   crystal: KOKAN_Q === "mock", // クリスタルも こうかん できるか（本物は まだ 切って ある）
   crystalMax: 500, crystalKizami: 50, ichinichi: 1, kazu: 4, itemMax: 9, kigen: 7 }; // 1回の クリスタルの 上・1日の 回数・片がわの しゅるいの 数・へんじを まつ 日数
 let KKS = null; // ためしの 時の にせの 持ちもの（SAVE の うつし）
@@ -6360,7 +6360,7 @@ function kkOpen() {
 }
 async function kkHome(box, msg) {
   box.innerHTML = `<p class="small" style="opacity:.7">よみこみ ちゅう…</p>`;
-  let L; try { L = await kkYomu(); } catch (e) { box.innerHTML = `<p class="small">つながらない。あとで もう 一回。</p>`; return; }
+  let L; try { L = await kkYomu(); } catch (e) { box.innerHTML = `<p class="small">${/ 403/.test(e.message) ? "じゅんび ちゅう。もう 少し まって。" : "つながらない。あとで もう 一回。"}</p>`; return; } // 403＝Firebase の ルールが まだ
   if (!box.isConnected) return;
   const me = kkMe().uid, kita = L.filter(d => d.b === me && d.st === "moushikomi"), dashita = L.filter(d => d.a === me), nokori = kkNokori();
   const shirase = KK_SHIRASE.splice(0).map(s => `<div class="kkShirase">${s.ok ? `<b>${rkEsc(s.name)}</b> と こうかん した。<div class="kkRow"><small>うけとった もの</small>${kkList(s.got)}</div>` : `<b>${rkEsc(s.name)}</b> ${s.kigen ? "から へんじが なかった" : "に ことわられた"}。あずけた ものは もどった。`}</div>`).join("");
