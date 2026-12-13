@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.84"; // ばんごう
+const BAN = "v29.85"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2585,7 +2585,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .ikuWz{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:1px solid rgba(var(--c,255,255,255),.6);background:rgba(10,20,40,.6);color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative}
 .ikuWz span{display:flex;flex-direction:column;min-width:0}.ikuWz b{font-size:14px}.ikuWz small{font-size:11px;opacity:.8;line-height:1.25}.ikuWz .wzNm{font-size:11px;width:34px;text-align:center;flex:0 0 34px}
 .ikuWz.set{background:rgba(var(--c),.22);box-shadow:0 0 8px rgba(var(--c),.5)}.ikuWz.kara{justify-content:center;opacity:.4;border-style:dashed;min-height:46px}
-.ikuWz.dame{opacity:.55}.ikuCost{font-style:normal;font-size:11px;font-weight:800;color:#ffd54a;margin-top:2px}.ikuNoIc{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}.ikuH small{white-space:normal}
+.ikuWz.dame{opacity:.55}.ikuWz small.ikuTame{opacity:1;color:#9fe6ff;font-weight:700}.ikuChu{display:block;font-size:12px;opacity:.8;line-height:1.4;margin:2px 4px 0}.ikuCost{font-style:normal;font-size:11px;font-weight:800;color:#ffd54a;margin-top:2px}.ikuNoIc{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}.ikuH small{white-space:normal}
 .ikuMsg{min-height:18px;margin:0;text-align:center;color:#ffb0b0;font-size:13px}
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
 .btWarn{position:absolute;pointer-events:none;z-index:3;background-repeat:no-repeat;background-size:1200% 100%;mix-blend-mode:screen}
@@ -6900,24 +6900,28 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
   btWzDraw();
 }
 // v29.83 ボタンは タップでは 出ない。おしつづけて 出す（ユーザー「ボタンタップで 攻撃 出るの やめよう。長押しじゃないと ダメに」）
-const BT_OSU = { waza: 0.5, sp: 0.5 }; // おしつづける びょう。わざごとに 変える 時は BT_WZ の osu
+// v29.85 おしつづける びょう（ユーザー「強い 攻撃は 長い ため時間、弱い 技は 短い → 3つの 技の 構成を 考える 要素に」「0.5秒 短くない？」「そのための 素早さ」）
+// 強さで 3だんかい × すばやさ（ikuSpd＝そだてポイントを ふると 小さく なる、下は 0.5）。1つだけ 変える 時は BT_WZ の osu（"yowai"・"futsu"・"tsuyoi"）
+const BT_OSU = { yowai: 0.5, futsu: 1, tsuyoi: 1.5, sp: 1.5 };
+function btOsuDan(id) { const w = BT_WZ[id] || {}; if (w.osu) return w.osu; const d = (w.bai || 0) * (w.n || 1);
+  return w.blk || w.dodge || w.half || w.haste ? "yowai" : d >= 1.8 || w.heal || (!w.bai && w.tome >= 2.5) ? "tsuyoi" : "futsu"; } // まもる・よける・かそく＝みじかい、大きい ダメージ・かいふく・長く 止める＝長い
 let btOsu = null; // { k: "wz"|"sp", i, id, t, need, el }
-const btOsuT = id => (BT_WZ[id] || {}).osu || BT_OSU.waza;
+const btOsuT = (id, mon) => BT_OSU[id === "sp" ? "sp" : btOsuDan(id)] * (mon ? ikuSpd(mon) : 1); // mon＝あいぼう（すばやさで みじかく）
 function btOsuDraw() { document.querySelectorAll("#btWz .wz.osu,#btSp.osu").forEach(b => { if (!btOsu || b !== btOsu.el) { b.classList.remove("osu"); b.style.removeProperty("--osu"); } }); if (btOsu) { btOsu.el.classList.add("osu"); btOsu.el.style.setProperty("--osu", Math.min(1, btOsu.t / btOsu.need).toFixed(3)); } }
 function btWzOsu(i) { // わざ ボタンを おしはじめた
   if (!BT || BT.over || $("btField").hidden) return; const me = BT.me, id = me.set[i]; if (!id || (me.wcd[id] || 0) > 0) return;
   if (BT.tut && BT.tut.stop && BT.tut.stop !== "waza") return;
-  btOsu = { k: "wz", i, id, t: 0, need: btOsuT(id), el: document.querySelector(`#btWz .wz[data-i="${i}"]`) }; btOsuDraw();
+  btOsu = { k: "wz", i, id, t: 0, need: btOsuT(id, me.ref), el: document.querySelector(`#btWz .wz[data-i="${i}"]`) }; btOsuDraw();
 }
 function btSpOsu() { // ひっさつわざ ボタンを おしはじめた
   if (!BT || BT.over || $("btField").hidden || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; if (BT.tut && BT.tut.stop && BT.tut.stop !== "sp") return;
-  btOsu = { k: "sp", t: 0, need: BT_OSU.sp, el: $("btSp") }; btOsuDraw();
+  btOsu = { k: "sp", t: 0, need: btOsuT("sp", BT.me.ref), el: $("btSp") }; btOsuDraw();
 }
 function btOsuYame(k, i) { if (btOsu && (k == null || (btOsu.k === k && (k !== "wz" || i == null || btOsu.i === i)))) { btOsu = null; btOsuDraw(); } } // はなした・むこうに なった
 function btOsuTick(dt) {
   const h = btOsu; if (!h) return;
   if (!BT || BT.over || (h.k === "wz" ? BT.me.set[h.i] !== h.id || (BT.me.wcd[h.id] || 0) > 0 : BT.me.tame < BATTLE.SP_TAME[BT.me.st])) { btOsuYame(); return; }
-  h.t += dt; if (h.t < h.need) { btOsuDraw(); return; }
+  h.t += dt * (BT.me.hasteT > 0 ? 2 : 1); if (h.t < h.need) { btOsuDraw(); return; } // かそく ちゅうは ふつうの こうげきと 同じく 2ばいの はやさ
   btOsu = null; btOsuDraw(); if (h.k === "wz") btWaza(h.i); else btSpUtsu();
 }
 document.querySelectorAll("#btWz .wz").forEach(b => { const i = +b.dataset.i;
@@ -6931,11 +6935,12 @@ function ikuOpen(mon) {
   mon = mon || btSelMon(); if (!mon) return; ikuMon(mon); const el = $("btIkuIn"), tp = MONSTERS[mon.sp].taipu, st = mon.st;
   const full = mon.lv >= IKU.LV_MAX, nokori = full ? 0 : Math.ceil((ikuNeed(mon.lv) - mon.exp) / IKU_EXP.KATSU), bar = full ? 100 : Math.round(mon.exp / ikuNeed(mon.lv) * 100), D = ikuDisp(mon), W = ikuWaku(mon);
   const stat = (k, nm, v) => `<div class="ikuSt"><span>${nm}</span><b>${v}</b><small>＋${mon[k] || 0}</small><button class="btn2 ikuUp" data-k="${k}" ${mon.pt > 0 ? "" : "disabled"}>＋</button></div>`;
-  const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${/wzNm/.test(wzIcon(id, mon)) ? `<i class="ikuNoIc"></i>` : wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small>${extra}</span></button>`;
+  const wzB = (id, cls, extra = "") => `<button class="ikuWz ${cls}" data-id="${id}" style="--c:${TAIPU_IRO[wzTp(id, mon)] || "255,255,255"}">${/wzNm/.test(wzIcon(id, mon)) ? `<i class="ikuNoIc"></i>` : wzIcon(id, mon, "34px")}<span><b>${wzNamae(id, mon)}</b><small>${id === "tokugi" ? "タイプの とくぎ" : WZ[id].s}</small><small class="ikuTame">ため ${btOsuT(id, mon).toFixed(1)}びょう</small>${extra}</span></button>`;
   const oboe = wzOboeru(mon), nai = mon.wz.filter(id => !mon.set.includes(id));
   el.innerHTML = `<div class="ikuH"><img src="${GAZOU.monster[(mon.sp + 1) + "-" + st]}" alt=""><div><div class="ikuNm"><b>${monYobi(mon)}</b><button class="btn2 ikuNn" id="ikuNn">${nnOf(mon) ? "名前を かえる" : "名前を つける"}</button></div>${nnOf(mon) ? `<div class="ikuMoto">${monName(mon)}</div>` : ""}<div class="ikuLv">Lv ${mon.lv}</div><div class="ikuBar"><i style="width:${bar}%"></i></div><small>${full ? "さいこう レベル" : `バトルで あと ${nokori}回 かつと Lv ${mon.lv + 1}（ボスは 2回ぶん・コースでも 少し ふえる）`}${st < 3 ? `<br>Lv ${SHINKA_LV[st]}＋ミッションで しんか` : ""}</small></div><div class="ikuPt">そだてポイント<b>${mon.pt}</b></div></div>
     <div class="ikuSec">強さ（そだてポイント 1で +2%）</div>
     ${stat("hpU", "体力", D.hp)}${stat("atU", "こうげき", D.atk)}${stat("spU", "すばやさ", D.spd)}
+    <small class="ikuChu">すばやさを 上げると こうげきの 休みと わざの ため（おしつづける 時間）が みじかく なる。ひっさつわざの ため ${btOsuT("sp", mon).toFixed(1)}びょう</small>
     <div class="ikuSec">セット ちゅうの わざ（${W}つまで・タップで はずす。すがた${Math.min(3, st + 1)}で ${Math.min(3, W + 1)}つ）</div>
     <div class="ikuSet">${[0, 1, 2].map(i => i >= W ? `<div class="ikuWz kara lock">すがた${i + 1}</div>` : mon.set[i] ? wzB(mon.set[i], "set") : `<div class="ikuWz kara">あき</div>`).join("")}</div>
     ${nai.length ? `<div class="ikuSec">おぼえた わざ（タップで セット）</div><div class="ikuL">${nai.map(id => wzB(id, "nai")).join("")}</div>` : ""}
@@ -7689,7 +7694,7 @@ const TUT = {
     ["上に スワイプ", "あいてが かまえて マークが 光ったら ジャンプで よける（ためた 力は 0に もどる）"],
     ["あいての レベル", "レベルが 高い あいてほど こうげきが 速い。2回 つづけて くる ことも ある"],
     ["ひっさつわざ", "ダメージを あたえると たまる。たまったら 右下の ボタンを おしつづけて 大ダメージ"],
-    ["わざ ボタン", "おしつづけると おぼえた わざを つかう（タップでは 出ない）。つかうと 少し 休み"],
+    ["わざ ボタン", "おしつづけると おぼえた わざを つかう（タップでは 出ない）。強い わざほど 長く ためる。すばやさを 上げると みじかく なる。つかうと 少し 休み"],
     ["あいしょう", "強い タイプには ダメージ 1.25ばい。「あいしょう ひょう」で 見られる"],
     ["クリスタル", "うけた ダメージの ぶん、もらえる クリスタルが へる"]],
     pc: "PC：スペースを おしつづけて こうげき・↑ よける・Enter ひっさつわざ・Z X C わざ（どれも おしつづける）" },
