@@ -1483,7 +1483,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.62"; // ばんごう
+const BAN = "v29.63"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5259,7 +5259,7 @@ const BATTLE = {
   HAYA: { KAMAE: 0.3, OSOSA: 0.3, MACHI: 0.15, REN_LV: 10, REN: [0.1, 0.25], REN_MA: 0.35, BOSS: 0.8 },
   YOKE: 0.7, YOKE_MACHI: 0, PINCH: 0.3, // 自分の 体力 3わり いかで ピンチの えんしゅつ   // 上 スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
   // ボス（すがた3 の モンスターだけ いどめる。かつと 200。え は 今は さい後の てき を 大きく）
-  BOSS: { teki: "saigo", namae: "ボス", hp: 1300, dmg: 30, machi: 0.6, kachi: 200 },
+  BOSS: { teki: "saigo", namae: "ボス", hp: 2400, dmg: 90, machi: 0.6, kachi: 200, meyasu: 25 }, // v29.63（ユーザー「Lv25 くらいは ないと たおせない ように」）：1回 くらうと 315。Lv20 は 2回・Lv25 は 3回で まけ。9わり よける人で Lv20 2わり・Lv25 5わり・Lv30 8わり 勝ち
   YASUMI: 20,                   // バトルした モンスターは YASUMI ぷん 休む（1たいごと。おにいちゃん 12-10）
 };
 const BT_TEKI = ["chika", "magma", "fukamori", "kumo", "tenku", "yami", "saigo"];
@@ -5324,7 +5324,7 @@ function openBattle() {
     b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${MONSTERS[m.sp].namae[m.st - 1]}</b>${y ? `<div class="ya">休み ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small><small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>${y ? "" : btAiLabel(MONSTERS[m.sp].taipu)}`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
-    (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
+    (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
   $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => btStart(+b.dataset.lv || 3, !!b.dataset.boss));
   const y = btYasumi(mon);
   if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.lv) b.innerHTML = `${MONSTERS[mon.sp].namae[mon.st - 1]}は 休み ちゅう<small>あと ${y}分。ほかの あいぼうを えらぶ</small>`; });
@@ -5514,7 +5514,7 @@ function btEnd(win) {
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = win && BT.me.ref ? ikuKatsu(BT.me.ref, BT.boss) : 0; // かつと けいけんち（ボスは 2）
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
-  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
+  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { if (!BT.boss && Math.random() >= ITEM_BT) continue; const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
@@ -5867,7 +5867,7 @@ const BIKE_IDS = Object.keys(BIKE), ITEM_IDS = Object.keys(BIKE_ITEM); // 絵の
 const BIKE_NARABI = ["jishaku", "fukkatsu", "kouun", "hikou", "mamori"], ITEM_NARABI = BIKE_NARABI.map(id => BIKE[id].item);
 // いる ざいりょうの 数：Lv1・Lv2・Lv3（Lv3 は となり＝ならびの つぎの ざいりょうも）。◆が そろう ころ（コース 8〜9回）に だいたい そろう 数
 const BIKE_ITEM_KAZU = [5, 8, 12], BIKE_TONARI = 3;
-const ITEM_DROP = 0.3; // てきを たおすと この かくりつで アイテム
+const ITEM_DROP = 0.2, ITEM_BT = 0.5; // てきを たおすと・バトルに かつと この かくりつで アイテム（v29.63 ユーザー「じてん車も やりこみに。もう少し 出にくく」：前 0.3 と かならず）。ボスは かならず 3こ
 function bikeSave() { SAVE.bike = SAVE.bike || {}; const b = SAVE.bike; b.have = b.have || {}; b.items = b.items || {}; if (b.cur && !b.have[b.cur]) b.cur = null; return b; }
 function bikeLv(id) { const b = bikeSave(), cur = TEST && TEST.bike ? TEST.bike : b.cur; if (cur !== id) return 0; return TEST && TEST.bike ? (TEST.bikeLv || 1) : (b.have[id] || 0); }
 function bikeK(id) { let lv = 0; try { lv = bikeLv(id); } catch (e) { return null; } return lv ? BIKE[id].k[lv - 1] : null; } // さいしょの よみこみ ちゅう（SAVE 前）は なし
