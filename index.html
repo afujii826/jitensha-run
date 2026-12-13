@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.81"; // ばんごう
+const BAN = "v29.82"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2424,6 +2424,19 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .rkList{max-height:min(52vh,440px);overflow-y:auto;margin:6px 0 4px;text-align:left;-webkit-overflow-scrolling:touch}
 .rkRow{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700}
 .rkRow .rn{text-align:center;font-size:18px;opacity:.85}.rkRow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkRow .rl{font-size:13px;opacity:.75}.rkRow .tt{color:#bff3ff;min-width:70px;text-align:right}
+.kk{text-align:left;font-size:15px}.kk .kkT{font-size:15px;margin:2px 0 8px;line-height:1.5}.kkMsg{font-size:15px;font-weight:700;color:#ffe08a;margin:4px 0 8px}.kkChui{font-size:13px;color:#ffb0a0;margin:4px 0}
+.kkList{max-height:min(50vh,420px);overflow-y:auto;-webkit-overflow-scrolling:touch;margin:4px 0}.kkSec{font-size:13px;font-weight:700;opacity:.7;margin:10px 0 4px;border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:3px}
+.kkCard,.kkShirase{background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;margin:6px 0}.kkShirase{border:1px solid rgba(255,224,138,.5);font-size:15px}.kkWho{font-size:16px}
+.kkRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.kkRow>small{flex:0 0 100%;font-size:12px;opacity:.7}
+.kkMono{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.3);border-radius:999px;padding:3px 10px 3px 6px;font-size:14px;min-height:30px}.kkMono img{width:30px;height:30px;object-fit:contain}.kkMono b{font-weight:700}.kkGem{display:inline-flex}.kkGem svg{width:20px;height:20px;display:block}
+.kkX{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:24px;height:24px;font-size:15px;line-height:1;padding:0;margin-left:2px}.kkNashi{font-size:13px;opacity:.6;margin:4px 0}
+.kk .btns{justify-content:flex-start;gap:8px;margin-top:6px}.kk .btns .btn,.kk .btns .btn2{margin-top:0;font-size:15px;padding:8px 14px}.kk .btns .btn:disabled,.kk .btns .btn2:disabled{opacity:.4}.kk .arm{background:rgba(200,40,40,.85);border-color:#ff8a8a}.kkMachi{font-size:13px;opacity:.75}
+.kkFind{display:flex;gap:8px;align-items:center}.kkFind .rkName{margin:4px 0;flex:1;min-width:0;font-size:16px;padding:8px 10px}.kkFind .btn2{margin-top:0;font-size:15px;padding:8px 14px;flex:none}
+.kkHito{display:flex;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:0;border-radius:10px;color:#fff;font:inherit;font-size:16px;padding:10px 12px;margin:4px 0}.kkHito small{font-size:13px;opacity:.75}
+.kkPick{background:rgba(0,0,0,.25);border-radius:10px;padding:4px 8px;margin:4px 0}.kkP{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.kkP>div{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.kkP img{width:34px;height:34px;object-fit:contain}.kkP small{font-size:12px;opacity:.7}.kkP .btn2{margin-top:0;font-size:16px;padding:4px 14px;flex:none}.kkP .btn2:disabled{opacity:.35}
+.kkP select{font:inherit;font-size:14px;max-width:100%;background:#16233a;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px}
+@media (orientation:landscape) and (max-height:420px){.kk .kkT{font-size:13px;margin:0 0 2px}.kk .kkChui{margin:0 0 2px;font-size:12px}.kkSetsu{display:none}.card:has(.kk) #mBtns .btn{margin-top:6px;padding-top:8px;padding-bottom:8px}.kkSec{margin:4px 0 3px}}
 .rkRow.me{background:rgba(127,240,255,.12);border-radius:10px}.rkRow.top .rn{color:#ffd54a}
 .rkName{width:100%;box-sizing:border-box;font:inherit;font-size:18px;font-weight:700;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;margin:8px 0}
 .setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-weight:700;text-align:left}
@@ -2663,7 +2676,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
   </div>
   <div hidden><!-- まとめた 先から よぶ（ボタンの はたらきは そのまま） -->
-    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button>
+    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button>
   </div>
   <div id="titleStages" style="display:none"></div>
   <div class="copy mCopy">© aoto fujii</div>
@@ -6191,8 +6204,219 @@ $("mRank").onclick = () => {
   if (!rkOn()) { box.innerHTML = `<p class="small">じゅんび ちゅう。</p>`; return; }
   rkShow(box);
 };
+// ---------- こうかん（v29.82 じゅんび。まだ 表に 出さない：?kokan=mock＝ためし（にせの あいて・セーブは かわらない）、?kokan=1＝本物（Firebase の ルールが いる）） ----------
+// ながれ：あいてを えらぶ → 出す ものと ほしい ものを えらんで もうしこむ（出す ものは あずかる）→ あいてが「こうかん する／出し直す／ことわる」→ つぎに ひらいた 時に うけとる
+const KOKAN_Q = QS.get("kokan");
+const KOKAN = { on: KOKAN_Q === "1" || KOKAN_Q === "mock", mock: KOKAN_Q === "mock",
+  crystal: KOKAN_Q === "mock", // クリスタルも こうかん できるか（本物は まだ 切って ある）
+  crystalMax: 500, crystalKizami: 50, ichinichi: 1, kazu: 4, itemMax: 9, kigen: 7 }; // 1回の クリスタルの 上・1日の 回数・片がわの しゅるいの 数・へんじを まつ 日数
+let KKS = null; // ためしの 時の にせの 持ちもの（SAVE の うつし）
+const kkS = () => KOKAN.mock ? KKS : SAVE;
+const kkSave = () => { if (!KOKAN.mock) save(); };
+const kkMe = () => KOKAN.mock ? { uid: "me", name: (RK && RK.name) || "じぶん" } : { uid: RK.uid, name: RK.name };
+function kkInv() { const S = kkS(); S.bike = S.bike || {}; S.bike.items = S.bike.items || {}; S.kokan = S.kokan || {}; S.kokan.azukari = S.kokan.azukari || {}; S.kokan.hi = S.kokan.hi || { d: "", n: 0 }; return S; }
+function kkKyou() { const S = kkInv(), d = new Date().toLocaleDateString("sv"); if (S.kokan.hi.d !== d) S.kokan.hi = { d, n: 0 }; return S.kokan.hi; }
+const kkNokori = () => KOKAN.mock ? 99 : Math.max(0, KOKAN.ichinichi - kkKyou().n);
+function kkModosu(id) { const S = kkInv(), a = S.kokan.azukari[id]; if (!a) return false; kkIreru(a.mono); delete S.kokan.azukari[id]; const h = kkKyou(); h.n = Math.max(0, h.n - 1); kkSave(); return true; } // あずけた ものを もどす（こうかん できなかった ぶんは 1日の 回数に 数えない）
+// もの：{k:"it",id,n}／{k:"cr",n}／{k:"egg",egg,[mid],[d]}／{k:"mon",sp,st,[lv],[mid],[d]}（d＝じっさいの データ。ほしい ものは d なし）
+function kkNamae(x) { return x.k === "it" ? `${BIKE_ITEM[x.id]} ×${x.n}` : x.k === "cr" ? `クリスタル ${x.n}` : x.k === "egg" ? (TAMAGO[x.egg] || TAMAGO[0]).namae : `${MONSTERS[x.sp].namae[x.st - 1]}${x.lv ? " Lv" + x.lv : ""}`; }
+function kkE(x) { return x.k === "it" ? itemIc(x.id, 26) : x.k === "mon" ? `<img src="${GAZOU.monster[(x.sp + 1) + "-" + x.st] || ""}" alt="">` : x.k === "cr" ? `<i class="kkGem">${GEM_SVG}</i>` : ""; }
+const kkChip = (x, i, del) => `<span class="kkMono">${kkE(x)}<b>${rkEsc(kkNamae(x))}</b>${del ? `<button class="kkX" data-i="${i}" data-w="${del}" aria-label="けす">×</button>` : ""}</span>`;
+const kkList = (L, del) => L.length ? L.map((x, i) => kkChip(x, i, del)).join("") : '<span class="kkNashi">なし</span>';
+const kkInt = (v, lo, hi) => { v = Math.floor(+v); return v >= lo && v <= hi ? v : null; };
+function kkAnzen(L, jissai) { // ほかの 人から 来た データは そのまま 信じない：知って いる 形だけ 通す
+  const out = []; if (!Array.isArray(L)) return out;
+  for (const x of L.slice(0, KOKAN.kazu)) { if (!x) continue;
+    if (x.k === "it") { const n = kkInt(x.n, 1, KOKAN.itemMax); if (ITEM_IDS.includes(x.id) && n) out.push({ k: "it", id: x.id, n }); }
+    else if (x.k === "cr") { const n = kkInt(x.n, 1, KOKAN.crystalMax); if (n && KOKAN.crystal) out.push({ k: "cr", n }); }
+    else if (x.k === "egg") { const e = kkInt(x.egg, 0, TAMAGO.length - 1); if (e == null) continue; const o = { k: "egg", egg: e };
+      if (jissai) { const pool = TAMAGO[e].sp, sp = x.d && pool.includes(x.d.sp) ? x.d.sp : pool[Math.floor(Math.random() * pool.length)]; o.d = { sp, st: 0, egg: e }; } out.push(o); }
+    else if (x.k === "mon") { const sp = kkInt(x.sp, 0, MONSTERS.length - 1), st = kkInt(x.st, 1, 3); if (sp == null || !st) continue; const o = { k: "mon", sp, st };
+      if (jissai) { const d = x.d || {}, m = { sp, st, egg: kkInt(d.egg, 0, TAMAGO.length - 1) || 0 }, num = (k, hi) => { const v = kkInt(d[k], 0, hi); if (v != null) m[k] = v; };
+        num("lv", IKU.LV_MAX); num("exp", 1e6); num("pt", IKU.LV_MAX * IKU.PT); num("hpU", 999); num("atU", 999); num("spU", 999); num("p5", 9);
+        const ids = a => Array.isArray(a) ? a.filter(s => typeof s === "string" && /^[A-Za-z0-9_]{1,24}$/.test(s)).slice(0, 30) : null;
+        if (ids(d.wz)) m.wz = ids(d.wz); if (ids(d.set)) m.set = ids(d.set).slice(0, 3);
+        if (d.ms && typeof d.ms === "object") { m.ms = {}; Object.keys(d.ms).slice(0, 12).forEach(k => { const v = kkInt(d.ms[k], 0, 1e6); if (/^[A-Za-z0-9_]{1,16}$/.test(k) && v != null) m.ms[k] = v; }); }
+        if (m.lv == null) m.lv = SHINKA_LV[st - 1] || 1; o.d = m; o.lv = m.lv; } out.push(o); } }
+  return out;
+}
+function kkErabu(L) { // しゅるいの リスト → 自分の 持ちものから じっさいの ものを えらぶ。足りなければ null
+  const S = kkInv(), used = new Set(), it = {}, out = []; let cr = 0;
+  for (const x of L) {
+    if (x.k === "it") { it[x.id] = (it[x.id] || 0) + x.n; if ((S.bike.items[x.id] || 0) < it[x.id]) return null; out.push({ k: "it", id: x.id, n: x.n }); }
+    else if (x.k === "cr") { cr += x.n; if (!(S.wallet >= cr)) return null; out.push({ k: "cr", n: x.n }); }
+    else if (x.k === "egg") { const c = S.mons.filter(m => m.st === 0 && (m.egg || 0) === x.egg && !used.has(m.id)), m = x.mid != null ? c.find(m => m.id === x.mid) : c[0]; if (!m) return null; used.add(m.id); out.push({ k: "egg", egg: x.egg, d: m }); }
+    else { const c = S.mons.filter(m => m.st === x.st && m.sp === x.sp && m.id !== S.partner && !used.has(m.id)).sort((p, q) => (p.lv || 1) - (q.lv || 1)), m = x.mid != null ? c.find(m => m.id === x.mid) : c[0]; // あいぼうは 出せない。同じ しゅるいが いる 時は レベルの 小さい 子
+      if (!m) return null; used.add(m.id); out.push({ k: "mon", sp: m.sp, st: m.st, lv: ikuMon(m).lv, d: m }); }
+  }
+  if (S.mons.some(m => m.st > 0) && !S.mons.some(m => m.st > 0 && !used.has(m.id))) return null; // 育てた 子が 1体も のこらないのは だめ
+  return out;
+}
+function kkKesu(A) { const S = kkInv(); for (const x of A) { if (x.k === "it") S.bike.items[x.id] = Math.max(0, (S.bike.items[x.id] || 0) - x.n); else if (x.k === "cr") S.wallet = Math.max(0, S.wallet - x.n); else S.mons = S.mons.filter(m => m.id !== x.d.id); } }
+function kkIreru(A) { const S = kkInv(); for (const x of A) { if (x.k === "it") S.bike.items[x.id] = (S.bike.items[x.id] || 0) + x.n; else if (x.k === "cr") S.wallet += x.n;
+  else if (x.d) { const m = Object.assign({}, x.d, { id: S.nextId++ }); S.mons.push(m); if (m.st > 0) S.dex[m.sp] = Math.max(S.dex[m.sp] || 0, m.st); } } }
+const kkShurui = L => L.map(x => x.k === "it" ? { k: "it", id: x.id, n: x.n } : x.k === "cr" ? { k: "cr", n: x.n } : x.k === "egg" ? { k: "egg", egg: x.egg } : { k: "mon", sp: x.sp, st: x.st }); // じっさいの もの → しゅるいだけ
+
+// --- おく 場所：本物＝Firestore の kokan（a＝もうしこんだ 人, b＝あいて, dasu, hoshii, st＝moushikomi／ok／kotowari, watashi＝あいてが わたした もの, t）
+const fsStr = o => { const f = {}; for (const k in o) f[k] = typeof o[k] === "number" ? { integerValue: String(o[k]) } : { stringValue: String(o[k]) }; return f; };
+const fsObj = d => { const f = d.fields || {}, o = { id: d.name.split("/").pop(), ut: d.updateTime }; for (const k in f) o[k] = f[k].integerValue != null ? +f[k].integerValue : f[k].stringValue; return o; };
+async function kkFetch(path, opt = {}) {
+  const tok = await rkToken(), r = await fetch(FS() + path + (path.includes("?") ? "&" : "?") + "key=" + encodeURIComponent(RANKING.apiKey), Object.assign({}, opt, { headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok } }));
+  if (!r.ok) throw new Error("kokan " + r.status); return r.status === 204 ? null : r.json();
+}
+const kkJ = s => { try { return JSON.parse(s || "[]"); } catch (e) { return []; } };
+const kkDoc = o => ({ id: o.id, ut: o.ut, a: String(o.a || ""), b: String(o.b || ""), aName: String(o.aName || "?").slice(0, 8), bName: String(o.bName || "?").slice(0, 8), st: o.st, t: +o.t || 0, dasu: kkAnzen(kkJ(o.dasu), true), hoshii: kkAnzen(kkJ(o.hoshii), false), watashi: kkAnzen(kkJ(o.watashi), true) });
+const kkId = () => { const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; let s = ""; for (let i = 0; i < 20; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
+const KK_FS = {
+  async list() { const me = RK.uid, q = f => kkFetch(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "kokan" }], where: { fieldFilter: { field: { fieldPath: f }, op: "EQUAL", value: { stringValue: me } } }, limit: 30 } }) });
+    const [a, b] = await Promise.all([q("a"), q("b")]); return [...a, ...b].filter(x => x.document).map(x => kkDoc(fsObj(x.document))); },
+  async create(id, d) { await kkFetch("/kokan?documentId=" + id, { method: "POST", body: JSON.stringify({ fields: fsStr({ a: d.a, aName: d.aName, b: d.b, bName: d.bName, dasu: JSON.stringify(d.dasu), hoshii: JSON.stringify(d.hoshii), watashi: "[]", st: "moushikomi", t: Date.now() }) }) }); },
+  async kotae(doc, st, watashi) { await kkFetch(`/kokan/${doc.id}?updateMask.fieldPaths=st&updateMask.fieldPaths=watashi&currentDocument.updateTime=${encodeURIComponent(doc.ut)}`, { method: "PATCH", body: JSON.stringify({ fields: fsStr({ st, watashi: JSON.stringify(watashi || []) }) }) }); },
+  async kesu(doc) { await kkFetch(`/kokan/${doc.id}?currentDocument.updateTime=${encodeURIComponent(doc.ut)}`, { method: "DELETE" }); },
+  async sagasu(q) { if (!q) return rkLoad();
+    const r = await kkFetch(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "ranking" }], where: { compositeFilter: { op: "AND", filters: [{ fieldFilter: { field: { fieldPath: "name" }, op: "GREATER_THAN_OR_EQUAL", value: { stringValue: q } } }, { fieldFilter: { field: { fieldPath: "name" }, op: "LESS_THAN", value: { stringValue: q + "" } } }] } }, limit: 20 } }) });
+    return r.filter(x => x.document).map(x => { const f = x.document.fields || {}; return { id: x.document.name.split("/").pop(), name: (f.name || {}).stringValue || "?", lv: +((f.lv || {}).integerValue || 1) }; }); }
+};
+// ためし：にせの あいて 3人。へんじは ボタンで「した ことに する」
+const KKM = { docs: null, hito: [{ id: "mock1", name: "テストA", lv: 14 }, { id: "mock2", name: "テストB", lv: 8 }, { id: "mock3", name: "テストC", lv: 21 }] };
+const kkCopy = o => JSON.parse(JSON.stringify(o));
+const KK_MOCK = {
+  async list() { return KKM.docs.map(d => kkDoc(Object.assign({}, d, { dasu: JSON.stringify(d.dasu), hoshii: JSON.stringify(d.hoshii), watashi: JSON.stringify(d.watashi || []) }))); },
+  async create(id, d) { KKM.docs.push(Object.assign(kkCopy(d), { id, ut: "0", st: "moushikomi", t: Date.now(), watashi: [] })); },
+  async kotae(doc, st, watashi) { const d = KKM.docs.find(x => x.id === doc.id); if (!d || d.st !== "moushikomi") throw new Error("kokan 412"); d.st = st; d.watashi = kkCopy(watashi || []); },
+  async kesu(doc) { KKM.docs = KKM.docs.filter(x => x.id !== doc.id); },
+  async sagasu(q) { return KKM.hito.filter(h => !q || h.name.startsWith(q)); }
+};
+const KKB = () => KOKAN.mock ? KK_MOCK : KK_FS;
+function kkMockHajime() { KKS = kkCopy(SAVE); kkInv(); const me = kkMe();
+  KKM.docs = [
+    { id: "mockA", ut: "0", a: "mock1", aName: "テストA", b: me.uid, bName: me.name, st: "moushikomi", t: Date.now() - 36e5, dasu: [{ k: "it", id: "hane", n: 2 }], hoshii: [{ k: "cr", n: 50 }], watashi: [] },
+    { id: "mockB", ut: "0", a: "mock2", aName: "テストB", b: me.uid, bName: me.name, st: "moushikomi", t: Date.now() - 72e5, dasu: [{ k: "egg", egg: 1, d: { sp: TAMAGO[1].sp[0], st: 0, egg: 1 } }], hoshii: [{ k: "mon", sp: 11, st: 3 }], watashi: [] }];
+}
+function kkMockKotae(doc, ok) { const d = KKM.docs.find(x => x.id === doc.id); if (!d) return; d.st = ok ? "ok" : "kotowari";
+  if (ok) d.watashi = d.hoshii.map(x => x.k === "egg" ? Object.assign({ d: { sp: TAMAGO[x.egg].sp[0], st: 0, egg: x.egg } }, x) : x.k === "mon" ? Object.assign({ d: { sp: x.sp, st: x.st, lv: SHINKA_LV[x.st - 1] || 1 } }, x) : x); }
+
+// --- 自分が もうしこんだ ぶんの あとしまつ：OK＝うけとる／ことわられた・きげん切れ＝あずけた ものが もどる
+let KKL = [], KK_SHIRASE = [];
+async function kkYomu() {
+  const me = kkMe().uid, S = kkInv(), az = S.kokan.azukari; let L = await KKB().list(); const B = KKB(), now = Date.now();
+  for (const d of L.filter(d => d.a === me)) {
+    if (d.st === "ok") { if (az[d.id]) { kkIreru(d.watashi); delete az[d.id]; kkSave(); KK_SHIRASE.push({ ok: true, name: d.bName, got: d.watashi }); } try { await B.kesu(d); d.owari = true; } catch (e) {} }
+    else if (d.st === "kotowari") { if (kkModosu(d.id)) KK_SHIRASE.push({ ok: false, name: d.bName }); try { await B.kesu(d); d.owari = true; } catch (e) {} }
+    else if (now - d.t > KOKAN.kigen * 864e5) { try { await B.kesu(d); d.owari = true; if (kkModosu(d.id)) KK_SHIRASE.push({ ok: false, kigen: true, name: d.bName }); } catch (e) {} }
+  }
+  L = L.filter(d => !d.owari);
+  for (const id of Object.keys(az)) if (!L.some(d => d.id === id) && now - (az[id].t || 0) > 6e4) kkModosu(id); // もうしこみが 見つからない（おくれなかった など）→ もどす
+  KKL = L.sort((p, q) => q.t - p.t); return KKL;
+}
+async function kkMoushikomu(to, dasu, hoshii) { // 出す ものを あずかってから おくる
+  const S = kkInv(), me = kkMe(), act = kkErabu(dasu); if (!act) return "出す ものが 足りない";
+  if (kkNokori() <= 0) return "今日は もう できない。また あした。";
+  const id = kkId(); kkKesu(act); S.kokan.azukari[id] = { t: Date.now(), mono: act }; kkKyou().n++; kkSave();
+  try { await KKB().create(id, { a: me.uid, aName: me.name, b: to.id, bName: to.name, dasu: act, hoshii: kkShurui(hoshii) }); }
+  catch (e) { return "つながらない。あずけた ものは 少し あとで もどる。"; }
+  return "";
+}
+async function kkUkeru(doc) { // あいてからの もうしこみに OK：おくれた 時だけ 自分の 持ちものを かえる
+  const act = kkErabu(doc.hoshii); if (!act) return "ほしいと 言われた ものを もって いない";
+  if (kkNokori() <= 0) return "今日は もう できない。また あした。";
+  try { await KKB().kotae(doc, "ok", act); } catch (e) { return /412|409|404|400/.test(e.message) ? "この もうしこみは もう ない" : "つながらない。あとで もう 一回。"; }
+  kkKesu(act); kkIreru(doc.dasu); kkKyou().n++; kkSave(); return "";
+}
+
+// --- 画面
+function kkOpen() {
+  showModal(() => {}, "こうかん", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
+  const box = document.createElement("div"); box.className = "kk"; $("mText").appendChild(box);
+  if (KOKAN.mock) { if (!KKM.docs) kkMockHajime(); }
+  else if (!rkOn()) { box.innerHTML = `<p class="small">じゅんび ちゅう。</p>`; return; }
+  else if (!(RK && RK.name)) { box.innerHTML = `<p class="kkT">こうかんは ランキングに さんか して いる 人と できる。</p><div class="btns"><button class="btn" id="kkJoin">さんか する</button></div>`; $("kkJoin").onclick = () => rkNameForm(box, () => kkHome(box)); return; }
+  kkHome(box);
+}
+async function kkHome(box, msg) {
+  box.innerHTML = `<p class="small" style="opacity:.7">よみこみ ちゅう…</p>`;
+  let L; try { L = await kkYomu(); } catch (e) { box.innerHTML = `<p class="small">つながらない。あとで もう 一回。</p>`; return; }
+  if (!box.isConnected) return;
+  const me = kkMe().uid, kita = L.filter(d => d.b === me && d.st === "moushikomi"), dashita = L.filter(d => d.a === me), nokori = kkNokori();
+  const shirase = KK_SHIRASE.splice(0).map(s => `<div class="kkShirase">${s.ok ? `<b>${rkEsc(s.name)}</b> と こうかん した。<div class="kkRow"><small>うけとった もの</small>${kkList(s.got)}</div>` : `<b>${rkEsc(s.name)}</b> ${s.kigen ? "から へんじが なかった" : "に ことわられた"}。あずけた ものは もどった。`}</div>`).join("");
+  const card = (d, kita) => `<div class="kkCard" data-id="${d.id}"><div class="kkWho"><b>${rkEsc(kita ? d.aName : d.bName)}</b> ${kita ? "から" : "へ"}</div>
+    <div class="kkRow"><small>${kita ? "くれる もの" : "出した もの（あずけて いる）"}</small>${kkList(d.dasu)}</div><div class="kkRow"><small>${kita ? "ほしいと 言って いる もの" : "ほしい もの"}</small>${kkList(d.hoshii)}</div>
+    ${kita ? `${kkErabu(d.hoshii) ? "" : `<p class="kkChui">ほしいと 言われた ものを もって いない。</p>`}<div class="btns"><button class="btn kkOk"${kkErabu(d.hoshii) && nokori > 0 ? "" : " disabled"}>こうかん する</button><button class="btn2 kkNaoshi">出し直す</button><button class="btn2 kkNo">ことわる</button></div>`
+      : `<div class="btns"><span class="kkMachi">へんじ まち</span><button class="btn2 kkTorikeshi">とりけす</button>${KOKAN.mock ? `<button class="btn2 kkMockOk">（ためし）あいてが OK</button><button class="btn2 kkMockNo">（ためし）あいてが ことわる</button>` : ""}</div>`}</div>`;
+  box.innerHTML = `${KOKAN.mock ? `<p class="kkChui">ためしの 画面。あいては にせもので、セーブは かわらない。</p>` : ""}<p class="kkT"><span class="kkSetsu">友だちと アイテム・たまご・モンスターを こうかん できる。</span>${KOKAN.mock ? "" : `今日は あと ${nokori}回。`}</p>${msg ? `<p class="kkMsg">${msg}</p>` : ""}
+    <div class="kkList">${shirase}<div class="kkSec">とどいた もうしこみ</div>${kita.map(d => card(d, true)).join("") || '<p class="kkNashi">まだ ない</p>'}
+    <div class="kkSec">自分の もうしこみ</div>${dashita.map(d => card(d, false)).join("") || '<p class="kkNashi">まだ ない</p>'}</div>
+    <div class="btns"><button class="btn" id="kkNew"${nokori > 0 ? "" : " disabled"}>あいてを さがす</button></div>`;
+  const doc = el => L.find(d => d.id === el.closest(".kkCard").dataset.id);
+  const arm = (b, f) => { if (!b.classList.contains("arm")) { b.classList.add("arm"); b.dataset.t = b.textContent; b.textContent = "もう1回 おす"; setTimeout(() => { if (b.isConnected) { b.classList.remove("arm"); b.textContent = b.dataset.t; } }, 3000); return; } b.disabled = true; f(); };
+  box.querySelectorAll(".kkOk").forEach(b => b.onclick = () => arm(b, async () => { const d = doc(b), e = await kkUkeru(d); if (!e) { KK_SHIRASE.push({ ok: true, name: d.aName, got: d.dasu }); beep(880, 200, 0.3, "triangle", 0.1); } kkHome(box, e); }));
+  box.querySelectorAll(".kkNo").forEach(b => b.onclick = () => arm(b, async () => { const d = doc(b); let e = ""; try { await KKB().kotae(d, "kotowari"); } catch (x) { e = "つながらない。あとで もう 一回。"; } kkHome(box, e || `${rkEsc(d.aName)} の もうしこみを ことわった。`); }));
+  box.querySelectorAll(".kkNaoshi").forEach(b => b.onclick = () => { const d = doc(b); kkTsukuru(box, { id: d.a, name: d.aName }, { dasu: d.hoshii.filter(x => kkErabu([x])), hoshii: kkShurui(d.dasu), moto: d }); });
+  box.querySelectorAll(".kkTorikeshi").forEach(b => b.onclick = () => arm(b, async () => { const d = doc(b), S = kkInv(); let e = "";
+    try { await KKB().kesu(d); kkModosu(d.id); e = "とりけした。あずけた ものは もどった。"; } catch (x) { e = "とりけせなかった。もう へんじが 来て いるかも。"; } kkHome(box, e); }));
+  box.querySelectorAll(".kkMockOk,.kkMockNo").forEach(b => b.onclick = () => { kkMockKotae(doc(b), b.classList.contains("kkMockOk")); kkHome(box); });
+  $("kkNew").onclick = () => kkSagasu(box); kkTakasa(box);
+}
+function kkTakasa(box) { // ひくい 画面（スマホの よこ）でも カードが 画面に おさまる ように、リストの 高さを 合わせる
+  const l = box.querySelector(".kkList"), c = box.closest(".card"); if (!l || !c) return; l.style.maxHeight = "";
+  for (let i = 0; i < 2; i++) { const r = c.getBoundingClientRect(), over = Math.max(r.height - (innerHeight - 28), r.bottom - (innerHeight - 14)); if (over > 0) l.style.maxHeight = Math.max(80, l.getBoundingClientRect().height - over) + "px"; }
+}
+async function kkSagasu(box, q) { // あいてを さがす：ランキングの 人／名前の はじめの 文字
+  box.innerHTML = `<p class="kkT">こうかんする あいてを えらぶ。</p><div class="kkFind"><input class="rkName" id="kkQ" maxlength="8" autocomplete="off" placeholder="名前で さがす" value="${rkEsc(q || "")}"><button class="btn2" id="kkQb">さがす</button></div><div class="kkList" id="kkHito"><p class="small" style="opacity:.7">よみこみ ちゅう…</p></div><div class="btns"><button class="btn2" id="kkBack">もどる</button></div>`;
+  $("kkBack").onclick = () => kkHome(box); $("kkQb").onclick = () => kkSagasu(box, $("kkQ").value.trim());
+  let H; try { H = await KKB().sagasu(q || ""); } catch (e) { if ($("kkHito")) $("kkHito").innerHTML = `<p class="small">つながらない。あとで もう 一回。</p>`; return; }
+  if (!$("kkHito")) return; const me = kkMe().uid; H = H.filter(h => h.id !== me);
+  $("kkHito").innerHTML = H.map((h, i) => `<button class="kkHito" data-i="${i}"><b>${rkEsc(h.name)}</b><small>Lv ${h.lv}</small></button>`).join("") || `<p class="kkNashi">${q ? "見つからない" : "まだ だれも いない"}</p>`;
+  $("kkHito").querySelectorAll(".kkHito").forEach(b => b.onclick = () => kkTsukuru(box, H[+b.dataset.i], { dasu: [], hoshii: [] })); kkTakasa(box);
+}
+function kkTsukuru(box, to, E) { // もうしこみを 作る。E＝{ dasu:[], hoshii:[], hiraku:"dasu"|"hoshii"|null, moto＝出し直す 元 }
+  const S = kkInv(), full = L => L.length >= KOKAN.kazu, re = () => kkTsukuru(box, to, E);
+  const add = (L, x, max) => { const o = L.find(y => y.k === x.k && (x.k === "it" ? y.id === x.id : x.k === "cr")); if (o && (x.k === "it" || x.k === "cr")) { if (o.n + x.n <= max) o.n += x.n; } else if (!full(L)) L.push(x); };
+  const pr = (html, k, v, off) => `<div class="kkP"><div>${html}</div><button class="btn2 kkAdd" data-k="${k}" data-v="${v}"${off ? " disabled" : ""}>＋</button></div>`;
+  let pick = "";
+  if (E.hiraku === "dasu") { // 自分の 持ちものから
+    pick = ITEM_IDS.filter(k => (S.bike.items[k] || 0) > 0).map(k => pr(`${itemIc(k, 26)}<b>${BIKE_ITEM[k]}</b><small>もって いる ${S.bike.items[k]}</small>`, "it", k)).join("")
+      + S.mons.filter(m => m.st === 0).map(m => pr(`<b>${monName(m)}</b>`, "egg", m.id, E.dasu.some(x => x.mid === m.id))).join("")
+      + S.mons.filter(m => m.st > 0).map(m => pr(`<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st] || ""}" alt=""><b>${monName(m)}</b><small>Lv ${ikuMon(m).lv}${m.id === S.partner ? "　あいぼうは 出せない" : ""}</small>`, "mon", m.id, m.id === S.partner || E.dasu.some(x => x.mid === m.id))).join("")
+      + (KOKAN.crystal && S.wallet >= KOKAN.crystalKizami ? pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${KOKAN.crystalKizami}</b><small>もって いる ${S.wallet}</small>`, "cr", KOKAN.crystalKizami) : "");
+    pick = pick || `<p class="kkNashi">出せる ものが ない</p>`;
+  } else if (E.hiraku === "hoshii") {
+    pick = ITEM_IDS.map(k => pr(`${itemIc(k, 26)}<b>${BIKE_ITEM[k]}</b>`, "it", k)).join("") + TAMAGO.map((t, i) => pr(`<b>${t.namae}</b>`, "egg", i)).join("")
+      + `<div class="kkP"><div><select id="kkSel">${MONSTERS.map((m, i) => [1, 2, 3].map(st => `<option value="${i}-${st}">${m.namae[st - 1]}（${m.taipu}・すがた${st}）</option>`).join("")).join("")}</select></div><button class="btn2 kkAdd" data-k="mon" data-v="sel">＋</button></div>`
+      + (KOKAN.crystal ? pr(`<i class="kkGem">${GEM_SVG}</i><b>クリスタル ${KOKAN.crystalKizami}</b>`, "cr", KOKAN.crystalKizami) : "");
+  }
+  const sec = (w, t) => `<div class="kkSec">${t}</div><div class="kkRow">${kkList(E[w], w)}</div>${E.hiraku === w ? `<div class="kkPick">${pick}</div><div class="btns"><button class="btn2 kkToji">とじる</button></div>` : `<div class="btns"><button class="btn2 kkHiraku" data-w="${w}"${full(E[w]) ? " disabled" : ""}>＋ 足す</button></div>`}`;
+  const ok = E.dasu.length && E.hoshii.length;
+  box.innerHTML = `<p class="kkT"><b>${rkEsc(to.name)}</b> へ もうしこむ。<span class="kkSetsu">出す ものは へんじが 来るまで あずかる（ことわられたら もどる）。</span></p>${E.msg ? `<p class="kkMsg">${E.msg}</p>` : ""}
+    <div class="kkList">${sec("dasu", "自分が 出す もの")}${sec("hoshii", "ほしい もの")}</div>
+    <div class="btns"><button class="btn" id="kkSend"${ok ? "" : " disabled"}>もうしこむ</button><button class="btn2" id="kkBack">もどる</button></div>`;
+  E.msg = "";
+  box.querySelectorAll(".kkHiraku").forEach(b => b.onclick = () => { E.hiraku = b.dataset.w; re(); });
+  box.querySelectorAll(".kkToji").forEach(b => b.onclick = () => { E.hiraku = null; re(); });
+  box.querySelectorAll(".kkX").forEach(b => b.onclick = () => { E[b.dataset.w].splice(+b.dataset.i, 1); re(); });
+  box.querySelectorAll(".kkAdd").forEach(b => b.onclick = () => { const k = b.dataset.k, v = b.dataset.v, L = E[E.hiraku], d = E.hiraku === "dasu", sc = box.querySelector(".kkList").scrollTop;
+    if (k === "it") add(L, { k, id: v, n: 1 }, d ? (S.bike.items[v] || 0) : KOKAN.itemMax);
+    else if (k === "cr") add(L, { k, n: +v }, d ? Math.min(S.wallet, KOKAN.crystalMax) : KOKAN.crystalMax);
+    else if (k === "egg") { if (d) { const m = S.mons.find(m => m.id === +v); if (m) add(L, { k, egg: m.egg || 0, mid: m.id }); } else add(L, { k, egg: +v }); }
+    else if (d) { const m = S.mons.find(m => m.id === +v); if (m) add(L, { k, sp: m.sp, st: m.st, lv: ikuMon(m).lv, mid: m.id }); }
+    else { const [sp, st] = $("kkSel").value.split("-").map(Number), sel = $("kkSel").value; add(L, { k, sp, st }); E.sel = sel; }
+    re(); const p = box.querySelector(".kkList"); if (p) p.scrollTop = sc; if (E.sel && $("kkSel")) $("kkSel").value = E.sel; });
+  if (E.sel && $("kkSel")) $("kkSel").value = E.sel; kkTakasa(box);
+  $("kkBack").onclick = () => kkHome(box);
+  $("kkSend").onclick = async () => { $("kkSend").disabled = true; const e = await kkMoushikomu(to, E.dasu, E.hoshii); if (e && !/あずけた/.test(e)) { E.msg = e; re(); return; }
+    if (!e && E.moto) { try { await KKB().kotae(E.moto, "kotowari"); } catch (x) {} } // 出し直し：元の もうしこみは ことわる
+    kkHome(box, e || `${rkEsc(to.name)} に もうしこんだ。へんじを まつ。`); };
+}
+let KK_MITA = 0;
+async function kkShiraseMiru() { // メニューに もどった 時：とどいた もうしこみ・へんじを 1回だけ 知らせる（本物の 時だけ）
+  if (!KOKAN.on || KOKAN.mock || !rkOn() || !(RK && RK.name) || Date.now() - KK_MITA < 12e4) return; KK_MITA = Date.now();
+  try { const L = await kkYomu(), me = RK.uid, n = L.filter(d => d.b === me && d.st === "moushikomi").length; if (!n && !KK_SHIRASE.length) return;
+    if (!$("start").classList.contains("show") || $("modal").classList.contains("show")) return;
+    showModal(() => {}, "こうかん", KK_SHIRASE.length ? "こうかんの へんじが とどいて いる。" : `こうかんの もうしこみが ${n}こ とどいて いる。`, [["あとで", closeModal], ["見る", () => { closeModal(); kkOpen(); }]]); $("mcv").style.display = "none";
+  } catch (e) {}
+}
 function showMenu() {
-  setTimeout(tryReload, 0);
+  setTimeout(tryReload, 0); if (KOKAN.on) setTimeout(kkShiraseMiru, 900);
   if ($("splash")) $("splash").remove();
   ["over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   ["room", "dex", "jiman"].forEach(id => $(id).classList.remove("show"));
@@ -7491,7 +7715,8 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
     b.onclick = () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; $(id).click(); }; r.appendChild(b); box.appendChild(r); });
   $("mText").appendChild(box);
 }
-$("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]]);
+$("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん", "友だちと アイテム・たまご・モンスターを こうかん", "mKokan"]] : [])); // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
+$("mKokan").onclick = kkOpen;
 $("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
   const R = RENSHU.find(r => r.id === id); if (!R) return;
