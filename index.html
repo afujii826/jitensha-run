@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.71"; // ばんごう
+const BAN = "v29.72"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2116,6 +2116,7 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 @keyframes ouch{25%{transform:translateX(-8px);background:rgba(200,30,30,.6)}75%{transform:translateX(8px)}}
 #topR{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;pointer-events:auto}
 #fsBtn{border-radius:12px;color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
+#renHint{position:absolute;left:50%;top:calc(var(--st) + 92px);transform:translateX(-50%);max-width:92vw;padding:8px 16px;border-radius:12px;background:rgba(8,14,28,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 17px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}#renHint.on{opacity:1}
 #pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
@@ -2599,6 +2600,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <canvas id="c"></canvas>
 <div id="stProbe"></div>
 <div id="hud">
+  <div id="renHint"></div><!-- v29.72 れんしゅうの ヒント -->
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
   <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="oto" class="glass">音：オン</button></div>
   <button id="pauseBtn" class="glass">ていし</button><!-- v29.69 右下（ユーザー「停止ボタンは 右下が いいかも」） -->
@@ -3911,6 +3913,7 @@ function goal() {
 
 // ---------- うごかす ----------
 function update(dt) {
+  if (TEST && TEST.hints && state === "play") renshuHint();
   t += dt; demoTick();
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
@@ -3919,7 +3922,7 @@ function update(dt) {
     { const ci = Math.floor((P.x + 14) / B); if (MAP[ci] === "k" && P.y < GH[ci] - 4 && !P.falling && !P.crashed) { // 高い がけに ぶつかる
       if (WAZA.noru > 0 || state === "goalrun") P.y = GH[ci];
       else if (P.y >= GH[ci] - GAKE_OMAKE) { P.y = GH[ci]; P.vy = Math.max(P.vy, 0); spark(P.x + 10, GH[ci] + 4, "255,240,200", 10, 220, 120); } // あと 少しで とどく 時は のぼらせる（v28.71、ユーザー「がけに のぼる はんていが きびしい」）
-      else if (state === "play" && bikeRevive(() => { P.y = GH[ci]; P.vy = S.JUMP; P.onGround = false; })) {}
+      else if (state === "play" && bikeRevive(() => { P.y = GH[ci]; P.vy = S.JUMP; P.onGround = false; }, "がけに ぶつかった")) {}
       else if (state === "play") { P.x = ci * B - 15; P.vy = Math.min(P.vy, 0); crash("高い がけに ぶつかった<br><span class='small'>" + (has("rocket") ? "がけの てまえで 上に スワイプ（ロケット ジャンプ）" : "のうりょく「ロケット ジャンプ」が ひつよう") + "</span>"); } } }
     const cell = Math.floor(P.x / B), cch = MAP[cell];
     if (state === "play" && P.onGround && cell !== lastCell) {
@@ -3946,7 +3949,7 @@ function update(dt) {
         P.y = g0; P.vy = 0; P.onGround = true; gliding = false;
         if (jumpBuf >= 0 && t - jumpBuf < 0.15) { jumpBuf = -1; doJump(); }
       } else if (P.onGround) { P.onGround = false; lastGround = t; }
-      if (P.y < g0 - 12 && hole && !P.falling) { if (WAZA.ana > 0) { WAZA.ana = 0; P.vy = S.JUMP * 1.35; P.y = g0 - 10; WAZA.kaze = 1.2; WAZA.kazeT0 = t; WAZA.wzKaze = false; doFlash("170,235,255", 0.35); SND.jump(); } else if (bikeRevive(() => { P.vy = S.JUMP * 1.35; P.y = g0 - 10; })) {} else { P.falling = true; SND.fall(); } } // こおりの よろい：1回 あなから とびあがる
+      if (P.y < g0 - 12 && hole && !P.falling) { if (WAZA.ana > 0) { WAZA.ana = 0; P.vy = S.JUMP * 1.35; P.y = g0 - 10; WAZA.kaze = 1.2; WAZA.kazeT0 = t; WAZA.wzKaze = false; doFlash("170,235,255", 0.35); SND.jump(); } else if (bikeRevive(() => { P.vy = S.JUMP * 1.35; P.y = g0 - 10; }, "あなに おちた")) {} else { P.falling = true; SND.fall(); } } // こおりの よろい：1回 あなから とびあがる
       if (P.falling && P.y < g0 - 260 && state === "play") endGame(ochitaWhy() + holeHint(P.x) + (fukkatsuLeft > 0 ? "<br><span class='small'>おちたら すぐ タップで「ふっかつ」</span>" : ""));
     }
     glideA = gliding ? 1 : Math.max(0, glideA - 5 * dt); // グライダーは パッと 出て、しまう 時だけ すっと きえる
@@ -3987,7 +3990,7 @@ function update(dt) {
             if (WAZA.kage > 0) continue;
             if (!(WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) && P.y - r.b >= S.KABE_TAKASA - 30) continue; // はしらの 上を とびこえた（v28.89）
             if (WAZA.slide > 0 || WAZA.toppa > 0 || WAZA.noru > 0) { r.broken = true; if (se("tetsu")) se("smash"); else beep(200, 60, 0.35, "sawtooth", 0.14); kabeKudaku(r); }
-            else if (bikeRevive(() => { r.broken = true; kabeKudaku(r); })) {}
+            else if (bikeRevive(() => { r.broken = true; kabeKudaku(r); }, "かべに ぶつかった")) {}
             else crash("てつの かべに ぶつかった<br><span class='small'>" + (has("kabe") ? "かべの 前で 右に スワイプ（ダッシュ）" : "のうりょく「ダッシュ」が ひつよう（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + " で かいほう）") + "</span>");
           }
           continue;
@@ -6742,10 +6745,13 @@ function drawItemPop() { // ひろった アイテムの え が 上に あが�
   for (const p of ITEM_POP) { const e = (t - p.t0) / 1.1, S = 60, fw = im.naturalWidth / ITEM_IDS.length, x = p.x - camX, y = sy(p.h) - 40 - e * 90;
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - e) * 2.5); ctx.drawImage(im, ITEM_IDS.indexOf(p.k) * fw, 0, fw, im.naturalHeight, x - S / 2, y - S / 2, S, S); ctx.restore(); }
 }
-function bikeRevive(fix) { // ふっかつの じてん車：ゲームオーバーの かわりに 1回 たすかる
+function bikeRevive(fix, naze) { // ふっかつの じてん車：ゲームオーバーの かわりに 1回 たすかる
   if (reviveLeft <= 0 || state !== "play") return false;
   reviveLeft--; P.crashed = false; if (fix) fix();
-  doFlash("255,213,74", 0.45); ring(P.x, 40, "255,213,74", 150, 0.6, 9); pop(P.x, 170, `ふっかつ！ のこり ${reviveLeft}`, "#ffd54a", 40); SND.jump(); return true;
+  doFlash("255,213,74", 0.45); ring(P.x, 40, "255,213,74", 150, 0.6, 9);
+  if (TEST && TEST.renshu) { TEST.miss++; renshuIu((naze || "ミス") + "。そのまま つづける", 2.2); } // れんしゅう：何回でも つづく
+  else pop(P.x, 170, `ふっかつ！ のこり ${reviveLeft}`, "#ffd54a", 40);
+  SND.jump(); return true;
 }
 function bikeKouunGate(g) { // こううん：赤 ゲートを 青 に・マイナスを へらす
   const k = bikeK("kouun"); if (!k || g.shiki !== "-") return g;
@@ -7247,18 +7253,21 @@ function start(i = STG, k = SUB) {
 }
 // ---------- れんしゅう（v29.68、お兄ちゃん「練習用の コースと バトルステージ」） ----------
 // コース：テーマごとの みじかい コース。今 持って いる わざ・あいぼう・じてん車で 走る。きろく（クリスタル・レベル・クリア・ミッション）は かわらない
-const RENSHU = [
+const RENSHU = [ // v29.72 ユーザー「むずかしすぎる。やる人は 初めての 人だから、なれて いない 人向けに」：1-1 と 同じ くらい まばら・速さは エリア1・おちても つづく・手前で ヒント
   { id: "kihon", namae: "ジャンプと ゲート", s: "青 ゲートを 通り、赤 ゲートは とびこえる", a: 0,
-    map: () => "--------c-c-c-----^-^-^------A------c-c------U------^-^-^-----=-^-^-^-----M-----c-c-c----S------c^c------P------c-c-----Q------c-c-c-----".repeat(2) },
-  { id: "ana", namae: "あな・岩・かべ", s: "あなを とびこえる。岩は ジャンプ、かべは ダッシュ", a: 2,
-    map: () => ("--------c-c----oo-----c-c----#------c-c---ooo-----=-ooo-----c----#---#-----" + (has("kabe") ? "----|------c-c----|-----" : "") + (has("nidan") ? "----ooooo------c-c--" : "") + (has("glide") ? "----ooooooooo------" : "") + "--dd--uu----oo----#----").repeat(2) },
-  { id: "teki", namae: "てき", s: "ジャンプで よける。ダッシュや あいぼうの わざで たおす", a: 3,
-    map: () => "----------e---------e------c-c-----e----#-----e-------e---e------c-c-c------e----oo----e---------".repeat(2) },
-  { id: "inseki", namae: "いんせき", s: "中・小・大の じゅんに おちて くる。通った あとの あつい 線に 気をつける", a: 5,
-    map: () => "--------------m--------------m--------------m----------c-c-c-----m---------m----------m------m-------m-------m----------" },
-  { id: "mix", namae: "ぜんぶ まぜる", s: "ゲート・あな・てき・いんせきが つぎつぎ 出る", a: 5,
-    map: () => ("--------c-c---A----oo----e------m-----#---U----c^c----e---ooo-----m-----" + (has("kabe") ? "---|----" : "") + "--=-^-^-^----e----m----S----c-c-c---oo---m----e------").repeat(2) },
+    map: () => "------------c-c-c-c------------^-^-^------------c-c-c------------M------------c-c-c------------A------------c-c------------S------------c-c-c------------^-^-^------------U------------c-c-c------------B----------c-c-c-----" },
+  { id: "ana", namae: "あな・岩・かべ", s: "あなと 岩は ジャンプで とびこえる", a: 1,
+    map: () => "------------c-c-c------------oo------------c-c------------oo------------c-c-c------------#------------c-c------------#------------c-c-c------------oo------------#------------" + (has("kabe") ? "c-c------------|------------c-c------------|------------" : "") + "c-c-c-----" },
+  { id: "teki", namae: "てき", s: "ジャンプで よける", a: 3,
+    map: () => "--------------e--------------c-c-c--------------e--------------c-c--------------e--------------c-c-c--------------e--------------e--------------c-c-c-----" },
+  { id: "inseki", namae: "いんせき", s: "空から おちて くる。赤い しるしから はなれる", a: 5, ins: ["chu", "chu", "dai", "chu", "sho", "dai"],
+    map: () => "------------------m------------------m------------------m---------c-c-c---------m------------------m------------------m---------c-c-c-----" },
+  { id: "mix", namae: "ぜんぶ まぜる", s: "ゲート・あな・てき・いんせきが じゅんに 出る", a: 5, ins: ["chu", "chu"],
+    map: () => "------------c-c-c------------A------------oo------------c-c------------e------------#------------c-c-c------------S------------m----------------oo------------e------------c-c-c------------M------------m------------c-c-c-----" },
 ];
+const RENSHU_HINT = [["o", "あな：ジャンプで とびこえる"], ["#", "岩：ジャンプで とびこえる"], ["|", "かべ：ダッシュで こわす"], ["e", "てき：ジャンプで よける"], ["m", "いんせき：赤い しるしから はなれる"], ["^", "高い クリスタル：ジャンプで 取る"], ["ao", "青 ゲート：通ると クリスタルが ふえる"], ["aka", "赤 ゲート：ジャンプで とびこえる"]];
+function renshuIu(text, sec = 2.8) { const el = $("renHint"); el.textContent = text; el.classList.add("on"); clearTimeout(renshuIu.t); renshuIu.t = setTimeout(() => el.classList.remove("on"), sec * 1000); }
+function renshuHint() { const H = TEST.hints; while (H.length && P.x >= H[0].x) renshuIu(H.shift().text); }
 function renshuOpen() {
   showModal(() => {}, "れんしゅう", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div");
@@ -7280,24 +7289,27 @@ $("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "
 $("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
 function renshuStart(id) {
   const R = RENSHU.find(r => r.id === id); if (!R) return;
-  TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, Math.max(playable()[0], R.a));
+  TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, R.a); // けしきは きまった エリア（進んだ 人の 今の エリアだと 速すぎる）
   TEST = { nou: nouKazu(), mon, renshu: id }; trail = [];
   DEMO = false; document.body.classList.remove("demo", "menuOn");
   ["start", "over", "goal", "pause"].forEach(k => $(k).classList.remove("show")); $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(na, 0, R.map()); state = "play"; KAKU.t0 = performance.now(); KAKU.n = KAKU.sum = KAKU.osoi = 0;
   crystals = 100; setKazu(crystals); // 0 だと 1回 当たった だけで おわるので、はじめから 持って いる
-  if (id === "inseki" || id === "mix") inseki.forEach((m, j) => Object.assign(m, { kd: ["chu", "sho", "dai"][j % 3] }, INSEKI_SHURUI[["chu", "sho", "dai"][j % 3]]));
+  HAYASA = STAGES[0].hayasa; reviveLeft = 999; TEST.miss = 0; // 速さは エリア1。おちても ぶつかっても つづく
+  if (R.ins) inseki.forEach((m, j) => { const kd = R.ins[j % R.ins.length]; Object.assign(m, { kd }, INSEKI_SHURUI[kd]); });
+  TEST.hints = id === "kihon" ? [["", "タップで ジャンプ", 3]] : []; RENSHU_HINT.forEach(([c, text]) => { const i = [...MAP].findIndex(ch => ch === c || (GATES[ch] && (c === "ao" ? GATES[ch].shiki !== "-" : c === "aka" && GATES[ch].shiki === "-"))); if (i >= 0) TEST.hints.push([c, text, i - 11]); });
+  TEST.hints = TEST.hints.map(([c, text, i]) => ({ x: i * B, text })).sort((a, b) => a.x - b.x);
   pop(P.x + 150, 230, "れんしゅう", "#ffd54a", 56); pop(P.x + 150, 175, R.namae, "#bff3ff", 26);
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (e) {}
 }
 function renshuOwari() {
   const id = TEST.renshu, k = TEST.kekka || "", gl = /^ゴール/.test(k);
-  const why = gl ? (gateMiss ? `ゴール。当たった・赤 ゲートの 回数 ${gateMiss}回` : "ノーミスで ゴール") : k;
+  const ms = (TEST.miss || 0) + gateMiss, why = gl ? (ms ? `ゴール。ミス ${ms}回` : "ノーミスで ゴール") : k; clearTimeout(renshuIu.t); $("renHint").classList.remove("on");
   showModal(() => {}, "れんしゅう おわり", `<p>${why}</p><p class="small">きろくは かわらない</p>`,
     [["もう 一回", () => { closeModal(); renshuStart(id); }], ["ほかの れんしゅう", () => { closeModal(); renshuModoru(); }], ["メニュー", () => { closeModal(); TEST = null; state = "title"; showMenu(); }]]);
   $("mcv").style.display = "none";
 }
-function renshuModoru() { TEST = null; state = "title"; showMenu(); renshuOpen(); }
+function renshuModoru() { TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
 </script>
