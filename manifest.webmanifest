@@ -1,6 +1,6 @@
 {
-  "name": "じてんしゃ ラン",
-  "short_name": "じてんしゃラン",
+  "name": "チャリモン（チャリンコモンスター）",
+  "short_name": "チャリモン",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -21,7 +21,7 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

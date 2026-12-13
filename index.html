@@ -9,10 +9,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="じてんしゃ ラン">
+<meta name="apple-mobile-web-app-title" content="チャリモン">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<title>じてんしゃ ラン</title>
+<title>チャリモン（チャリンコモンスター）</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.88"; // ばんごう
+const BAN = "v29.89"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2400,6 +2400,9 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .mHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .mLogo{font:900 clamp(28px,5vw,44px)/1 "Zen Kaku Gothic New",sans-serif;transform:skewX(-8deg);white-space:nowrap;
   background:linear-gradient(180deg,#fff 30%,#9fe9ff 75%,#38b6ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(56,214,255,.4))}
+.spLogo{transform:none}.spLogoImg{display:block;width:min(88vw,780px,125vh);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.mLogo{background:none;filter:none;transform:none;line-height:0}.mLogo img{height:52px;width:auto;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+@media(max-height:500px){.mLogo img{height:36px}}
 .mWallet{display:flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;border-radius:14px;font:900 22px "Zen Kaku Gothic New",sans-serif;color:#fff}.mWallet svg{width:22px;height:22px}
 .mLv .lv{margin:0 0 6px;text-align:left}.mLv .bar{margin:0}
 .mt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;border-radius:16px;padding:14px 16px;cursor:pointer;color:#fff;
@@ -2660,11 +2663,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div id="splash">
   <img id="spMon" alt="">
-  <div class="spLogo">
-    <div class="spEn">JITENSHA&nbsp;RUN</div>
-    <h1>じてんしゃ ラン</h1>
-    <div class="spStreak"></div>
-    <div class="spSub">ROAD × MONSTER</div>
+  <div class="spLogo"><!-- v29.89 ゲームの 名前を「チャリモン（チャリンコモンスター）」に（ユーザー決定）。ロゴは チャッピーの 絵 -->
+    <h1><img class="spLogoImg" src="img/logo_charimon.webp" alt="チャリモン チャリンコモンスター"></h1>
   </div>
   <div class="spTap">タップして スタート</div>
   <div class="copy">© aoto fujii</div>
@@ -2672,7 +2672,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div class="over" id="start"><div class="menu">
   <div class="mHead">
-    <div class="mLogo">じてんしゃ ラン</div>
+    <div class="mLogo"><img src="img/logo_charimon.webp" alt="チャリモン"></div>
     <div class="mWallet glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="mWalletN">0</span></div>
   </div>
   <div class="mLv"><div class="lv" id="startLv"></div><div class="bar"><i id="startBar"></i></div></div>
@@ -2901,7 +2901,7 @@ const GROUND_Y = 430;          // 地めんの 高さ（画めんの 中）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも 前が みえるように
 const cv = document.getElementById("c"), ctx = cv.getContext("2d");
 const $ = id => document.getElementById(id);
-$("tag").textContent = "じてんしゃ ラン " + BAN + (kaizouOn ? "（かいぞう ちゅう）" : "");
+$("tag").textContent = "チャリモン " + BAN + (kaizouOn ? "（かいぞう ちゅう）" : "");
 
 let W = 0, H = 0, sc = 1, viewW = 960, oy = 0;
 // v29.64 おそい 端末（おにいちゃん OK）：コースが カクつく 時だけ 絵の 細かさを 1だん ずつ 下げる（2 → 1.5 → 1）。おぼえて おく（jr_dpr）
