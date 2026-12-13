@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.76"; // ばんごう
+const BAN = "v29.77"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2105,6 +2105,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1726;
   user-select:none;-webkit-user-select:none;touch-action:none}
 canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:18} /* ていし・ミス・ゴールの がめんでも 上の ボタンが おせる */
+body.karui .glass,body.karui .wz{-webkit-backdrop-filter:none;backdrop-filter:none}body.karui .glass{background:rgba(10,18,32,.78)}
 .glass{background:rgba(10,18,32,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.18);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 #kazu{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:center;gap:10px;
@@ -2824,6 +2825,7 @@ const kaizouOn = !!(KAIZOU && Object.keys(KAIZOU).length);
 //   本番に する 時は SETTINGS.KUGIRI を 6 に、MAP_RICH を true に する
 const QS = new URLSearchParams(location.search);
 if (+QS.get("men") >= 1 && +QS.get("men") <= 6) SETTINGS.KUGIRI = Math.round(+QS.get("men"));
+const FPS_MIRU = QS.get("fps") === "1" ? { n: 0, s: 0, m: 0 } : null; // v29.77 ?fps=1 で 左下に 速さを 出す（カクつきを 調べる 用）
 const MAP_RICH = QS.get("map") !== "0"; // v29.64 公開（?map=0 で 前の 画面）
 
 const S = SETTINGS, B = S.MASU;
@@ -2862,15 +2864,24 @@ $("tag").textContent = "じてんしゃ ラン " + BAN + (kaizouOn ? "（かい�
 
 let W = 0, H = 0, sc = 1, viewW = 960, oy = 0;
 // v29.64 おそい 端末（おにいちゃん OK）：コースが カクつく 時だけ 絵の 細かさを 1だん ずつ 下げる（2 → 1.5 → 1）。おぼえて おく（jr_dpr）
-let DPR_MAX = 2; try { DPR_MAX = Math.min(2, Math.max(1, +localStorage.getItem("jr_dpr") || 2)); } catch (e) {}
+let DPR_MAX = 2; try { DPR_MAX = Math.min(2, Math.max(0.75, +localStorage.getItem("jr_dpr") || 2)); } catch (e) {}
+// v29.77 ユーザー「タブレットだと まだ カクつきまくってる」：軽い モード（KARUI）＝光り（shadowBlur）・フィルター・うしろの ぼかし（backdrop-filter）を やめる。おそい 時に 自動で 入る・おぼえる（jr_karui）。細かさを 下げた ことが ある 端末は はじめから 入る
+let KARUI = false; try { KARUI = localStorage.getItem("jr_karui") === "1" || DPR_MAX < 2; } catch (e) {}
+function karuiSet(on) { KARUI = on; document.body.classList.toggle("karui", on); try { if (on) localStorage.setItem("jr_karui", "1"); else localStorage.removeItem("jr_karui"); } catch (e) {}
+  if (on) { Object.defineProperty(ctx, "shadowBlur", { set() {}, get() { return 0; }, configurable: true }); Object.defineProperty(ctx, "filter", { set() {}, get() { return "none"; }, configurable: true }); }
+  else { delete ctx.shadowBlur; delete ctx.filter; } }
+if (KARUI) karuiSet(true);
 const dprNow = () => Math.min(window.devicePixelRatio || 1, DPR_MAX);
-const KAKU = { n: 0, sum: 0, osoi: 0, t0: 0, MS: 22, KOMA: 120, MATSU: 2500 }; // 120コマの 平きんが 22ms（45fps）より おそいのが 2回 つづいたら 下げる
+const KAKU = { n: 0, sum: 0, osoi: 0, t0: 0, MS: 19.5, KOMA: 120, MATSU: 2500, tobi: 0, TOBI: 40, TOBI_N: 6 }; // 120コマの 平きんが 19.5ms（約50fps）より おそいのが 2回 つづいたら：まず 軽い モード → 細かさ 2 → 1.5 → 1 → 0.75
 function kakuMiru(ms) {
   if (!(ms > 0) || ms > 250 || performance.now() - KAKU.t0 < KAKU.MATSU) return; // タブを はなれた 時・はじまって すぐ（読みこみ）は 数えない
-  KAKU.sum += ms; if (++KAKU.n < KAKU.KOMA) return;
-  const avg = KAKU.sum / KAKU.n; KAKU.n = KAKU.sum = 0; KAKU.osoi = avg > KAKU.MS ? KAKU.osoi + 1 : 0;
-  if (KAKU.osoi < 2 || dprNow() <= 1) return;
-  KAKU.osoi = 0; KAKU.t0 = performance.now(); DPR_MAX = Math.max(1, dprNow() - 0.5); try { localStorage.setItem("jr_dpr", DPR_MAX); } catch (e) {}
+  KAKU.sum += ms; if (ms > KAKU.TOBI) KAKU.tobi++; if (++KAKU.n < KAKU.KOMA) return;
+  const avg = KAKU.sum / KAKU.n, tobu = KAKU.tobi >= KAKU.TOBI_N; KAKU.n = KAKU.sum = KAKU.tobi = 0; KAKU.osoi = avg > KAKU.MS || tobu ? KAKU.osoi + 1 : 0; // 平きんは 速くても、止まる コマ（40ms より 長い）が 多ければ おそい と 見る
+  if (KAKU.osoi < 2) return;
+  KAKU.osoi = 0; KAKU.t0 = performance.now();
+  if (!KARUI) { karuiSet(true); return; }
+  if (dprNow() <= 0.75 || (dprNow() <= 1 && avg <= KAKU.MS)) return; // 1 より 下は 平きんが おそい 時だけ
+  DPR_MAX = Math.max(0.75, dprNow() - (dprNow() > 1 ? 0.5 : 0.25)); try { localStorage.setItem("jr_dpr", DPR_MAX); } catch (e) {}
   resize();
 }
 function resize() {
@@ -4313,8 +4324,8 @@ function anaNaka(i, j, x, y, BOT) { // あなの 中（i〜j マス）：おく�
   ctx.lineTo(xr, BOT); ctx.lineTo(xl, BOT); ctx.closePath(); ctx.clip();
   if (J0 && imgOK(ji0)) {
     const Wt = GAZOU.jimen_haba || 300, Ht = Wt * ji0.naturalHeight / ji0.naturalWidth, s0 = J0.surf * Ht, k = ji0.naturalWidth / Wt, wx = (((i * B) - ext) % Wt + Wt) % Wt;
-    ctx.filter = "brightness(.38) saturate(.6)";
-    let done = 0; while (done < xr - xl) { const sx = (wx + done) % Wt, w = Math.min(xr - xl - done, Wt - sx); ctx.drawImage(ji0, sx * k, 0, w * k, ji0.naturalHeight, xl + done, y + 22 - s0, w + 0.6, Ht); done += w; }
+    const jd = fFull(ji0, "brightness(.38) saturate(.6)");
+    let done = 0; while (done < xr - xl) { const sx = (wx + done) % Wt, w = Math.min(xr - xl - done, Wt - sx); ctx.drawImage(jd, sx * k, 0, w * k, ji0.naturalHeight, xl + done, y + 22 - s0, w + 0.6, Ht); done += w; }
     ctx.filter = "none"; if (J0.soko) { ctx.fillStyle = J0.soko; ctx.fillRect(xl, y + 22 - s0 + Ht - 2, xr - xl, BOT); }
   } else { ctx.fillStyle = "#2a2018"; ctx.fillRect(xl, y, xr - xl, BOT - y); }
   const g = ctx.createLinearGradient(0, y, 0, y + 150);
@@ -4443,7 +4454,7 @@ function drawGround() {
       const bim = MAP[i] === "=" && GAZOU.bane && loadImg(GAZOU.bane);
       if (bim && imgOK(bim)) { const W = 84, H = W * bim.naturalHeight / bim.naturalWidth, BY = GROUND_Y + 8; // ジャンプだい（え）
         ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x + B / 2, BY - 2, W * 0.55, 6, 0, 0, 7); ctx.fill();
-        ctx.save(); ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(255,245,220,.4))"; ctx.drawImage(bim, x + B / 2 - W / 2, BY - H, W, H); ctx.restore();
+        fDraw(bim, "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(255,245,220,.4))", x + B / 2 - W / 2, BY - H, W, H);
       } else if (MAP[i] === "=") { // ジャンプだい
         ctx.fillStyle = "#222"; ctx.fillRect(x + 10, GROUND_Y - 12, B - 20, 12);
         for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? "#111" : "#ffd23f"; ctx.fillRect(x + 10 + k * (B - 20) / 4, GROUND_Y - 16, (B - 20) / 4, 5); }
@@ -4531,10 +4542,10 @@ function drawTeki(e) {
       ctx.fillStyle = `rgba(0,0,0,${0.3 * Math.max(0.35, 1 - ue / 160)})`; ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 2, W * 0.4 * Math.max(0.5, 1 - ue / 220), 5, 0, 0, 7); ctx.fill();
       ctx.save(); ctx.translate(x, by - bob + 2); ctx.scale(1 / sq, sq); ctx.rotate((fly ? Math.sin(e.ph * 0.5) * 0.06 : e.kind === "dart" && !e.run ? 0 : Math.sin(e.ph) * 0.03) + rot);
       const atsui = ks === "kazan" || ks === "magma"; // 赤い はいけいと まざらない ように りんかく と 光り
-      ctx.filter = e.kind === "katai" ? "grayscale(1) brightness(2.3) contrast(1.15) sepia(0.25) hue-rotate(180deg) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2.5px rgba(215,232,255,1)) drop-shadow(0 0 10px rgba(170,200,255,.6))" // かたい てき：はがねいろ
+      const tf = e.kind === "katai" ? "grayscale(1) brightness(2.3) contrast(1.15) sepia(0.25) hue-rotate(180deg) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2.5px rgba(215,232,255,1)) drop-shadow(0 0 10px rgba(170,200,255,.6))" // かたい てき：はがねいろ
         : atsui ? "brightness(1.2) drop-shadow(0 0 1.5px rgba(0,0,0,1)) drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 9px rgba(255,250,235,.7))" : "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,225,.45))";
-      if (koma) { const fw = tim.naturalWidth / 6, k = tekiKoma(e); ctx.drawImage(tim, k * fw, 0, fw, tim.naturalHeight, -W / 2, -H, W, H); }
-      else ctx.drawImage(tim, -W / 2, -H, W, H);
+      if (koma) { const fw = tim.naturalWidth / 6, k = tekiKoma(e); fDraw(tim, tf, -W / 2, -H, W, H, k * fw, 0, fw, tim.naturalHeight); }
+      else fDraw(tim, tf, -W / 2, -H, W, H);
       if (e.kirariT != null && t - e.kirariT < 0.45) kirari(koma && tsrc ? loadImg(tsrc) : tim, -W / 2, -H, W, H, (t - e.kirariT) / 0.45);
       ctx.restore();
     });
@@ -4597,12 +4608,34 @@ function drawInseki(m) {
   const g = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 18); g.addColorStop(0, "#fff6d8"); g.addColorStop(0.4, `rgb(${col})`); g.addColorStop(1, ks === "chika" ? "#4a3a2a" : "#5a1a08");
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fill(); ctx.restore();
 }
+// v29.77 カクつき対策：ctx.filter（ふち取り・光り）を 毎コマ かけると おそい 端末が ある → フィルターを かけた 絵を 1回 作って 使い回す
+const FCACHE = new Map();
+function fDraw(im, filter, dx, dy, dw, dh, sx = 0, sy0 = 0, sw = im.naturalWidth, sh = im.naturalHeight) {
+  const T = ctx.getTransform(), kq = Math.max(0.25, Math.round(Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)) * 8) / 8), pad = 24; // 今の 画めんでの 大きさで 作る（フィルターの px は 画めんの px）
+  const pw = Math.max(1, Math.round(dw * kq)), ph = Math.max(1, Math.round(dh * kq)), key = im.src + "|" + filter + "|" + sx + "," + sw + "|" + pw + "x" + ph;
+  let c = FCACHE.get(key);
+  if (!c) { if (FCACHE.size > 200) FCACHE.clear(); c = document.createElement("canvas"); c.width = pw + pad * 2; c.height = ph + pad * 2; const x = c.getContext("2d"); x.filter = filter; x.drawImage(im, sx, sy0, sw, sh, pad, pad, pw, ph); FCACHE.set(key, c); }
+  ctx.drawImage(c, dx - pad / kq, dy - pad / kq, c.width / kq, c.height / kq);
+}
+function fFull(im, filter) { const key = "F|" + im.src + "|" + filter; let c = FCACHE.get(key); // 絵 ぜんたいに フィルターを かけた もの
+  if (!c) { c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.filter = filter; x.drawImage(im, 0, 0); FCACHE.set(key, c); } return c; }
+let MONCV = null;
+function monNuri(m, st, anim, run, nuri, akari = 0) { // あいぼうを 色で ぬって 描く（わざの まち＝少し 暗く）／明るく 描く（チャージ＝同じ 絵を 光らせて 重ねる）。フィルターの 代わり
+  if (!nuri && akari <= 0) return drawMon(ctx, m, st, anim, run);
+  const T = ctx.getTransform(), S = Math.hypot(T.a, T.b), w = GAZOU.ookisa.monster[st] || 150, bw = Math.ceil(w * 1.7 * S), bh = Math.ceil(w * 2.3 * S), fy = Math.ceil(w * 2.0 * S);
+  if (!MONCV) MONCV = document.createElement("canvas"); if (MONCV.width < bw || MONCV.height < bh) { MONCV.width = Math.max(MONCV.width, bw); MONCV.height = Math.max(MONCV.height, bh); }
+  const x = MONCV.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, bw, bh);
+  x.setTransform(S, 0, 0, S, bw / 2, fy); drawMon(x, m, st, anim, run);
+  x.setTransform(1, 0, 0, 1, 0, 0); if (nuri) { x.globalCompositeOperation = "source-atop"; x.fillStyle = nuri; x.fillRect(0, 0, bw, bh); x.globalCompositeOperation = "source-over"; }
+  ctx.drawImage(MONCV, 0, 0, bw, bh, -bw / 2 / S, -fy / S, bw / S, bh / S);
+  if (akari > 0) { const go = ctx.globalCompositeOperation, ga = ctx.globalAlpha; ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = ga * Math.min(1, akari * 1.1);
+    for (let i = 0; i < 2; i++) ctx.drawImage(MONCV, 0, 0, bw, bh, -bw / 2 / S, -fy / S, bw / S, bh / S); ctx.globalCompositeOperation = go; ctx.globalAlpha = ga; }
+}
 const IWA_Y = 16; // 岩の あしもと：てつの はしらと おなじ 道の まん中（v28.65、ユーザー「道の まん中に」）
 function drawIwaImg(im, cx, f) { // 岩の え：あしもとに こい かげ、黒い ふち＋あかるい ふちで はいけいから うかせる
   const W = 108, H = W * im.naturalHeight / im.naturalWidth, by = GROUND_Y + IWA_Y;
   ctx.save(); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.beginPath(); ctx.ellipse(cx + 4, by - 2, W * 0.55, 9, 0, 0, 7); ctx.fill();
-  ctx.filter = (f ? f + " " : "") + "brightness(1.08) contrast(1.1) drop-shadow(0 0 2px rgba(0,0,0,1)) drop-shadow(0 0 1px rgba(0,0,0,1)) drop-shadow(0 0 6px rgba(255,236,190,.75))"; // 黒い りんかく＋あかるい ふち
-  ctx.drawImage(im, cx - W / 2, by + 3 - H, W, H); ctx.restore();
+  fDraw(im, (f ? f + " " : "") + "brightness(1.08) contrast(1.1) drop-shadow(0 0 2px rgba(0,0,0,1)) drop-shadow(0 0 1px rgba(0,0,0,1)) drop-shadow(0 0 6px rgba(255,236,190,.75))", cx - W / 2, by + 3 - H, W, H); ctx.restore(); // 黒い りんかく＋あかるい ふち
 }
 function drawMeteorRock(r) {
   const x = r.x - camX; if (x < -60 || x > viewW + 60) return;
@@ -4965,9 +4998,10 @@ function drawBike() {
     const rk = P.hanT != null && t - P.hanT < 0.4 ? (1 - (t - P.hanT) / 0.4) * (P.hanK || 1) : 0; // こわした はんどう：後ろに おされて のけぞる
     ctx.translate(x - 16 * hk * hk - 18 * rk * rk, y); ctx.rotate((P.crashed ? -0.5 : WAZA.slide > 0 ? 0.12 : WAZA.drill ? 0.35 : P.tilt) - 0.45 * hk * hk - 0.28 * rk * rk);
     if (rk > 0) ctx.scale(1 + 0.07 * rk, 1 - 0.07 * rk);
-    if (hk > 0.5) ctx.filter = `sepia(1) saturate(4) hue-rotate(-50deg) brightness(${1 + (hk - 0.5)})`;
     if (WAZA.slide > 0) ctx.scale(1.08, 0.86);
-    ctx.drawImage(rim, -w / 2, -Hh, w, Hh); ctx.restore(); return;
+    if (hk > 0.5) fDraw(rim, `sepia(1) saturate(4) hue-rotate(-50deg) brightness(${(1 + Math.round((hk - 0.5) * 6) / 6).toFixed(2)})`, -w / 2, -Hh, w, Hh); // 明るさは 4だん（作り置き）
+    else ctx.drawImage(rim, -w / 2, -Hh, w, Hh);
+    ctx.restore(); return;
   }
   const rot = P.x / 19.5, pedal = P.x / 24;
   ctx.save(); ctx.translate(x, y);
@@ -5019,8 +5053,7 @@ function drawKabe(x) {
     const BY = GROUND_Y + 16, H = BY - sy(S.KABE_TAKASA), W = 1.15 * H * ki.naturalWidth / ki.naturalHeight; // あしもとを 道の まん中に
     ctx.save(); const sg = ctx.createRadialGradient(x, BY - 2, 0, x, BY - 2, W); sg.addColorStop(0, "rgba(0,0,0,.6)"); sg.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x - 6, BY - 2, W * 0.95, 12, 0, 0, 7); ctx.fill();
-    ctx.filter = "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))";
-    ctx.drawImage(ki, x - W / 2, BY - H, W, H); ctx.restore(); return;
+    fDraw(ki, "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,245,220,.45))", x - W / 2, BY - H, W, H); ctx.restore(); return;
   }
   const top = sy(S.KABE_TAKASA), w = 34;
   const g = ctx.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
@@ -5117,8 +5150,9 @@ function draw() {
         ctx.save(); ctx.globalAlpha = Math.min(1, p.life / 0.35); ctx.translate(x, y); ctx.rotate(p.a); ctx.scale(sx, 1);
         ctx.beginPath(); p.pts.forEach((v, j) => j ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1])); ctx.closePath();
         ctx.clip(); const atsu = p.kage && p.life > 1.15; // くだけた すぐ あとは ふちが 赤く やける
-        ctx.filter = atsu ? "drop-shadow(0 0 4px rgba(255,150,60,.9))" : "brightness(" + (1 - 0.45 * (1 - Math.abs(c))).toFixed(2) + ")"; // よこを むくと くらく
-        ctx.drawImage(ki, -p.ox, -p.oy, p.iw, p.ih); ctx.filter = "none"; ctx.restore(); } }
+        ctx.drawImage(ki, -p.ox, -p.oy, p.iw, p.ih); // よこを むくと くらく・くだけた すぐ あとは 赤く（v29.77 フィルターを やめて 上から ぬる）
+        if (atsu) { ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgba(255,130,50,.28)"; } else ctx.fillStyle = "rgba(0,0,0," + (0.45 * (1 - Math.abs(c))).toFixed(2) + ")";
+        ctx.fill(); ctx.restore(); } }
     else if (p.kind === "fire") { ctx.fillStyle = `rgba(255,${120 + p.life * 200 | 0},60,${p.life * 1.4})`; ctx.beginPath(); ctx.arc(x, y, 4 + (0.6 - p.life) * 14, 0, 7); ctx.fill(); }
     else if (p.kind === "spark") { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.strokeStyle = `rgba(${p.col},${Math.min(1, p.life * 2)})`; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.035, y + p.vh * 0.035); ctx.stroke(); ctx.restore(); }
     else if (p.kind === "mizu") { ctx.fillStyle = `rgba(120,200,255,${Math.min(1, p.life * 1.5)})`; ctx.beginPath(); ctx.arc(x, y, 5 + (0.7 - p.life) * 10, 0, 7); ctx.fill(); }
@@ -5145,6 +5179,7 @@ function draw() {
 let last = performance.now(), pauseVis = false, tutVis = false, dtLast = 1 / 60, hitStop = 0, slowMo = 0, slowLen = 1; // hitStop：こわした しゅんかんに ほんの 少し 止める
 function loop(now) {
   if (state === "play" && !DEMO) kakuMiru(now - last);
+  if (FPS_MIRU) { const d = now - last; FPS_MIRU.s += d; FPS_MIRU.m = Math.max(FPS_MIRU.m, d); if (++FPS_MIRU.n >= 45) { const ms = FPS_MIRU.s / FPS_MIRU.n; $("tag").textContent = `${BAN} ${Math.round(1000 / ms)}fps 長い${Math.round(FPS_MIRU.m)}ms 細かさ${dprNow()} ${cv.width}x${cv.height}${KARUI ? " 軽い" : ""}`; FPS_MIRU.n = FPS_MIRU.s = FPS_MIRU.m = 0; } }
   const dt = Math.min(0.033, (now - last) / 1000); last = now; dtLast = dt || 1 / 60;
   let ud = dt; if (hitStop > 0) { hitStop -= dt; ud = dt * 0.04; } else if (slowMo > 0) { slowMo -= dt; ud = dt * (0.3 + 0.7 * (1 - Math.max(0, slowMo) / slowLen)); }
   if (state !== "pause") update(WAZA.slowT > 0 ? ud * 0.5 : ud); draw();
@@ -6573,7 +6608,7 @@ $("mSet").onclick = () => {
       return;
     }
     // レベル・クリスタル・モンスター・ベストを けす（音の せってい と かんり 画めんの かいぞう は のこす）
-    ["jr_save", "jr_exp", "jr_best", "jr_dpr"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+    ["jr_save", "jr_exp", "jr_best", "jr_dpr", "jr_karui"].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
     location.reload();
   };
 };
@@ -6884,10 +6919,15 @@ function drawPartner() {
   if (tk.f < 1 && tk.f > 0.55) tameTsubu(x, sy(y) - (GAZOU.ookisa.monster[mon.st] || 150) * k * 0.35, TC, (tk.f - 0.55) / 0.45);
   const je = t - (WAZA.junbiT ?? -9), jk = je >= 0 && je < 0.55 ? 1 - je / 0.55 : 0; // さいチャージ した しゅんかん
   ctx.save(); ctx.translate(x, sy(y)); ctx.scale(k * (1 + 0.18 * Math.sin(Math.PI * Math.min(1, je / 0.35)) * (jk > 0)), k * (1 + 0.18 * Math.sin(Math.PI * Math.min(1, je / 0.35)) * (jk > 0)));
-  if (jk > 0) { ctx.filter = `brightness(${1 + 2.2 * jk}) saturate(${1 - 0.5 * jk})`; ctx.shadowColor = `rgb(${TC})`; ctx.shadowBlur = 40 + 50 * jk; }
-  else if (tk.f < 1) ctx.filter = `brightness(${0.62 + 0.38 * tk.f}) saturate(${0.45 + 0.55 * tk.f})`; // わざの まち：少し くらい → だんだん もとの 色に
-  else if (tk.on) { ctx.shadowColor = `rgba(${TC},${0.85 + 0.15 * Math.sin(t * 5)})`; ctx.shadowBlur = 30 + 10 * Math.sin(t * 5); } // つかえる：タイプの 色で ふんわり 光る
-  auraOn(mon); drawMon(ctx, m, mon.st, t * 2, { ph: px / 18, sora }); ctx.restore();
+  // v29.77 毎コマの フィルター・かげ（shadowBlur）を やめた：光りは うしろの 丸い ぼかし、色は 上から ぬる
+  const w0 = GAZOU.ookisa.monster[mon.st] || 150, aura = (WAZA.aura || 0) > 0;
+  const hikari = (a, r) => { const g = ctx.createRadialGradient(0, -w0 * 0.42, w0 * 0.1, 0, -w0 * 0.42, w0 * r); g.addColorStop(0, `rgba(${TC},${a.toFixed(2)})`); g.addColorStop(1, `rgba(${TC},0)`);
+    const go = ctx.globalCompositeOperation; ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = g; ctx.fillRect(-w0 * r, -w0 * 0.42 - w0 * r, w0 * r * 2, w0 * r * 2); ctx.globalCompositeOperation = go; };
+  if (jk > 0) hikari(0.15 + 0.3 * jk, 0.75); // さいチャージ した しゅんかん
+  else if (aura) hikari(0.5 + 0.12 * Math.sin(t * 14), 0.9); // わざを つかった あと
+  else if (tk.f >= 1 && tk.on) hikari(0.36 + 0.08 * Math.sin(t * 5), 0.82); // つかえる：タイプの 色で ふんわり 光る
+  monNuri(m, mon.st, t * 2, { ph: px / 18, sora }, jk <= 0 && tk.f < 1 ? `rgba(14,18,34,${(0.42 * (1 - tk.f)).toFixed(2)})` : "", jk); // わざの まち：少し くらい → だんだん もとの 色に
+  ctx.restore();
 }
 
 // ---------- かんり 画めん（URL の さい後に #kanri を つけると ひらく） ----------
