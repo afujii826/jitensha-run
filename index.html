@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.10"; // ばんごう
+const BAN = "v30.11"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2656,7 +2656,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .bkBox{display:flex;flex-direction:column;gap:10px;text-align:left}
 .bkItems{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center}.bkItems span{display:flex;align-items:center;gap:4px;font-size:12px}.bkItems b{color:#ffd54a;font-size:15px}
 .bkRow{display:flex;gap:10px;padding:10px;border-radius:14px;align-items:center}.bkRow.cur{box-shadow:0 0 0 2px #ffd54a inset}
-.bkPic{width:110px;height:74px;flex:none;position:relative;background:url(img/ui_bike.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat;transition:filter .2s}.bkPic.lock{filter:grayscale(.5)}.bkPic.lock::after{content:"まだ";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:rgba(8,14,26,.68);border-radius:10px}.bkTx li{cursor:pointer}.bkTx li.sel{text-decoration:underline;text-underline-offset:3px}
+.bkPic{width:140px;height:91px;flex:none;position:relative;background:url(img/ui_bike.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat;transition:filter .2s}.bkPic.lock::after{content:"まだ";position:absolute;right:2px;bottom:2px;font-size:11px;font-weight:700;color:#fff;background:rgba(8,14,26,.75);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:1px 6px}/* v30.11 ユーザー「今 買えない やつが ほぼ 見えない、欲しく させないと」：まだの 自転車も カラーの まま、すみに 小さく「まだ」 */.bkTx li{cursor:pointer}.bkTx li.sel{text-decoration:underline;text-underline-offset:3px}
 .bkTx{flex:1;min-width:0}.bkTx b{font-size:15px}.bkLv{color:#ffd54a}.bkTx ul{margin:4px 0;padding-left:16px;font-size:12px;opacity:.75}.bkTx li.on{opacity:1;color:#bff3ff}
 .bkBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkBtns .btn,.bkBtns .btn2{font-size:13px;padding:6px 12px}.bkMax{color:#ffd54a}
 .btItm{display:block;color:#ffe08a}
@@ -6685,7 +6685,7 @@ function openBattle() {
     b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${monYobi(m)}</b>${y ? `<div class="ya">休み ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small><small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>${y ? "" : btAiLabel(MONSTERS[m.sp].taipu)}`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
-    (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}${mon.lv < BATTLE.BOSS.meyasu ? "（下だと わざが ききにくい）" : ""}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
+    (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
   if (BT_RENSHU) $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">れんしゅう スタート<small>あいても すがた ${mon.st}・何回でも できる</small></button><button class="btn btGo btBoss" data-boss="1">ボスと れんしゅう<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}</small></button>`;
   $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.kae) { BT_AITE = null; openBattle.te = true; openBattle(); return; } btStart(+b.dataset.lv || 3, !!b.dataset.boss); });
   if (BT_RENSHU) { $("btSelNote").textContent = "れんしゅう：休み なしで 何回でも できる。かっても まけても クリスタル・けいけんち・ミッションは かわらない"; return; }
@@ -7418,7 +7418,10 @@ function bikeOpen() {
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic${lv ? "" : " lock"}" style="--k:${i};--v:${Math.max(lv, 1) - 1}" data-lv="${lv}"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><small class="bkD">${B.d}</small><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
-  box.querySelectorAll(".bkTx li[data-v]").forEach(e => e.onclick = () => { const row = e.closest(".bkRow"), pic = row.querySelector(".bkPic"), v = +e.dataset.v; pic.style.setProperty("--v", v); pic.classList.toggle("lock", v >= +pic.dataset.lv); row.querySelectorAll("li").forEach(x => x.classList.toggle("sel", x === e)); }); // Lv を タップで その え（まだ の Lv は くらく、ユーザー）
+  clearInterval(bikeOpen.iv); bikeOpen.iv = setInterval(() => { if (!box.isConnected) { clearInterval(bikeOpen.iv); return; } // v30.11 まだ 持って いない 自転車は Lv1→2→3 の 姿を じゅんばんに 見せる（タップしたら 止まる）
+    box.querySelectorAll('.bkPic[data-lv="0"]:not(.tome)').forEach(pic => { const row = pic.closest(".bkRow"), v = ((+getComputedStyle(pic).getPropertyValue("--v") || 0) + 1) % 3; pic.style.setProperty("--v", v); row.querySelectorAll("li").forEach((x, j) => x.classList.toggle("sel", j === v)); });
+  }, 1600);
+  box.querySelectorAll(".bkTx li[data-v]").forEach(e => e.onclick = () => { e.closest(".bkRow").querySelector(".bkPic").classList.add("tome"); const row = e.closest(".bkRow"), pic = row.querySelector(".bkPic"), v = +e.dataset.v; pic.style.setProperty("--v", v); pic.classList.toggle("lock", v >= +pic.dataset.lv); row.querySelectorAll("li").forEach(x => x.classList.toggle("sel", x === e)); }); // Lv を タップで その え（まだ の Lv は くらく、ユーザー）
   const re = () => { save(); bikeOpen(); };
   box.querySelectorAll(".bkOn").forEach(e => e.onclick = () => { b.cur = e.dataset.id; se("get"); re(); });
   box.querySelectorAll(".bkOff").forEach(e => e.onclick = () => { b.cur = null; re(); });
