@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.06"; // ばんごう
+const BAN = "v30.07"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -5899,7 +5899,7 @@ addEventListener("resize", () => { if (mapIma === "w") wmapOpen(mapSel.w); else 
 
 function hkOshirase() { // v30.05 自動で ふった ことを 1回 だけ 知らせる
   if (!SAVE || !SAVE.mons) return; SAVE.mons.forEach(ikuMon); const L = SAVE.mons.filter(m => m.hkN); if (!L.length || $("modal").classList.contains("show")) return;
-  const html = `<p class="small" style="text-align:left;line-height:1.7">前に しんかして 大きな レベルに なった ときの そだてポイントを、体力・こうげき・すばやさに 同じだけ ふりました。</p>` + L.map(m => `<p class="small" style="text-align:left;margin:6px 0"><b>${m.nn || monName(m)}</b>　Lv${m.lv}<br>${[["体力", m.hpU], ["こうげき", m.atU], ["すばやさ", m.spU]].map(([k, v]) => `<span style="white-space:nowrap">${k} +${v}</span>`).join("　")}</p>`).join("");
+  const html = `<p class="small" style="text-align:left;line-height:1.7">前に しんかして 大きな レベルに なった ときの そだてポイントを、体力・こうげき・すばやさに 同じだけ ふりました。</p>` + L.map(m => `<p class="small" style="text-align:left;margin:6px 0"><b>${m.nn || monName(m)}</b>　Lv${m.lv}<br>${[["体力", m.hpU], ["こうげき", m.atU], ["すばやさ", m.spU]].map(([k, v]) => `<span style="white-space:nowrap">${k} ${v}</span>`).join("　")}（+${m.hkN}）</p>`).join("");
   L.forEach(m => delete m.hkN); save(); showModal(() => {}, "ポイントを ふりました", html, [["OK", closeModal]]); $("mcv").style.display = "none";
 }
 function openRoom() {
@@ -7235,7 +7235,9 @@ function ikuMon(m) { if (!m) return m; if (m.lv == null) Object.assign(m, { lv: 
   if (!m.hk) { m.hk = 1; const mn = SHINKA_LV[(m.st || 1) - 1] || 1, hiki = IKU.PT * (mn - 1); // v30.05 引き上げ（すがた2＝Lv10・すがた3＝Lv20）で もらった そだてポイントを 体力・こうげき・すばやさに 同じだけ ふる（ユーザー「引き上げで 能力値が 低い まま」→ カードで「自動で 均等に ふる＋お知らせ」）。まだ 1つも ふって いない 子だけ・1回だけ
     if (hiki > 0 && m.st > 0 && !(m.hpU || m.atU || m.spU) && m.pt > 0) { const P = Math.min(m.pt, hiki), e = Math.floor(P / 3), r = P - e * 3; m.hpU = e + (r > 0 ? 1 : 0); m.atU = e + (r > 1 ? 1 : 0); m.spU = e; m.pt -= P; m.hkN = P; } }
  if (!m.wz) m.wz = ["tokugi"]; if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m));
-  { const kei = IKU.PT * (Math.max(1, m.lv) - 1), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta); } // v30.06 そだてポイントは ぜんぶで 5×（Lv−1）。多すぎる「のこり」だけ へらす（ふった ぶん・おぼえた わざは そのまま。ユーザーが カードで「正しい 数に もどす」）
+  { const kei = IKU.PT * (Math.max(1, m.lv) - 1), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta);
+    if (!m.hk2) { m.hk2 = 1; const hiki = IKU.PT * ((SHINKA_LV[(m.st || 1) - 1] || 1) - 1), P = Math.min(m.pt, Math.max(0, hiki - tsukatta)); // v30.07 前に 少し ふって いた 子も、引き上げ ぶん（すがた3＝95）に 足りない ぶんを 均等に ふる（ユーザー「いくつか 振った 子が 余って いる」）
+      if (m.st > 0 && P > 0) { const e = Math.floor(P / 3), r = P - e * 3; m.hpU = (m.hpU || 0) + e + (r > 0 ? 1 : 0); m.atU = (m.atU || 0) + e + (r > 1 ? 1 : 0); m.spU = (m.spU || 0) + e; m.pt -= P; m.hkN = (m.hkN || 0) + P; } } } // v30.06 そだてポイントは ぜんぶで 5×（Lv−1）。多すぎる「のこり」だけ へらす（ふった ぶん・おぼえた わざは そのまま。ユーザーが カードで「正しい 数に もどす」）
   return m; }
 const ikuHp = m => 1 + IKU.HP * (ikuMon(m).hpU || 0), ikuAtk = m => 1 + IKU.ATK * (ikuMon(m).atU || 0), ikuSpd = m => 1 / Math.min(IKU.SPD_MAX, 1 + IKU.SPD * (ikuMon(m).spU || 0));
 // わざ：tp＝タイプの わざ（その タイプだけ）、なし＝どの タイプでも。cd＝ランの まち（びょう）、bcd＝バトルの まち
