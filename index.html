@@ -1483,7 +1483,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.61"; // ばんごう
+const BAN = "v29.62"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -5514,7 +5514,7 @@ function btEnd(win) {
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = win && BT.me.ref ? ikuKatsu(BT.me.ref, BT.boss) : 0; // かつと けいけんち（ボスは 2）
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
-  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = BT_AITE && BT_AITE.teki ? itemErabu(BT_AITE.teki) : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
+  const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
@@ -5862,14 +5862,18 @@ const BIKE = {
   kouun: { namae: "こううんの じてん車", item: "clover", k: [[0.15, 0.8], [0.3, 0.65], [0.45, 0.5]], d: "赤 ゲートが 青に かわる・マイナスが へる", s: k => `${Math.round(k[0] * 100)}%・×${k[1]}` },
 };
 const BIKE_ITEM = { teppan: "まもりの うろこ", jishaku: "じしゃくの げんせき", hane: "ひこうの 羽", shizuku: "いのちの 石", clover: "こううんの クローバー" }; // 名前 は チャッピー案
-const BIKE_IDS = Object.keys(BIKE), ITEM_IDS = Object.keys(BIKE_ITEM);
+const BIKE_IDS = Object.keys(BIKE), ITEM_IDS = Object.keys(BIKE_ITEM); // 絵の ならび（ui_bike・ui_item）。かえない
+// v29.62（ユーザー）：じてん車やの ならび＝ざいりょうが 出やすい エリアの じゅん（げんせき 4〜 → いのちの 石 5〜 → クローバー 10〜 → 羽 12〜 → うろこ 16〜）
+const BIKE_NARABI = ["jishaku", "fukkatsu", "kouun", "hikou", "mamori"], ITEM_NARABI = BIKE_NARABI.map(id => BIKE[id].item);
+// いる ざいりょうの 数：Lv1・Lv2・Lv3（Lv3 は となり＝ならびの つぎの ざいりょうも）。◆が そろう ころ（コース 8〜9回）に だいたい そろう 数
+const BIKE_ITEM_KAZU = [5, 8, 12], BIKE_TONARI = 3;
 const ITEM_DROP = 0.3; // てきを たおすと この かくりつで アイテム
 function bikeSave() { SAVE.bike = SAVE.bike || {}; const b = SAVE.bike; b.have = b.have || {}; b.items = b.items || {}; if (b.cur && !b.have[b.cur]) b.cur = null; return b; }
 function bikeLv(id) { const b = bikeSave(), cur = TEST && TEST.bike ? TEST.bike : b.cur; if (cur !== id) return 0; return TEST && TEST.bike ? (TEST.bikeLv || 1) : (b.have[id] || 0); }
 function bikeK(id) { let lv = 0; try { lv = bikeLv(id); } catch (e) { return null; } return lv ? BIKE[id].k[lv - 1] : null; } // さいしょの よみこみ ちゅう（SAVE 前）は なし
 function bikeNeed(id, lv) { // lv → lv+1 に ひつような アイテム
-  const own = BIKE[id].item, next = ITEM_IDS[(ITEM_IDS.indexOf(own) + 1) % ITEM_IDS.length];
-  return lv === 0 ? { [own]: 3 } : lv === 1 ? { [own]: 5 } : lv === 2 ? { [own]: 5, [next]: 2 } : null;
+  const own = BIKE[id].item, next = ITEM_NARABI[(ITEM_NARABI.indexOf(own) + 1) % ITEM_NARABI.length], K = BIKE_ITEM_KAZU;
+  return lv === 0 ? { [own]: K[0] } : lv === 1 ? { [own]: K[1] } : lv === 2 ? { [own]: K[2], [next]: BIKE_TONARI } : null;
 }
 function itemIc(k, px = 28) { return `<i class="itIc" style="--k:${ITEM_IDS.indexOf(k)};width:${px}px;height:${px}px" title="${BIKE_ITEM[k]}"></i>`; }
 function itemGet(k, x, h) { // アイテムを ひろう
@@ -5882,6 +5886,10 @@ const TEKI_ITEM = { kougen: "jishaku", chika: "jishaku", kazan: "shizuku", magma
 const ITEM_TOKU = 0.7;
 function itemErabu(ks) { const k = TEKI_ITEM[ks]; return k && Math.random() < ITEM_TOKU ? k : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; }
 function itemDoko(k) { const n = { kougen: "", chika: "どうくつ", kazan: "", magma: "マグマ", fukamori: "森", kumo: "", tenku: "空", yami: "やみ" }; return Object.keys(TEKI_ITEM).filter(ks => TEKI_ITEM[ks] === k && n[ks]).map(ks => n[ks]).join("・"); }
+function itemBattle() { // v29.62 バトル：まだ 行けない エリアの ざいりょうが 出やすい（7わり。ぜんぶ 行けるなら どれも 同じ）
+  const mada = ITEM_IDS.filter(k => !STAGES.some((s, a) => TEKI_ITEM[s.keshiki] === k && areaOpen(a)));
+  const L = mada.length && Math.random() < ITEM_TOKU ? mada : ITEM_IDS; return L[Math.floor(Math.random() * L.length)];
+}
 function itemDrop(x, h) { if (state !== "play" || Math.random() > ITEM_DROP) return; itemGet(itemErabu(STAGES[STG].keshiki), x, h); }
 function drawItemPop() { // ひろった アイテムの え が 上に あがって きえる
   const im = loadImg("img/ui_item.webp"); ITEM_POP = ITEM_POP.filter(p => t - p.t0 < 1.1); if (!imgOK(im)) return;
@@ -5902,8 +5910,8 @@ function bikeOpen() {
   const b = bikeSave();
   showModal(() => {}, "じてん車や", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div"); box.className = "bkBox";
-  const items = `<div class="bkItems">${ITEM_IDS.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
-  box.innerHTML = `<p class="small">◆${SAVE.wallet}　てきが おとす ざいりょう＋◆で 作って もらえる。のれるのは 1台。</p>${items}` + BIKE_IDS.map((id, i) => {
+  const items = `<div class="bkItems">${ITEM_NARABI.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
+  box.innerHTML = `<p class="small">◆${SAVE.wallet}　てきが おとす ざいりょう＋◆で 作って もらえる。のれるのは 1台。<br>バトルでは まだ 行けない エリアの ざいりょうが 出やすい。</p>${items}` + BIKE_NARABI.map(id => { const i = BIKE_IDS.indexOf(id);
     const B = BIKE[id], lv = b.have[id] || 0, need = bikeNeed(id, lv), kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
     const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}${j === Math.max(lv, 1) - 1 ? " sel" : ""}" data-v="${j}">Lv${j + 1} ${["じてん車", "タイヤ", "ヘルメット"][j]}：${B.s(B.k[j], j)}</li>`).join("");
     const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>つぎ：${["じてん車", "タイヤ", "ヘルメット"][lv]}</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}${itemDoko(k) ? `<small class="bkDoko">よく出る：${itemDoko(k)}</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>作って もらう</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
