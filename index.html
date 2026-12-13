@@ -2192,7 +2192,7 @@ body.wzOn #wzBar{display:grid}
 .empty{grid-column:1/-1;text-align:center;opacity:.7;font-size:18px;padding:30px}
 #modal{z-index:30}
 /* v29.64 新しい マップ（じゅんび）。絵は ぜんぶ チャッピー。コードは 置く 場所・光・動き だけ */
-.mapScr{position:fixed;inset:0;z-index:27;display:none;background:#0a1220;color:#fff;overflow:hidden;--side:0px}
+.mapScr{position:fixed;inset:0;z-index:27;display:none;background:#0a1220;color:#fff;overflow:hidden;--yoko:240px}
 .mapScr.show{display:block}
 .wmScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;justify-content:center;align-items:flex-start}
 .wmIn{position:relative;flex:none;overflow:hidden}
@@ -2215,8 +2215,8 @@ body.wzOn #wzBar{display:grid}
 .smHead{position:absolute;left:0;right:0;top:calc(var(--st) + 12px);text-align:center;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .smHead small{display:block;font-size:13px;letter-spacing:2px;opacity:.8}.smHead b{display:block;font-size:24px}.smHead span{display:block;font-size:13px;opacity:.9;margin-top:2px}
 @media (orientation:landscape){
-  #smap .smHead{right:auto;left:calc(14px + var(--sl));width:calc((100% - var(--side)) / 2 - 28px);text-align:left;top:calc(var(--st) + 16px)}
-  #smap .mapBar{right:auto;width:calc((100% - var(--side)) / 2);flex-direction:column-reverse;align-items:flex-start;background:none}
+  #smap .smHead{right:auto;left:calc(14px + var(--sl));width:calc(var(--yoko) - 28px - var(--sl));text-align:left;top:calc(var(--st) + 16px)}
+  #smap .mapBar{right:auto;width:var(--yoko);flex-direction:column-reverse;align-items:flex-start;background:none}
   #smap .mapBar span{margin-left:0;text-align:left}
 }
 #mcv{width:260px;height:220px;display:block;margin:0 auto}
@@ -2379,6 +2379,12 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .akGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:min(46vh,380px);overflow-y:auto;margin-bottom:4px}
 .akMon{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}
 .akMon canvas{width:100%;height:70px}.akMon b{font-size:14px}.akMon small{font-size:11px;opacity:.75}
+.akCol+.akCol{margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){.card:has(.akCols.two){max-width:780px}.akCols.two{display:flex;gap:16px;align-items:flex-start}.akCols.two .akCol{flex:1;min-width:0;margin-top:0}.akCols.two .akBikes{flex-wrap:wrap;justify-content:center;max-height:min(46vh,380px);overflow-y:auto}}
+.akBikes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
+.akBk{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font:inherit;cursor:pointer}
+.akBk img{height:58px;width:auto;max-width:92px;object-fit:contain}.akBk b{font-size:13px}.akBk small{font-size:10px;opacity:.75;white-space:nowrap}
+.akBk.on{border-color:#ffd54a;background:rgba(255,213,74,.14);box-shadow:0 0 14px rgba(255,213,74,.3)}
 .akMon.on{border-color:#7ff0ff;background:rgba(127,240,255,.14);box-shadow:0 0 14px rgba(127,240,255,.35)}.akMon.weak small{color:#ffb4a8;opacity:.9}
 .mt.wide{grid-column:1/-1}
 .rkList{max-height:min(52vh,440px);overflow-y:auto;margin:6px 0 4px;text-align:left;-webkit-overflow-scrolling:touch}
@@ -5441,15 +5447,24 @@ function aibouPowerOf(mon, a) { // mon を つれて いった 時の 強さ（a
 }
 function aibouKakunin(a, k, go) { // ステージを えらんだ あと：あいぼうを えらびなおす（2ひき いじょう いる 時）
   const kouho = SAVE.mons.filter(m => m.st >= 1 && MONSTERS[m.sp]);
-  if (kouho.length < 2 || isNaN(a)) return go();
+  const bk = MAP_RICH ? bikeSave() : null, motsu = bk ? BIKE_NARABI.filter(id => bk.have[id]) : []; // v29.64 じゅんび（ユーザー「その方が いい」）：のる じてん車も ここで えらべる。絵は 今 ある のって いる 絵
+  if ((kouho.length < 2 && !motsu.length) || isNaN(a)) return go();
   const tk = STAGES[a].teki, tsuyosa = (tk && tk.tsuyosa) || 0, hasTeki = STAGES[a].course.join("").includes("e");
   showModal(() => {}, stName(a, k) + "　" + STAGES[a].namae, "", [["スタート", go], ["マップ", () => $("stageSelBtn").onclick()]]);
   $("mcv").style.display = "none";
   const box = document.createElement("div");
-  box.innerHTML = `<p class="small" style="margin:2px 0 8px;opacity:.85">${hasTeki ? `てきの 強さ ${tsuyosa}` + (a >= 13 ? "<br>はがねの てきは ダッシュが きかない" : "") : "てきは 出ない"}</p><p class="small" style="margin:0 0 6px">つれて いく あいぼう</p><div class="akGrid"></div>`;
+  box.innerHTML = `<p class="small" style="margin:2px 0 8px;opacity:.85">${hasTeki ? `てきの 強さ ${tsuyosa}` + (a >= 13 ? "<br>はがねの てきは ダッシュが きかない" : "") : "てきは 出ない"}</p><div class="akCols${kouho.length >= 2 && motsu.length ? " two" : ""}">${kouho.length >= 2 ? `<div class="akCol"><p class="small" style="margin:0 0 6px">つれて いく あいぼう</p><div class="akGrid"></div></div>` : ""}${motsu.length ? `<div class="akCol"><p class="small" style="margin:0 0 6px">のる じてん車</p><div class="akBikes"></div></div>` : ""}</div>`;
   $("mText").appendChild(box);
+  const bbox = box.querySelector(".akBikes");
+  if (bbox) [null, ...motsu].forEach(id => {
+    const lv = id ? bk.have[id] : 0, b = document.createElement("button");
+    b.className = "akBk" + ((bk.cur || null) === id ? " on" : "");
+    b.innerHTML = `<img src="${id ? `img/rider_${id}${BIKE_E[id][Math.min(3, lv) - 1] || ""}_1.webp` : GAZOU.rider.koki[0]}" alt=""><b>${id ? BIKE[id].namae.replace("の じてん車", "") : "ふつう"}</b><small>${id ? `Lv${lv}　${BIKE[id].s(BIKE[id].k[lv - 1], lv - 1)}` : "とくべつな 力 なし"}</small>`;
+    b.onclick = () => { bk.cur = id; save(); bbox.querySelectorAll(".akBk").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
+    bbox.appendChild(b);
+  });
   const grid = box.querySelector(".akGrid");
-  kouho.forEach((mon, idx) => {
+  if (grid) kouho.forEach((mon, idx) => {
     const m = MONSTERS[mon.sp], pw = aibouPowerOf(mon, a), ok = !hasTeki || pw >= tsuyosa, b = document.createElement("button");
     b.className = "akMon" + (SAVE.partner === mon.id ? " on" : "");
     b.innerHTML = `<canvas></canvas><b>${monName(mon)}</b><small>${m.taipu || ""}　強さ ${pw}${hasTeki ? (ok ? "" : "　とどかない") : ""}</small>`;
@@ -5485,9 +5500,10 @@ function stageBtns(box, small) { // マップ
 // ---------- v29.64 新しい マップ（じゅんび。MAP_RICH の 時だけ 出る）----------
 //   エリア選択＝島の 地図に 20マス（WMAP.node＝絵の 中の ざひょう）。ステージ選択＝エリアの 地図（SMAP、keshiki ごと）の 道に そって マスを 同じ 間かくで 置く
 //   マスの 絵 img/ui_mapnode.webp＝左から まだ・ひらいた・クリア・パーフェクト
-const WMAP = { src: "img/map_world.webp", w: 1024, h: 1536, cx: 520, haba: 440, masu: 50,
+const WMAP_T = { src: "img/map_world.webp", w: 1024, h: 1536, cx: 520, haba: 440, zmin: 0.7, zmax: 1.15, masu: 50, // たて画面用（道の まわり haba を 画めんの はばに 合わせる）
   node: [[428,1361],[465,1116],[462,952],[527,836],[569,689],[457,650],[347,622],[539,598],[651,559],[500,480],[470,369],[634,335],[460,282],[600,265],[666,239],[551,208],[695,169],[609,130],[667,92],[690,50]] };
-const SMAP = { mori: { src: "img/smap_mori.webp", michi: [[2,993],[41,954],[91,926],[131,887],[167,844],[207,804],[255,775],[304,747],[358,731],[413,721],[469,711],[525,707],[581,701],[637,698],[693,688],[746,669],[793,639],[825,594],[818,539],[777,501],[725,479],[670,465],[615,454],[559,447],[504,436],[450,418],[405,385],[397,332],[437,293],[488,269],[542,255],[597,242],[653,237],[710,236],[766,234],[821,222],[871,197],[916,163],[939,114],[951,60],[995,25]] }, iwa: { src: "img/smap_iwa.webp", michi: [[6,993],[43,959],[84,930],[120,894],[137,849],[135,799],[139,749],[171,711],[211,680],[254,654],[300,635],[349,623],[399,618],[446,602],[496,598],[547,599],[597,596],[647,591],[690,566],[738,552],[783,532],[810,491],[793,445],[753,416],[704,405],[659,382],[611,369],[566,347],[550,303],[585,268],[632,250],[681,240],[731,234],[779,222],[828,211],[877,199],[922,179],[944,136],[928,88],[950,46],[993,21]] }, gake: { src: "img/smap_gake.webp", michi: [[2,993],[36,958],[75,929],[110,895],[120,849],[103,804],[89,759],[97,712],[129,675],[164,642],[207,619],[251,598],[296,581],[342,565],[390,557],[437,546],[485,539],[533,532],[581,526],[629,517],[675,503],[718,481],[740,439],[714,399],[670,379],[624,364],[578,349],[541,319],[548,275],[590,250],[637,241],[685,234],[733,229],[781,221],[829,213],[875,198],[920,179],[948,141],[938,94],[954,51],[994,24]] }, kougen: { src: "img/smap_kougen.webp", michi: [[8,973],[43,930],[67,881],[71,826],[84,772],[114,726],[156,691],[207,669],[260,653],[314,640],[368,629],[423,622],[478,619],[533,617],[588,610],[642,600],[695,584],[745,561],[791,530],[826,488],[800,444],[750,421],[697,406],[642,397],[587,391],[532,384],[478,372],[426,353],[399,311],[443,280],[497,268],[552,262],[607,256],[661,249],[716,241],[770,230],[823,215],[874,193],[921,164],[953,119],[981,72]] }, kazan: { src: "img/smap_kazan.webp", michi: [[1,993],[32,953],[69,919],[98,877],[112,828],[134,783],[169,747],[211,718],[254,692],[300,670],[348,652],[397,640],[447,631],[498,629],[548,620],[597,611],[646,595],[685,563],[707,519],[689,472],[649,441],[603,420],[556,402],[507,388],[459,371],[419,341],[425,294],[465,263],[511,242],[560,229],[610,220],[661,218],[712,216],[762,207],[813,207],[863,199],[911,184],[949,152],[951,103],[954,56],[994,24]] }, chika: { src: "img/smap_chika.webp", michi: [[6,998],[52,974],[89,936],[121,894],[154,851],[194,816],[242,795],[293,779],[345,767],[398,757],[451,748],[503,740],[556,732],[608,719],[653,691],[675,644],[651,598],[606,570],[555,554],[504,540],[452,527],[402,509],[375,466],[409,427],[459,408],[511,397],[564,393],[618,390],[671,384],[723,377],[775,363],[819,334],[811,287],[763,264],[736,225],[779,198],[832,188],[884,179],[933,160],[932,109],[973,78]] } }; // SMAP-DATA
+const WMAP_Y = null; // WMAP-Y よこ画面用（島 ぜんたいが 見える 横長の 絵）。ない 間は たて用を つかう
+const SMAP = { mori: { t: { src: "img/smap_mori_t.webp", a: 0.6667, michi: [[44,912],[87,882],[110,845],[130,807],[172,777],[215,748],[263,723],[319,706],[377,692],[436,681],[495,669],[555,662],[616,654],[675,644],[733,631],[781,605],[809,570],[794,531],[748,504],[693,487],[635,474],[575,463],[515,453],[457,441],[408,418],[404,379],[448,351],[506,337],[566,328],[626,322],[687,315],[748,309],[808,301],[865,286],[884,250],[864,212],[905,183],[950,157],[934,120],[936,85],[992,69]] }, y: { src: "img/smap_mori_y.webp", a: 1.5, michi: [[61,992],[74,930],[98,876],[132,834],[173,806],[215,786],[258,770],[301,758],[345,747],[389,738],[432,729],[476,720],[520,710],[564,703],[608,693],[651,678],[691,651],[714,597],[694,540],[654,515],[610,502],[566,493],[523,482],[480,466],[447,425],[460,367],[501,342],[544,329],[588,320],[632,313],[676,307],[720,300],[764,291],[808,280],[850,264],[891,237],[912,183],[889,127],[913,81],[955,63],[995,35]] }, s: { src: "img/smap_mori.webp", a: 1, michi: [[2,993],[41,954],[91,926],[131,887],[167,844],[207,804],[255,775],[304,747],[358,731],[413,721],[469,711],[525,707],[581,701],[637,698],[693,688],[746,669],[793,639],[825,594],[818,539],[777,501],[725,479],[670,465],[615,454],[559,447],[504,436],[450,418],[405,385],[397,332],[437,293],[488,269],[542,255],[597,242],[653,237],[710,236],[766,234],[821,222],[871,197],[916,163],[939,114],[951,60],[995,25]] } }, iwa: { t: { src: "img/smap_iwa_t.webp", a: 0.6667, michi: [[0,985],[31,950],[77,921],[121,892],[148,855],[144,814],[113,778],[102,737],[118,698],[162,669],[212,643],[267,624],[326,610],[386,597],[446,588],[507,578],[569,573],[629,562],[690,552],[750,539],[805,520],[847,490],[848,450],[803,422],[746,405],[685,396],[626,382],[567,369],[515,347],[505,309],[549,280],[607,264],[666,252],[727,242],[788,232],[848,219],[904,201],[943,170],[932,130],[942,91],[993,66]] }, y: { src: "img/smap_iwa_y.webp", a: 1.5, michi: [[74,962],[103,916],[115,854],[145,809],[182,778],[223,755],[264,736],[305,719],[347,705],[389,694],[432,688],[475,681],[517,673],[560,670],[603,665],[646,658],[688,648],[730,636],[770,611],[802,570],[785,516],[748,485],[707,467],[665,450],[623,435],[582,416],[547,382],[557,328],[597,304],[639,289],[681,279],[724,270],[767,263],[809,253],[851,240],[892,221],[925,182],[915,123],[922,66],[960,36],[997,7]] }, s: { src: "img/smap_iwa.webp", a: 1, michi: [[6,993],[43,959],[84,930],[120,894],[137,849],[135,799],[139,749],[171,711],[211,680],[254,654],[300,635],[349,623],[399,618],[446,602],[496,598],[547,599],[597,596],[647,591],[690,566],[738,552],[783,532],[810,491],[793,445],[753,416],[704,405],[659,382],[611,369],[566,347],[550,303],[585,268],[632,250],[681,240],[731,234],[779,222],[828,211],[877,199],[922,179],[944,136],[928,88],[950,46],[993,21]] } }, gake: { t: { src: "img/smap_gake_t.webp", a: 0.6667, michi: [[7,999],[66,984],[116,956],[161,926],[179,886],[141,852],[99,819],[80,779],[96,737],[132,702],[178,671],[230,645],[283,620],[340,601],[401,585],[463,573],[526,563],[589,555],[652,544],[713,530],[767,507],[794,469],[761,434],[705,412],[645,395],[586,379],[525,363],[479,334],[482,293],[534,268],[594,254],[657,243],[721,235],[783,223],[844,209],[902,190],[949,161],[953,120],[920,83],[939,44],[994,21]] }, y: { src: "img/smap_gake_y.webp", a: 1.5, michi: [[4,995],[34,949],[55,895],[80,844],[111,801],[150,776],[188,747],[228,725],[268,708],[310,694],[351,675],[393,670],[435,660],[477,655],[519,647],[561,639],[604,635],[646,625],[687,614],[727,592],[744,538],[714,496],[674,473],[633,458],[592,440],[552,419],[527,372],[555,328],[596,311],[638,298],[680,290],[722,282],[764,273],[806,267],[848,256],[889,240],[928,216],[949,164],[934,105],[956,55],[995,29]] }, s: { src: "img/smap_gake.webp", a: 1, michi: [[2,993],[36,958],[75,929],[110,895],[120,849],[103,804],[89,759],[97,712],[129,675],[164,642],[207,619],[251,598],[296,581],[342,565],[390,557],[437,546],[485,539],[533,532],[581,526],[629,517],[675,503],[718,481],[740,439],[714,399],[670,379],[624,364],[578,349],[541,319],[548,275],[590,250],[637,241],[685,234],[733,229],[781,221],[829,213],[875,198],[920,179],[948,141],[938,94],[954,51],[994,24]] } }, kougen: { t: { src: "img/smap_kougen_t.webp", a: 0.6667, michi: [[85,967],[128,934],[154,896],[148,853],[111,818],[92,778],[100,735],[144,704],[197,679],[256,660],[318,647],[381,639],[445,631],[510,625],[574,618],[637,608],[699,595],[759,578],[813,554],[853,520],[849,478],[803,448],[744,430],[682,418],[618,409],[554,400],[491,393],[430,376],[388,345],[417,309],[472,286],[534,273],[597,262],[661,254],[724,246],[788,236],[850,223],[908,205],[952,174],[936,134],[943,93]] }, y: { src: "img/smap_kougen_y.webp", a: 1.5, michi: [[5,998],[44,969],[76,919],[106,869],[143,828],[184,800],[228,778],[272,761],[316,746],[361,735],[406,726],[452,720],[497,714],[543,708],[588,700],[633,690],[678,678],[721,658],[763,631],[792,580],[774,521],[733,493],[688,478],[643,468],[598,459],[553,450],[509,430],[490,376],[525,334],[568,314],[613,302],[658,293],[704,287],[749,279],[794,270],[839,259],[884,246],[927,224],[952,172],[955,107],[995,73]] }, s: { src: "img/smap_kougen.webp", a: 1, michi: [[8,973],[43,930],[67,881],[71,826],[84,772],[114,726],[156,691],[207,669],[260,653],[314,640],[368,629],[423,622],[478,619],[533,617],[588,610],[642,600],[695,584],[745,561],[791,530],[826,488],[800,444],[750,421],[697,406],[642,397],[587,391],[532,384],[478,372],[426,353],[399,311],[443,280],[497,268],[552,262],[607,256],[661,249],[716,241],[770,230],[823,215],[874,193],[921,164],[953,119],[981,72]] } }, kazan: { t: { src: "img/smap_kazan_t.webp", a: 0.6667, michi: [[79,954],[93,915],[119,878],[119,836],[101,797],[96,756],[113,717],[155,687],[203,660],[255,638],[311,620],[369,605],[428,593],[489,584],[549,574],[608,562],[666,548],[722,529],[768,502],[787,463],[765,426],[715,402],[658,386],[600,372],[539,363],[479,351],[422,336],[384,305],[404,267],[454,243],[512,228],[572,218],[633,211],[694,203],[756,200],[817,191],[877,182],[930,161],[943,123],[919,86],[955,53]] }, y: { src: "img/smap_kazan_y.webp", a: 1.5, michi: [[28,977],[65,941],[100,902],[134,861],[171,826],[210,797],[252,778],[293,756],[336,743],[379,732],[422,723],[466,719],[509,715],[553,710],[596,704],[639,691],[680,667],[711,622],[714,560],[683,514],[641,495],[599,480],[556,471],[512,461],[471,439],[444,390],[460,332],[498,299],[539,280],[582,264],[625,257],[669,252],[713,250],[756,248],[800,245],[844,242],[887,230],[928,209],[955,160],[949,96],[974,46]] }, s: { src: "img/smap_kazan.webp", a: 1, michi: [[1,993],[32,953],[69,919],[98,877],[112,828],[134,783],[169,747],[211,718],[254,692],[300,670],[348,652],[397,640],[447,631],[498,629],[548,620],[597,611],[646,595],[685,563],[707,519],[689,472],[649,441],[603,420],[556,402],[507,388],[459,371],[419,341],[425,294],[465,263],[511,242],[560,229],[610,220],[661,218],[712,216],[762,207],[813,207],[863,199],[911,184],[949,152],[951,103],[954,56],[994,24]] } }, chika: { t: { src: "img/smap_chika_t.webp", a: 0.6667, michi: [[1,994],[40,960],[81,928],[102,888],[141,854],[188,825],[242,802],[300,784],[359,770],[421,757],[482,746],[544,735],[604,721],[661,702],[704,671],[707,630],[667,597],[611,577],[551,562],[490,550],[429,537],[375,514],[364,475],[410,446],[469,430],[531,421],[594,414],[657,408],[719,398],[779,382],[822,352],[799,315],[743,295],[708,262],[751,232],[811,218],[872,206],[927,185],[929,147],[925,109],[981,89]] }, y: { src: "img/smap_chika_y.webp", a: 1.5, michi: [[5,998],[53,990],[92,946],[138,918],[186,902],[234,890],[283,881],[332,873],[381,864],[430,860],[479,853],[528,845],[577,835],[625,819],[665,778],[660,711],[618,675],[570,659],[522,646],[473,635],[425,621],[381,589],[390,525],[435,496],[483,481],[532,473],[581,471],[631,469],[680,463],[728,453],[777,438],[816,397],[796,338],[749,316],[737,259],[783,236],[832,226],[881,215],[926,191],[939,122],[982,89]] }, s: { src: "img/smap_chika.webp", a: 1, michi: [[6,998],[52,974],[89,936],[121,894],[154,851],[194,816],[242,795],[293,779],[345,767],[398,757],[451,748],[503,740],[556,732],[608,719],[653,691],[675,644],[651,598],[606,570],[555,554],[504,540],[452,527],[402,509],[375,466],[409,427],[459,408],[511,397],[564,393],[618,390],[671,384],[723,377],[775,363],[819,334],[811,287],[763,264],[736,225],[779,198],[832,188],[884,179],[933,160],[932,109],[973,78]] } }, magma: { s: { src: "img/smap_magma.webp", a: 1, michi: [[6,998],[52,975],[94,944],[125,903],[128,851],[133,799],[166,758],[208,728],[256,708],[307,695],[358,684],[410,676],[462,669],[514,661],[566,654],[616,642],[654,608],[636,562],[589,540],[538,527],[487,513],[442,490],[440,443],[486,419],[537,412],[589,405],[641,400],[693,389],[726,352],[694,315],[645,296],[632,253],[678,231],[730,223],[782,215],[834,209],[884,195],[935,182],[953,139],[946,91],[993,69]] } }, fukamori: { s: { src: "img/smap_fukamori.webp", a: 1, michi: [[6,998],[55,976],[103,949],[146,915],[167,866],[154,815],[118,773],[111,720],[143,676],[190,648],[240,627],[293,610],[346,595],[400,586],[454,579],[509,576],[564,574],[619,571],[673,564],[727,553],[777,530],[803,484],[771,442],[720,422],[666,410],[612,401],[558,393],[504,382],[469,344],[501,303],[553,286],[608,279],[663,275],[717,268],[766,245],[812,214],[864,198],[917,184],[952,147],[945,95],[993,70]] } } }; // SMAP-DATA
 const SMAP_HASHI = [0.07, 0.93]; // 道の どこから どこまでに マスを 置くか（0＝はじめ、1＝おわり）
 function mapNode(cls, txt, x, y, size) {
   const b = document.createElement("button"); b.className = "mpN " + cls; b.textContent = txt;
@@ -5503,11 +5519,11 @@ let mapIma = null; // 今 出して いる 地図（"w" か エリアの ばん�
 function mapClose() { mapIma = null; $("wmap").classList.remove("show"); $("smap").classList.remove("show"); }
 function wmapOpen(miseru) {
   $("smap").classList.remove("show"); $("wmap").classList.add("show"); mapIma = "w";
-  const sc = $("wmScroll"), box = $("wmIn"), Wd = sc.clientWidth, z = Math.max(0.7, Math.min(1.15, Wd / WMAP.haba));
+  const sc = $("wmScroll"), box = $("wmIn"), Wd = sc.clientWidth, WMAP = (Wd > sc.clientHeight && WMAP_Y) || WMAP_T, z = Math.max(WMAP.zmin, Math.min(WMAP.zmax, Wd / WMAP.haba));
   const bw = Math.min(Wd, WMAP.w * z), left = Math.max(bw - WMAP.w * z, Math.min(0, bw / 2 - WMAP.cx * z));
   box.style.width = bw + "px"; box.style.height = WMAP.h * z + "px"; box.innerHTML = "";
   const bg = new Image(); bg.className = "bg"; bg.src = WMAP.src; bg.alt = ""; bg.style.cssText = `left:${left}px;width:${WMAP.w * z}px;height:${WMAP.h * z}px`; box.appendChild(bg);
-  const pa = playable()[0], size = Math.round(WMAP.masu * z); $("wmInfo").textContent = "";
+  const pa = playable()[0], size = Math.max(38, Math.round(WMAP.masu * z)); $("wmInfo").textContent = "";
   WMAP.node.forEach(([x, y], a) => {
     if (a >= STAGES.length) return;
     const st = areaJoutai(a), b = mapNode("s" + st + (a === pa ? " now" : ""), a + 1, left + x * z, y * z, size);
@@ -5520,25 +5536,30 @@ function wmapOpen(miseru) {
 }
 function smapOpen(a) {
   const el = $("smap"); $("wmap").classList.remove("show"); el.classList.add("show"); mapIma = a;
-  const stg = STAGES[a], K = KU(), M = SMAP[stg.keshiki] || SMAP.mori || Object.values(SMAP)[0];
+  const stg = STAGES[a], K = KU(), MM = SMAP[stg.keshiki] || SMAP.mori || Object.values(SMAP)[0];
   const flip = STAGES.slice(0, a).filter(s => s.keshiki === stg.keshiki).length % 2 === 1; // 同じ けしきの 2つ目の エリアは 左右を うらがえす
   const st = $("stProbe").offsetHeight, W = el.clientWidth, H = el.clientHeight, yoko = W > H;
-  const side = Math.floor(yoko ? Math.min(H - st - 16, W * 0.62, 760) : Math.min(W - 16, H - st - 96 - 84, 760));
-  const box = $("smIn"); el.style.setProperty("--side", side + "px");
-  box.style.width = box.style.height = side + "px"; box.style.top = (yoko ? st + (H - st - side) / 2 : st + 96 + (H - st - 96 - 84 - side) / 2) + "px"; box.innerHTML = "";
+  const M = MM && (yoko ? MM.y || MM.s || MM.t : MM.t || MM.s || MM.y), asp = M ? M.a : 1; // 絵は たて画面用（t 2:3）と よこ画面用（y 3:2）
+  let bw, bh; // たて：上に 名前（96）・下に ボタン（84）。よこ：左に 名前と ボタン、絵は 右よせ
+  if (yoko) { bh = Math.min(H - st - 16, 900); bw = bh * asp; const mx = W - 16 - Math.max(200, W * 0.2); if (bw > mx) { bw = mx; bh = bw / asp; } }
+  else { bw = Math.min(W - 16, 760); bh = bw / asp; const mx = H - st - 96 - 84; if (bh > mx) { bh = mx; bw = bh * asp; } }
+  bw = Math.floor(bw); bh = Math.floor(bh);
+  const box = $("smIn"); el.style.setProperty("--yoko", (W - bw - 16) + "px");
+  box.style.width = bw + "px"; box.style.height = bh + "px"; box.style.left = yoko ? (W - 8 - bw / 2) + "px" : "50%";
+  box.style.top = (yoko ? st + (H - st - bh) / 2 : st + 96 + (H - st - 96 - 84 - bh) / 2) + "px"; box.innerHTML = "";
   let d = 0, pf = 0; for (let k = 0; k < K; k++) { if (isDone(a, k)) d++; if (SAVE.perfect && SAVE.perfect[a + "-" + k]) pf++; }
   $("smHead").innerHTML = `<small>エリア ${a + 1}</small><b>${String(stg.namae).replace(/[&<>]/g, "")}</b><span>クリア ${d}/${K}　パーフェクト ${pf}/${K}</span>`;
   $("smInfo").textContent = "";
   if (!M) return;
   const bg = new Image(); bg.className = "bg"; bg.src = M.src; bg.alt = ""; if (flip) bg.style.transform = "scaleX(-1)"; box.appendChild(bg);
   $("smBg").style.backgroundImage = `url(${M.src})`; $("smBg").style.transform = flip ? "scaleX(-1)" : "";
-  const pts = M.michi.map(([x, y]) => [(flip ? 1000 - x : x) / 1000 * side, y / 1000 * side]), L = [0];
+  const pts = M.michi.map(([x, y]) => [(flip ? 1000 - x : x) / 1000 * bw, y / 1000 * bh]), L = [0];
   for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
   const at = t => { const g = t * L[L.length - 1]; let i = 1; while (i < L.length - 1 && L[i] < g) i++; const r = (g - L[i - 1]) / (L[i] - L[i - 1] || 1); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * r, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * r]; };
-  const [pa, pk] = playable(), size = Math.round(side * (K > 6 ? 0.125 : 0.155));
+  const [pa, pk] = playable(), size = Math.round(Math.min(bw, bh) * (K > 6 ? 0.125 : 0.155));
   for (let k = 0; k < K; k++) {
     const [x0, y0] = at(K === 1 ? 0.5 : SMAP_HASHI[0] + (SMAP_HASHI[1] - SMAP_HASHI[0]) * k / (K - 1)), hj = size * 0.56;
-    const x = Math.max(hj, Math.min(side - hj, x0)), y = Math.max(hj, Math.min(side - hj, y0)); // はしで 切れない ように
+    const x = Math.max(hj, Math.min(bw - hj, x0)), y = Math.max(hj, Math.min(bh - hj, y0)); // はしで 切れない ように
     const ok = subOpen(a, k), done = isDone(a, k), now = a === pa && k === pk && !done;
     const b = mapNode("s" + (!ok ? 0 : SAVE.perfect && SAVE.perfect[a + "-" + k] ? 3 : done ? 2 : 1) + (now ? " now" : ""), stName(a, k), x, y, size);
     b.onclick = () => { if (!ok) { $("smInfo").textContent = `${stName(a, k - 1)} を クリアすると ひらく`; return; } aibouKakunin(a, k, () => { closeModal(); mapClose(); start(a, k); }); };
