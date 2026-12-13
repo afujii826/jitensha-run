@@ -1481,7 +1481,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.58"; // ばんごう
+const BAN = "v29.59"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -3014,7 +3014,7 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど 強い
   } else if (tp === "やみ") { WAZA.kage = [0, 1.5, 2.5, 3.5][st]; WAZA.kageT0 = t; WAZA.wzKage = false; WAZA.kageIro = null;
   } else if (tp === "はがね") { wzFx("tackle", { f: "aibou", dx: 70, dy: -10, S: 200 * sc, dur: 0.6 }); shake = Math.max(shake, 0.3); // v29.55 てっぺき：鉄の 体で 体当たり
     for (const r of rocks) if (!r.done && r.x > P.x && r.x < far) kowasu(r);
-  } else if (tp === "どく") { WAZA.dokugiri = [0, 2, 3, 4][st]; wzFx(fxImgWz("dokugiri") ? "dokugiri" : "dokukiba", { f: "aibou", dx: 260, dy: -20, S: 260 * sc, dur: fxImgWz("dokugiri") ? WAZA.dokugiri : 0.6 }); // どくぎり：きりが のこって、入った てきを たおす
+  } else if (tp === "どく") { WAZA.dokugiri = [0, 2, 3, 4][st]; wzFx("dokugiri", { f: "aibou", dx: aibouKyori() + 60 + 150 * sc, dy: 44 - 137 * sc, S: 380 * sc, dur: WAZA.dokugiri }); // v29.59 どくぎり 専用の 絵（チャッピー、ループ） // どくぎり：きりが のこって、入った てきを たおす
   } else if (tp === "エスパー") { WAZA.nenriki = [0, 2, 3, 4][st]; doFlash(col, 0.15); // ねんりき：いんせきを 止めて なげかえす（強さ かんけい なし）
   } else if (tp === "ゴースト") { WAZA.kage = [0, 2, 3, 4][st]; WAZA.kageT0 = t; WAZA.wzKage = true; WAZA.kageIro = "0,70,80"; // すりぬけ
   } else if (tp === "空") { WAZA.kaze = [0, 1.2, 1.8, 2.6][st]; WAZA.kazeT0 = t; WAZA.wzKaze = false; if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.75); P.onGround = false; lastGround = -9; } }
@@ -5794,7 +5794,7 @@ function wzCdMax(id, mon) { const st = Math.max(1, Math.min(3, mon.st || 1)); re
 function wzTick() {
   const mon = aibouMon(), on = state === "play" && !DEMO && has("tokugi") && !!mon;
   document.body.classList.toggle("wzOn", on); if (!on) { wzMae = ""; return; }
-  const L = wzList(mon), cds = L.map(id => wzCd(id)); L.forEach(id => FXWZ[id] && loadImg(wzFxSrc(id)));
+  const L = wzList(mon), cds = L.map(id => wzCd(id)); L.forEach(id => FXWZ[id] && loadImg(wzFxSrc(id))); if (L.includes("tokugi")) loadImg(wzFxSrc("dokugiri"));
   const key = mon.sp + ":" + L.join(",") + ":" + cds.map((c, i) => Math.ceil(c) + "/" + Math.round(c / wzCdMax(L[i], mon) * 40)).join(",") + ":" + WZ_HINT;
   if (key === wzMae) return; wzMae = key;
   document.querySelectorAll("#wzBar .wz").forEach((b, i) => { const id = L[i];
@@ -5916,7 +5916,7 @@ const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once
   honokabe: { n: 6, r: 1, m: "hold" }, takinobori: { n: 6, r: 1, m: "once" }, iyashi: { n: 12, r: 1, m: "once" }, tsuru: { n: 12, r: 1, m: "hold" }, kogo: { n: 12, r: 1, m: "once" },
   denji: { n: 6, r: 1, m: "loop" }, denko: { n: 6, r: 2, m: "once" }, koridzuke: { n: 12, r: 1, m: "hold" }, yoroi: { n: 6, r: 2, m: "hold" }, nadare: { n: 6, r: 2, m: "once" },
   katai: { n: 6, r: 2, m: "hold" }, kageuchi: { n: 6, r: 2, m: "once" }, kieru: { n: 6, r: 2, m: "once" }, tatsumaki: { n: 12, r: 1, m: "once" }, hayate: { n: 6, r: 2, m: "loop" },
-  tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" } };
+  tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" } };
 const wzFxSrc = id => `img/fx_wz_${id}.webp`;
 function wzKoma(id, el, dur) { // 今の コマ
   const f = FXWZ[id], n = f.n;
