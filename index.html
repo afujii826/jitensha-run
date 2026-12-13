@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.04"; // ばんごう
+const BAN = "v30.05"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -5897,7 +5897,13 @@ $("wmBack").onclick = mapClose;
 $("smBack").onclick = () => wmapOpen(mapIma);
 addEventListener("resize", () => { if (mapIma === "w") wmapOpen(mapSel.w); else if (mapIma != null) smapOpen(mapIma, true); });
 
+function hkOshirase() { // v30.05 自動で ふった ことを 1回 だけ 知らせる
+  if (!SAVE || !SAVE.mons) return; SAVE.mons.forEach(ikuMon); const L = SAVE.mons.filter(m => m.hkN); if (!L.length || $("modal").classList.contains("show")) return;
+  const html = `<p class="small" style="text-align:left;line-height:1.7">前に しんかして 大きな レベルに なった ときの そだてポイントを、体力・こうげき・すばやさに 同じだけ ふりました。</p>` + L.map(m => `<p class="small" style="text-align:left;margin:6px 0"><b>${m.nn || monName(m)}</b>　Lv${m.lv}<br>${[["体力", m.hpU], ["こうげき", m.atU], ["すばやさ", m.spU]].map(([k, v]) => `<span style="white-space:nowrap">${k} +${v}</span>`).join("　")}</p>`).join("");
+  L.forEach(m => delete m.hkN); save(); showModal(() => {}, "ポイントを ふりました", html, [["OK", closeModal]]); $("mcv").style.display = "none";
+}
 function openRoom() {
+  setTimeout(hkOshirase, 400);
   document.body.classList.remove("menuOn");
   DEMO = false; document.body.classList.remove("demo");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
@@ -6592,6 +6598,7 @@ const BATTLE = {
   SP_DMG: [0, 50, 100, 160],      // ひっさつわざの ダメージ（v29.88 わざだけに なったので 大きく。前は 30/60/100）
   SP_DMG_TEKI: [0, 30, 60, 100],  // あいての ひっさつわざ（前の まま）
   TEKI_HP: [0, 0.8, 1.1, 1.2],          // v29.88 あいての 体力の ばい（すがた 1・2・3）
+  ME_LV: 0,                       // あいぼうの 1レベルで 体力・こうげき を この ぶん 上げる（0＝なし。12-14 相談中）
   FUTSU: 0,                       // v29.88（ユーザー「ふつうの こうげき いらん。わざの 長おしだけで いい」）：1＝画めんを おしつづける こうげきを もどす
   HASTE: 1.5,                     // かそく・はやての 間、わざの ためが この ばいの 速さ（前は 2。ずっと かかって いて 強すぎた）
   KACHI: [0, 30, 50, 100], MAKE: 30, // かつと もらえる（自分の すがた 1・2・3 で）・まけると へる クリスタル
@@ -6638,7 +6645,8 @@ function btBai(a, d) { const t = a && d && BT_AISHO[a]; return !t ? 1 : t.tsuyoi
 let BT_AITE = null; // つぎの あいて（先に きまって いて、それを 見て あいぼうを えらぶ）
 const BT_AITE_LV = [null, [1, 10], [10, 20], [20, 30]], BT_LV_BAI = 0.03; // v29.58 あいての レベル：すがたごとの はんいで ランダム（ユーザー）。1レベルで 体力・ダメージ +3%
 const btAiteLv = (A, st) => { const [a, b] = BT_AITE_LV[st] || [1, 10]; return a + Math.round((A.r == null ? 0.5 : A.r) * (b - a)); };
-const btLvBai = lv => 1 + BT_LV_BAI * (lv - 1);
+const btLvBai = lv => 1 + (BATTLE.AITE_LV != null ? BATTLE.AITE_LV : BT_LV_BAI) * (lv - 1);
+const btMeLv = m => BATTLE.ME_LV ? 1 + BATTLE.ME_LV * (Math.max(1, (m && m.lv) || 1) - 1) : 1; // v30.05 あいぼうも レベルで 体力・こうげきが 上がる（ユーザー「Lv20 で Lv24 に 勝てる わけ ない」→ カードで「あいぼうも Lv で 強く なる」）
 function btAiteKime() { if (!BT_AITE) { BT_AITE = Math.random() < 0.5 ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length) } } : { teki: BT_TEKI[Math.floor(Math.random() * (BT_TEKI.length - 1))] }; BT_AITE.r = Math.random(); } return BT_AITE; } // さい後の てき は ボス なので のぞく
 const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの てき", fukamori: "森の てき", kumo: "雲の てき", tenku: "天くうの てき", yami: "やみの てき", saigo: "さい後の てき" };
 let BT = null;
@@ -6658,6 +6666,7 @@ function btMonDiv(el, side, f) { // f：{ mon: {sp,st} } か { teki: keshiki }
   if (imgOK(im)) fit(); else im.addEventListener("load", fit, { once: true });
 }
 function openBattle() {
+  setTimeout(hkOshirase, 400);
   let mon = btSelMon(); if (mon && btYasumi(mon)) { const ok = btMons().find(m => !btYasumi(m)); if (ok && !openBattle.te) mon = ok; } openBattle.te = false; // 休み の子が えらばれて いたら げんきな 子に
   if (mon) BT_MON = mon.id; $("btSel").classList.toggle("ren", BT_RENSHU); $("btTitle").style.fontSize = BT_RENSHU ? "18px" : "";
   $("start").classList.remove("show"); $("battle").classList.add("show"); document.body.classList.add("menuOn");
@@ -6693,8 +6702,8 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   const fLv = boss ? 0 : btAiteLv(A, L.st), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB * BATTLE.TEKI_HP[L.st]);
   const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.REN[1] : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
   if (!boss && !tut) BT_AITE = null; // つぎは べつの あいて
-  const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); wzKouIru(mon); const hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon)); // そだてた 強さ
-  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon), spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
+  const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); wzKouIru(mon); const meLv = btMeLv(mon), hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon) * meLv); // そだてた 強さ（v30.05 レベルの ぶんも）
+  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon) * meLv, spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
   if (tut) { const f = BT.foe, need = BATTLE.SP_TAME[mon.st]; // チュートリアルの あいて：ゆっくり・弱い・ひっさつわざが たまる くらいの 体力
     f.hp = f.max = Math.round(need * 1.15 + BATTLE.SP_DMG[mon.st] * ikuAtk(mon) * 0.8); f.atk = 1; f.dmg = Math.max(1, Math.round(hp0 * 0.03 / BATTLE.CPU_BAI[L.st])); f.haya = 0; f.renP = 0; f.machi = 2.2; f.lv = 1;
     BT.tut = { ...tut, step: 0, stop: null, atk: 0, wait: 0.7 }; }
@@ -7053,7 +7062,7 @@ const btNkKey = h => h.k === "sp" ? "sp" : "wz:" + h.id;
 function btNokoriDraw() { document.querySelectorAll("#btWz .wz,#btSp").forEach(b => { const k = b.id === "btSp" ? "sp" : BT && BT.me && BT.me.set[+b.dataset.i] ? "wz:" + BT.me.set[+b.dataset.i] : null, t = k && btNokori[k], on = t > 0 && !(btOsu && btOsu.el === b); b.classList.toggle("nokori", !!on); if (on) b.style.setProperty("--osu", Math.min(1, t / (k === "sp" ? btOsuT("sp", BT.me.ref) : btOsuT(k.slice(3), BT.me.ref))).toFixed(3)); }); }
 const btOsuT = (id, mon) => BT_OSU[id === "sp" ? "sp" : btOsuDan(id)] * (mon ? ikuSpd(mon) * BATTLE.MACHI[Math.max(1, Math.min(3, mon.st || 1))] : 1); // mon＝あいぼう（すばやさで みじかく。v29.88 すがたの 速さ 1.2/1.0/0.8 も かける＝画めんの「すばやさ」の 数字どおり）
 let btNigiri = null; // v29.88 { k, i }＝今 おして いる ボタン。おした ままなら 出た あと・休みが おわった あと また ためる
-const BT_TAME_G = false; // 相談中（カードの こたえ まち）
+const BT_TAME_G = true; // v30.05 ユーザーが カードで えらんだ
 function btTameG() { // v30.04 長おし 中の ため を あいぼうの 上にも 大きく 出す（ユーザー「ボタンが 指に かくれて 見えない」）
   if (!BT_TAME_G) return; let g = $("btTameG"); if (!g) { g = document.createElement("div"); g.id = "btTameG"; g.innerHTML = "<b></b><i><s></s></i>"; $("btField").appendChild(g); }
   if (!btOsu || !BT || BT.over) { g.classList.remove("on", "full"); return; }
@@ -7217,11 +7226,13 @@ const IKU_EXP = { KATSU: 20, BOSS: 40, TEKI: 1, GOAL: 6 }; // バトルで か�
 const ikuNeed = lv => 40; // つぎの レベルまで（バトル 2勝）
 const SHINKA_LV = [0, 10, 20]; // この レベルで しんか できる（ミッションも いる）
 const ikuWaku = m => Math.max(1, Math.min(3, m.st || 1)); // わざの わく：すがた1は 1つ・2は 2つ・3は 3つ
-function ikuDisp(m) { const st = Math.max(1, m.st || 1); return { hp: Math.round(BATTLE.HP[st] * ikuHp(m)), atk: Math.round(BATTLE.DMG[st] * 5 * ikuAtk(m)), spd: Math.round(100 * BATTLE.MACHI[1] / (BATTLE.MACHI[st] * ikuSpd(m))) }; } // 大きいほど 強い・はやい（ユーザー「ポケモンスタイル」）
+function ikuDisp(m) { const st = Math.max(1, m.st || 1), L = btMeLv(m); return { hp: Math.round(BATTLE.HP[st] * ikuHp(m) * L), atk: Math.round(BATTLE.DMG[st] * 5 * ikuAtk(m) * L), spd: Math.round(100 * BATTLE.MACHI[1] / (BATTLE.MACHI[st] * ikuSpd(m))) }; } // 大きいほど 強い・はやい（ユーザー「ポケモンスタイル」）
 function ikuMon(m) { if (!m) return m; if (m.lv == null) Object.assign(m, { lv: 1, exp: 0, pt: 0, hpU: 0, atU: 0, spU: 0, p5: 1 });
   if (!(m.exp >= 0)) m.exp = 0; if (!(m.pt >= 0)) m.pt = 0;
   { const mn = SHINKA_LV[(m.st || 1) - 1] || 1; if (m.lv < mn) { m.pt = (m.pt || 0) + IKU.PT * (mn - m.lv); m.lv = mn; m.exp = 0; } } // v29.58 すがた2 は Lv10 から・すがた3 は Lv20 から（前に しんか した子に レベルと そだてポイントを たす。あいての レベルと そろえる）
   if (!m.p5) { for (const k of ["pt", "hpU", "atU", "spU"]) m[k] = (m[k] || 0) * IKU.PT; m.exp = Math.min(ikuNeed() - 1, (m.exp || 0) * 20); m.p5 = 1; } // まえの セーブ：ポイントを 5ばいに
+  if (!m.hk) { m.hk = 1; const mn = SHINKA_LV[(m.st || 1) - 1] || 1, hiki = IKU.PT * (mn - 1); // v30.05 引き上げ（すがた2＝Lv10・すがた3＝Lv20）で もらった そだてポイントを 体力・こうげき・すばやさに 同じだけ ふる（ユーザー「引き上げで 能力値が 低い まま」→ カードで「自動で 均等に ふる＋お知らせ」）。まだ 1つも ふって いない 子だけ・1回だけ
+    if (hiki > 0 && m.st > 0 && !(m.hpU || m.atU || m.spU) && m.pt > 0) { const P = Math.min(m.pt, hiki), e = Math.floor(P / 3), r = P - e * 3; m.hpU = e + (r > 0 ? 1 : 0); m.atU = e + (r > 1 ? 1 : 0); m.spU = e; m.pt -= P; m.hkN = P; } }
  if (!m.wz) m.wz = ["tokugi"]; if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m)); return m; }
 const ikuHp = m => 1 + IKU.HP * (ikuMon(m).hpU || 0), ikuAtk = m => 1 + IKU.ATK * (ikuMon(m).atU || 0), ikuSpd = m => 1 / Math.min(IKU.SPD_MAX, 1 + IKU.SPD * (ikuMon(m).spU || 0));
 // わざ：tp＝タイプの わざ（その タイプだけ）、なし＝どの タイプでも。cd＝ランの まち（びょう）、bcd＝バトルの まち
