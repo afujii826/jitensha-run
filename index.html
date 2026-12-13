@@ -1983,7 +1983,7 @@ const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
   { id: "drill", lv: 6,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
   { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "頭の 上に はる。上から おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
   { id: "tokugi", lv: 5,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど 強く なる（したの ひょう）" },
-  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_circle", setsumei: "あいぼうに のって 5びょう むてきで 走る。画めんの てきと いんせきは ぜんぶ たおし、あなの 上も 岩も かべも 赤 ゲートも へいき（1角 コースで 1回）" },
+  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_tap", setsumei: "じてん車を おりて あいぼうに のり、5びょう むてきで 走る。画めんの てきと いんせきは ぜんぶ たおし、あなの 上も 岩も かべも 赤 ゲートも へいき（1角 コースで 1回）" },
   { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "上に スワイプ。とても 高く とぶ。ふつうの ジャンプでは のぼれない 高い がけを のぼれる（くうちゅうでも 1回）" },
 ];
 // あいぼうの とくぎ（2ほんの ゆびで タップ）：モンスターの タイプで ちがう
@@ -2003,7 +2003,7 @@ const TOKUGI = {
 };
 const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで タップ", hold: "くうちゅうで おしつづける", down: "したに スワイプ", side: "よこに スワイプ", up: "上に スワイプ",
   tapfall: "おちたら タップ", circle: "丸を かく", zigzag: "よこに ジグザグ", side2: "よこに 2回 スワイプ", left: "左に スワイプ", right: "右に スワイプ", left2: "左に 2回 スワイプ",
-  two: "画めんの わざ ボタンを タップ（PC は S キー）", two_up: "2ほんゆびで 上に スワイプ", two_circle: "2ほんゆびで 丸を かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで 右に スワイプ", two_left: "2ほんゆびで 左に スワイプ", two_down: "2ほんゆびで したに スワイプ" };
+  two: "画めんの わざ ボタンを タップ（PC は S キー）", two_tap: "2本の ゆびで 画めんを タップ", two_up: "2ほんゆびで 上に スワイプ", two_circle: "2ほんゆびで 丸を かく", two_hold: "2ほんゆびで おしつづける", two_side: "2ほんゆびで よこに スワイプ", two_right: "2ほんゆびで 右に スワイプ", two_left: "2ほんゆびで 左に スワイプ", two_down: "2ほんゆびで したに スワイプ" };
 
 // え（がぞう）：img フォルダに いれた ファイルを ここに かくと、その えに かわるよ
 //   かいて いない ものは 今の え（プログラムで かいた え）の まま
@@ -2058,6 +2058,7 @@ const GAZOU = {
   hashiru_jump: 3,    // くうちゅうで つかう コマ（0から かぞえる）
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
+  noruRider: "img/rider_noru.webp", // v29.78 ひっさつわざの 間：じてん車を おりて あいぼうに のる 少年（チャッピー「少年の乗馬姿を描画」）
   fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
@@ -2087,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.77"; // ばんごう
+const BAN = "v29.78"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2124,6 +2125,21 @@ body.karui .glass,body.karui .wz{-webkit-backdrop-filter:none;backdrop-filter:no
 #tutBox b{display:block;color:#fff;font:800 19px/1.5 "Zen Kaku Gothic New",sans-serif}
 #tutBox span{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:999px;background:#2f7df0;color:#fff;font:900 17px/1 "Zen Kaku Gothic New",sans-serif}
 @media (orientation:landscape) and (max-height:520px){#tutBox{padding-top:20vh}#tutBox>div{padding:12px 20px 14px}#tutBox b{font-size:17px}#tutBox span{margin-top:9px;font-size:16px}}
+/* v29.78 バトルの チュートリアル：止めて せつめい（カードは 上、さわる 所は ふさがない） */
+#btTutBox{position:absolute;left:0;right:0;top:70px;display:none;justify-content:center;pointer-events:none;z-index:6}
+#btTutBox.on{display:flex}
+#btTutBox>div{max-width:min(88vw,470px);padding:14px 20px 16px;border-radius:16px;background:rgba(8,14,28,.92);border:1px solid rgba(255,255,255,.3);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#btTutBox b{display:block;color:#fff;font:800 18px/1.5 "Zen Kaku Gothic New",sans-serif}
+#btTutBox span{display:inline-block;margin-top:10px;padding:8px 18px;border-radius:999px;background:#2f7df0;color:#fff;font:900 16px/1 "Zen Kaku Gothic New",sans-serif}
+#btTutSkip{position:absolute;left:calc(14px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));z-index:6;border-radius:12px;color:#fff;font:900 14px "Zen Kaku Gothic New",sans-serif;padding:9px 13px;touch-action:none}
+.btField.tutWz #btWz .wz:not(.kara),.btField.tutSp #btSp{animation:btTutHikaru .7s ease-in-out infinite alternate}
+@keyframes btTutHikaru{from{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 10px 4px rgba(120,190,255,.8)}to{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 26px 10px rgba(120,190,255,.95)}}
+@media (orientation:portrait){#btTutBox{top:50px}#btTutSkip{left:auto;bottom:auto;top:6px;right:calc(14px + env(safe-area-inset-right))}}
+@media (orientation:landscape) and (max-height:520px){#btTutBox{top:30px}#btTutBox>div{max-width:min(62vw,470px)}#btTutBox>div{padding:10px 18px 12px}#btTutBox b{font-size:16px}#btTutBox span{margin-top:8px;font-size:15px}}
+.goalItem{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;margin:8px 0 2px;font-size:15px;line-height:1.3;color:#ffe08a}
+.goalItem span{flex:0 0 100%;font-size:13px;color:rgba(255,255,255,.75);font-weight:700}
+.goalItem b{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px}
+@media (orientation:landscape) and (max-height:520px){.goalItem{margin:2px 0 0;gap:2px 12px}.goalItem span{flex:0 0 auto}.goalItem b{font-size:14px}.goalItem .itIc{width:22px !important;height:22px !important}#goal.item h1{font-size:24px;margin-bottom:2px}}
 #tutSkip{z-index:2;border-radius:12px;color:#fff;font:900 14px "Zen Kaku Gothic New",sans-serif;padding:9px 13px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(78px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #oto{border-radius:12px;color:#fff;
@@ -2670,6 +2686,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="btMon L" id="monL"></div><div class="btMon R" id="monR"></div>
     <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div id="btWz"><button class="wz glass" data-i="0"></button><button class="wz glass" data-i="1"></button><button class="wz glass" data-i="2"></button></div>
+    <div id="btTutBox"><div><b id="btTutT"></b><span id="btTutS"></span></div></div><button id="btTutSkip" class="glass" hidden>チュートリアルを とばす</button>
     <div class="btBottom"><button class="btSp" id="btSp" disabled><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">おしつづけて こうげき・上に スワイプで よける</div></div>
   </div>
   <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btEndL" id="btEndL"></div><div class="btns"><button class="btn" id="btIkuE" hidden>そだてる・わざ</button><button class="btn" id="btLvBtn">つぎの バトル</button><button class="btn2" id="btMenu">メニュー</button></div></div>
@@ -2692,6 +2709,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <h1>ステージ クリア</h1>
   <p id="goalKazu"></p>
   <p id="goalGot" class="small got"></p>
+  <p id="goalItem" class="goalItem" style="display:none"></p>
   <p id="goalBest" class="small"></p>
   <p id="goalNext" style="color:#ffd54a;display:none"></p>
   <p id="goalLvUp" class="lvup" style="display:none"></p>
@@ -2854,7 +2872,7 @@ function riderImg() {
   if (!ks.length || !ks.every(imgOK)) return null;
   return ks[Math.floor(P.x / Math.max(4, GAZOU.koki_hayasa)) % ks.length];
 }
-Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.inseki); loadImg(GAZOU.netsu); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.tobu2); loadImg(GAZOU.tama); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.gake || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.hashi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
+Object.values(GAZOU.fx || {}).forEach(loadImg); Object.values(GAZOU.teki || {}).forEach(loadImg); Object.values(GAZOU.tekiUgoki || {}).forEach(loadImg); loadImg(GAZOU.noruRider); loadImg(GAZOU.inseki); loadImg(GAZOU.netsu); loadImg(GAZOU.iwa); loadImg(GAZOU.tobu); loadImg(GAZOU.tobu2); loadImg(GAZOU.tama); loadImg(GAZOU.kabe); loadImg(GAZOU.bane); Object.values(GAZOU.haikei || {}).forEach(loadImg); Object.values(GAZOU.jimen || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.fuchi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.gake || {}).forEach(j => loadImg(j.src)); loadImg(GAZOU.glider); Object.values(GAZOU.hashi || {}).forEach(j => loadImg(j.src)); Object.values(GAZOU.monster).forEach(loadImg); Object.values(GAZOU.hashiru || {}).forEach(loadImg); (GAZOU.rider.koki || []).forEach(loadImg); loadImg(GAZOU.rider.jump);
 let MAP = "", GOAL_X = 0, STG = 0, HAYASA = 300, DEMO = false, topV = 0; // topV：ぜんがめんで 上を あける ぶん // DEMO：はじめの 画めんの 後ろで かってに 走る
 const GROUND_Y = 430;          // 地めんの 高さ（画めんの 中）
 const VIEW_H = 540, MIN_VIEW_W = 560; // たてむきの スマホでも 前が みえるように
@@ -3052,7 +3070,7 @@ function bonusRitsu() { return 0; } // ゴールボーナスは なくした（v
 function nouName(i) { return i < NOURYOKU.length ? NOURYOKU[i].namae : "—"; }
 
 // ---------- ゲームの なかみ ----------
-let WAZA = {}, BRIDGE = {}, CUT = null, FX = [], WZFX = [], ITEM_POP = [], reviveLeft = 0, GHOST = [], camY = 0, syOff = 0, GH = [0], fukkatsuLeft = 0, teki = [], inseki = [], orbs = []; // camY：地めんの 高さに あわせて 画めんを 上・したに うごかす
+let WAZA = {}, BRIDGE = {}, CUT = null, FX = [], WZFX = [], ITEM_POP = [], ITEM_GOT = {}, reviveLeft = 0, GHOST = [], camY = 0, syOff = 0, GH = [0], fukkatsuLeft = 0, teki = [], inseki = [], orbs = []; // camY：地めんの 高さに あわせて 画めんを 上・したに うごかす
 let state = "title", bariaLeft = 0, rocks, hold = false, holdT = 0, gliding = false, glideUsed = false, glideA = 0, lastCell = -1, P, items, gates, pops, parts, crystals, camX, t, shake, endTimer, lastGround, jumpBuf, jumpsLeft, flash = null, gateMiss = 0; // gateMiss：赤を とおった・青を とばした 数（パーフェクトの はんてい）
 
 let SUB = 0;
@@ -3081,7 +3099,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
     if (ch === "e") teki.push({ x: cx, x0: cx, b, alive: true, tried: false, ph: Math.random() * 6, kind: tekiKind(STG, i, MAP.slice(Math.max(0, i - 9), i).includes("|"), MAP.slice(Math.max(0, i - 6), i).includes("o")), h: 0, vh: 0, jt: 0.4 + hash(i) * 0.8 });
     if (ch === "m") inseki.push({ x: cx, b, ph: "wait", t: 0, tried: false, ...insekiShurui(demoMap ? 0.5 : Math.random()) }); // れんしゅう・デモは いつも 中
   }
-  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; reviveLeft = bikeK("fukkatsu") || 0; ITEM_POP = []; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; WZFX = []; CUT = null; GHOST = [];
+  bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; reviveLeft = bikeK("fukkatsu") || 0; ITEM_POP = []; ITEM_GOT = {}; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; WZFX = []; CUT = null; GHOST = [];
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   setKazu(0);
 }
@@ -3126,7 +3144,7 @@ function tryJump() {
 }
 function doJump(oto = "jump") { P.vy = S.JUMP * (has("takatobi") ? 1.12 : 1); P.onGround = false; P.y = Math.max(P.y, gh(P.x)); lastGround = -9; SND[oto](); }
 
-cv.addEventListener("pointerdown", e => { e.preventDefault(); if (e.button === 2) { if (state === "play") waza("two"); return; } gStart(e); }); // PC：右クリック（タッチパッドの 2ほんゆび タップ）＝ あいぼうの とくぎ
+cv.addEventListener("pointerdown", e => { e.preventDefault(); if (e.button === 2) { if (state === "play") waza("two_tap"); return; } gStart(e); }); // PC：右クリック（タッチパッドの 2ほんゆび タップ）＝ あいぼうの とくぎ
 addEventListener("contextmenu", e => e.preventDefault()); // ながおし・右クリックで「がぞうを ほぞん」などの メニューを ださない
 cv.addEventListener("pointermove", e => gMove(e));
 addEventListener("pointerup", e => gEnd(e)); addEventListener("pointercancel", () => { hold = false; G = null; });
@@ -3136,7 +3154,7 @@ addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
   if (TEST && TEST.stop && (e.code === "Space" || e.code === "Enter")) { e.preventDefault(); if (!e.repeat) tutSusumu(); return; }
   if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; holdT = performance.now(); if (state === "play") tryJump(); }
-  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left" }[e.code]; if (k) { e.preventDefault(); waza(k); } const d = { KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; /* v29.38 わざ 3つは Z・X・C（ユーザー） */ if (d != null) { e.preventDefault(); wzOsu(d); } }
+  if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyS: "two", KeyW: "two_tap", KeyH: "two_right", KeyD: "two_left" }[e.code]; if (k) { e.preventDefault(); waza(k); } const d = { KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; /* v29.38 わざ 3つは Z・X・C（ユーザー） */ if (d != null) { e.preventDefault(); wzOsu(d); } }
   if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
 });
 
@@ -3790,13 +3808,14 @@ function waza(kind) {
     for (let i = 0; i < 16; i++) parts.push({ x: P.x - 10, h: P.y + 10, b: 0, vx: -60 - Math.random() * 100, vh: -200 - Math.random() * 200, life: 0.6, kind: "fire" });
     return true;
   }
+  if (kind === "two_circle") kind = "two_tap"; // 前の 出し方（2本ゆびで 丸）も のこす
   const mon = aibouMon();
   if (kind.startsWith("two") && !mon) { if (has("tokugi")) pop(P.x, 160, "あいぼう なし", "#c8c8d0", 30); return false; }
   const matsu = cd => { if (cd > 0) { const a = aibouPos(); pop(a.x, a.h + 70, "あと " + Math.ceil(cd), "#c8c8d0", 26, true); } return false; };
   if (kind === "two" && has("tokugi")) return WAZA.cdTokugi <= 0 ? tokugi(MONSTERS[mon.sp].taipu) : matsu(WAZA.cdTokugi);
-  if (kind === "two_circle" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
+  if (kind === "two_tap" && has("hissatsu") && WAZA.hissatsuN <= 0) { const a = aibouPos(); pop(a.x, a.h + 70, "もう つかった", "#c8c8d0", 24, true); return false; }
   if ((kind === "two_right" || kind === "two_hold") && has("noru") && WAZA.cdNoru > 0) return matsu(WAZA.cdNoru);
-  if (kind === "two_circle" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら 画めんの てきを ぜんぶ たおす
+  if (kind === "two_tap" && has("hissatsu") && !P.falling) { // のって むてきで はしりながら 画めんの てきを ぜんぶ たおす
     WAZA.hissatsuN = 0; WAZA.hissatsuT = 5; WAZA.noru = 5; P.onGround = false; cutIn("ひっさつわざ", TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255"); shake = 0.5; impact(1.3, false, 0.5); fx("hissatsu", { dur: 1.2 });
     for (const e of teki) if (e.alive && e.x - P.x < viewW && e.x > P.x - 100) { shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (m.ph === "fall" || m.ph === "yokoku" || (m.ph === "wait" && m.x - P.x < viewW)) { if (m.ph !== "fall") { m.ph = "gone"; continue; } if (!insekiMieru(m)) continue; m.sup = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
@@ -3838,7 +3857,7 @@ function gEnd(e) {
   if (!G || G.id !== e.pointerId) return;
   hold = false; const g = G; G = null;
   if (g.two) { if (g.fired) return; const k = classify(g.pts); if (k === "up" || k === "down" || k === "left" || k === "right" || k === "circle") { waza("two_" + k); return; }
-    waza("two"); return; } // とくぎ：2ほんゆびで 1回 タップ（2回では まにあわない）
+    waza("two_tap"); return; } // v29.78 ユーザー「必殺技は 二本指タップに。特技の 二本指タップは 無し（ボタンを 用意した）」
   if (g.swipe) return; // もう よこスワイプで 出した
   if (g.jumped) { const k = classify(g.pts); if (k === "left" || k === "right") waza(k); return; } // ながおしで とんだ あとの よこスワイプも うけつける
   const kind = classify(g.pts);
@@ -3919,6 +3938,8 @@ function goal() {
   const gotN = items.filter(it => it.got).length;
   $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}` + (gateMiss ? `　ゲート ミス ${gateMiss}` : "");
   $("goalGot").classList.toggle("pf", perfect);
+  { const ks = ITEM_IDS.filter(k => ITEM_GOT[k]), el = $("goalItem"); // v29.78 ユーザー「コース クリアの 画めんで、ゲットした アイテムを 表示して」
+    el.style.display = ks.length ? "" : "none"; $("goal").classList.toggle("item", ks.length > 0); el.innerHTML = ks.length ? `<span>手に 入れた アイテム</span>` + ks.map(k => `<b>${itemIc(k, 30)}${BIKE_ITEM[k]} ×${ITEM_GOT[k]}</b>`).join("") : ""; }
   $("goalBest").textContent = crystals > best ? "ベスト こうしん" : "ベスト " + best;
   const up = lvOf(after) - lvOf(before);
   $("goalLvUp").style.display = up > 0 ? "block" : "none";
@@ -4983,7 +5004,22 @@ function drawDashGauge() { // ダッシュの 休み：ライダーの うしろ
   if (cd <= 0) { ctx.globalAlpha = ok / 0.45 * 0.8; ctx.strokeStyle = "#8fe3ff"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gx, gy, R + 3 + (1 - ok / 0.45) * 14, 0, 7); ctx.stroke(); }
   ctx.restore();
 }
+// v29.78 ユーザー「必殺技の ときは チャリを 降りて、あいぼうに 乗る。チャリは その時だけ 消す」
+const NORU_E = { H: 90, hipX: 0.29, hipY: 0.56 }; // のる 少年の 絵：高さ・おしりの 位置（絵の 中の わりあい）
+const NORU_SEKI = {}; // "しゅるい-すがた": [前後（あいぼうの はばの わりあい）, せなかの 高さ（あいぼうの 高さの わりあい）]。ない 時は NORU_SEKI0
+const NORU_SEKI0 = [-0.04, 0.6];
+const NORU_BAI = [1, 1.7, 1.3, 1.1]; // のる 間は あいぼうが 大きく なる（小さい すがたでも 少年が のれる ように）
+function noruK(mon) { if (!noruImg()) return aibouK(mon); const u = Math.max(0, Math.min(1, (5 - WAZA.hissatsuT) / 0.3, WAZA.hissatsuT / 0.2)); return aibouK(mon) * (1 + (NORU_BAI[mon.st] - 1) * u * (2 - u)); }
+function noruImg() { if (!(WAZA.hissatsuT > 0 && WAZA.noru > 0)) return null; const im = loadImg(GAZOU.noruRider); return imgOK(im) ? im : null; }
+function drawNoruRider(im) {
+  const mon = curMon(); if (!mon) return; const m = MONSTERS[mon.sp], k = noruK(mon), w = GAZOU.ookisa.monster[mon.st] || 150, sp = runImg(m, mon.st);
+  const h = sp ? w * sp.naturalHeight / (sp.naturalWidth / (GAZOU.hashiru_koma || 6)) : w * 0.75, [dx, hy] = NORU_SEKI[(mon.sp + 1) + "-" + mon.st] || NORU_SEKI0;
+  const fuwa = m.taipu === "ゴースト" ? -w * 0.17 + Math.sin(performance.now() / 1000 * 2.4) * w * 0.06 : 0, bob = Math.sin(P.x / 14) * 1.5;
+  const H = NORU_E.H, W = H * im.naturalWidth / im.naturalHeight;
+  ctx.drawImage(im, P.x - camX + 6 + dx * w * k - W * NORU_E.hipX, sy(P.y - NORU_TAKASA) + (fuwa - hy * h) * k + bob - H * NORU_E.hipY, W, H);
+}
 function drawBike() {
+  { const nim = noruImg(); if (nim) { drawNoruRider(nim); return; } }
   const x = P.x - camX, y = sy(P.y);
   // かげ
   if (!P.falling && !isHole(P.x)) {
@@ -5925,11 +5961,12 @@ function drawGesture(c, k, tt) {
     return;
   }
   if (k === "two_hold") { const f = Math.min(1, cyc * 1.5); dot(38, 55, 1, 7); dot(62, 55, 1, 7); x.strokeStyle = "rgba(143,227,255,.9)"; x.lineWidth = 5 * u; x.beginPath(); x.arc(50 * u, 55 * u, 30 * u, -Math.PI / 2, -Math.PI / 2 + f * 7); x.stroke(); return; }
-  if (k === "two") { const f = cyc * 2, i = Math.floor(f), r = f - i, on = i < 1; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35); }
+  if (k === "two") { const f = cyc * 2, i = Math.floor(f), r = f - i, on = i < 1; if (on) ripple(30, 68, r); dot(30, 68, on ? 1 - r * 0.5 : 0.35); return; } // わざ ボタン（左下）を タップ
+  if (k === "two_tap") { const f = cyc * 2, i = Math.floor(f), r = f - i, on = i < 1; if (on) { ripple(36, 55, r); ripple(64, 55, r); } dot(36, 55, on ? 1 - r * 0.5 : 0.35); dot(64, 55, on ? 1 - r * 0.5 : 0.35); }
 }
 // PC（マウス・タッチパッドが おもな にゅうりょく）の 時だけ キーも 出す（v28.65）
 const IS_PC = (() => { try { return matchMedia("(hover: hover) and (pointer: fine)").matches; } catch (e) { return false; } })();
-const PC_KEY = { tap2: "スペース（くうちゅうで もう1回）", hold: "スペースを おしつづける", right: "→ キー", left: "← キー", down: "↓ キー", up: "↑ キー", two: "Z キー（S でも）", two_circle: "W キー" };
+const PC_KEY = { tap2: "スペース（くうちゅうで もう1回）", hold: "スペースを おしつづける", right: "→ キー", left: "← キー", down: "↓ キー", up: "↑ キー", two: "Z キー（S でも）", two_tap: "W キー（右クリックでも）" };
 const PC_KIHON = "PC：スペース＝ジャンプ、P か Esc＝いちじていし";
 const pcKey = k => IS_PC && PC_KEY[k] ? `<span class="pckey">PC は ${PC_KEY[k]}</span>` : "";
 function nouCard(i, big) { // のうりょく 1つぶんの せつめい
@@ -6223,29 +6260,70 @@ function openBattle() {
   if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.lv) b.innerHTML = `${MONSTERS[mon.sp].namae[mon.st - 1]}は 休み ちゅう<small>あと ${y}分。ほかの あいぼうを えらぶ</small>`; });
   $("btSelNote").textContent = (y ? `${MONSTERS[mon.sp].namae[mon.st - 1]}は 休み ちゅう。あと ${y}分。ほかの モンスターなら できる。` : `バトルに 出す モンスターを えらぶ。バトルした モンスターは ${BATTLE.YASUMI}分 休む。`) + `かつと +30（すがた1）・+50（すがた2）・+100（すがた3）、まけると −${BATTLE.MAKE}。10ダメージ＝1クリスタル`;
 }
-function btStart(lv, boss) {
-  if (tutMada("b")) { tutShow("b", () => btStart(lv, boss)); return; }
+function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then }）
+  if (!tut && btTutIru()) { btTutStart("", () => btStart(lv, boss)); return; }
+  if (!tut && tutMada("b")) { tutShow("b", () => btStart(lv, boss)); return; }
   const mon = btSelMon(); if (!mon) return;
-  if (btYasumi(mon)) { openBattle(); return; }
+  if (tut) boss = false; else if (btYasumi(mon)) { openBattle(); return; }
   lv = mon.st; boss = !!boss && (mon.st === 3 || BT_RENSHU); const B = BATTLE.BOSS; btWzFxAll(); ikuMon(mon).set.forEach(id => FXWZ[id] && loadImg(wzFxSrc(id)));
-  if (!TEST && !BT_RENSHU) { mon.btKyu = Date.now() + BATTLE.YASUMI * 60000; save(); }
+  if (!TEST && !BT_RENSHU && !tut) { mon.btKyu = Date.now() + BATTLE.YASUMI * 60000; save(); }
   const L = BATTLE.LV[lv], A = btAiteKime();
   const foe = boss ? { teki: B.teki, boss: true } : A.mon ? { mon: { sp: A.mon.sp, st: L.st } } : { teki: A.teki }; // えらぶ 前に みせた あいて（強さは あいぼうの すがたに あわせる）
   const fLv = boss ? 0 : btAiteLv(A, L.st), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB);
   const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.REN[1] : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
-  if (!boss) BT_AITE = null; // つぎは べつの あいて
+  if (!boss && !tut) BT_AITE = null; // つぎは べつの あいて
   const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); const hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon)); // そだてた 強さ
-  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon), spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU };
+  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon), spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
+  if (tut) { const f = BT.foe, need = BATTLE.SP_TAME[mon.st]; // チュートリアルの あいて：ゆっくり・弱い・ひっさつわざが たまる くらいの 体力
+    f.hp = f.max = Math.round(need * 1.15 + BATTLE.SP_DMG[mon.st] * ikuAtk(mon) * 0.8); f.atk = 1; f.dmg = Math.max(1, Math.round(hp0 * 0.03 / BATTLE.CPU_BAI[L.st])); f.haya = 0; f.renP = 0; f.machi = 2.2; f.lv = 1;
+    BT.tut = { ...tut, step: 0, stop: null, atk: 0, wait: 0.7 }; }
+  $("btTutBox").classList.remove("on"); $("btTutSkip").hidden = !tut; $("btField").classList.remove("tutWz", "tutSp");
   $("btSel").hidden = true; $("btEnd").hidden = true; $("btField").hidden = false; $("btFx").innerHTML = ""; btWarn(false); $("btLog").className = "btLog";
   btMonDiv($("monL"), "L", me); btMonDiv($("monR"), "R", foe); $("monR").classList.toggle("boss", boss);
   $("btNmL").textContent = MONSTERS[mon.sp].namae[mon.st - 1];
   $("btNmR").textContent = boss ? B.namae : (foe.mon ? MONSTERS[foe.mon.sp].namae[L.st - 1] : BT_TEKI_NAMAE[foe.teki]) + " Lv" + fLv;
   $("btNmL").textContent += " Lv" + mon.lv;
-  $("btTitle").textContent = BT_RENSHU ? (boss ? "れんしゅう ボス" : "れんしゅう バトル") : boss ? "ボス バトル" : "バトル";
+  $("btTitle").textContent = tut ? "チュートリアル" : BT_RENSHU ? (boss ? "れんしゅう ボス" : "れんしゅう バトル") : boss ? "ボス バトル" : "バトル";
+  if (tut) $("btNmR").textContent = $("btNmR").textContent.replace(/ Lv\d+$/, "");
   document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); btWzDraw();
   btDraw(); cancelAnimationFrame(BT.raf); let prev = performance.now();
-  const loop = now => { if (!BT || BT.over) return; const dt = Math.min(0.1, (now - prev) / 1000); prev = now; btCpu(dt); if (BT && !BT.over) { btGauge(); btPinch(dt); } BT.raf = requestAnimationFrame(loop); };
+  const loop = now => { if (!BT || BT.over) return; const dt = Math.min(0.1, (now - prev) / 1000); prev = now; if (BT.tut && btTutTick(dt)) { BT.raf = requestAnimationFrame(loop); return; } btCpu(dt); if (BT && !BT.over) { btGauge(); btPinch(dt); } BT.raf = requestAnimationFrame(loop); };
   BT.raf = requestAnimationFrame(loop);
+}
+// ---------- バトルの チュートリアル（v29.78、ユーザー「チュートリアルは バトルでも 必要」。コースと 同じく、止めて せつめい → その そうさで 進む） ----------
+const BT_TUT_STOP = {
+  kougeki: { t: "画めんを おしつづけると 力が たまって こうげき する", s: "おしつづける", pc: "スペースを おしつづける" },
+  yoke: { t: "あいてが かまえて マークが 光ったら、上に スワイプで よける", s: "上に スワイプ", pc: "↑ キー" },
+  waza: { t: "わざ ボタンで おぼえた わざを つかう。つかうと 少し 休み", s: "光って いる わざ ボタンを おす", pc: "Z キー" },
+  sp: { t: "ダメージを あたえると ひっさつわざが たまる。たまったら 下の ボタンで 大ダメージ", s: "ひっさつわざ ボタンを おす", pc: "Enter キー" },
+};
+const btTutIru = () => !TEST && !BT_RENSHU && !(SAVE.tut && (SAVE.tut.b || SAVE.tut.br)); // まだ バトルを した ことが ない 人だけ（れんしゅうの メニューからは いつでも）
+function btTutZumi() { SAVE.tut = SAVE.tut || {}; if (!SAVE.tut.br) { SAVE.tut.br = 1; save(); } }
+function btTutStart(kara, then) { const mon = btSelMon(); if (!mon) { if (kara) { BT_RENSHU = true; openBattle(); } else if (then) { btTutZumi(); then(); } return; }
+  BT_RENSHU = false; BT_MON = mon.id; $("start").classList.remove("show"); $("battle").classList.add("show"); document.body.classList.add("menuOn"); $("btTitle").style.fontSize = "";
+  { const a = Math.max(1, Math.min(20, playable()[0] + 1)); $("battle").querySelector(".bt").style.backgroundImage = `url(${GAZOU.haikei[a] || GAZOU.haikei[1]})`; }
+  $("btSel").hidden = true; btStart(mon.st, false, { kara: kara || "", then: then || null }); try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (e) {} }
+function btTutTomeru(k) { const T = BT.tut, S = BT_TUT_STOP[k]; T.stop = k; btHold(false); btPt = null;
+  if (k === "sp") { BT.me.cd = 0; btMachi(BT.me); btDraw(); }
+  $("btTutT").textContent = S.t; $("btTutS").textContent = IS_PC ? S.pc : S.s; $("btTutBox").classList.add("on"); $("btField").classList.toggle("tutWz", k === "waza"); $("btField").classList.toggle("tutSp", k === "sp"); }
+function btTutSusumu() { const T = BT.tut, k = T.stop; if (!k) return; T.stop = null; $("btTutBox").classList.remove("on"); $("btField").classList.remove("tutWz", "tutSp");
+  if (k === "kougeki") { T.step = 1; T.atk = 0; }
+  else if (k === "yoke") { T.step = 3; T.wait = 2.4; BT.foe.kamae = 0.12; BT.me.yoke = 0; } // すぐ こうげきが 来る → よけて いる 間に 通りすぎる
+  else if (k === "waza") { T.step = 4; }
+  else if (k === "sp") { T.step = 5; } }
+function btTutTick(dt) { // true＝止まって いる（バトルの 時間を 進めない）
+  const T = BT.tut, f = BT.foe, me = BT.me; if (T.stop) return true;
+  if (T.step === 0) { BT.next = 1.5; T.wait -= dt; if (T.wait <= 0) btTutTomeru("kougeki"); }
+  else if (T.step === 1) { BT.next = Math.max(BT.next, 0.8); if (T.atk >= 2 && !(me.cd > 0.3)) { T.step = 2; BT.next = 0.5; } } // 2回 こうげき したら あいてが かまえる
+  else if (T.step === 2) { if (f.kamae > 0 && f.kamae < 0.75) { btTutTomeru("yoke"); return true; } }
+  else if (T.step === 3) { BT.next = Math.max(BT.next, 1.2); T.wait -= dt; if (T.wait <= 0 && !(f.kamae > 0)) { if (me.set.some(id => id)) btTutTomeru("waza"); else T.step = 4; } }
+  else if (T.step === 4) { if (me.tame >= BATTLE.SP_TAME[me.st] && !(f.kamae > 0) && !(me.yoke > 0)) { BT.next = Math.max(BT.next, 1.5); btTutTomeru("sp"); return true; } }
+  return !!T.stop;
+}
+function btTutOwaru(T, saigo) { // おわり・とばす：はじめての 人は その まま 本ばんの バトルへ、れんしゅうからは メニューへ
+  btTutZumi(); if (BT) { BT.over = true; cancelAnimationFrame(BT.raf); } btWarn(false); btWzFxAll(); BT = null; $("btTutBox").classList.remove("on"); $("btTutSkip").hidden = true; $("btField").classList.remove("tutWz", "tutSp", "pinch"); $("btEnd").hidden = true; $("btLvBtn").textContent = "つぎの バトル"; $("btMenu").textContent = "メニュー";
+  if (T.kara) { if (saigo) { btTutStart(T.kara); return; } $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; showMenu(); renshuOpen(); return; }
+  if (T.then) T.then(); else openBattle();
 }
 function btDraw() {
   for (const [k, s] of [["me", "L"], ["foe", "R"]]) { const f = BT[k]; $("hp" + s).style.setProperty("--p", Math.max(0, f.hp / f.max).toFixed(3)); $("hpN" + s).textContent = `${Math.max(0, f.hp)} / ${f.max}`; }
@@ -6272,6 +6350,7 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   if (!BT || BT.over) return;
   const to = from === BT.me ? BT.foe : BT.me, A = btPos(from.side), T = btPos(to.side), dir = from.side === "L" ? 1 : -1;
   if (!bai) { if (from.cd > 0) return; from.cd = from.machi; btMachi(from); }
+  if (BT.tut && from === BT.me && !sp && !bai) BT.tut.atk++;
   const dmg = Math.max(1, Math.round((sp ? BATTLE.SP_DMG[from.st] : (from.dmg || BATTLE.DMG[from.st])) * (from === BT.foe && !sp ? (BT.boss ? 3.5 : BATTLE.CPU_BAI[from.st]) : 1) * (from.atk || 1) * (bai || 1) * btBai(btTp(from), btTp(to)))), tp = btTaipu(from); // あいしょうで ×1.25 か ÷1.25
   const hit = () => btHit(from, to, dmg, sp);
   if (fxFn) { setTimeout(hit, fxFn(A, T, dir)); return; } // v29.35 わざの え
@@ -6375,9 +6454,10 @@ function btCpu(dt) { // コンピュータ：うてるように なったら 少
   if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME[f.st]);
       const r = f.ren; f.ren = 0; if (!r && !BT.over && f.renP > 0 && Math.random() < f.renP) { f.ren = 1; f.cd = BATTLE.HAYA.REN_MA; BT.next = 0; } } return; } // かまえ おわり → こうげき（v29.60 時どき すぐ もう 1回）
   BT.next -= dt * (f.slowT > 0 ? 0.5 : 1);
-  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA, HY = BATTLE.HAYA, hy = f.haya || 0; BT.next = (o[0] + Math.random() * (o[1] - o[0])) * (1 - HY.OSOSA * hy); f.kamae = BATTLE.KAMAE[f.ren ? 1 : Math.floor(Math.random() * BATTLE.KAMAE.length)] * (1 - HY.KAMAE * hy); $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
+  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA, HY = BATTLE.HAYA, hy = f.haya || 0; BT.next = (o[0] + Math.random() * (o[1] - o[0])) * (1 - HY.OSOSA * hy); f.kamae = BATTLE.KAMAE[f.ren ? 1 : Math.floor(Math.random() * BATTLE.KAMAE.length)] * (1 - HY.KAMAE * hy); if (BT.tut) f.kamae = BT.tut.step === 2 ? 1.2 : BATTLE.KAMAE[2]; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
 }
 function btYokeru() { // 上 スワイプ：ジャンプして よける
+  if (BT && BT.tut && BT.tut.stop) { if (BT.tut.stop !== "yoke") return; btTutSusumu(); }
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
   me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
   { const A = btPos("L"), w = A.w * 1.4, h = w * 267 / 300; btAnim(GAZOU.fx.bt_yoke, A.x, A.y + A.h * 0.5 - h * 0.38, w, 0.6, false, true, 12); // あしもとから 風（チャッピーの え）
@@ -6404,7 +6484,8 @@ function btEnd(win) {
   loser.classList.add("down");
   if (BT.renshu) { // れんしゅう：何も かわらない
     setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (BT.boss ? `<small>BOSS</small>` : "");
-      $("btIkuE").hidden = true; $("btEndL").innerHTML = ""; $("btEndP").innerHTML = '<span style="display:block;font-size:22px">れんしゅう</span><span style="display:block;font-size:14px;font-weight:700;opacity:.85;margin-top:4px">クリスタルは かわらない</span>'; if (win) se("goal"); else beep(392, 196, 0.6, "triangle", 0.1); }, win ? 1300 : 900);
+      $("btLvBtn").textContent = BT.tut ? (BT.tut.kara ? "もう 一回" : "バトルを はじめる") : "つぎの バトル"; $("btMenu").textContent = BT.tut && BT.tut.kara ? "れんしゅうに もどる" : "メニュー"; if (BT.tut) { $("btTutBox").classList.remove("on"); $("btTutSkip").hidden = true; $("btField").classList.remove("tutWz", "tutSp"); btTutZumi(); }
+      $("btIkuE").hidden = true; $("btEndL").innerHTML = ""; $("btEndP").innerHTML = BT.tut ? '<span style="display:block;font-size:22px">チュートリアル おわり</span><span style="display:block;font-size:14px;font-weight:700;opacity:.85;margin-top:4px">クリスタルは かわらない</span>' : '<span style="display:block;font-size:22px">れんしゅう</span><span style="display:block;font-size:14px;font-weight:700;opacity:.85;margin-top:4px">クリスタルは かわらない</span>'; if (win) se("goal"); else beep(392, 196, 0.6, "triangle", 0.1); }, win ? 1300 : 900);
     return;
   }
   const before = SAVE.wallet;
@@ -6451,6 +6532,7 @@ function btWzDraw() {
 function btFoeTome(s) { const f = BT.foe; if (f.kamae > 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); } BT.next = Math.max(BT.next, s); f.tomeT = s; $("monR").classList.add("tome"); }
 function btWaza(i) {
   if (!BT || BT.over || $("btField").hidden) return; const me = BT.me, id = me.set[i]; if (!id || (me.wcd[id] || 0) > 0) return;
+  if (BT.tut && BT.tut.stop) { if (BT.tut.stop !== "waza") return; btTutSusumu(); }
   const w = BT_WZ[id] || {}, mon = me.ref, tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255";
   me.wcd[id] = btWzCdMax(id); btLog(wzNamae(id, mon), "blue", "L"); se(tp ? "w_" + TP_R[tp] : "baria");
   const A = btPos("L"); $("monL").animate([{ filter: "brightness(1)" }, { filter: `brightness(1.8) drop-shadow(0 0 18px rgb(${col}))` }, { filter: "brightness(1)" }], { duration: 500 });
@@ -6553,7 +6635,7 @@ $("btIku").onclick = e => { if (e.target.id === "btIku") $("btIkuX").click(); };
 $("btIkuB").onclick = () => ikuOpen();
 $("btIkuE").onclick = () => ikuOpen(BT && BT.me.ref);
 let btPt = null; // タップで こうげき、上 スワイプで よける（ゆびを はなした 時・上に 40px うごいた 時）
-$("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp,#btWz") || !BT || BT.over) return; e.preventDefault(); btPt = { y: e.clientY, done: false }; btHold(true); });
+$("btField").addEventListener("pointerdown", e => { if (e.target.closest("#btSp,#btWz,#btTutSkip") || !BT || BT.over) return; e.preventDefault(); if (BT.tut && BT.tut.stop === "kougeki") btTutSusumu(); btPt = { y: e.clientY, done: false }; btHold(true); });
 $("btField").addEventListener("pointermove", e => { if (!btPt || btPt.done) return; if (btPt.y - e.clientY > 40) { btPt.done = true; btHold(false); btYokeru(); } });
 $("btField").addEventListener("pointercancel", () => { btPt = null; btHold(false); });
 $("btField").addEventListener("pointerup", e => { if (!btPt) return; const p = btPt; btPt = null; btHold(false); if (p.done || !BT || BT.over) return; if (p.y - e.clientY > 40) btYokeru(); });
@@ -6573,16 +6655,17 @@ function btChargeDraw() { // ためて いる 間 タイプの 色で だんだ�
 }
 addEventListener("keydown", e => { // PC：スペース こうげき・↑ よける・Enter ひっさつわざ
   if (!BT || BT.over || $("btField").hidden || e.repeat) return;
-  if (e.code === "Space") { e.preventDefault(); btHold(true); }
+  if (e.code === "Space") { e.preventDefault(); if (BT.tut && BT.tut.stop === "kougeki") btTutSusumu(); btHold(true); }
   else if (e.code === "ArrowUp") { e.preventDefault(); btHold(false); btYokeru(); }
   else if (e.code === "Enter") { e.preventDefault(); if (!$("btSp").disabled) $("btSp").click(); }
 });
 addEventListener("keyup", e => { if (e.code === "Space" && BT) btHold(false); });
 if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "スペースを おしつづけて こうげき・↑で よける・Enterで ひっさつわざ・Z X Cで わざ";
-$("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; btAttack(BT.me, true); btDraw(); };
+$("btSp").onclick = e => { e.stopPropagation(); if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; if (BT.tut && BT.tut.stop) { if (BT.tut.stop !== "sp") return; btTutSusumu(); } btAttack(BT.me, true); btDraw(); };
+$("btTutSkip").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); const T = BT && BT.tut; if (T) btTutOwaru(T, false); });
 $("btHyoB").onclick = btHyo; $("btHyoX").onclick = () => { $("btHyo").hidden = true; }; $("btHyo").onclick = e => { if (e.target.id === "btHyo") $("btHyo").hidden = true; };
-$("btLvBtn").onclick = () => { if (BT) BT.over = true; openBattle(); };
-const btClose = () => { BT_RENSHU = false; if (BT) { BT.over = true; cancelAnimationFrame(BT.raf); } BT = null; $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; showMenu(); };
+$("btLvBtn").onclick = () => { const T = BT && BT.tut; if (BT) BT.over = true; if (T) { btTutOwaru(T, true); return; } openBattle(); };
+const btClose = () => { const T = BT && BT.tut; BT_RENSHU = false; if (BT) { BT.over = true; cancelAnimationFrame(BT.raf); } BT = null; $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; $("btTutBox").classList.remove("on"); $("btTutSkip").hidden = true; $("btLvBtn").textContent = "つぎの バトル"; $("btMenu").textContent = "メニュー"; showMenu(); if (T && T.kara) renshuOpen(); };
 $("btBack").onclick = btClose; $("btMenu").onclick = btClose;
 $("mBattle").onclick = () => { BT_RENSHU = false; openBattle(); }; $("mBike").onclick = bikeOpen;
 ["toMenu1", "toMenu2"].forEach(id => $(id).onclick = () => { TEST = null; state = "title"; showMenu(); }); // クリア・ミス 画めんから メニューへ（v28.69）
@@ -6780,7 +6863,7 @@ function bikeNeed(id, lv) { // lv → lv+1 に ひつような アイテム
 function itemIc(k, px = 28) { return `<i class="itIc" style="--k:${ITEM_IDS.indexOf(k)};width:${px}px;height:${px}px" title="${BIKE_ITEM[k]}"></i>`; }
 function itemGet(k, x, h) { // アイテムを ひろう
   const b = bikeSave(); if (!(TEST || DEMO)) { b.items[k] = (b.items[k] || 0) + 1; save(); }
-  if (x != null) { pop(x, h + 80, BIKE_ITEM[k] + " ゲット", "#ffe08a", 30, true); ITEM_POP.push({ k, x, h, t0: t }); }
+  if (x != null) { pop(x, h + 80, BIKE_ITEM[k] + " ゲット", "#ffe08a", 30, true); ITEM_POP.push({ k, x, h, t0: t }); ITEM_GOT[k] = (ITEM_GOT[k] || 0) + 1; } // ITEM_GOT：この コースで 手に 入れた 数（クリアの 画めんに 出す）
   se("get");
 }
 // v29.43 てきごとに おとす アイテム（7わり その てきの もの、3わり ランダム）
@@ -6905,7 +6988,7 @@ function drawPartner() {
     if (a.x <= px && px <= b.x) { y = a.y + (b.y - a.y) * (px - a.x) / Math.max(1e-6, b.x - a.x); break; }
   }
   if (WAZA.noru > 0 || WAZA.guard > 0) { // のる：じてん車の した ／ ガード：頭の 上
-    const k = aibouK(mon), gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
+    const k = WAZA.noru > 0 ? noruK(mon) : aibouK(mon), gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
     ctx.save(); ctx.translate(P.x - camX + (WAZA.noru > 0 ? 6 : 0), sy(gy)); ctx.scale(k, k);
     auraOn(mon); drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); return;
   }
@@ -7236,7 +7319,7 @@ function testUI() {
   <label>あいぼう <select id="tMon">${mons}</select> <select id="tSt">${sts}</select></label>
   <div id="tInfo" class="note"></div>
   <button class="btn" id="tGo" style="margin:6px 0 0">テスト スタート</button></div>
-  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（わざ ボタン）、W＝ひっさつわざ（2ほんゆびで 丸）、↑＝ロケット ジャンプ</p>`;
+  <p class="note">PC の キー：スペース＝ジャンプ（おしつづけ＝グライダー）、↓＝きゅうこうか、←＝バリア、→＝ダッシュ、S＝とくぎ（わざ ボタン）、W＝ひっさつわざ（2本の ゆびで タップ）、↑＝ロケット ジャンプ</p>`;
 }
 function testBind() {
   if (!$("tGo")) return;
@@ -7312,7 +7395,7 @@ function tutTomaru() { const L = TEST.stops; if (!L.length || P.x < L[0].x || (L
 function tutSusumu() { const s = TEST && TEST.stop; if (!s) return; TEST.stop = null; $("tutBox").classList.remove("on"); state = "play"; last = performance.now(); if (s.jump) doJump(); }
 $("tutBox").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); tutSusumu(); });
 function tutOwaru() { $("tutBox").classList.remove("on"); SAVE.tut = SAVE.tut || {}; SAVE.tut.r = 1; save(); TEST = null; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); start(0, 0); } // おわり・とばす → 1-1 へ
-$("tutSkip").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if (TEST && TEST.renshu === "tut") tutOwaru(); });
+$("tutSkip").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if (TEST && TEST.renshu === "tut") { if (TEST.kara) renshuModoru(); else tutOwaru(); } });
 function start(i = STG, k = SUB) {
   if (tutIru(i, k)) { renshuStart("tut"); return; }
   if (tutMada("c")) { tutShow("c", () => start(i, k)); return; }
@@ -7349,6 +7432,8 @@ function renshuOpen() {
   const box = document.createElement("div");
   box.innerHTML = `<p class="small">何回でも ためせる。クリスタル・レベル・クリアの きろくは かわらない</p>`;
   const row = (namae, s, lab, fn) => { const r = document.createElement("div"); r.className = "shopRow"; r.innerHTML = `<div><b>${namae}</b><small>${s}</small></div>`; const b = document.createElement("button"); b.className = "btn"; b.textContent = lab; b.onclick = fn; r.appendChild(b); box.appendChild(r); };
+  row("チュートリアル（コース）", "ジャンプ・ゲート・あなを 止めて せつめい", "走る", () => { closeModal(); renshuStart("tut", "ren"); }); // v29.78 ユーザー「練習の メニューにも チュートリアルを 置いて、また できる ように」
+  row("チュートリアル（バトル）", "こうげき・よける・わざを 止めて せつめい", "たたかう", () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; btTutStart("ren"); });
   RENSHU.filter(R => !R.kakusu).forEach(R => row(R.namae, R.s, "走る", () => { closeModal(); renshuStart(R.id); }));
   row("バトル", "休み なしで 何回でも。ボスとも たたかえる", "たたかう", () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; BT_RENSHU = true; openBattle(); });
   $("mText").appendChild(box);
@@ -7363,10 +7448,10 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
 }
 $("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]]);
 $("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
-function renshuStart(id) {
+function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
   const R = RENSHU.find(r => r.id === id); if (!R) return;
   TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, R.a); // けしきは きまった エリア（進んだ 人の 今の エリアだと 速すぎる）
-  TEST = { nou: nouKazu(), mon, renshu: id }; trail = [];
+  TEST = { nou: nouKazu(), mon, renshu: id, kara: kara || "" }; trail = [];
   DEMO = false; document.body.classList.remove("demo", "menuOn");
   ["start", "over", "goal", "pause"].forEach(k => $(k).classList.remove("show")); $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(na, 0, R.map()); state = "play"; KAKU.t0 = performance.now(); KAKU.n = KAKU.sum = KAKU.osoi = 0;
@@ -7384,13 +7469,14 @@ function renshuStart(id) {
 function renshuOwari() {
   const id = TEST.renshu, k = TEST.kekka || "", gl = /^ゴール/.test(k);
   const ms = (TEST.miss || 0) + gateMiss, why = gl ? (ms ? `ゴール。ミス ${ms}回` : "ノーミスで ゴール") : k; clearTimeout(renshuIu.t); $("renHint").classList.remove("on");
-  if (id === "tut") { showModal(() => {}, "チュートリアル おわり", `<p>${why}</p><p class="small">つぎは ${stName(0, 0)}。クリスタルを あつめて ゴールを めざす</p>`,
+  const kara = TEST.kara;
+  if (id === "tut" && !kara) { showModal(() => {}, "チュートリアル おわり", `<p>${why}</p><p class="small">つぎは ${stName(0, 0)}。クリスタルを あつめて ゴールを めざす</p>`,
     [[`${stName(0, 0)} を はじめる`, () => { closeModal(); tutOwaru(); }], ["もう 一回", () => { closeModal(); renshuStart(id); }]]); $("mcv").style.display = "none"; return; }
-  showModal(() => {}, "れんしゅう おわり", `<p>${why}</p><p class="small">きろくは かわらない</p>`,
-    [["もう 一回", () => { closeModal(); renshuStart(id); }], ["ほかの れんしゅう", () => { closeModal(); renshuModoru(); }], ["メニュー", () => { closeModal(); TEST = null; state = "title"; showMenu(); }]]);
+  showModal(() => {}, id === "tut" ? "チュートリアル おわり" : "れんしゅう おわり", `<p>${why}</p><p class="small">きろくは かわらない</p>`,
+    [["もう 一回", () => { closeModal(); renshuStart(id, kara); }], ["ほかの れんしゅう", () => { closeModal(); renshuModoru(); }], ["メニュー", () => { closeModal(); TEST = null; state = "title"; showMenu(); }]]);
   $("mcv").style.display = "none";
 }
-function renshuModoru() { const tut = TEST && TEST.renshu === "tut"; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
+function renshuModoru() { const tut = TEST && TEST.renshu === "tut" && !TEST.kara; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
 </script>
