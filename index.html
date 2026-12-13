@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.73"; // ばんごう
+const BAN = "v29.74"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -5811,7 +5811,7 @@ $("shopBtn").onclick = () => {
   TAMAGO.map((tk, k) => [tk, k]).sort((p, q) => (p[0].area || 0) - (q[0].area || 0)).forEach(([tk, k]) => { // 出る エリアの じゅんに ならべる（TAMAGO の ならびは かえない）
     const row = document.createElement("div"); row.className = "shopRow";
     const open = tamagoOpen(tk);
-    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.waribiki ? "まだ いない しゅるいが 出る・しんか コスト はんがく" : tk.mada ? "まだ いない しゅるいが 先に 出る" : tk.sp.filter(i => MONSTERS[i]).length + "しゅるいから ランダム") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと 出る" : "まだ"}</small></div>`;
+    row.innerHTML = `<div><b>${tk.namae}</b><small>${open ? (tk.sp.filter(i => MONSTERS[i]).length + "しゅるいの どれかが 生まれる") : tk.area != null && STAGES[tk.area] ? "エリア " + (tk.area + 1) + "「" + STAGES[tk.area].namae + "」が ひらくと 出る" : "まだ"}</small></div>`;
     const b = document.createElement("button");
     b.className = open && SAVE.wallet >= tk.nedan ? "btn" : "btn2";
     b.textContent = open ? (SAVE.wallet >= tk.nedan ? `かう ${tk.nedan}` : `${tk.nedan}（あと ${tk.nedan - SAVE.wallet}）`) : "？？？";
