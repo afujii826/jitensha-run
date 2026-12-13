@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.91"; // ばんごう
+const BAN = "v29.92"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2156,6 +2156,7 @@ body.wzOn #wzBar{display:grid}
 .wz.mada .ti{filter:grayscale(.85) brightness(.6)}
 .wz.on{box-shadow:0 0 14px 3px rgba(var(--c),.85),0 6px 20px rgba(0,0,0,.25);border-color:rgba(var(--c),1)}
 .wz.osu,.wz.osu:active{transform:scale(1.1)}.wz.osu::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#fff calc(var(--osu,0)*360deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none;z-index:3}
+.wz.nokori::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(#fff calc(var(--osu,0)*360deg),rgba(255,255,255,.22) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none;opacity:.75}.btSp.nokori::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.4) calc(var(--osu,0)*100%),transparent 0);pointer-events:none}
 .btSp{position:relative;overflow:hidden}.btSp.osu::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.55) calc(var(--osu,0)*100%),transparent 0);pointer-events:none}
 .wz.on.hint{animation:wzHint .6s ease-in-out infinite alternate}
 @keyframes wzHint{to{transform:scale(1.14);box-shadow:0 0 26px 8px rgba(var(--c),1)}}
@@ -6587,7 +6588,7 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   $("btNmL").textContent += " Lv" + mon.lv;
   $("btTitle").textContent = tut ? "チュートリアル" : BT_RENSHU ? (boss ? "れんしゅう ボス" : "れんしゅう バトル") : boss ? "ボス バトル" : "バトル";
   if (tut) $("btNmR").textContent = $("btNmR").textContent.replace(/ Lv\d+$/, "");
-  btOsu = null; btOsuDraw(); document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); btWzDraw();
+  btOsu = null; btNokori = {}; btOsuDraw(); document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); btWzDraw();
   btDraw(); cancelAnimationFrame(BT.raf); let prev = performance.now();
   const loop = now => { if (!BT || BT.over) return; const dt = Math.min(0.1, (now - prev) / 1000); prev = now; btOsuTick(dt); if (!BT || BT.over) return; if (BT.tut && btTutTick(dt)) { BT.raf = requestAnimationFrame(loop); return; } btCpu(dt); if (BT && !BT.over) { btGauge(); btPinch(dt); } BT.raf = requestAnimationFrame(loop); };
   BT.raf = requestAnimationFrame(loop);
@@ -6921,20 +6922,23 @@ const BT_OSU = { yowai: 0.5, futsu: 1, tsuyoi: 1.5, sp: 1.5 };
 function btOsuDan(id) { const w = BT_WZ[id] || {}; if (w.osu) return w.osu; const d = (w.bai || 0) * (w.n || 1);
   return w.blk || w.dodge || w.half || w.haste ? "yowai" : d >= 1.8 || w.heal || (!w.bai && w.tome >= 2.5) ? "tsuyoi" : "futsu"; } // まもる・よける・かそく＝みじかい、大きい ダメージ・かいふく・長く 止める＝長い
 let btOsu = null; // { k: "wz"|"sp", i, id, t, need, el }
+let btNokori = {}; // v29.92（ユーザー「レベル4の 敵より 攻撃に かかる 時間が 長くて 一度も 攻撃 できない」→「離しても ためが 残る」）：はなした 時の ため（"wz:わざ" か "sp" → びょう）。もう一度 おすと 続きから
+const btNkKey = h => h.k === "sp" ? "sp" : "wz:" + h.id;
+function btNokoriDraw() { document.querySelectorAll("#btWz .wz,#btSp").forEach(b => { const k = b.id === "btSp" ? "sp" : BT && BT.me && BT.me.set[+b.dataset.i] ? "wz:" + BT.me.set[+b.dataset.i] : null, t = k && btNokori[k], on = t > 0 && !(btOsu && btOsu.el === b); b.classList.toggle("nokori", !!on); if (on) b.style.setProperty("--osu", Math.min(1, t / (k === "sp" ? btOsuT("sp", BT.me.ref) : btOsuT(k.slice(3), BT.me.ref))).toFixed(3)); }); }
 const btOsuT = (id, mon) => BT_OSU[id === "sp" ? "sp" : btOsuDan(id)] * (mon ? ikuSpd(mon) * BATTLE.MACHI[Math.max(1, Math.min(3, mon.st || 1))] : 1); // mon＝あいぼう（すばやさで みじかく。v29.88 すがたの 速さ 1.2/1.0/0.8 も かける＝画めんの「すばやさ」の 数字どおり）
 let btNigiri = null; // v29.88 { k, i }＝今 おして いる ボタン。おした ままなら 出た あと・休みが おわった あと また ためる
 function btOsuDraw() { document.querySelectorAll("#btWz .wz.osu,#btSp.osu").forEach(b => { if (!btOsu || b !== btOsu.el) { b.classList.remove("osu"); b.style.removeProperty("--osu"); } }); if (btOsu) { btOsu.el.classList.add("osu"); btOsu.el.style.setProperty("--osu", Math.min(1, btOsu.t / btOsu.need).toFixed(3)); }
-  if (BT && BT.me && !BATTLE.FUTSU) { BT.me.charge = btOsu ? Math.min(1, btOsu.t / btOsu.need) : 0; btChargeDraw(); } } // ためて いる 間 あいぼうも 光る
+  if (BT && BT.me && !BATTLE.FUTSU) { BT.me.charge = btOsu ? Math.min(1, btOsu.t / btOsu.need) : 0; btChargeDraw(); } if (BT && BT.me) btNokoriDraw(); } // ためて いる 間 あいぼうも 光る
 function btWzOsu(i) { // わざ ボタンを おしはじめた
   if (!BT || BT.over || $("btField").hidden) return; const me = BT.me, id = me.set[i]; if (!id || (me.wcd[id] || 0) > 0) return;
   if (BT.tut && BT.tut.stop && (BT.tut.stop !== "kougeki" || !wzKou(id))) return;
-  btOsu = { k: "wz", i, id, t: 0, need: btOsuT(id, me.ref), el: document.querySelector(`#btWz .wz[data-i="${i}"]`) }; btOsuDraw();
+  btOsu = { k: "wz", i, id, t: btNokori["wz:" + id] || 0, need: btOsuT(id, me.ref), el: document.querySelector(`#btWz .wz[data-i="${i}"]`) }; btOsuDraw();
 }
 function btSpOsu() { // ひっさつわざ ボタンを おしはじめた
   if (!BT || BT.over || $("btField").hidden || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; if (BT.tut && BT.tut.stop && BT.tut.stop !== "sp") return;
-  btOsu = { k: "sp", t: 0, need: btOsuT("sp", BT.me.ref), el: $("btSp") }; btOsuDraw();
+  btOsu = { k: "sp", t: btNokori.sp || 0, need: btOsuT("sp", BT.me.ref), el: $("btSp") }; btOsuDraw();
 }
-function btOsuYame(k, i) { if (k != null && btNigiri && btNigiri.k === k && (k !== "wz" || i == null || btNigiri.i === i)) btNigiri = null; if (btOsu && (k == null || (btOsu.k === k && (k !== "wz" || i == null || btOsu.i === i)))) { btOsu = null; btOsuDraw(); } } // はなした・むこうに なった
+function btOsuYame(k, i) { if (k != null && btNigiri && btNigiri.k === k && (k !== "wz" || i == null || btNigiri.i === i)) btNigiri = null; if (btOsu && (k == null || (btOsu.k === k && (k !== "wz" || i == null || btOsu.i === i)))) { if (btOsu.t > 0) btNokori[btNkKey(btOsu)] = btOsu.t; btOsu = null; btOsuDraw(); } } // はなした（ためは btNokori に 残す）・むこうに なった
 let btOsuY = 0; // v29.87 ボタンを おした まま 上に 40px スワイプ → よける（ためは つづく。下に もどせば もう 1回 できる）
 function btOsuYoke(e) { if (!btOsu || !BT || BT.over) return; if (e.clientY > btOsuY) btOsuY = e.clientY; else if (btOsuY - e.clientY > 40) { btOsuY = e.clientY; btYokeru(); } }
 function btOsuTick(dt) {
@@ -6942,7 +6946,7 @@ function btOsuTick(dt) {
   const h = btOsu; if (!h) return;
   if (!BT || BT.over || (h.k === "wz" ? BT.me.set[h.i] !== h.id || (BT.me.wcd[h.id] || 0) > 0 : BT.me.tame < BATTLE.SP_TAME[BT.me.st])) { btOsuYame(); return; }
   h.t += dt * (BT.me.hasteT > 0 ? BATTLE.HASTE : 1); if (h.t < h.need) { btOsuDraw(); return; } // かそく ちゅうは ためが 速い
-  btOsu = null; btOsuDraw(); if (h.k === "wz") btWaza(h.i); else btSpUtsu();
+  delete btNokori[btNkKey(h)]; btOsu = null; btOsuDraw(); if (h.k === "wz") btWaza(h.i); else btSpUtsu();
 }
 document.querySelectorAll("#btWz .wz").forEach(b => { const i = +b.dataset.i;
   b.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) {} btOsuY = e.clientY; btNigiri = { k: "wz", i }; btWzOsu(i); });
