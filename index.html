@@ -256,13 +256,13 @@ const STAGES = [
     "d---uu--A------c--c-----C-----",
     "---c-c-dd---uu-A------",
   ]},
-  { namae: "たそがれの がけ", hayasa: 340, sora: "asa", keshiki: "gake", ooki: 3, course: [
+  { namae: "たそがれの がけ", hayasa: 340, sora: "asa", keshiki: "gake", ooki: 3, teki: { tsuyosa: 1, tsuyoi: ["水", "森"], yowai: ["かみなり"] }, course: [ // v29.76 ユーザー「てきは エリア3 から」（/tmp/eco/teki3.js。絵は 夜の 高原と 同じ）
     "------c-c-c-c-c---c-----------",
     "-ooooo--uu--dd--V------c-c-c--",
-    "-------^-^-^--------c-c-c-----",
+    "-------^-^-^----e---c-c-c-----",
     "--=-ooo-----*--uu--dd--D------",
     "c-c-c-c-c------------ooooooooo",
-    "--uu--dd--o-----c^c---------A-",
+    "--uu--dd--o-----c^c----e----A-",
     "-----c-c--c------------ooooo--",
     "-c--------=-ooo-----*---c-----",
     "----#----dd--uu----A------c-c-",
@@ -274,22 +274,22 @@ const STAGES = [
     "----*--dd--uu--C------c-c-c-c-",
     "c------------ooooooooo---c----",
     "-----#-dd--uu-c---dd--uu---ooo",
-    "oo-uuu---ddd-E------c-cc------",
+    "oo-uuu---ddd-E------cecc------",
     "---#----dd--uu----c^c-dd--uu--",
     "R-uu--dd-c-c-c-dd--uu-^-^-^--u",
     "u--dd--D------c-c-dd--uu-c^c--",
-    "-------E-dd--uu-c-c-c-------=-",
+    "--e----E-dd--uu-c-c-c-------=-",
     "ooo-----*---c--------=-ooo----",
     "-*------c-c-c--dd--uu--c-c-c-c",
     "---------",
     "/",
     "------c-c-c-c-c---c-----------",
-    "-ooooo---c---------^-^-^------",
+    "-ooooo---c----e----^-^-^------",
     "----D------c-c-uu--dd--A------",
     "c-c------=-ooo-----*---c------",
     "--=-ooo-----*---c-uu--dd--#--u",
     "u--dd--c-c-c--dd--uu--c-c-c-c-",
-    "----------B------c-c-c-c-c---d",
+    "----e-----B------c-c-c-c-c---d",
     "d--uu---ooooooooo-uu--dd-c-c-c",
     "-uu--dd-^-^-^---c---------#---",
     "-dd--uu----V------c-c-uu--dd-c",
@@ -298,12 +298,12 @@ const STAGES = [
     "/",
     "------c-c-c-c-c---c-c-c---dd--",
     "uu---ooooooooo----------A-----",
-    "-c-c------c-c-c-dd--uu-^-^-^-d",
+    "-cec------c-c-c-dd--uu-^-^-^-d",
     "d--uu-c-c-c-------=-ooo-----*-",
     "--c-dd--uu-=-ooo-----*---c-c-c",
     "------------ooooooooo---c-dd--",
     "uu--^-^-^----------D------c-c-",
-    "-------c^c---------B--dd--uu--",
+    "---e---c^c---------B--dd--uu--",
     "o-----c^c-dd--uu-=-ooo-----*--",
     "dd--uu--A------c-c-c---------#",
     "-uu--dd-c------------ooooo--uu",
@@ -316,9 +316,9 @@ const STAGES = [
     "c--c-c--dd--uu--c-c-c-c-c-----",
     "----#----dd--uu----c^c-dd--uu-",
     "-R-uu--dd-c-c-c-dd--uu-^-^-^--",
-    "uu--dd--D----------D------c-c-",
+    "uu--dd--D----------D------cec-",
     "-----c-c-c-c-c---c------------",
-    "ooooo--uu--dd--V------c-c-----",
+    "ooooo--uu--dd--V------cec-----",
     "-E------c-c------------------o",
     "oooo------",
     "/",
@@ -326,11 +326,11 @@ const STAGES = [
     "---ooooooooo---c-dd--uu--^-^-^",
     "-----c-c-c-dd--uu--#----uu--dd",
     "----B------c-c-c-c------=-ooo-",
-    "----*---c-------A------c-c----",
+    "----*---c---e---A------c-c----",
     "----=-ooo-----*---c-dd--uu-=-o",
     "oo-----*---c-c-c---c----------",
     "--ooooooooo--uu--dd--o-----c^c",
-    "----------c-c-c-c-c---c-c-c---",
+    "-----e----c-c-c-c-c---c-c-c---",
     "dd--uu---ooooooooo------------",
     "#----dd--uu----V--------------",
     "-B------",
@@ -2061,8 +2061,8 @@ const GAZOU = {
   fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
-  tekiUgoki: { kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
-  teki: { kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
+  tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
+  teki: { gake: "img/teki_chika.webp", kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
   netsu: "img/fx_netsu.webp", // いんせきの 通った あとに のこる ねっせん（よこ むき・たてに 4コマ、チャッピー）
   kabe: "img/kabe.webp",
@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.75"; // ばんごう
+const BAN = "v29.76"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2117,7 +2117,13 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #topR{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;pointer-events:auto}
 #fsBtn{border-radius:12px;color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
 #renHint{position:absolute;left:50%;top:calc(var(--st) + 92px);transform:translateX(-50%);max-width:92vw;padding:8px 16px;border-radius:12px;background:rgba(8,14,28,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 17px/1.3 "Zen Kaku Gothic New",sans-serif;text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}#renHint.on{opacity:1}
-#tutSkip{border-radius:12px;color:#fff;font:900 14px "Zen Kaku Gothic New",sans-serif;padding:9px 13px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(78px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
+#tutBox{position:absolute;inset:0;display:none;justify-content:center;align-items:flex-start;padding-top:24vh;pointer-events:auto;touch-action:none;background:rgba(4,8,18,.2)}
+#tutBox.on{display:flex}
+#tutBox>div{max-width:min(86vw,460px);padding:16px 22px 18px;border-radius:16px;background:rgba(8,14,28,.9);border:1px solid rgba(255,255,255,.3);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#tutBox b{display:block;color:#fff;font:800 19px/1.5 "Zen Kaku Gothic New",sans-serif}
+#tutBox span{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:999px;background:#2f7df0;color:#fff;font:900 17px/1 "Zen Kaku Gothic New",sans-serif}
+@media (orientation:landscape) and (max-height:520px){#tutBox{padding-top:20vh}#tutBox>div{padding:12px 20px 14px}#tutBox b{font-size:17px}#tutBox span{margin-top:9px;font-size:16px}}
+#tutSkip{z-index:2;border-radius:12px;color:#fff;font:900 14px "Zen Kaku Gothic New",sans-serif;padding:9px 13px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(78px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
@@ -2604,6 +2610,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div id="renHint"></div><!-- v29.72 れんしゅうの ヒント -->
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
   <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="oto" class="glass">音：オン</button></div>
+  <div id="tutBox"><div><b id="tutBoxT"></b><span id="tutBoxS"></span></div></div><!-- v29.76 チュートリアル：止めて 説明 -->
   <button id="tutSkip" class="glass">チュートリアルを とばす</button><!-- v29.73 -->
   <button id="pauseBtn" class="glass">ていし</button><!-- v29.69 右下（ユーザー「停止ボタンは 右下が いいかも」） -->
   <div id="tag"></div>
@@ -3116,6 +3123,7 @@ addEventListener("pointerup", e => gEnd(e)); addEventListener("pointercancel", (
 setInterval(() => { if (G && !G.jumped && !G.moving && !G.two && !G.air && performance.now() - G.t0 > 110 && (P && (P.onGround || t - lastGround < 0.1))) { const p = G.pts, l = p[p.length - 1]; if (Math.hypot(l[0] - G.x0, l[1] - G.y0) < 20) { G.jumped = true; tryJump(); } } }, 16);
 addEventListener("keyup", e => { if (e.code === "Space") hold = false; });
 addEventListener("keydown", e => {
+  if (TEST && TEST.stop && (e.code === "Space" || e.code === "Enter")) { e.preventDefault(); if (!e.repeat) tutSusumu(); return; }
   if (e.code === "Space") { e.preventDefault(); if (e.repeat) return; hold = true; holdT = performance.now(); if (state === "play") tryJump(); }
   if (!e.repeat && state === "play") { const k = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", KeyS: "two", KeyW: "two_circle", KeyH: "two_right", KeyD: "two_left" }[e.code]; if (k) { e.preventDefault(); waza(k); } const d = { KeyZ: 0, KeyX: 1, KeyC: 2, Digit1: 0, Digit2: 1, Digit3: 2 }[e.code]; /* v29.38 わざ 3つは Z・X・C（ユーザー） */ if (d != null) { e.preventDefault(); wzOsu(d); } }
   if (e.code === "Escape" || e.code === "KeyP") { if (state === "play") pauseGame(); else if (state === "pause") resumeGame(); }
@@ -3151,6 +3159,7 @@ function pauseGame() {
 }
 function resumeGame() {
   if (state !== "pause") return;
+  if (TEST && TEST.stop) return tutSusumu();
   $("pause").classList.remove("show"); state = "play"; last = performance.now();
 }
 $("pauseBtn").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); pauseGame(); });
@@ -3916,6 +3925,7 @@ function goal() {
 // ---------- うごかす ----------
 function update(dt) {
   if (TEST && TEST.hints && state === "play") renshuHint();
+  if (TEST && TEST.stops && state === "play" && tutTomaru()) return;
   t += dt; demoTick();
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
@@ -5140,7 +5150,7 @@ function loop(now) {
   if (state !== "pause") update(WAZA.slowT > 0 ? ud * 0.5 : ud); draw();
   const pv = state === "play" && !DEMO;
   if (pv !== pauseVis) { pauseVis = pv; $("pauseBtn").style.display = pv ? "block" : "none"; }
-  const tv = pv && !!TEST && TEST.renshu === "tut"; if (tv !== tutVis) { tutVis = tv; $("tutSkip").style.display = tv ? "block" : "none"; }
+  const tv = !DEMO && !!TEST && TEST.renshu === "tut" && (state === "play" || (state === "pause" && !!TEST.stop)); if (tv !== tutVis) { tutVis = tv; $("tutSkip").style.display = tv ? "block" : "none"; }
   wzTick();
   requestAnimationFrame(loop);
 }
@@ -5755,8 +5765,8 @@ function nigasu(mon) {
 
 // v29.43 しんかの ミッション（ユーザー「しんかは クリスタル＋ミッション」）。すがた1→2・2→3 で ぜんぶ クリアが ひつよう
 const MISSION = { // v29.49 ユーザー「イージーすぎる」→ ふやした・あいぼうの レベル と ボス を たした
-  1: [{ k: "lv", n: 10, s: "Lv10 に する" }, { k: "teki", n: 15, s: "わざで てきを 15体 たおす" }, { k: "nodmg", n: 2, s: "バトルで ノーダメージ かち" }],
-  2: [{ k: "lv", n: 20, s: "Lv20 に する" }, { k: "teki", n: 30, s: "わざで てきを 30体 たおす" }, { k: "nomiss", n: 2, s: "パーフェクト ゴール" }, { k: "nodmg", n: 3, s: "バトルで ノーダメージ かち" }], // v29.55 かるく した（パパ・おにいちゃん）。v29.57「ボスに かつ」を 外した（ボスは すがた3 だけ なので 進化 できなかった、ユーザー）
+  1: [{ k: "lv", n: 10, s: "Lv10 に する" }, { k: "teki", n: 15, s: "コースで わざで 15体 たおす" }, { k: "nodmg", n: 2, s: "バトルで ノーダメージ かち" }],
+  2: [{ k: "lv", n: 20, s: "Lv20 に する" }, { k: "teki", n: 30, s: "コースで わざで 30体 たおす" }, { k: "nomiss", n: 2, s: "パーフェクト ゴール" }, { k: "nodmg", n: 3, s: "バトルで ノーダメージ かち" }], // v29.55 かるく した（パパ・おにいちゃん）。v29.57「ボスに かつ」を 外した（ボスは すがた3 だけ なので 進化 できなかった、ユーザー）
 };
 function msList(mon) { return mon && MISSION[mon.st] || []; } // v29.75 ユーザー「コースに 出る 回数は なくそう。てきを たおす 条件を クリアしたら どうせ クリアする」→ 1→2 の「コースを 5回 クリア」を 外した
 function msV(mon, k) { return k === "lv" ? (mon.lv || 1) : ((mon.ms || {})[k] || 0); }
@@ -6739,7 +6749,7 @@ function itemGet(k, x, h) { // アイテムを ひろう
   se("get");
 }
 // v29.43 てきごとに おとす アイテム（7わり その てきの もの、3わり ランダム）
-const TEKI_ITEM = { kougen: "jishaku", chika: "jishaku", kazan: "shizuku", magma: "shizuku", fukamori: "clover", kumo: "hane", tenku: "hane", yami: "teppan" };
+const TEKI_ITEM = { gake: "jishaku", kougen: "jishaku", chika: "jishaku", kazan: "shizuku", magma: "shizuku", fukamori: "clover", kumo: "hane", tenku: "hane", yami: "teppan" };
 const ITEM_TOKU = 0.7;
 function itemErabu(ks) { const k = TEKI_ITEM[ks]; return k && Math.random() < ITEM_TOKU ? k : ITEM_IDS[Math.floor(Math.random() * ITEM_IDS.length)]; }
 function itemDoko(k) { const n = { kougen: "", chika: "どうくつ", kazan: "", magma: "マグマ", fukamori: "森", kumo: "", tenku: "空", yami: "やみ" }; return Object.keys(TEKI_ITEM).filter(ks => TEKI_ITEM[ks] === k && n[ks]).map(ks => n[ks]).join("・"); }
@@ -7249,7 +7259,19 @@ const tutMada = k => !TEST && !(SAVE.tut && SAVE.tut[k]);
 $("tutCBtn").onclick = () => tutShow("c");
 $("tutBBtn").onclick = () => tutShow("b");
 const tutIru = (i, k) => i === 0 && k === 0 && !TEST && !(SAVE.tut && SAVE.tut.r) && !isDone(0, 0); // まだ 1-1 を クリアして いない 人だけ
-function tutOwaru() { SAVE.tut = SAVE.tut || {}; SAVE.tut.r = 1; save(); TEST = null; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); start(0, 0); } // おわり・とばす → 1-1 へ
+// v29.76 ユーザー「ただ 走らせる だけだと 意味 ない」→ はじめての しかけの 手前で 止めて 説明、タップで 動き出す（jump＝その タップで とぶ。mae＝何マス 手前で 止めるか）
+const TUT_STOP = [
+  { c: "", t: "画めんを タップすると ジャンプ する", jump: true }, // mae は /tmp/t/tut2.js で 調べた（^ 0.4〜1.2 で 2こ、赤 0.4〜2.4、あな 0.4〜1.6 が 成功）
+  { c: "^", mae: 0.8, t: "高い ところの クリスタルは ジャンプで とる", jump: true },
+  { c: "ao", mae: 5, t: "青い ゲートを 通ると クリスタルが ふえる" },
+  { c: "aka", mae: 1.4, t: "赤い ゲートは クリスタルが へる。ジャンプで とびこえる", jump: true },
+  { c: "o", mae: 1.0, t: "あなに おちると ミス。ジャンプで とびこえる", jump: true },
+];
+function tutTomaru() { const L = TEST.stops; if (!L.length || P.x < L[0].x || (L[0].jump && !P.onGround)) return false;
+  const s = L.shift(); TEST.stop = s; state = "pause"; $("tutBoxT").textContent = s.t; $("tutBoxS").textContent = s.jump ? "タップで ジャンプ" : "タップで すすむ"; $("tutBox").classList.add("on"); return true; }
+function tutSusumu() { const s = TEST && TEST.stop; if (!s) return; TEST.stop = null; $("tutBox").classList.remove("on"); state = "play"; last = performance.now(); if (s.jump) doJump(); }
+$("tutBox").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); tutSusumu(); });
+function tutOwaru() { $("tutBox").classList.remove("on"); SAVE.tut = SAVE.tut || {}; SAVE.tut.r = 1; save(); TEST = null; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); start(0, 0); } // おわり・とばす → 1-1 へ
 $("tutSkip").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if (TEST && TEST.renshu === "tut") tutOwaru(); });
 function start(i = STG, k = SUB) {
   if (tutIru(i, k)) { renshuStart("tut"); return; }
@@ -7313,6 +7335,9 @@ function renshuStart(id) {
   if (R.ins) inseki.forEach((m, j) => { const kd = R.ins[j % R.ins.length]; Object.assign(m, { kd }, INSEKI_SHURUI[kd]); });
   TEST.hints = id === "kihon" ? [["", "タップで ジャンプ", 3]] : []; RENSHU_HINT.forEach(([c, text]) => { const i = [...MAP].findIndex(ch => ch === c || (GATES[ch] && (c === "ao" ? GATES[ch].shiki !== "-" : c === "aka" && GATES[ch].shiki === "-"))); if (i >= 0) TEST.hints.push([c, text, i - 11]); });
   TEST.hints = TEST.hints.map(([c, text, i]) => ({ x: i * B, text })).sort((a, b) => a.x - b.x);
+  $("tutBox").classList.remove("on");
+  if (id === "tut") { TEST.hints = []; const doko = c => [...MAP].findIndex(ch => ch === c || (GATES[ch] && (c === "ao" ? GATES[ch].shiki !== "-" : c === "aka" && GATES[ch].shiki === "-")));
+    TEST.stops = TUT_STOP.map(s => ({ ...s, x: s.c ? (doko(s.c) - s.mae) * B : P.x + HAYASA * 0.9 })).sort((a, b) => a.x - b.x); }
   pop(P.x + 150, 230, id === "tut" ? "チュートリアル" : "れんしゅう", "#ffd54a", id === "tut" ? 46 : 56); pop(P.x + 150, 175, R.namae, "#bff3ff", 26);
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (e) {}
 }
@@ -7325,7 +7350,7 @@ function renshuOwari() {
     [["もう 一回", () => { closeModal(); renshuStart(id); }], ["ほかの れんしゅう", () => { closeModal(); renshuModoru(); }], ["メニュー", () => { closeModal(); TEST = null; state = "title"; showMenu(); }]]);
   $("mcv").style.display = "none";
 }
-function renshuModoru() { const tut = TEST && TEST.renshu === "tut"; TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
+function renshuModoru() { const tut = TEST && TEST.renshu === "tut"; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
 </script>
