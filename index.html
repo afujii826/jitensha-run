@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.69"; // ばんごう
+const BAN = "v29.70"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2121,11 +2121,11 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
 #tag{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;line-height:18px;color:rgba(255,255,255,.6);font-weight:700}
 /* v29.23 あいぼうの わざ ボタン（ユーザー「必殺技は残し、通常技をボタンで選べるように」）：よこ＝左下の 地めんの 上に よこ3つ、たて＝地めんの したの あいた ところに */
-#wzBar{position:absolute;left:calc(16px + var(--sl));bottom:calc(20px + env(safe-area-inset-bottom));display:none;grid-template-columns:auto auto;gap:14px 18px;pointer-events:auto;touch-action:none}
+#wzBar{position:absolute;left:calc(16px + var(--sl));bottom:calc(20px + env(safe-area-inset-bottom));display:none;grid-template-columns:auto auto;gap:6px 12px;pointer-events:auto;touch-action:none}
 body.wzOn #wzBar{display:grid}
 #wzBar .wz[data-i="0"]{grid-column:1/3;justify-self:center} /* v29.32 ▲（ユーザー「横に3つより▲がいい」） */body.wzOn #tag{left:auto;right:calc(100px + env(safe-area-inset-right))}
 .wz{--w:54px;position:relative;width:var(--w);height:var(--w);border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;overflow:visible;transition:transform .1s,box-shadow .2s,opacity .2s}
-.wz .ti{--s:calc(var(--w) * .8);transition:filter .2s}
+.wz .ti{--s:calc(var(--w) * .78);transition:filter .2s}
 .wz::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(rgba(5,10,20,.62) var(--cd,0%),transparent var(--cd,0%));pointer-events:none}
 .wz b{position:absolute;inset:0;display:grid;place-items:center;font:900 calc(var(--w) * .36) "Zen Kaku Gothic New",sans-serif;text-shadow:0 2px 4px #000;z-index:1}
 .wz.mada .ti{filter:grayscale(.85) brightness(.6)}
@@ -2134,13 +2134,12 @@ body.wzOn #wzBar{display:grid}
 @keyframes wzHint{to{transform:scale(1.14);box-shadow:0 0 26px 8px rgba(var(--c),1)}}
 .wz:active{transform:scale(.9)}
 .wz.kara{opacity:.35;pointer-events:none}
-.wz .wzL{position:absolute;left:50%;top:100%;margin-top:1px;transform:translateX(-50%);white-space:nowrap;font:800 11px "Zen Kaku Gothic New",sans-serif;text-shadow:0 1px 3px #000,0 0 4px #000,0 0 6px #000;z-index:2;letter-spacing:-.5px;pointer-events:none}
+.wz .wzE{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}.wz .wzE text{font:900 11.5px "Zen Kaku Gothic New",sans-serif;fill:#fff;stroke:rgba(0,0,0,.88);stroke-width:2.6px;paint-order:stroke;text-anchor:middle;letter-spacing:.4px}.wz.mada .wzE{opacity:.55}
 .wz .wzNm{font:900 calc(var(--w) * .2) "Zen Kaku Gothic New",sans-serif;text-shadow:0 1px 3px #000;line-height:1.1;padding:0 4px}
-.wz:has(.wzNm) .wzL{display:none}
-#wzBar kbd{position:absolute;right:2px;bottom:0;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:1}
-@media (orientation:portrait){#wzBar{left:calc(12px + var(--sl));right:auto;justify-content:start;gap:14px 26px;bottom:calc(30px + env(safe-area-inset-bottom))}.wz{--w:64px}.wz .wzL{font-size:11px}} /* v29.36 おにいちゃん「まん中は ジャンプで おすので ミス押しに なる、左下の すみに」 */
+#wzBar kbd{position:absolute;right:0;top:-6px;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:1}
+@media (orientation:portrait){#wzBar{left:calc(12px + var(--sl));right:auto;justify-content:start;gap:6px 14px;bottom:calc(30px + env(safe-area-inset-bottom))}.wz{--w:64px}} /* v29.36 おにいちゃん「まん中は ジャンプで おすので ミス押しに なる、左下の すみに」 */
 @media (orientation:landscape) and (min-height:600px){.wz{--w:66px}}
-@media (orientation:landscape){#wzBar{grid-template-columns:repeat(3,auto);gap:0 30px;bottom:calc(20px + env(safe-area-inset-bottom))}#wzBar .wz[data-i="0"]{grid-column:auto}} /* v29.37 よこ 画めん：あいぼうに かからない よう 地めんの 中で よこ 1れつ */
+@media (orientation:landscape){#wzBar{grid-template-columns:repeat(3,auto);gap:0 14px;bottom:calc(20px + env(safe-area-inset-bottom))}#wzBar .wz[data-i="0"]{grid-column:auto}} /* v29.37 よこ 画めん：あいぼうに かからない よう 地めんの 中で よこ 1れつ */
 .over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;overflow-y:auto;touch-action:pan-y;
   background:rgba(5,10,20,.45);padding:16px}
 .over.show{display:flex}
@@ -2523,10 +2522,10 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btSp:disabled{background:rgba(255,255,255,.14);box-shadow:none;color:rgba(255,255,255,.7)}
 .btHint{font-size:14px;opacity:.75}
 /* v29.32 バトルの わざ ボタン（▲）と そだてる 画めん */
-#btWz{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;gap:16px 22px;z-index:4;touch-action:none}
+#btWz{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;gap:8px 12px;z-index:4;touch-action:none}
 #btWz .wz[data-i="0"]{grid-column:1/3;justify-self:center}#btWz .wz{--w:64px}
-#btWz kbd{position:absolute;right:4px;bottom:0;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:3}
-@media (orientation:portrait){#btWz{right:calc(10px + env(safe-area-inset-right));gap:16px 18px;bottom:calc(200px + env(safe-area-inset-bottom))}#btWz .wz{--w:60px}}
+#btWz kbd{position:absolute;right:0;top:-6px;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:3}
+@media (orientation:portrait){#btWz{right:calc(10px + env(safe-area-inset-right));gap:8px 12px;bottom:calc(200px + env(safe-area-inset-bottom))}#btWz .wz{--w:60px}}
 .btMon.tome{filter:saturate(.4) brightness(.8) drop-shadow(0 0 10px rgba(170,235,255,.9))}.btMon.katai{filter:drop-shadow(0 0 12px rgba(200,230,255,.95)) brightness(1.1)}.btMon.doku{filter:drop-shadow(0 0 12px rgba(185,90,230,.95)) hue-rotate(-20deg)}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
@@ -6359,7 +6358,7 @@ function btWzDraw() {
     const cd = me.wcd[id] || 0, ready = cd <= 0 && !BT.over, tp = wzTp(id, mon);
     b.style.setProperty("--c", TAIPU_IRO[tp] || "255,255,255"); b.style.setProperty("--cd", cd <= 0 ? "0%" : Math.min(100, cd / btWzCdMax(id) * 100) + "%");
     const k = Math.ceil(cd) + ":" + ready + ":" + Math.round(cd / btWzCdMax(id) * 40); if (b.dataset.k === id + k) return; b.dataset.k = id + k;
-    b.innerHTML = `${wzIcon(id, mon)}${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ""}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
+    b.innerHTML = `${wzIcon(id, mon)}${cd > 0 ? `<b>${Math.ceil(cd)}</b>` : ""}${wzEn(id, mon)}${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
     b.classList.toggle("on", ready); b.classList.toggle("mada", !ready); });
 }
 function btFoeTome(s) { const f = BT.foe; if (f.kamae > 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); } BT.next = Math.max(BT.next, s); f.tomeT = s; $("monR").classList.add("tome"); }
@@ -6607,6 +6606,9 @@ function ikuGain(mon, n) { // あがった レベルの 数 を かえす
   if (mon.lv >= IKU.LV_MAX) mon.exp = 0; save(); return up;
 }
 let WZ_HINT = false, wzMae = "";
+let wzEnN = 0; // v29.70 わざの 名前は わくの 帯に 円に 沿って 書く（ユーザー「全部 読める 必要 ない」）。絵が ない わざは 中に 名前が 出るので 書かない
+function wzEn(id, mon) { if (wzIcon(id, mon).includes("wzNm")) return ""; const k = "wzE" + (wzEnN = (wzEnN + 1) % 1000);
+  return `<svg class="wzE" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="${k}" d="M 3,50 A 47 47 0 0 0 97,50"/></defs><text><textPath href="#${k}" startOffset="50%">${wzNamae(id, mon).replace(/\s/g, "")}</textPath></text></svg>`; }
 function wzList(mon) { return mon ? ikuMon(mon).set.filter(id => WZ[id]) : []; }
 function wzCd(id) { return id === "tokugi" ? (WAZA.cdTokugi || 0) : ((WAZA.wcd || {})[id] || 0); }
 function wzCdMax(id, mon) { const st = Math.max(1, Math.min(3, mon.st || 1)); return (id === "tokugi" ? TOKUGI_MACHI[st] : WZ[id].cd) * ikuSpd(mon); }
@@ -6620,7 +6622,7 @@ function wzTick() {
     b.classList.toggle("kara", !id); if (!id) { b.innerHTML = ""; return; }
     const cd = cds[i], ready = cd <= 0, tp = wzTp(id, mon);
     b.style.setProperty("--c", TAIPU_IRO[tp] || "255,255,255"); b.style.setProperty("--cd", ready ? "0%" : Math.min(100, cd / wzCdMax(id, mon) * 100) + "%");
-    b.innerHTML = `${wzIcon(id, mon)}${ready ? "" : `<b>${Math.ceil(cd)}</b>`}<span class="wzL">${wzNamae(id, mon)}</span>${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
+    b.innerHTML = `${wzIcon(id, mon)}${ready ? "" : `<b>${Math.ceil(cd)}</b>`}${wzEn(id, mon)}${IS_PC ? `<kbd>${"ZXC"[i]}</kbd>` : ""}`;
     b.classList.toggle("on", ready); b.classList.toggle("mada", !ready); b.classList.toggle("hint", ready && WZ_HINT && id === "tokugi"); });
 }
 function wzOsu(i) {
