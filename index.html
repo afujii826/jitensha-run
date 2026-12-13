@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.07"; // ばんごう
+const BAN = "v30.08"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7993,6 +7993,41 @@ function renshuOwari() {
 function renshuModoru() { const tut = TEST && TEST.renshu === "tut" && !TEST.kara; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
+
+// ---------- v30.08 Android の「もどる」（ユーザー「たてに 長くて 閉じる ボタンが 見えない 時に もどると アプリが 終わる」「こうなる ところ いっぱい ある」）：アプリを 終わらせず、いちばん 上の 画面を 閉じる ----------
+const mieru = el => !!el && !el.hidden && el.getClientRects().length > 0;
+let modoruOwari = 0; // メニューで もどる → 2びょう いないに もう1回で おわる
+function modoruToast(t) { let d = $("modoruT"); if (!d) { d = document.createElement("div"); d.id = "modoruT"; Object.assign(d.style, { position: "fixed", left: "50%", bottom: "calc(40px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", zIndex: 99, background: "rgba(0,0,0,.8)", color: "#fff", font: "700 15px 'Zen Kaku Gothic New',sans-serif", padding: "10px 18px", borderRadius: "20px", pointerEvents: "none", transition: "opacity .3s", whiteSpace: "nowrap" }); document.body.appendChild(d); } d.textContent = t; d.style.opacity = 1; clearTimeout(d.t); d.t = setTimeout(() => d.style.opacity = 0, 1800); }
+function modoru() {
+  const q = id => $(id), on = (id, c = "show") => q(id) && q(id).classList.contains(c), kk = id => { const b = q(id); if (b && mieru(b)) { b.click(); return true; } return false; };
+  if (on("shOv")) { if (q("shTx").classList.contains("on")) q("shOk").click(); return; } // しんか・たまご：文字が 出てから
+  if (on("modal")) { const bs = [...q("mBtns").querySelectorAll("button")], b = bs.reverse().find(x => /とじる|やめる|もどる|OK|キャンセル|メニュー|マップ/.test(x.textContent)); if (b) b.click(); else closeModal(); return; }
+  if (q("tut") && !q("tut").hidden) { q("tutOk").click(); return; }
+  if (q("btIku") && !q("btIku").hidden) { q("btIkuX").click(); return; }
+  if (q("btHyo") && !q("btHyo").hidden) { q("btHyoX").click(); return; }
+  if (on("kanri")) { q("kanriClose").click(); return; }
+  if (on("jiman")) { q("jimanClose").click(); return; }
+  if (on("dex")) { q("dexClose").click(); return; }
+  if (on("smap")) { q("smBack").click(); return; }
+  if (on("wmap")) { q("wmBack").click(); return; }
+  if (on("battle")) { if (BT && !BT.over && !q("btField").hidden) return; if (kk("btMenu") || kk("btBack")) return; return; } // バトル ちゅうは 何も しない（まちがえて ぬけない）
+  if (on("room")) { q("menuBtn").click(); return; }
+  if (on("pause")) return;
+  if (state === "play" && !DEMO) { pauseGame(); return; } // コース ちゅう：ていし
+  if (on("over")) { kk("toMenu1"); return; }
+  if (on("goal")) { kk("toMenu2"); return; }
+  // ほかの 画面：見えて いる「もどる・とじる」を おす。メニューでは 何も しない（アプリを 終わらせない）
+  const bs = [...document.querySelectorAll("button")].filter(b => mieru(b) && /^\s*(‹\s*(メニュー|もどる|エリア)|もどる|とじる)\s*$/.test(b.textContent));
+  if (bs.length) { bs[bs.length - 1].click(); return; }
+  return "menu";
+}
+try { if (!(history.state && history.state.jrMae)) history.replaceState({ jrMae: 1 }, ""); history.pushState({ jrKabe: 1 }, ""); } catch (e) {}
+addEventListener("popstate", () => {
+  if (modoruOwari && performance.now() - modoruOwari < 2000) { history.back(); return; } // 2回目：おわる
+  try { history.pushState({ jrKabe: 1 }, ""); } catch (e) {}
+  let r; try { r = modoru(); } catch (e) {}
+  if (r === "menu") { modoruOwari = performance.now(); modoruToast("もう一回 もどると おわる"); } else modoruOwari = 0;
+});
 </script>
 </body>
 </html>
