@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.94"; // ばんごう
+const BAN = "v29.96"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2212,7 +2212,7 @@ body.wzOn #wzBar{display:grid}
 .mon{border-radius:18px;padding:10px;text-align:center}
 .mon canvas{width:100%;height:150px;display:block}
 .mon .nm{font-size:20px;font-weight:900}
-.mon .st{font-size:14px;opacity:.75}
+.mon .st{font-size:14px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0}
 .mon .btn{font-size:18px;padding:10px 14px;width:100%;margin-top:8px}
 .mon .btn2{font-size:15px;padding:6px 10px;width:100%;margin-top:6px}
 .mon .nigasu{font-size:13px;padding:4px 8px;opacity:.6;border-color:rgba(255,120,120,.4)}
@@ -5874,7 +5874,7 @@ function renderRoom() {
     const cvEl = document.createElement("canvas"); card.appendChild(cvEl);
     const nm = document.createElement("div"); nm.className = "nm"; nm.innerHTML = monYobi(mon) + (mon.st > 0 ? ` <span class="bkLv">Lv${ikuMon(mon).lv || 1}</span>` : ""); card.appendChild(nm);
     const stx = document.createElement("div"); stx.className = "st";
-    stx.textContent = (nnOf(mon) ? monName(mon) + "・" : "") + (mon.st === 0 ? "たまご" : mon.st === 3 ? "さいしゅう けいたい" : `だい${mon.st} けいたい`) + (mon.st > 0 && m.taipu ? "・" + m.taipu : ""); card.appendChild(stx);
+    stx.textContent = (nnOf(mon) ? monName(mon) + "・" : "") + (mon.st === 0 ? "たまご" : mon.st === 3 ? "さいしゅう けいたい" : `だい${mon.st} けいたい`) + (mon.st > 0 && m.taipu ? "・" + m.taipu : ""); card.appendChild(stx); requestAnimationFrame(() => { let f = 14; while (stx.scrollWidth > stx.clientWidth + 1 && f > 9) stx.style.fontSize = --f + "px"; }); // v29.95（ユーザー「さいしゅう けいたいが 長くて 2行に なるのが いや、1行に」）：入らない 時は 文字を 小さく
     if (mon.st > 0) { // v29.51 あいぼうの ステータス（ユーザー「たまごの へやで もっと 見れる ように」）
       ikuMon(mon); const d = document.createElement("div"); d.className = "monSt";
       d.innerHTML = `<span>体力 <b>${ikuDisp(mon).hp}</b></span><span>こうげき <b>${ikuDisp(mon).atk}</b></span><span>すばやさ <b>${ikuDisp(mon).spd}</b></span><div class="monWz">${mon.set.map(id => `<i title="${wzNamae(id, mon)}">${/wzNm/.test(wzIcon(id, mon)) ? "" : wzIcon(id, mon, "22px")}<small>${wzNamae(id, mon)}</small></i>`).join("")}</div>${mon.pt ? `<em>そだてポイント ${mon.pt}</em>` : ""}`;
@@ -7061,6 +7061,7 @@ $("mSet").onclick = () => {
   startDemo();
   sp.addEventListener("pointerdown", e => {
     e.preventDefault(); sp.classList.add("hide"); showMenu();
+    { const t0 = performance.now(), kill = ev => { if (performance.now() - t0 < 700) { ev.stopPropagation(); ev.preventDefault(); } else removeEventListener("click", kill, true); }; addEventListener("click", kill, true); setTimeout(() => removeEventListener("click", kill, true), 800); } // v29.95（ユーザー「最初に 開いた 時に 設定が 開いてる」）：スタートの タップの 指が はなれた 時の click が 下に 出た メニュー（せってい）を おして いた → 0.7びょう click を すてる
     try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); otoLoad(); } catch (er) {}
     setTimeout(() => sp.remove(), 600);
   });
