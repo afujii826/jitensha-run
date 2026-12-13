@@ -2087,7 +2087,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.68"; // ばんごう
+const BAN = "v29.69"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2116,14 +2116,14 @@ canvas{display:block;width:100vw;height:100vh;height:100dvh}
 @keyframes ouch{25%{transform:translateX(-8px);background:rgba(200,30,30,.6)}75%{transform:translateX(8px)}}
 #topR{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;pointer-events:auto}
 #fsBtn{border-radius:12px;color:#fff;font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
-#pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none}
+#pauseBtn{border-radius:12px;color:#fff;font:900 16px "Zen Kaku Gothic New",sans-serif;padding:10px 14px;display:none;position:absolute;right:calc(12px + var(--sr));bottom:calc(24px + env(safe-area-inset-bottom));pointer-events:auto;touch-action:none}
 #oto{border-radius:12px;color:#fff;
   font:700 16px "Zen Kaku Gothic New",sans-serif;padding:10px 16px}
 #tag{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));font-size:12px;line-height:18px;color:rgba(255,255,255,.6);font-weight:700}
 /* v29.23 あいぼうの わざ ボタン（ユーザー「必殺技は残し、通常技をボタンで選べるように」）：よこ＝左下の 地めんの 上に よこ3つ、たて＝地めんの したの あいた ところに */
 #wzBar{position:absolute;left:calc(16px + var(--sl));bottom:calc(20px + env(safe-area-inset-bottom));display:none;grid-template-columns:auto auto;gap:14px 18px;pointer-events:auto;touch-action:none}
 body.wzOn #wzBar{display:grid}
-#wzBar .wz[data-i="0"]{grid-column:1/3;justify-self:center} /* v29.32 ▲（ユーザー「横に3つより▲がいい」） */body.wzOn #tag{left:auto;right:calc(24px + env(safe-area-inset-right))}
+#wzBar .wz[data-i="0"]{grid-column:1/3;justify-self:center} /* v29.32 ▲（ユーザー「横に3つより▲がいい」） */body.wzOn #tag{left:auto;right:calc(100px + env(safe-area-inset-right))}
 .wz{--w:54px;position:relative;width:var(--w);height:var(--w);border-radius:50%;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;overflow:visible;transition:transform .1s,box-shadow .2s,opacity .2s}
 .wz .ti{--s:calc(var(--w) * .8);transition:filter .2s}
 .wz::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(rgba(5,10,20,.62) var(--cd,0%),transparent var(--cd,0%));pointer-events:none}
@@ -2595,7 +2595,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div id="stProbe"></div>
 <div id="hud">
   <div id="kazu" class="glass"><svg viewBox="0 0 40 40"><path d="M20 1 L33 13 L13 13 Z" fill="#bff3ff"/><path d="M7 13 H33 L20 39 Z" fill="#2aa8e0"/><path d="M15 13 H25 L20 39 Z" fill="#4cc8f2"/><path d="M25 13 H33 L20 39 Z" fill="#0f6fb0"/><path d="M20 1 L7 13 H15 Z" fill="#e9fcff"/></svg><span id="kazuN">0</span></div>
-  <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="pauseBtn" class="glass">ていし</button><button id="oto" class="glass">音：オン</button></div>
+  <div id="topR"><button id="fsBtn" class="glass">ぜんがめん</button><button id="oto" class="glass">音：オン</button></div>
+  <button id="pauseBtn" class="glass">ていし</button><!-- v29.69 右下（ユーザー「停止ボタンは 右下が いいかも」） -->
   <div id="tag"></div>
   <div id="wzBar"><button class="wz glass" data-i="0"></button><button class="wz glass" data-i="1"></button><button class="wz glass" data-i="2"></button></div>
 </div>
