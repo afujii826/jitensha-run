@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.08"; // ばんごう
+const BAN = "v30.09"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2696,7 +2696,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <button class="mt big" id="mStage"><b>ステージ マップ</b><small id="mNext"></small></button>
   <div class="mGrid"><!-- v29.68 まとめた（ユーザー「要素が ふえて きた」）：お店＝たまご・じてん車や、きろく＝ステータス・ずかん・のうりょく・ランキング -->
     <button class="mt" id="mBattle"><b>バトル</b><small>コンピュータと たいせん</small></button>
-    <button class="mt" id="mRoom"><b>たまごの へや</b><small>かえす・しんか・あいぼう</small></button>
+    <button class="mt" id="mRoom"><b>モンスター</b><small>かえす・しんか・あいぼう</small></button>
     <button class="mt" id="mMise"><b>お店</b><small>たまご・じてん車</small></button>
     <button class="mt" id="mRenshu"><b>れんしゅう</b><small>コースと バトルを ためす</small></button>
     <button class="mt" id="mKiroku"><b>きろく</b><small>ずかん・ランキング など</small></button>
@@ -2742,7 +2742,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div class="over" id="over"><div class="card glass">
   <h1>ミス</h1>
   <p id="overWhy"></p>
-  <div class="btns"><button class="btn" id="againBtn1">リトライ</button><button class="btn2" id="toRoom1">たまごの へや</button><button class="btn2" id="toMenu1">メニュー</button></div>
+  <div class="btns"><button class="btn" id="againBtn1">リトライ</button><button class="btn2" id="toRoom1">モンスター</button><button class="btn2" id="toMenu1">メニュー</button></div>
 </div></div>
 
 <div class="over" id="goal"><div class="card glass">
@@ -2756,7 +2756,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <p id="goalNou" class="nou" style="display:none"></p>
   <div class="lv" id="goalLv"></div>
   <div class="bar"><i id="goalBar"></i></div>
-  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど 走る</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">たまごの へや</button><button class="btn2" id="toMenu2">メニュー</button></div>
+  <div class="btns"><button class="btn" id="nextBtn2">つぎへ</button><button class="btn2" id="againBtn2">もういちど 走る</button><button class="btn2" id="toMap2">ステージ マップ</button><button class="btn2" id="toRoom2">モンスター</button><button class="btn2" id="toMenu2">メニュー</button></div>
 </div></div>
 
 <div id="btIku" class="btHyo" hidden><div class="btHyoIn glass ikuIn" id="btIkuIn"></div></div>
@@ -2764,7 +2764,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div id="room">
   <div class="roomTop">
     <button class="btn2 backBtn" id="menuBtn">‹ メニュー</button>
-    <h2>たまごの へや</h2>
+    <h2>モンスター</h2>
     <div class="wallet glass">GEM<span id="walletN">0</span></div>
   </div>
   <div class="roomBtns">
@@ -6936,7 +6936,7 @@ function btEnd(win) {
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
-    $("btIkuE").hidden = !win; $("btEndL").innerHTML = win && BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}。「そだてる・わざ」で つかう</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（たまごの へや）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
+    $("btIkuE").hidden = !win; $("btEndL").innerHTML = win && BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}。「そだてる・わざ」で つかう</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
     if (up) setTimeout(() => { se("junbi"); $("btEndL").animate([{ scale: "0.6", opacity: 0 }, { scale: "1.15", opacity: 1 }, { scale: "1" }], { duration: 500 }); }, 700);
     if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
     se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
@@ -7533,9 +7533,9 @@ function kanriRender() {
   <div class="flow"><div class="bx">タイトル<small>ステージを えらぶ</small></div><span class="ar">→</span>
   <div class="bx">走る<small>クリスタル・ゲート・あな</small></div><span class="ar">→</span>
   <div class="bx">ゴール<small>クリスタルが さいふへ</small></div><span class="ar">→</span>
-  <div class="bx">たまごの へや<small>かえす・しんか・あいぼう</small></div><span class="ar">→</span>
+  <div class="bx">モンスター<small>かえす・しんか・あいぼう</small></div><span class="ar">→</span>
   <div class="bx">つぎの ステージ</div></div>
-  <div class="flow"><div class="bx">たまごの へや</div><span class="ar">→</span><div class="bx">うりば<small>たまごを かう</small></div>
+  <div class="flow"><div class="bx">モンスター</div><span class="ar">→</span><div class="bx">うりば<small>たまごを かう</small></div>
   <div class="bx">ずかん<small>みつけた すがた</small></div><div class="bx">ステータス<small>友だちに 見せる</small></div></div>
   <table class="ktab"><tr><th>かえたい こと</th><th>コードの 場しょ（いちばん 上）</th></tr>
   <tr><td>ジャンプ・じゅうりょく・ねだん・しんかの クリスタル</td><td><code class="k">SETTINGS</code></td></tr>
