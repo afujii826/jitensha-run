@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v29.89"; // ばんごう
+const BAN = "v29.90"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3105,6 +3105,8 @@ const INSEKI_SHURUI = { // sc 大きさ・hs 当たる はば・ft おちる び
 const NETSU = { H0: 230, R: 26, FUTOSA: 84 }; // ねっせん：地めんから H0 より 上だけ 当たる（下は くぐれる）・当たる はば・えの 太さ
 NETSU.K0 = Math.sqrt(1 - (NETSU.H0 - 45) / 650);
 function insekiShurui(r) { let k = "chu"; for (const [id, v] of Object.entries(INSEKI_SHURUI)) { if (r < v.p) { k = id; break; } r -= v.p; } return { kd: k, ...INSEKI_SHURUI[k] }; }
+// v29.90 序盤（エリア1〜3）は パーフェクトを 取りやすく（ユーザー「序盤は ほんの ちょっぴり 判定 甘く」「取りにくい 配置を 減らす」）：取れる はば 42→48、^ の となりの c を ジャンプの 山なりに 合わせる 105→120
+const JOBAN = { AREA: 3, MG: 48, YAMA: 120 };
 function reset(i = STG, k = SUB, demoMap = null) {
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
   MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa; buildGH(); camY = 0;
@@ -3113,7 +3115,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     const b = gh(cx);
-    if (ch === "c") items.push({ x: cx, h: (MAP[i - 1] === "^" || MAP[i + 1] === "^" ? 105 : 40) + b, got: false }); // ^ の となりの c は やまなりの とちゅう（1回の ジャンプで 3つ とれる 高さ）
+    if (ch === "c") items.push({ x: cx, h: (MAP[i - 1] === "^" || MAP[i + 1] === "^" ? (STG < JOBAN.AREA ? JOBAN.YAMA : 105) : 40) + b, got: false }); // ^ の となりの c は やまなりの とちゅう（1回の ジャンプで 3つ とれる 高さ）
     if (ch === "^") items.push({ x: cx, h: 165 + b, got: false });
     if (ch === "*") items.push(stg.ooki > 0 ? { x: cx, h: 56 + b, got: false, big: true } : { x: cx, h: 40 + b, got: false });
     if (ch === "#") rocks.push({ x: cx, b, done: false });
@@ -4030,7 +4032,7 @@ function update(dt) {
       const pcx = P.x, pch = P.y + 45;
       for (const it of items) {
         if (it.got) continue;
-        const mg = 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
+        const mg = STG < JOBAN.AREA ? JOBAN.MG : 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
         const kz = WAZA.kazeSui && Math.abs(it.x - pcx) < KAZE_SUI && it.h < pch + 60; // v29.67 おいかぜ：とんで いる 間、下の クリスタルを 風で すいよせる（ユーザー「全部 取り逃がす」）
         if ((kz || R) && !(Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55) && (kz || Math.hypot(it.x - pcx, it.h - pch) < R)) { parts.push({ x: it.x, h: it.h, b: 0, vx: (pcx - it.x) * 4, vh: (pch - it.h) * 4, life: 0.25, kind: "cry" }); it.x = pcx; it.h = pch; }
         if (Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55 + (mg - 42)) {
