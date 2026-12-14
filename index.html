@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.27"; // ばんごう
+const BAN = "v30.28"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2395,6 +2395,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
   font-family:"Zen Kaku Gothic New",sans-serif;background:linear-gradient(150deg,rgba(60,120,220,.28),rgba(15,25,50,.72));border:1px solid rgba(160,210,255,.22);
   box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .08s}
 .mt:active{transform:scale(.97)}
+.mt{position:relative}.mBadge{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;background:#ff4d5e;color:#fff;font:900 17px/26px sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.4);animation:mBadge 1.2s ease-in-out infinite;z-index:2}.mBadge.in{position:relative;display:inline-block;top:-2px;right:auto;margin-left:8px;width:22px;height:22px;font-size:15px;line-height:22px;vertical-align:middle}@keyframes mBadge{50%{transform:scale(1.15)}}
 .mt b{font-size:19px;font-weight:900;letter-spacing:.04em}.mt small{font-size:12px;font-weight:700;opacity:.7}
 .mt.big{padding:18px 20px;background:linear-gradient(120deg,#38b6ff,#1d5fd0 60%,#173a8a);border-color:rgba(255,255,255,.35);box-shadow:0 8px 26px rgba(29,111,224,.45)}
 .mt.big b{font-size:26px}.mt.big small{font-size:15px;opacity:.9}
@@ -2709,7 +2710,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div class="mGrid"><!-- v29.68 まとめた（ユーザー「要素が ふえて きた」）：お店＝たまご・じてん車や、きろく＝ステータス・ずかん・のうりょく・ランキング -->
     <button class="mt" id="mBattle"><b>バトル</b><small>コンピュータと たいせん</small></button>
     <button class="mt" id="mRoom"><b>モンスター</b><small>かえす・しんか・あいぼう</small></button>
-    <button class="mt" id="mMise"><b>お店</b><small>たまご・じてん車</small></button>
+    <button class="mt" id="mMise"><b>お店</b><small>たまご・じてん車</small><i class="mBadge" id="miseBadge" style="display:none">!</i></button>
     <button class="mt" id="mRenshu"><b>れんしゅう</b><small>コースと バトルを ためす</small></button>
     <button class="mt" id="mKiroku"><b>きろく</b><small>ずかん・ランキング など</small></button>
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
@@ -6478,7 +6479,10 @@ function kkMockKotae(doc, ok) { const d = KKM.docs.find(x => x.id === doc.id); i
   if (ok) d.watashi = d.hoshii.map(x => x.k === "egg" ? Object.assign({ d: { sp: TAMAGO[x.egg].sp[0], st: 0, egg: x.egg } }, x) : x.k === "mon" ? Object.assign({ d: { sp: x.sp, st: x.st, lv: SHINKA_LV[x.st - 1] || 1 } }, x) : x); }
 
 // --- 自分が もうしこんだ ぶんの あとしまつ：OK＝うけとる／ことわられた・きげん切れ＝あずけた ものが もどる
-let KKL = [], KK_SHIRASE = [];
+let KKL = [], KK_SHIRASE = [], KK_KITA = 0;
+function kkBadge() { // v30.28 へんじ・もうしこみが 来て いたら お店と こうかんに 「!」（ユーザー）
+  const on = KK_SHIRASE.length > 0 || KK_KITA > 0, e = $("miseBadge"); if (e) e.style.display = on ? "" : "none"; return on;
+}
 async function kkYomu() {
   const me = kkMe().uid, S = kkInv(), az = S.kokan.azukari; let L = await KKB().list(); const B = KKB(), now = Date.now();
   for (const d of L.filter(d => d.a === me)) {
@@ -6488,6 +6492,7 @@ async function kkYomu() {
   }
   L = L.filter(d => !d.owari);
   for (const id of Object.keys(az)) if (!L.some(d => d.id === id) && now - (az[id].t || 0) > 6e4) kkModosu(id); // もうしこみが 見つからない（おくれなかった など）→ もどす
+  KK_KITA = L.filter(d => d.b === me && d.st === "moushikomi").length; kkBadge();
   KKL = L.sort((p, q) => q.t - p.t); return KKL;
 }
 async function kkMoushikomu(to, dasu, hoshii) { // 出す ものを あずかってから おくる
@@ -6519,7 +6524,7 @@ async function kkHome(box, msg) {
   let L; try { L = await kkYomu(); } catch (e) { box.innerHTML = `<p class="small">${/ 403/.test(e.message) ? "じゅんび ちゅう。もう 少し まって。" : "つながらない。あとで もう 一回。"}</p>`; return; } // 403＝Firebase の ルールが まだ
   if (!box.isConnected) return;
   const me = kkMe().uid, kita = L.filter(d => d.b === me && d.st === "moushikomi"), dashita = L.filter(d => d.a === me), nokori = kkNokori();
-  const shirase = KK_SHIRASE.splice(0).map(s => `<div class="kkShirase">${s.ok ? `<b>${rkEsc(s.name)}</b> と こうかん した。<div class="kkRow"><small>うけとった もの</small>${kkList(s.got)}</div>` : `<b>${rkEsc(s.name)}</b> ${s.kigen ? "から へんじが なかった" : "に ことわられた"}。あずけた ものは もどった。`}</div>`).join("");
+  const shirase = KK_SHIRASE.splice(0).map(s => `<div class="kkShirase">${s.ok ? `<b>${rkEsc(s.name)}</b> と こうかん した。<div class="kkRow"><small>うけとった もの</small>${kkList(s.got)}</div>` : `<b>${rkEsc(s.name)}</b> ${s.kigen ? "から へんじが なかった" : "に ことわられた"}。あずけた ものは もどった。`}</div>`).join(""); kkBadge();
   const card = (d, kita) => `<div class="kkCard" data-id="${d.id}"><div class="kkWho"><b>${rkEsc(kita ? d.aName : d.bName)}</b> ${kita ? "から" : "へ"}</div>
     <div class="kkRow"><small>${kita ? "くれる もの" : "出した もの（あずけて いる）"}</small>${kkList(d.dasu)}</div><div class="kkRow"><small>${kita ? "ほしいと 言って いる もの" : "ほしい もの"}</small>${kkList(d.hoshii)}</div>
     ${kita ? `${kkErabu(d.hoshii) ? "" : `<p class="kkChui">ほしいと 言われた ものを もって いない。</p>`}<div class="btns"><button class="btn kkOk"${kkErabu(d.hoshii) && nokori > 0 ? "" : " disabled"}>こうかん する</button><button class="btn2 kkNaoshi">出し直す</button><button class="btn2 kkNo">ことわる</button></div>`
@@ -8079,7 +8084,7 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
     b.onclick = () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; $(id).click(); }; r.appendChild(b); box.appendChild(r); });
   $("mText").appendChild(box);
 }
-$("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん", "友だちと アイテム・たまご・モンスターを こうかん", "mKokan"]] : [])); // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
+$("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan"]] : [])); // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
 $("mKokan").onclick = kkOpen;
 $("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
