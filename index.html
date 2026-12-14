@@ -2515,7 +2515,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btKo .tp{font-size:12px;opacity:.95}
 .btKo .ai{display:block;margin:6px auto 0;width:fit-content;max-width:100%;font-style:normal;font-weight:800;font-size:12px;padding:1px 8px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)} /* 強い／弱い は カードの 右上（かいぎょう しない） */.btKo .ai.up{background:#2f9e5b}.btKo .ai.ot{background:#7a5a20}.btKo .ai.dn{background:#8a3b3b}
 .btKo b{font-size:15px}.btKo small{font-size:11px;opacity:.85}
-.btKo{position:relative}.btKo.yasumi{opacity:.55;border-style:dashed}.btKo.yasumi img{filter:grayscale(1) brightness(.45)}.btKo.yasumi b,.btKo.yasumi small{opacity:.6}
+.btKo{position:relative}.btKo.yasumi{opacity:.9;border-style:dashed}.yaB{width:100%;margin-top:4px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:1!important}.btKo .yaB small{opacity:1!important}.yaT{font-size:12px!important;font-weight:800;color:#bfe6ff}.yaA{font-size:12px!important;font-weight:700;color:#cfe0ff}.kkW.yaW{width:100%;height:16px}.yaW .kkN{top:3px;bottom:3px;border-width:0 5px;border-image-width:0 5px}.yaW::after{border-width:0 10px;border-image-width:0 10px}.yaW .kkHo{opacity:1;width:30px;height:30px;animation:yaHo 1.6s ease-in-out infinite}@keyframes yaHo{50%{scale:1.35;opacity:.7}}.btKo.yasumi img{filter:saturate(.5) brightness(.7)}.btKo.yasumi b,.btKo.yasumi small{opacity:.6}
 .btKo .ya{position:absolute;left:6px;right:6px;top:18px;padding:5px 0 6px;border-radius:10px;background:rgba(20,24,40,.85);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:800;font-size:15px;line-height:1.15;opacity:1!important}
 .btKo .ya small{display:block;font-size:12px;font-weight:600;opacity:.9!important;color:#cfe0ff}
 .btKo.on{opacity:1;outline:3px solid #ffd36b;background:rgba(255,211,107,.18)}
@@ -6740,6 +6740,10 @@ const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの �
 let BT = null;
 let BT_RENSHU = false; // v29.68 れんしゅう バトル：休み なし・クリスタル・けいけんち・ミッションは かわらない（お兄ちゃん）
 let BT_MON = null; // バトルに 出す モンスターの id
+// v30.49 休み中は 字 だけで なく、体力が もどって いく バー（ユーザー「休みの バーが しょぼい・回復して いく 形で」、チャッピー 案A1：水色ガラスの バー・先に 光。絵は 結果画面と 同じ ui_bar_waku/naka・fx_bar_hoshi）
+function btYaR(m) { const t = (m.btKyu || 0) - Date.now(); return Math.max(0, Math.min(1, 1 - t / (BATTLE.YASUMI * 60000))); }
+function btYaBar(m) { const r = btYaR(m); return `<div class="yaB" data-id="${m.id}"><small class="yaT">休み ちゅう</small><div class="kkW yaW"><div class="kkN" style="width:calc((100% - 6px) * ${r})"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt="" style="left:calc(3px + (100% - 6px) * ${r})"></div><small class="yaA">あと ${btYasumi(m)}分</small></div>`; }
+setInterval(() => { const L = document.querySelectorAll(".yaB"); if (!L.length) return; for (const e of L) { const m = SAVE.mons.find(x => x.id === +e.dataset.id); if (!m) continue; const y = btYasumi(m); if (!y) { if ($("battle").classList.contains("show") && !$("btSel").hidden && !BT) openBattle(); return; } const r = btYaR(m); e.querySelector(".kkN").style.width = `calc((100% - 6px) * ${r})`; e.querySelector(".kkHo").style.left = `calc(3px + (100% - 6px) * ${r})`; e.querySelector(".yaA").textContent = `あと ${y}分`; } }, 5000);
 function btYasumi(m) { const t = TEST || BT_RENSHU ? 0 : (m.btKyu || 0) - Date.now(); return t > 0 ? Math.ceil(t / 60000) : 0; } // のこり なんぷん 休み
 function btMons() { return TEST ? (aibouMon() ? [aibouMon()] : []) : SAVE.mons.filter(m => m.st >= 1 && MONSTERS[m.sp]); }
 function btSelMon() { const l = btMons(); return l.find(m => m.id === BT_MON) || l.find(m => m === aibouMon()) || l[0] || null; }
@@ -6767,7 +6771,7 @@ function openBattle() {
     if (BT_RENSHU) { const k = document.createElement("button"); k.className = "btn2 btKae"; k.textContent = "かえる"; k.onclick = () => { BT_AITE = null; openBattle.te = true; openBattle(); }; el.appendChild(k); } } // v29.68 れんしゅう：あいてを かえる
   if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
-    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${monYobi(m)}</b>${y ? `<div class="ya">休み ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small><small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>${y ? "" : btAiLabel(MONSTERS[m.sp].taipu)}`;
+    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${monYobi(m)}</b><small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small>${y ? "" : `<small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>`}${y ? btYaBar(m) : btAiLabel(MONSTERS[m.sp].taipu)}`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
   $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいては 同じくらいの 強さ・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
     (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
