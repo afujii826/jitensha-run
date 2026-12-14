@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.26"; // ばんごう
+const BAN = "v30.27"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2248,7 +2248,7 @@ body.wzOn #wzBar{display:grid}
 .dexRow div{font-size:13px;font-weight:700}
 .jcard{max-width:760px;margin:16px auto 0;border-radius:22px;padding:20px;
   background:linear-gradient(150deg,rgba(60,120,220,.35),rgba(20,30,60,.6) 60%),rgba(10,18,32,.6)}
-.jname{width:100%;font:900 30px "Zen Kaku Gothic New",sans-serif;color:#fff;background:transparent;border:0;border-bottom:2px dashed rgba(255,255,255,.3);padding:4px 2px;text-align:center}
+.jname{width:100%;font:900 30px "Zen Kaku Gothic New",sans-serif;color:#fff;background:transparent;border:0;border-bottom:2px dashed rgba(255,255,255,.3);padding:4px 2px;text-align:center;min-height:46px;box-sizing:border-box;overflow-wrap:anywhere}.jname .jnameBtn{font-size:16px;margin:0 0 6px;padding:8px 16px}
 .jname:focus{outline:none;border-bottom-color:#38d6ff}
 .jtop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
 .jtop canvas{width:100%;height:220px}
@@ -2796,7 +2796,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 <div id="jiman">
   <div class="roomTop"><h2>ステータス</h2><button class="btn2" id="jimanClose" style="margin:0">もどる</button></div>
   <div class="jcard glass">
-    <input class="jname" id="jname" maxlength="12" placeholder="名前">
+    <div class="jname" id="jname"></div>
     <div class="jtop"><canvas id="jpartner"></canvas><div class="jstats" id="jstats"></div></div>
     <div class="jmons" id="jmons"></div>
   </div>
@@ -6255,10 +6255,14 @@ $("dexBtn").onclick = () => {
   });
   $("dexCount").textContent = `みつけた ${found} / ${MONSTERS.length * 3}`;
 };
+function jimanName() { // v30.27 ステータスの 名前＝ランキングの ニックネーム（ユーザー「ランキングと そろえる」）
+  const e = $("jname"); if (!e) return; const nm = RK && RK.name;
+  e.innerHTML = nm ? rkEsc(nm) : (rkOn() ? '<button class="btn2 jnameBtn" id="jnameBtn">ニックネームを きめる</button>' : "");
+  if ($("jnameBtn")) $("jnameBtn").onclick = () => $("mRank").onclick();
+}
 $("jimanBtn").onclick = () => {
   $("jiman").classList.add("show");
-  $("jname").value = SAVE.name || "";
-  $("jname").oninput = () => { SAVE.name = $("jname").value.slice(0, 12); save(); };
+  jimanName();
   const hatched = SAVE.mons.filter(m => m.st > 0 && MONSTERS[m.sp]).sort((a, b) => b.st - a.st);
   let found = 0; MONSTERS.forEach((m, i) => found += Math.min(3, SAVE.dex[i] || 0));
   const stats = [["レベル", lvOf(getExp())], ["ずかん", `${found}/${MONSTERS.length * 3}`], ["クリアした ステージ", `${doneKazu()}/${STAGES.length * KU()}`],
@@ -6291,7 +6295,7 @@ $("stageSelBtn").onclick = () => {
 // ---------- ランキング ----------
 const rkOn = () => !!(RANKING.apiKey && RANKING.projectId);
 let RK; try { RK = JSON.parse(localStorage.getItem("jr_rk") || "null"); } catch (e) { RK = null; } // { uid, rt, name, sent }
-const rkSave = () => { try { RK ? localStorage.setItem("jr_rk", JSON.stringify(RK)) : localStorage.removeItem("jr_rk"); } catch (e) {} };
+const rkSave = () => { jimanName(); try { RK ? localStorage.setItem("jr_rk", JSON.stringify(RK)) : localStorage.removeItem("jr_rk"); } catch (e) {} };
 let rkTok = null, rkTokT = 0;
 const FS = () => `https://firestore.googleapis.com/v1/projects/${RANKING.projectId}/databases/(default)/documents`;
 async function rkToken() { // とくめいの ログイン（名前・メールは つかわない）
