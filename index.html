@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.16"; // ばんごう
+const BAN = "v30.17"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2601,7 +2601,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 #obOv{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(var(--c),.28),rgba(4,8,20,.9) 60%);opacity:0;transition:opacity .25s}#obOv.on{opacity:1}
 #obOv .obSt{position:relative;width:min(70vmin,340px);height:min(70vmin,340px)}#obOv .obSt>*{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
 #obOv .obMon{width:62%;filter:drop-shadow(0 0 0 rgba(var(--c),0));transition:filter .4s}#obOv .obMon.hika{filter:drop-shadow(0 0 18px rgba(var(--c),.95)) brightness(1.25)}
-#obOv .obBike{width:100%;aspect-ratio:400/260;background:url(img/ui_bike2.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat}#obOv .obRider{width:78%}
+#obOv .obBike{width:100%;aspect-ratio:400/260;background:url(img/ui_bike3.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat}#obOv .obRider{width:78%}
 #obOv .obL{width:100%;opacity:0;mix-blend-mode:screen}#obOv .obWz{background-repeat:no-repeat}
 #obOv .obTx{position:absolute;left:0;right:0;bottom:max(14px,6vh);text-align:center;pointer-events:none}#obOv .obTx small{display:block;font-size:15px;opacity:.85}#obOv .obTx b{display:block;font-size:34px;color:rgb(var(--c));text-shadow:0 0 14px rgba(var(--c),.8),0 2px 0 #000}#obOv .obTx i{display:block;font-style:normal;font-size:12px;opacity:.6;margin-top:6px}
 @media (max-height:440px){#obOv .obSt{width:min(56vmin,260px);height:min(56vmin,260px);margin-bottom:60px}#obOv .obTx b{font-size:26px}}
@@ -2666,7 +2666,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .bkBox{display:flex;flex-direction:column;gap:10px;text-align:left}
 .bkItems{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center}.bkItems span{display:flex;align-items:center;gap:4px;font-size:12px}.bkItems b{color:#ffd54a;font-size:15px}
 .bkRow{display:flex;gap:10px;padding:10px;border-radius:14px;align-items:center}.bkRow.cur{box-shadow:0 0 0 2px #ffd54a inset}
-.bkPic{width:140px;height:91px;flex:none;position:relative;background:url(img/ui_bike2.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat;transition:filter .2s}.bkPic.lock::after{content:"まだ";position:absolute;right:2px;bottom:2px;font-size:11px;font-weight:700;color:#fff;background:rgba(8,14,26,.75);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:1px 6px}/* v30.11 ユーザー「今 買えない やつが ほぼ 見えない、欲しく させないと」：まだの 自転車も カラーの まま、すみに 小さく「まだ」 */.bkTx li{cursor:pointer}.bkTx li.sel{text-decoration:underline;text-underline-offset:3px}
+.bkPic{width:140px;height:91px;flex:none;position:relative;background:url(img/ui_bike3.webp) calc(var(--k) / 4 * 100%) calc(var(--v,0) / 2 * 100%)/500% 300% no-repeat;transition:filter .2s}.bkPic.lock::after{content:"まだ";position:absolute;right:2px;bottom:2px;font-size:11px;font-weight:700;color:#fff;background:rgba(8,14,26,.75);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:1px 6px}/* v30.11 ユーザー「今 買えない やつが ほぼ 見えない、欲しく させないと」：まだの 自転車も カラーの まま、すみに 小さく「まだ」 */.bkTx li{cursor:pointer}.bkTx li.sel{text-decoration:underline;text-underline-offset:3px}
 .bkTx{flex:1;min-width:0}.bkTx b{font-size:15px}.bkLv{color:#ffd54a}.bkTx ul{margin:4px 0;padding-left:16px;font-size:12px;opacity:.75}.bkTx li.on{opacity:1;color:#bff3ff}
 .bkBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkBtns .btn,.bkBtns .btn2{font-size:13px;padding:6px 12px}.bkMax{color:#ffd54a}
 .btItm{display:block;color:#ffe08a}
@@ -7423,7 +7423,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
 // v29.40 じてん車 5台（ユーザー：とくべつな のうりょくの じてん車を クリスタルで かう → てきが おとす アイテムで Lv3 まで 強く）
 const BIKE_KOUCHIN = [1500, 2000, 2500]; // v29.44 Lv1 じてん車（フレーム）・Lv2 タイヤ・Lv3 ヘルメット を 作って もらう さぎょう だい（ユーザー「かうのでなく ざいりょうを もっていって 作って もらう」）
 const BIKE_TSUKURU = ["じてん車を 作る", "タイヤを 作る", "ヘルメットと ふくを 作る"]; // v29.81 Lv3 は ヘルメット＋ふく＋手ぶくろ（ユーザー・息子「全部 B」）
-const BIKE_E = { mamori: ["N", "L2", "L3"], /* v30.16 ユーザー「Lv1 の タイヤは どれも 通常（初期）」：v30.13 の 太い タイヤは まちがい → 前の 絵の ピンクだけ 消した rider_mamoriN。店の Lv1 の 絵（ui_bike2）も ふつうの タイヤに */ jishaku: ["", "L2", "L3"], hikou: ["", "L2", "L3"], fukkatsu: ["", "L2", "L3"], kouun: ["", "L2", "L3"] }; // Lv ごとの え の 名前（rider_<id><これ>_1〜5）。Lv1 フレームだけ そざい・Lv2 タイヤも・Lv3 ヘルメットも
+const BIKE_E = { mamori: ["N", "L2s", "L3s"], /* v30.17 ユーザー「Lv2・3 の まもりの タイヤは ゴツすぎる」：細い タイヤに さりげない うろこ（chappy bikeL2s・L3s_mamori） */ /* v30.16 ユーザー「Lv1 の タイヤは どれも 通常（初期）」：v30.13 の 太い タイヤは まちがい → 前の 絵の ピンクだけ 消した rider_mamoriN。店の Lv1 の 絵（ui_bike2）も ふつうの タイヤに */ jishaku: ["", "L2", "L3"], hikou: ["", "L2", "L3"], fukkatsu: ["", "L2", "L3"], kouun: ["", "L2", "L3"] }; // Lv ごとの え の 名前（rider_<id><これ>_1〜5）。Lv1 フレームだけ そざい・Lv2 タイヤも・Lv3 ヘルメットも
 const BIKE = {
   mamori: { namae: "まもりの じてん車", item: "teppan", k: [1.8, 1.6, 1.4], d: "てきや 石で へる クリスタルが 少ない（ふつう ÷2）", s: k => `÷${k}` },
   jishaku: { namae: "じしゃくの じてん車", item: "jishaku", k: [90, 140, 200], d: "クリスタルを すいよせる", s: (k, i) => `はんい ${["小", "中", "大"][i]}` },
