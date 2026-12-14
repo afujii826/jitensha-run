@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.30"; // ばんごう
+const BAN = "v30.31"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2350,7 +2350,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .node:disabled{background:#3a4152;color:#8a93a6;border-color:#6b7385;cursor:default}
 @media(max-width:600px){.node{width:44px;height:44px;font-size:13px}.anm{flex-basis:6.2em;font-size:12px}}
 .shopRow{display:flex;align-items:center;gap:10px;justify-content:space-between;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;text-align:left}
-.shopRow b{font-size:17px}.tgTp{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:3px}.tgT{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;white-space:nowrap}.tgT.nai{opacity:1;color:#fff}.tgT em{font-style:normal;font-size:11px;font-weight:900;background:#ff4d5e;color:#fff;border-radius:6px;padding:1px 5px;margin-left:2px}.shopRow small{display:block;opacity:.75;font-size:13px}.shopRow .btn,.shopRow .btn2{margin:0;font-size:17px;padding:8px 16px;white-space:nowrap}
+.shopRow b{font-size:17px}.tgTp{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:3px}.tgT{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:700;white-space:nowrap}.tgT.nai{opacity:.75}.tgT.nai .ti{filter:grayscale(1) brightness(.5)}.shopRow small{display:block;opacity:.75;font-size:13px}.shopRow .btn,.shopRow .btn2{margin:0;font-size:17px;padding:8px 16px;white-space:nowrap}
 .nouRow{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
 .nouRow .lvl{display:block;font-weight:900;color:#ffd54a;font-size:13px;margin-top:2px}.nouRow.lock{opacity:.5}.nouRow.lock .lvl{color:#bbb}.nouRow b{display:block;font-size:17px}
 .nouRow span{display:block}.tokHyou{margin:14px 0 4px;text-align:left}.tokHyou h4{margin:0 0 6px;font-size:15px}.tokRow{display:flex;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:5px 0;font-size:13px;line-height:1.45}.tokRow>b{min-width:58px;font-size:14px}.tokRow span b{display:block;font-size:14px}.tokRow.my{outline:2px solid rgba(143,227,255,.7)}.tokRow i{display:block;font-style:normal;color:#ffd54a;font-size:12.5px}
@@ -6127,7 +6127,7 @@ function closeModal() { $("modal").classList.remove("show"); cancelAnimationFram
 
 function tamagoTaipu(tk) { // v30.29 出る 3タイプの アイコン。まだ そだてて いない タイプに「まだ」（ユーザー「どの たまごを 買えば いいか 分からない」）
   return `<span class="tgTp">${tk.sp.filter(i => MONSTERS[i]).map(i => { const t = MONSTERS[i].taipu, nai = !SAVE.mons.some(m => m.sp === i && m.st > 0);
-    return `<span class="tgT${nai ? " nai" : ""}"><i class="ti" style="--k:${TP_K(t)};--s:22px"></i>${t}${nai ? '<em>まだ</em>' : ""}</span>`; }).join("")}</span>`;
+    return `<span class="tgT${nai ? " nai" : ""}"><i class="ti" style="--k:${TP_K(t)};--s:22px"></i>${nai ? "？？" : t}</span>`; }).join("")}</span>`; // v30.31 まだの タイプは グレーの アイコンと ？？（ユーザー「まだ わからない ことに」）
 }
 $("shopBtn").onclick = () => {
   showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "ショップ", "", [["とじる", closeModal]]);
