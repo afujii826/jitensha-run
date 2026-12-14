@@ -6984,7 +6984,7 @@ async function someSrc(src, rgb) { // 白っぽい 光の 絵を rgb の 色に 
 async function btSomeJunbi() { // バトルの はじめに：あいての 玉の 色で ための 光・衝撃波を そめて おく
   const f = BT && BT.foe; if (!f) return; const tp = btTaipu(f) || btTp(f), tk = !btTaipu(f) && f.teki ? GAZOU.btTama[f.teki] : null;
   const iro = (tk && await imgIro(tk.src)) || TAIPU_IRO[tp] || "255,236,190"; if (!BT || BT.foe !== f) return; f.iro = iro; f.some = {};
-  for (const [k, src] of [...Object.entries(BT_TAME_FX).map(([k, v]) => [k, v[0]]), ["shogeki", GAZOU.fx.shogeki]]) { const u = await someSrc(src, iro); if (BT && BT.foe === f) f.some[k] = u; }
+  for (const [k, src] of [...Object.entries(BT_TAME_FX).map(([k, v]) => [k, v[0]]), ["shogeki", GAZOU.fx.shogeki], ...(f.mon ? [["kieru", "img/fx_kieru.webp"]] : [])]) { const u = await someSrc(src, iro); if (BT && BT.foe === f) f.some[k] = u; }
 }
 const btSome = (k, src) => (BT && BT.foe.some && BT.foe.some[k]) || src;
 const BT_TAME_FX = { hikari: ["img/fx_tame_hikari.webp", 1016 / 4 / 105], hibi: ["img/fx_tame_hibi.webp", 1016 / 4 / 133], tama: ["img/fx_tame_tama.webp", 1016 / 4 / 232] }; // v30.40 チャッピーの え（各 4コマ、黒は screen で ぬける）
@@ -7063,7 +7063,7 @@ function btKachiPose() { // かった あいぼう：一歩 前へ・少し 大�
 const BT_KIERU = { T: 1.3, MACHI: 0.12 }; // 光の 粒で 消える びょう・はじまるまで
 function btKieru(el) {
   const T = btPos("R"), w = T.w * 0.95, h = w * 279 / 192, ft = T.y + T.h * 0.46, d = document.createElement("div"), K = BT_KIERU; d.className = "sp";
-  Object.assign(d.style, { width: w + "px", height: h + "px", left: (T.x - w / 2) + "px", top: (ft - h) + "px", backgroundImage: "url(img/fx_kieru.webp)", backgroundSize: "500% 100%", mixBlendMode: "screen" });
+  Object.assign(d.style, { width: w + "px", height: h + "px", left: (T.x - w / 2) + "px", top: (ft - h) + "px", backgroundImage: `url(${btSome("kieru", "img/fx_kieru.webp")})`, backgroundSize: "500% 100%", mixBlendMode: "screen" });
   $("btFx").appendChild(d);
   d.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: K.T * 1000, delay: K.MACHI * 1000, fill: "both", easing: "steps(5, jump-none)" });
   d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: (K.T + K.MACHI) * 1000, fill: "forwards" });
@@ -7076,7 +7076,7 @@ function btEnd(win) {
   if (win) { // とどめ：まっしろ・ズーム・あいてが ふっとぶ
     const w = $("btRed"); w.className = "btRed fin"; void w.offsetWidth; w.classList.add("on");
     $("battle").querySelector(".bt").animate([{ scale: "1", translate: "0 0" }, { scale: "1.12", translate: "-4% 2%", offset: 0.25 }, { scale: "1.12", translate: "-4% 2%", offset: 0.7 }, { scale: "1", translate: "0 0" }], { duration: 1300, easing: "ease-out" });
-    if (BT.foe.teki && !BT.foe.mon && !BT.boss) btKieru(loser); // v30.41 ふつうの てき：光の 粒に なって 消える（ユーザー「コテッと たおれるのは 昭和すぎる」→ カードで「相手ごとに 3つ 使い分け」、チャッピーの え fx_kieru）
+    if (!BT.boss) btKieru(loser); // v30.41 ふつうの てき・モンスター（12-15 カードで「モンスターも 光の 粒」、タイプの 色）：光の 粒に なって 消える（ユーザー「コテッと たおれるのは 昭和すぎる」→ カードで「相手ごとに 3つ 使い分け」、チャッピーの え fx_kieru）
     else loser.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "60px -50px", rotate: "25deg", offset: 0.3 }, { translate: "120px 10px", rotate: "80deg" }], { duration: 900, fill: "forwards", easing: "ease-out" });
     beep(160, 40, 0.5, "sawtooth", 0.12); se("smash"); { const T = btPos("R"); btAnim(GAZOU.fx.bt_kachi, T.x, T.y, T.w * 1.8, 0.7); }
     setTimeout(btKachiPose, 850); // v30.01 ぴょんぴょん を やめて、前に 出て 光の オーラ（ユーザー「ふよん みたいな 動きが しょぼい」）
