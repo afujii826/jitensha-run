@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.20"; // ばんごう
+const BAN = "v30.21"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3355,7 +3355,7 @@ function aibouPower(a = STG) { // あいぼうの 強さ ＝ すがた（1〜3�
 const tekiTsuyosa = () => (STAGES[STG].teki && STAGES[STG].teki.tsuyosa) || 1;
 const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // たおした 時の クリスタル
 let AIBOU_YORI = 0; // v29.98 あいぼうが 取りのがした クリスタルに 少し 寄る 高さ（px）
-const YORI = { MAX: 70, JOBAN: 130, JOBAN_AREA: 5, MODOSU: 5, MAE: 260, HAYASA: 6, HAYASA_JOBAN: 22 }; // v30.20 HAYASA_JOBAN：序盤の 寄る 速さ（ユーザー「序盤は もう少し サポート」、前は 6 で ジャンプの 道を なぞったまま 間に 合わなかった） // v29.98（ユーザー「取り逃がしに 少しだけ 寄ろう」）：上下に いちばん 寄る はば・どれだけ 先の クリスタルを 見るか・寄る 速さ
+const YORI = { MAX: 70, JOBAN: 50, JOBAN_AREA: 5, MODOSU: 5, MAE: 260, HAYASA: 6, HAYASA_JOBAN: 22 }; // v30.21 ユーザー「おしい！ みたいな やつを 拾って くれたら いい、かすりも しない やつは いらない」：あいぼうが 取りに 行くのは 主人公の 取れる 高さから yoriMax() いないで はずれた ものだけ（JOBAN 130→50）。v30.20 HAYASA_JOBAN：序盤の 寄る 速さ（ユーザー「序盤は もう少し サポート」、前は 6 で ジャンプの 道を なぞったまま 間に 合わなかった） // v29.98（ユーザー「取り逃がしに 少しだけ 寄ろう」）：上下に いちばん 寄る はば・どれだけ 先の クリスタルを 見るか・寄る 速さ
 function yoriHaya() { const a = STG + 1; return a <= YORI.JOBAN_AREA ? YORI.HAYASA_JOBAN : Math.max(YORI.HAYASA, YORI.HAYASA_JOBAN - (YORI.HAYASA_JOBAN - YORI.HAYASA) * (a - YORI.JOBAN_AREA) / YORI.MODOSU); } // エリア6〜10 で だんだん もとの 速さに
 function yoriMax() { const a = STG + 1; return a <= YORI.JOBAN_AREA ? YORI.JOBAN : Math.max(YORI.MAX, YORI.JOBAN - (YORI.JOBAN - YORI.MAX) * (a - YORI.JOBAN_AREA) / YORI.MODOSU); } // v30.02（ユーザー「序盤は もう少し サポート」→ カードで えらんだ）：エリア1〜5 は 上下 130 まで（山の 上の クリスタルにも とどく）、6〜10 で だんだん 70 に もどす
 let AIBOU_Y = { x: NaN, y: 0 }; // drawPartner が かいた あいぼうの いち（口の 高さに つかう）
@@ -4082,6 +4082,7 @@ function update(dt) {
           it.x = s.x0 + (pcx - s.x0) * e; it.h = s.h0 + (pch - s.h0) * e + Math.sin(Math.min(1, p / 0.6) * Math.PI) * SUI.UKI; s.p = p;
           if (p < 1) continue; it.x = pcx; it.h = pch;
         } else if ((kz || R) && !(Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55) && (kz || Math.hypot(it.x - pcx, it.h - pch) < R)) { it.amp = 0; it.sui = { t: 0, p: 0, x0: it.x, h0: it.h }; continue; }
+        if (Math.abs(it.x - pcx) < mg) it.gap = Math.min(it.gap ?? 1e9, Math.abs(it.h - pch) - (55 + (mg - 42))); // v30.21 主人公が 取れる 高さから どれだけ はずれて 通ったか（あいぼうは「おしい」ものだけ 拾う）
         if (Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55 + (mg - 42)) {
           const v = it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1;
           it.got = true; crystals += v; setKazu(crystals, "pop"); SND.get();
@@ -4092,9 +4093,9 @@ function update(dt) {
       { const mon = curMon(), ax = AIBOU_Y.x;
         if (mon && mon.st >= 1 && isFinite(ax) && !(WAZA.noru > 0 || WAZA.guard > 0)) {
           const mg = STG < JOBAN.AREA ? JOBAN.MG : 42, ah = AIBOU_Y.y + 45, low = gh(ax) + 45 - AIBOU_Y.y;
-          let tgt = null; for (const it of items) if (!it.got && it.x < pcx - mg && it.x > ax - mg && it.x < ax + YORI.MAE && (!tgt || it.x < tgt.x)) tgt = it; // 主人公が 通りすぎた・あいぼうの 前の いちばん 近い もの
-          const YM = yoriMax(), want = tgt ? Math.max(Math.max(-YM, Math.min(0, low)), Math.min(YM, tgt.h - ah)) : 0;
-          AIBOU_YORI += (want - AIBOU_YORI) * Math.min(1, dt * yoriHaya());
+          let tgt = null; for (const it of items) if (!it.got && it.x < pcx - mg && (it.gap ?? 1e9) <= yoriMax() && it.x > ax - 8 && it.x < ax + YORI.MAE && (!tgt || it.x < tgt.x)) tgt = it; // 主人公が 通りすぎた・あいぼうの 前の いちばん 近い もの
+          if (tgt) { const cur = ah + AIBOU_YORI, tc = Math.max(gh(ax) + 45, tgt.h); AIBOU_YORI = cur + (tc - cur) * Math.min(1, dt * yoriHaya()) - ah; } // v30.21 クリスタルの 高さを 直接 ねらう（主人公の ジャンプを なぞって 上がって しまわない）。地面より 下には 行かない
+          else AIBOU_YORI += (0 - AIBOU_YORI) * Math.min(1, dt * yoriHaya()); // ねらう ものが ない 時は 主人公の 道に もどる
           for (const it of items) if (!it.got && it.x < pcx - mg && Math.abs(it.x - ax) < mg && Math.abs(it.h - (ah + AIBOU_YORI)) < 55 + (mg - 42)) {
             const v = it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1;
             it.got = true; crystals += v; setKazu(crystals, "pop"); SND.get();
@@ -7561,6 +7562,7 @@ function auraOn(mon) { // わざを つかった あとや ガード・のる �
   const col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255";
   ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 28 + Math.sin(t * 14) * 10;
 }
+function trailY(x) { for (let i = trail.length - 1; i > 0; i--) { const a = trail[i - 1], b = trail[i]; if (a.x <= x && x <= b.x) return a.y + (b.y - a.y) * (x - a.x) / Math.max(1e-6, b.x - a.x); } return gh(x); } // 主人公が x を 通った 時の 高さ
 function drawPartner() {
   const mon = curMon();
   if (!mon || mon.st < 1) return;
