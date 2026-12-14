@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.34"; // ばんごう
+const BAN = "v30.35"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3100,7 +3100,7 @@ const EGG_JIKAN = 6 * 3600e3;
 function eggT(mon) { if (!mon.t) { mon.t = Date.now() - Math.min(1, (mon.hashiru || 0) / (((TAMAGO[mon.egg] || {}).kosu) || 3)) * EGG_JIKAN; save(); } return mon.t; } // 前の たまごは 今から（走った ぶんは へらす）
 const eggNokori = mon => Math.max(0, eggT(mon) + EGG_JIKAN - Date.now());
 const eggOK = mon => mon.st === 0 && eggNokori(mon) <= 0;
-function eggJikan(ms) { const sec = Math.ceil(ms / 1000), m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return sec < 60 ? `${sec}びょう` : h ? `${h}時間${m % 60 ? " " + (m % 60) + "分" : ""}` : `${m}分`; }
+function eggJikan(ms) { const sec = Math.ceil(ms / 1000), m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return sec < 60 ? `${sec}びょう` : h ? `${h}時間 ${m % 60}分` : `${m}分`; } // v30.35 時間が ある 時も いつも 分まで（ユーザー「何時間何分まで」）
 setInterval(() => { const L = document.querySelectorAll("#room.show .eggTimer"); let kawaru = false; // へやを 開いて いる 間は タイマーを うごかす
   L.forEach(e => { const m = SAVE.mons.find(x => x.id === +e.dataset.id); if (!m) return; if (eggOK(m)) kawaru = true; else e.textContent = eggJikan(eggNokori(m)); }); if (kawaru) renderRoom(); }, 1000);
 function eggBadge() { const on = SAVE.mons.some(eggOK), e = $("roomBadge"); if (e) e.style.display = on ? "" : "none"; } // かえせる たまごが あると メニューの「モンスター」に「!」
@@ -6158,7 +6158,7 @@ $("shopBtn").onclick = () => {
     b.onclick = () => {
       if (!tamagoOpen(tk) || SAVE.wallet < tk.nedan) return;
       SAVE.wallet -= tk.nedan; const egg = newEgg(k); renderRoom(); SND.good();
-      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "こうにゅう", tk.namae + " を てに いれた。" + eggJikan(EGG_JIKAN) + " たつと かえる。", [["OK", closeModal]]);
+      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "こうにゅう", tk.namae + " を てに いれた。" + Math.round(EGG_JIKAN / 3600e3) + "時間 たつと かえる。", [["OK", closeModal]]);
     };
     row.appendChild(b); box.appendChild(row);
   });
