@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.46"; // ばんごう
+const BAN = "v30.47"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7041,7 +7041,7 @@ function btYokeru(k = "jump") { // 上 スワイプ：ジャンプして よけ�
   if (BT && BT.tut && BT.tut.stop) { if (!(BT.tut.stop === "yoke" && k === "jump") && !(BT.tut.stop === "fuse" && k === "fuse")) return; btTutSusumu(); }
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
   me.yokeK = k; if (k === "fuse") { btFuseru(me); return; }
-  me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
+  me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); // v30.47 よけた 後は 暗く しない（ユーザー「当たったように 見える」）
   { const A = btPos("L"), w = A.w * 1.4, h = w * 267 / 300; btAnim(GAZOU.fx.bt_yoke, A.x, A.y + A.h * 0.5 - h * 0.38, w, 0.6, false, true, 12); $("btFx").lastChild.style.opacity = BT_JOGE.KAZE_USA; // あしもとから 風（チャッピーの え）
     const el = $("monL"), g = el.cloneNode(true); g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g); // ざんぞう：もとの いちに うすく のこって きえる
     g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400); }
@@ -7054,7 +7054,7 @@ function btYokeru(k = "jump") { // 上 スワイプ：ジャンプして よけ�
     { translate: "0 0", scale: "1 1", rotate: "0deg" }], { duration: BATTLE.YOKE * 1000 });
 }
 function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん → もどる
-  me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
+  me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); // v30.47 よけた 後は 暗く しない（ユーザー「当たったように 見える」）
   const el = $("monL"), g = el.cloneNode(true), [sx, sy] = BT_JOGE.FUSE; g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g);
   g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400);
   { const A = btPos("L"), w = A.w * 1.6, h = A.h * 1.1, d = document.createElement("div"); d.className = "sp"; // v30.41 ユーザー「下回避の 絵が 要る、しょぼい」→ チャッピーの え fx_fuse（地面に 広がる 風と 土ぼこり＋頭の 上を かすめる 風）
