@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.47"; // ばんごう
+const BAN = "v30.48"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2599,7 +2599,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 #btWz kbd{position:absolute;right:0;top:-6px;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:3}
 @media (orientation:portrait){#btWz{right:calc(10px + env(safe-area-inset-right));gap:8px 12px;bottom:calc(200px + env(safe-area-inset-bottom))}#btWz .wz{--w:60px}}
 .btMon.tome{filter:saturate(.4) brightness(.8) drop-shadow(0 0 10px rgba(170,235,255,.9))}.btMon.katai{filter:drop-shadow(0 0 12px rgba(200,230,255,.95)) brightness(1.1)}.btMon.doku{filter:drop-shadow(0 0 12px rgba(185,90,230,.95)) hue-rotate(-20deg)}
-.btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85}
+.btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85;line-height:1.4}.btEndL>*{line-height:1.4}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
 .ikuNm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ikuNm b{min-width:0;overflow-wrap:anywhere}.ikuNn{font-size:13px;padding:4px 10px;margin:0;min-height:0;flex:none}.ikuMoto{font-size:13px;opacity:.8}#nnIn{max-width:320px;display:block;margin-left:auto;margin-right:auto}.nnSetsu{display:block}
 #obOv{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(var(--c),.28),rgba(4,8,20,.9) 60%);opacity:0;transition:opacity .25s}#obOv.on{opacity:1}
@@ -2663,8 +2663,9 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 @keyframes btLoseA{from{translate:0 -30px;opacity:0}to{translate:0 0;opacity:1}}
 .btEnd.win #btEndP{font-size:30px;font-weight:900;color:#bff3ff}
 @keyframes btWinA{from{scale:2.4;opacity:0}to{scale:1;opacity:1}}
-.btEnd{position:absolute;left:50%;top:50%;translate:-50% -50%;padding:22px 26px;border-radius:20px;text-align:center;min-width:min(480px,90vw)}
+.btEnd{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:6;padding:22px 26px;border-radius:20px;text-align:center;min-width:min(480px,90vw)}
 .btEnd h1{margin:0 0 8px}
+@media (orientation:landscape) and (max-height:520px){.btEnd{padding:10px 22px;max-height:calc(100% - 24px);overflow-y:auto}.btEnd h1{margin:0 0 2px}.btEnd h1 .btLogo{width:min(250px,34vw)}.btEnd.win #btEndP{font-size:22px}.btEnd #btEndP{margin:2px 0 6px}.btEndL .lvUp{font-size:18px}.btEnd .btns .btn{font-size:17px;padding:8px 18px;margin-top:4px}.btEnd .btns .btn2{margin-top:4px}} /* v30.48 よこ画面で WIN と メニューが 切れて いた */
 
 /* v29.40 じてん車や・アイテム */
 .itIc{display:inline-block;vertical-align:middle;background:url(img/ui_item.webp) calc(var(--k) / 4 * 100%) 0/500% 100% no-repeat;border-radius:50%;flex:none}
@@ -7109,7 +7110,7 @@ function btEnd(win) {
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
-    $("btIkuE").hidden = !win && !up; $("btEndL").innerHTML = BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}。「そだてる・わざ」で つかう</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `${win ? "" : `<small>けいけんち +${IKU_EXP.MAKE}</small>`}<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
+    $("btIkuE").hidden = !win && !up; $("btEndL").innerHTML = BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `${win ? "" : `<small>けいけんち +${IKU_EXP.MAKE}</small>`}<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
     if (up) setTimeout(() => { se("junbi"); $("btEndL").animate([{ scale: "0.6", opacity: 0 }, { scale: "1.15", opacity: 1 }, { scale: "1" }], { duration: 500 }); }, 700);
     if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
     se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
