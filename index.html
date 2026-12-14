@@ -2623,6 +2623,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
 .btWarn{position:absolute;pointer-events:none;z-index:3;background-repeat:no-repeat;background-size:1200% 100%;mix-blend-mode:screen}
 .btWarn.go{animation:btKoma12 var(--d,.9s) steps(12) forwards}
+.btMedal{position:absolute;pointer-events:none;z-index:6;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .btLog{position:absolute;left:50%;top:34%;translate:-50% -100%;z-index:4;font-weight:900;font-size:30px;font-style:italic;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0}
 .btLog.show{animation:btLogA 1s ease-out forwards}
 .btLog.red{color:#ff8080}.btLog.blue{color:#bff3ff}.btLog.yel{color:#ffe27a}
@@ -2738,7 +2739,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div class="btBar L"><div class="btNm" id="btNmL"></div><div class="gg midori" id="hpL"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNL"></div></div>
     <div class="btBar R"><div class="btNm" id="btNmR"></div><div class="gg aka" id="hpR"><div class="ggIn"><div class="ggCut ghost"></div><div class="ggCut"><i></i></div></div></div><div class="btHpN" id="hpNR"></div></div>
     <div class="btMon L" id="monL"></div><div class="btMon R" id="monR"></div>
-    <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
+    <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><img id="btMedal" class="btMedal" alt="" hidden><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div id="btWz"><button class="wz glass" data-i="0"></button><button class="wz glass" data-i="1"></button><button class="wz glass" data-i="2"></button></div>
     <div id="btTutBox"><div><b id="btTutT"></b><span id="btTutS"></span></div></div><button id="btTutSkip" class="glass" hidden>チュートリアルを とばす</button>
     <div class="btBottom"><button class="btSp off" id="btSp"><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">わざ ボタンを おしつづけて こうげき・上に スワイプで よける</div></div>
@@ -6856,7 +6857,7 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   const to = from === BT.me ? BT.foe : BT.me, A = btPos(from.side), dir = from.side === "L" ? 1 : -1; let T = btPos(to.side);
   const ak = from === BT.foe && !fxFn ? (from.ateK || "shita") : null; // v30.35 地面（shita）か 高い（ue）か
   if (to === BT.me) { if (!(to.yoke > 0)) BT.homeL = T; else if (BT.homeL) T = BT.homeL; } // ねらいは うった 時の あいぼうの いち（とんで いても 地面の いち）
-  const Tu = ak === "ue" ? { ...T, y: T.y - T.h * 0.5 } : T; // 高い 玉は 頭の 高さ
+  const Tu = ak === "ue" ? { ...T, y: T.y - T.h * 0.56 } : T; // 高い 玉は 頭の 高さ
   if (!bai) { if (from.cd > 0) return; from.cd = from.machi; btMachi(from); }
   const bsp = sp && from === BT.foe && BT.boss && BATTLE.BOSS.spTsuyoi; // v29.87 ボスの ひっさつわざは ふつうの こうげきと 同じ 強さ（前は 100 で ふつうの 315 より 弱く、2回目が かならず 軽かった）
   const dmg = Math.max(1, Math.round((sp && !bsp ? (from === BT.foe ? BATTLE.SP_DMG_TEKI : BATTLE.SP_DMG)[from.st] : (from.dmg || BATTLE.DMG[from.st])) * (from === BT.foe && (!sp || bsp) ? (BT.boss ? 3.5 : BATTLE.CPU_BAI[from.st]) : 1) * (from.atk || 1) * (bai || 1) * btBai(btTp(from), btTp(to)) * (from === BT.me ? btBossSa() : 1))), tp = btTaipu(from); // あいしょうで ×1.25 か ÷1.25
@@ -6902,7 +6903,7 @@ function btNami(from, A, T, hit, big) { // v30.35 あいてが 地面を たた�
 function btOku(A, T) { return Math.max(0.6, Math.min(1.8, T.w / A.w)); } // うつ がわと うけた がわの 大きさの ひ（スマホは てきが おく）
 function btKakudo(dx, dy, dir) { return dir > 0 ? Math.atan2(dy, dx) : Math.atan2(-dy, -dx); } // ひだりむきの え（みぎむきは はんてん ずみ）を (dx,dy) に むける
 function btTamaTobu(tk, A, T, dir, elId, boss, taira) { // taira：よけたら まっすぐ よこへ（ふせた あいぼうに 下がって こない） // 6コマ ループの 玉を A から T へ 0.52びょうで とばす
-  const w = Math.min(boss ? 300 : 240, A.w * (boss ? 1.1 : 0.9)), h = w, d = document.createElement("div"); d.className = "pj";
+  const w = Math.min(boss ? 300 : 240, A.w * (boss ? 1.1 : 0.9)) * (taira ? 0.72 : 1), h = w, d = document.createElement("div"); d.className = "pj";
   const sx = A.x + dir * A.w * 0.3, sy = A.y - A.h * 0.05;
   Object.assign(d.style, { width: w + "px", height: h + "px", left: (sx - w / 2) + "px", top: (sy - h / 2) + "px", backgroundImage: `url(${tk.src})`, backgroundSize: `${(tk.n || 6) * 100}% 100%`, animation: tk.n === 12 ? "btKoma12 .48s steps(12) infinite" : "btKoma .3s steps(6) infinite", transition: "none" });
   if (!tk.futsu) d.style.mixBlendMode = "screen";
@@ -6952,8 +6953,15 @@ function btHit(from, to, dmg, sp, kaunta, ak) {
   if (to.hp <= 0) btEnd(to === BT.foe);
 }
 function btStop() { const t = BT_JOGE.STOP; BT.stopT = t; const an = $("btField").getAnimations({ subtree: true }); an.forEach(a => a.pause()); setTimeout(() => an.forEach(a => { try { a.play(); } catch (e) {} }), t * 1000); } // v30.35 ヒットストップ：当たった 瞬間 少し 止まる
+function btMedal(on) { // v30.35 よけ方の 予告：↑＝上スワイプで とぶ（地面の 衝撃波）、↓＝下スワイプで ふせる（高い 玉）。チャッピーの メダル
+  const m = $("btMedal"); m.getAnimations().forEach(a => a.cancel()); if (!on || !BT || !BT.foe.ateK) { m.hidden = true; return; }
+  const ue = BT.foe.ateK === "shita", T = BT.me.yoke > 0 && BT.homeL ? BT.homeL : btPos("L"), s = Math.round(Math.max(56, Math.min(92, T.w * 0.4)));
+  m.src = ue ? "img/ui_yoke_ue.webp" : "img/ui_yoke_shita.webp"; Object.assign(m.style, { width: s + "px", height: s + "px", left: (T.x + T.w * 0.34 - s / 2) + "px", top: (T.y - T.h * 0.42 - s / 2) + "px" }); m.hidden = false;
+  m.animate([{ scale: "0.3", opacity: 0 }, { scale: "1.18", opacity: 1, offset: 0.6 }, { scale: "1", opacity: 1 }], { duration: 220, easing: "ease-out" });
+  m.animate([{ translate: "0 0" }, { translate: `0 ${ue ? -6 : 6}px` }], { duration: 300, delay: 220, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }); // 矢印の 向きに ゆれる
+}
 function btLog(t, c, side) { const l = $("btLog"), T = btPos(side); l.style.left = T.x + "px"; l.style.top = (T.y - T.h * 0.62) + "px"; l.textContent = t; l.className = "btLog " + c; void l.offsetWidth; l.classList.add("show"); }
-function btWarn(on) { const w = $("btWarn"), au = $("btAura"); if (!on) { w.hidden = true; w.classList.remove("go"); au.hidden = true; return; }
+function btWarn(on) { const w = $("btWarn"), au = $("btAura"); btMedal(on); if (!on) { w.hidden = true; w.classList.remove("go"); au.hidden = true; return; }
   { const T = btPos("R"), aw = T.w * 1.25, ah = aw * 332 / 300 * 1.0; Object.assign(au.style, { width: aw + "px", height: ah + "px", left: (T.x - aw / 2) + "px", top: (T.y + T.h * 0.5 - ah * 0.92) + "px", backgroundImage: `url(${GAZOU.fx.bt_kamae})` }); au.hidden = false; }
   const T = btPos("R"), ww = T.w * 1.15, wh = ww * 267 / 300; Object.assign(w.style, { width: ww + "px", height: wh + "px", left: (T.x - ww / 2) + "px", top: (T.y - wh / 2) + "px", backgroundImage: `url(${GAZOU.fx.bt_yokoku})` }); w.style.setProperty("--d", BT.foe.kamae + "s");
   w.hidden = false; w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
