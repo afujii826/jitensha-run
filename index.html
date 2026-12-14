@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.43"; // ばんごう
+const BAN = "v30.44"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2674,6 +2674,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btItm{display:block;color:#ffe08a}
 .eggHashiru{margin:6px 0 4px;font-size:14px;font-weight:700;opacity:.9}.eggHashiru b{font-size:17px;color:#7ff0ff}.eggBar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:4px}.eggBar i{display:block;height:100%;background:linear-gradient(90deg,#7ff0ff,#ffd54a);border-radius:4px}.eggNaru{font-size:15px;font-weight:900;color:#ffd54a;margin:6px 0}
 .msL{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:left;background:rgba(0,0,0,.28);border-radius:8px;padding:5px 7px;margin:4px 0}.msL b{color:#ffd54a;font-size:11px}.msL span{opacity:.8}.msL span.ok{color:#9ff0a8;opacity:1}
+.bkUp{width:100%;margin-top:8px;font-size:18px;padding:8px 12px;line-height:1.2;background:linear-gradient(#ffb547,#f08a1c);color:#3a1d00;box-shadow:0 3px 10px rgba(240,138,28,.4);display:flex;flex-direction:column;align-items:center}.bkUp small{font-size:13px;font-weight:700;opacity:.85}.bkUp:disabled{opacity:.4;box-shadow:none} /* v30.44 ユーザー「作って もらう ボタン もう少し 目立つ ように」「どの レベルを 作るか 分からない」 */
 .bkNeed{width:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}.bkNeed b{font-size:12px;color:#ffd54a}.bkNeed span{display:flex;align-items:center;gap:4px;opacity:.8}.bkNeed span.ok{color:#9ff0a8;opacity:1}.bkDoko{font-size:10px;opacity:.75;margin-left:12px}.bkD{display:block;font-size:12px;opacity:.85;margin:2px 0}
 @media (max-width:520px){.bkRow{flex-direction:column;align-items:stretch}.bkPic{width:140px;height:120px;align-self:center}}
 </style>
@@ -7551,7 +7552,7 @@ function bikeOpen() {
   box.innerHTML = `<p class="small">◆${SAVE.wallet}　てきが おとす ざいりょう＋◆で 作って もらえる。のれるのは 1台。<br>バトルでは まだ 行けない エリアの ざいりょうが 出やすい。</p>${items}` + BIKE_NARABI.map(id => { const i = BIKE_IDS.indexOf(id);
     const B = BIKE[id], lv = b.have[id] || 0, need = bikeNeed(id, lv), kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
     const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}${j === Math.max(lv, 1) - 1 ? " sel" : ""}" data-v="${j}">Lv${j + 1} ${["フレーム", "ホイール", "ライダーセット"][j]}：${B.s(B.k[j], j)}</li>`).join("");
-    const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>つぎ：${["フレーム", "ホイール", "ライダーセット"][lv]}</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}${itemDoko(k) ? `<small class="bkDoko">よく出る：${itemDoko(k)}</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>作って もらう</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
+    const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>つぎ：Lv${lv + 1} ${["フレーム", "ホイール", "ライダーセット"][lv]}</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}${itemDoko(k) ? `<small class="bkDoko">よく出る：${itemDoko(k)}</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">◆${kc}</span></div><button class="btn bkUp" data-id="${id}" ${can ? "" : "disabled"}><small>Lv${lv + 1} ${["フレーム", "ホイール", "ライダーセット"][lv]}を</small>作って もらう</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic${lv ? "" : " lock"}${lv >= 3 ? " rd" : ""}" style="--k:${i};--v:${Math.max(lv, 1) - 1}" data-lv="${lv}"><div class="bkB"></div><b class="bkYa hidari">‹</b><b class="bkYa migi">›</b><img class="bkRd" src="img/rider_${id}${BIKE_E[id][2] || ""}_1.webp" alt="" loading="lazy"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><small class="bkD">${B.d}</small><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
