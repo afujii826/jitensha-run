@@ -2743,7 +2743,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <div id="btFx" class="btFxL"></div><div id="btAura" class="btAura" hidden></div><div id="btWarn" class="btWarn" hidden></div><img id="btMedal" class="btMedal" alt="" hidden><div id="btLog" class="btLog"></div><div id="btRed" class="btRed"></div>
     <div id="btWz"><button class="wz glass" data-i="0"></button><button class="wz glass" data-i="1"></button><button class="wz glass" data-i="2"></button></div>
     <div id="btTutBox"><div><b id="btTutT"></b><span id="btTutS"></span></div></div><button id="btTutSkip" class="glass" hidden>チュートリアルを とばす</button>
-    <div class="btBottom"><button class="btSp off" id="btSp"><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">わざ ボタンを おしつづけて こうげき・上に スワイプで よける</div></div>
+    <div class="btBottom"><button class="btSp off" id="btSp"><b>ひっさつわざ</b><small id="btSpN"></small></button><div class="btHint" id="btHint">わざ ボタンを おしつづけて こうげき・上か 下に スワイプで よける</div></div>
   </div>
   <div id="btEnd" class="btEnd glass" hidden><h1 id="btEndH"></h1><p id="btEndP"></p><div class="btEndL" id="btEndL"></div><div class="btns"><button class="btn" id="btIkuE" hidden>そだてる・わざ</button><button class="btn" id="btLvBtn">つぎの バトル</button><button class="btn2" id="btMenu">メニュー</button></div></div>
 </div></div>
@@ -6801,7 +6801,8 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
 // ---------- バトルの チュートリアル（v29.78、ユーザー「チュートリアルは バトルでも 必要」。コースと 同じく、止めて せつめい → その そうさで 進む） ----------
 const BT_TUT_STOP = {
   kougeki: { t: "こうげきは わざ ボタン。おしつづけると 力が たまって わざが 出る。強い わざほど 長く ためる", s: "光って いる わざ ボタンを おしつづける", pc: "光って いる わざの キー（Z X C）を おしつづける" },
-  yoke: { t: "あいてが かまえて マークが 光ったら、上に スワイプで よける", s: "上に スワイプ", pc: "↑ キー" },
+  yoke: { t: "あいてが 足もとに 光を ためたら、地面を はう こうげき。上に スワイプで とんで よける", s: "上に スワイプ", pc: "↑ キー" },
+  fuse: { t: "あいてが 頭の 前に 玉を ためたら、高い こうげき。下に スワイプで ふせて よける", s: "下に スワイプ", pc: "↓ キー" }, // v30.43 よけ方 上下
   sp: { t: "ダメージを あたえると ひっさつわざが たまる。たまったら 下の ボタンを おしつづけて 大ダメージ", s: "ひっさつわざ ボタンを おしつづける", pc: "Enter キーを おしつづける" },
 };
 const btTutIru = () => !TEST && !BT_RENSHU && !(SAVE.tut && (SAVE.tut.b || SAVE.tut.br)); // まだ バトルを した ことが ない 人だけ（れんしゅうの メニューからは いつでも）
@@ -6816,13 +6817,16 @@ function btTutTomeru(k) { const T = BT.tut, S = BT_TUT_STOP[k]; T.stop = k; btHo
 function btTutSusumu() { const T = BT.tut, k = T.stop; if (!k) return; T.stop = null; $("btTutBox").classList.remove("on"); $("btField").classList.remove("tutWz", "tutSp");
   if (k === "kougeki") { T.step = 1; T.atk = 0; }
   else if (k === "yoke") { T.step = 3; T.wait = 2.4; BT.foe.kamae = 0.12; BT.me.yoke = 0; } // すぐ こうげきが 来る → よけて いる 間に 通りすぎる
+  else if (k === "fuse") { T.step = 32; T.wait = 2.4; BT.foe.kamae = 0.12; BT.me.yoke = 0; }
   else if (k === "sp") { T.step = 5; } }
 function btTutTick(dt) { // true＝止まって いる（バトルの 時間を 進めない）
   const T = BT.tut, f = BT.foe, me = BT.me; if (T.stop) return true;
   if (T.step === 0) { BT.next = 1.5; T.wait -= dt; if (T.wait <= 0) btTutTomeru("kougeki"); }
   else if (T.step === 1) { BT.next = Math.max(BT.next, 0.8); if (T.atk >= 2 && !(me.cd > 0.3)) { T.step = 2; BT.next = 0.5; } } // 2回 こうげき したら あいてが かまえる
   else if (T.step === 2) { if (f.kamae > 0 && f.kamae < 0.75) { btTutTomeru("yoke"); return true; } }
-  else if (T.step === 3) { BT.next = Math.max(BT.next, 1.2); T.wait -= dt; if (T.wait <= 0 && !(f.kamae > 0)) T.step = 4; }
+  else if (T.step === 3) { BT.next = Math.max(BT.next, 1.2); T.wait -= dt; if (T.wait <= 0 && !(f.kamae > 0)) { T.step = 31; T.ue = true; BT.next = 0.6; } } // つぎは 高い こうげき
+  else if (T.step === 31) { if (f.kamae > 0 && f.kamae < 0.75) { btTutTomeru("fuse"); return true; } }
+  else if (T.step === 32) { BT.next = Math.max(BT.next, 1.2); T.wait -= dt; if (T.wait <= 0 && !(f.kamae > 0)) { T.step = 4; T.ue = false; } }
   else if (T.step === 4) { if (me.tame >= BATTLE.SP_TAME[me.st] && !(f.kamae > 0) && !(me.yoke > 0)) { BT.next = Math.max(BT.next, 1.5); btTutTomeru("sp"); return true; } }
   return !!T.stop;
 }
@@ -7027,10 +7031,10 @@ function btCpu(dt) { // コンピュータ：うてるように なったら 少
   if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME_TEKI[f.st]);
       const r = f.ren; f.ren = 0; if (!r && !BT.over && f.renP > 0 && Math.random() < f.renP) { f.ren = 1; f.cd = BATTLE.HAYA.REN_MA; BT.next = 0; } } return; } // かまえ おわり → こうげき（v29.60 時どき すぐ もう 1回）
   BT.next -= dt * (f.slowT > 0 ? 0.5 : 1);
-  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA, HY = BATTLE.HAYA, hy = f.haya || 0; BT.next = (o[0] + Math.random() * (o[1] - o[0])) * (1 - HY.OSOSA * hy); f.kamae = BATTLE.KAMAE[f.ren ? 1 : Math.floor(Math.random() * BATTLE.KAMAE.length)] * (1 - HY.KAMAE * hy); if (BT.tut) f.kamae = BT.tut.step === 2 ? 1.2 : BATTLE.KAMAE[2]; f.ateK = BT.tut ? "shita" : Math.random() < BT_JOGE.UE_P ? "ue" : "shita"; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
+  if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA, HY = BATTLE.HAYA, hy = f.haya || 0; BT.next = (o[0] + Math.random() * (o[1] - o[0])) * (1 - HY.OSOSA * hy); f.kamae = BATTLE.KAMAE[f.ren ? 1 : Math.floor(Math.random() * BATTLE.KAMAE.length)] * (1 - HY.KAMAE * hy); if (BT.tut) f.kamae = BT.tut.step === 2 || BT.tut.step === 31 ? 1.2 : BATTLE.KAMAE[2]; f.ateK = BT.tut ? (BT.tut.ue ? "ue" : "shita") : Math.random() < BT_JOGE.UE_P ? "ue" : "shita"; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
 }
 function btYokeru(k = "jump") { // 上 スワイプ：ジャンプして よける／v30.35 下 スワイプ：ふせて よける
-  if (BT && BT.tut && BT.tut.stop) { if (BT.tut.stop !== "yoke" || k !== "jump") return; btTutSusumu(); }
+  if (BT && BT.tut && BT.tut.stop) { if (!(BT.tut.stop === "yoke" && k === "jump") && !(BT.tut.stop === "fuse" && k === "fuse")) return; btTutSusumu(); }
   const me = BT && BT.me; if (!me || BT.over || me.yoke > 0) return; // こうげきの すぐ あとでも よけられる
   me.yokeK = k; if (k === "fuse") { btFuseru(me); return; }
   me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
@@ -7384,10 +7388,11 @@ addEventListener("keydown", e => { // PC：スペース こうげき・↑ よ�
   if (!BT || BT.over || $("btField").hidden || e.repeat) return;
   if (e.code === "Space") { e.preventDefault(); if (BATTLE.FUTSU) btHold(true); }
   else if (e.code === "ArrowUp") { e.preventDefault(); btHold(false); btYokeru(); }
+  else if (e.code === "ArrowDown") { e.preventDefault(); btHold(false); btYokeru("fuse"); } // v30.43 ↓ で ふせる
   else if (e.code === "Enter") { e.preventDefault(); btNigiri = { k: "sp" }; btSpOsu(); }
 });
 addEventListener("keyup", e => { if (e.code === "Space" && BT) btHold(false); });
-if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "Z X C（わざ）を おしつづけて こうげき・↑で よける・Enter（ひっさつわざ）も おしつづける";
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) $("btHint").textContent = "Z X C（わざ）を おしつづけて こうげき・↑↓で よける・Enter（ひっさつわざ）も おしつづける";
 function btSpUtsu() { if (!BT || BT.over || BT.me.tame < BATTLE.SP_TAME[BT.me.st]) return; if (BT.tut && BT.tut.stop) { if (BT.tut.stop !== "sp") return; btTutSusumu(); } BT.me.cd = 0; btAttack(BT.me, true); btDraw(); } // ためた ぶん かならず 出る（よけた あとの 休みに かんけい なく）
 $("btSp").onclick = e => e.stopPropagation(); // v29.83 タップでは 出ない（おしつづける）
 $("btSp").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); try { $("btSp").setPointerCapture(e.pointerId); } catch (x) {} btOsuY = btOsuY2 = e.clientY; btNigiri = { k: "sp" }; btSpOsu(); });
@@ -8111,7 +8116,7 @@ const TUT = {
   b: { h: "バトルの あそびかた", l: [
     ["わざ ボタン", "こうげきは わざ ボタンを おしつづける（タップでは 出ない）。力が たまると わざが 出る"],
     ["ためと 休み", "強い わざほど 長く ためる。つかうと 少し 休み。休みの 間は ほかの わざを つかうか、よける。すばやさを 上げると どちらも みじかく なる"],
-    ["上に スワイプ", "あいてが かまえて マークが 光ったら ジャンプで よける。ボタンを おした まま 上に スワイプしても よい"],
+    ["上・下に スワイプ", "あいてが 足もとに 光を ためたら 上に スワイプで とぶ。頭の 前に 玉を ためたら 下に スワイプで ふせる。ボタンを おした まま でも よい"],
     ["あいての レベル", "レベルが 高い あいてほど こうげきが 速い。2回 つづけて くる ことも ある"],
     ["ひっさつわざ", "ダメージを あたえると たまる。たまったら 右下の ボタンを おしつづけて 大ダメージ"],
     ["あいしょう", "強い タイプには ダメージ 1.25ばい。「あいしょう ひょう」で 見られる"],
