@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.35"; // ばんごう
+const BAN = "v30.36"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2490,6 +2490,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite{display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:16px;background:rgba(60,10,10,.45);border:1px solid rgba(255,120,120,.45)}
 .btAite img{height:96px;width:130px;object-fit:contain;transform:scaleX(-1)}
 .btAite img.teki{transform:none}
+.btAite img.kage{filter:brightness(0) drop-shadow(0 0 6px rgba(160,190,255,.55));opacity:.9}
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
 .ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1600% 100%;background-position:calc(var(--k) / 15 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza.webp);background-size:2400% 100%;background-position:calc(var(--k) / 23 * 100%) 0}
@@ -6719,7 +6720,8 @@ function btTp(f) { return f.mon ? MONSTERS[f.mon.sp].taipu : f.boss ? null : BT_
 function btBai(a, d) { const t = a && d && BT_AISHO[a]; return !t ? 1 : t.tsuyoi.includes(d) ? BT_AISHO.BAI : t.yowai.includes(d) ? 1 / BT_AISHO.BAI : 1; } // a が d を こうげき
 let BT_AITE = null; // つぎの あいて（先に きまって いて、それを 見て あいぼうを えらぶ）
 const BT_AITE_LV = [null, [1, 10], [10, 20], [20, 30]], BT_LV_BAI = 0.03; // v29.58 あいての レベル：すがたごとの はんいで ランダム（ユーザー）。1レベルで 体力・ダメージ +3%
-const btAiteLv = (A, st) => { const [a, b] = BT_AITE_LV[st] || [1, 10]; return a + Math.round((A.r == null ? 0.5 : A.r) * (b - a)); };
+const BT_AITE_HABA = 2; // v30.36 あいての Lv は あいぼうの Lv ±2（ユーザー「こっちの レベルに 近い 相手」）。前は すがたごとの はんいで ランダム
+const btAiteLv = (A, st, lv) => { if (lv == null) { const [a, b] = BT_AITE_LV[st] || [1, 10]; return a + Math.round((A.r == null ? 0.5 : A.r) * (b - a)); } return Math.max(1, Math.min(IKU.LV_MAX, lv + Math.round(((A.r == null ? 0.5 : A.r) - 0.5) * 2 * BT_AITE_HABA))); };
 const btLvBai = lv => 1 + (BATTLE.AITE_LV != null ? BATTLE.AITE_LV : BT_LV_BAI) * (lv - 1);
 const btMeLv = m => BATTLE.ME_LV ? 1 + BATTLE.ME_LV * (Math.max(1, (m && m.lv) || 1) - 1) : 1; // v30.05 あいぼうも レベルで 体力・こうげきが 上がる（ユーザー「Lv20 で Lv24 に 勝てる わけ ない」→ カードで「あいぼうも Lv で 強く なる」）
 function btAiteKime() { if (!BT_AITE) { BT_AITE = Math.random() < 0.5 ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length) } } : { teki: BT_TEKI[Math.floor(Math.random() * (BT_TEKI.length - 1))] }; BT_AITE.r = Math.random(); } return BT_AITE; } // さい後の てき は ボス なので のぞく
@@ -6749,16 +6751,16 @@ function openBattle() {
   $("btTitle").textContent = BT_RENSHU ? "れんしゅう バトル" : "バトル"; $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
   const me = $("btMe"); me.innerHTML = "";
   { const A = btAiteKime(), st = mon ? mon.st : 1, el = $("btAite");
-    el.innerHTML = A.mon ? `<img src="${GAZOU.monster[(A.mon.sp + 1) + "-" + st]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${MONSTERS[A.mon.sp].namae[st - 1]} <span class="bkLv">Lv${btAiteLv(A, st)}</span></div><div class="t3">${BT_TI(MONSTERS[A.mon.sp].taipu)}${MONSTERS[A.mon.sp].taipu}</div></div>`
-      : `<img class="teki" src="${GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">${BT_TEKI_NAMAE[A.teki]} <span class="bkLv">Lv${btAiteLv(A, st)}</span></div><div class="t3">${BT_TI(BT_TEKI_TAIPU[A.teki])}${BT_TEKI_TAIPU[A.teki]}</div></div>`;
+    const atp = A.mon ? MONSTERS[A.mon.sp].taipu : BT_TEKI_TAIPU[A.teki]; // v30.36 あいては かげと タイプ だけ（名前・Lv は バトルが 始まって から。ユーザー「相手の タイプだけ わかってる」）
+    el.innerHTML = `<img class="kage${A.mon ? "" : " teki"}" src="${A.mon ? GAZOU.monster[(A.mon.sp + 1) + "-1"] : GAZOU.teki[A.teki]}" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">？？？</div><div class="t3">${BT_TI(atp)}${atp}</div></div>`;
     if (BT_RENSHU) { const k = document.createElement("button"); k.className = "btn2 btKae"; k.textContent = "かえる"; k.onclick = () => { BT_AITE = null; openBattle.te = true; openBattle(); }; el.appendChild(k); } } // v29.68 れんしゅう：あいてを かえる
   if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
   btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
     b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${monYobi(m)}</b>${y ? `<div class="ya">休み ちゅう<small>あと ${y}分</small></div>` : ""}<small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small><small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>${y ? "" : btAiLabel(MONSTERS[m.sp].taipu)}`;
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
-  $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいても すがた ${mon.st}・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
+  $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいては 同じくらいの 強さ・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
     (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
-  if (BT_RENSHU) $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">れんしゅう スタート<small>あいても すがた ${mon.st}・何回でも できる</small></button><button class="btn btGo btBoss" data-boss="1">ボスと れんしゅう<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}</small></button>`;
+  if (BT_RENSHU) $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">れんしゅう スタート<small>あいては 同じくらいの 強さ・何回でも できる</small></button><button class="btn btGo btBoss" data-boss="1">ボスと れんしゅう<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}</small></button>`;
   $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.kae) { BT_AITE = null; openBattle.te = true; openBattle(); return; } btStart(+b.dataset.lv || 3, !!b.dataset.boss); });
   if (BT_RENSHU) { $("btSelNote").textContent = "れんしゅう：休み なしで 何回でも できる。かっても まけても クリスタル・けいけんち・ミッションは かわらない"; return; }
   const y = btYasumi(mon);
@@ -6774,7 +6776,7 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   if (!TEST && !BT_RENSHU && !tut) { mon.btKyu = Date.now() + BATTLE.YASUMI * 60000; save(); }
   const L = BATTLE.LV[lv], A = btAiteKime();
   const foe = boss ? { teki: B.teki, boss: true } : A.mon ? { mon: { sp: A.mon.sp, st: L.st } } : { teki: A.teki }; // えらぶ 前に みせた あいて（強さは あいぼうの すがたに あわせる）
-  const fLv = boss ? 0 : btAiteLv(A, L.st), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB * BATTLE.TEKI_HP[L.st]);
+  const fLv = boss ? 0 : btAiteLv(A, L.st, ikuMon(mon).lv), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB * BATTLE.TEKI_HP[L.st]);
   const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.REN[1] : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
   if (!boss && !tut) BT_AITE = null; // つぎは べつの あいて
   const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); wzKouIru(mon); const meLv = btMeLv(mon), hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon) * meLv); // そだてた 強さ（v30.05 レベルの ぶんも）
