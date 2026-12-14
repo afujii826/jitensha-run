@@ -6864,6 +6864,8 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   const hit = () => btHit(from, to, dmg, sp, false, ak);
   if (ak === "shita") { btNami(from, A, T, hit, sp); return; } // v30.35 地面を はう 衝撃波
   if (fxFn) { setTimeout(hit, fxFn(A, T, dir)); return; } // v29.35 わざの え
+  const tk0 = !tp && from.teki ? GAZOU.btTama[from.teki] : tp === "かみなり" ? GAZOU.btTama.kumo : null;
+  if (sp && ak === "ue" && tk0) { const d = btTamaTobu(tk0, A, Tu, dir, "monR", true, true); setTimeout(() => { btTooru(d, to, ak); hit(); }, 520); return; } // v30.36 高い ひっさつは 大きい 玉（その場で ばくはつ だと ふせても 当たって 見える）
   if (sp) { // ひっさつわざ：タイプの わざの え を 大きく
     const fxk = tp ? TP_R[tp] : null, src = fxk && GAZOU.fx[{ mizu: "nami", mori: "tsuru" }[fxk] || fxk];
     if (fxk === "iwa") { const w = T.w * 1.2, h = w * 348 / 300; btAnim(GAZOU.fx.bt_iwa_sp, T.x, T.y + T.h * 0.5 - h * 0.45, w, 0.75, false, true); } // 岩：地めんから 岩の トゲ（すけない ように ふつうに かさねる）
