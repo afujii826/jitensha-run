@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.39"; // ばんごう
+const BAN = "v30.40"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6851,7 +6851,7 @@ function btAnim(src, x, y, w, dur, flip, futsu, n = 6) { // 6（か 12）コマ�
   if (flip) d.style.scale = "-1 1"; if (!futsu) d.style.mixBlendMode = "screen";
   $("btFx").appendChild(d); setTimeout(() => d.remove(), dur * 1000 + 50);
 }
-const BT_JOGE = { UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.14, 0.5] }; // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
+const BT_JOGE = { MEDAL: false, UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.14, 0.5] }; // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
 const BT_TAMA = { "ほのお": 0, "水": 1, "こおり": 2 }, BT_TOBU = { "森": 0, "岩": 1, "やみ": 2, "空": 3 };
 const btBossSa = () => { const B = BATTLE.BOSS, lv = BT && BT.boss && BT.me.ref ? ikuMon(BT.me.ref).lv : B.meyasu; return lv >= B.meyasu ? 1 : Math.max(B.saMin, 1 - B.sa * (B.meyasu - lv)); }; // ボスは Lv25：レベルが 下だと こうげきが ききにくい
 function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わざ（まちに かんけい なく うてる、ダメージ この ばい）
@@ -6964,12 +6964,27 @@ function btMedal(on) { // v30.35 よけ方の 予告：↑＝上スワイプで 
   m.animate([{ scale: "0.3", opacity: 0 }, { scale: "1.18", opacity: 1, offset: 0.6 }, { scale: "1", opacity: 1 }], { duration: 220, easing: "ease-out" });
   m.animate([{ translate: "0 0" }, { translate: `0 ${ue ? -6 : 6}px` }], { duration: 300, delay: 220, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }); // 矢印の 向きに ゆれる
 }
+const BT_TAME_FX = { hikari: ["img/fx_tame_hikari.webp", 1016 / 4 / 105], hibi: ["img/fx_tame_hibi.webp", 1016 / 4 / 133], tama: ["img/fx_tame_tama.webp", 1016 / 4 / 232] }; // v30.40 チャッピーの え（各 4コマ、黒は screen で ぬける）
+function btTameFx(on) { // ため中の 光：地面＝足もとの 金白の 光＋光る ひび、高い＝頭の 近くに 青白い 光の 玉が 集まる
+  (BT.tameFx || []).forEach(d => d.remove()); BT.tameFx = []; if (!on || !BT || BT.over) return;
+  const f = BT.foe, T = btPos("R"), d = f.kamae * 1000, ue = f.ateK === "ue";
+  const mk = (k, x, y, w, del, dur) => { const [src, a] = BT_TAME_FX[k], h = w / a, e = document.createElement("div"); e.className = "sp btTameFx";
+    Object.assign(e.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${src})`, backgroundSize: "400% 100%", mixBlendMode: "screen", opacity: 0 });
+    $("btFx").appendChild(e); BT.tameFx.push(e);
+    e.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: dur, delay: del, fill: "forwards", easing: "steps(4, jump-none)" });
+    e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: del, fill: "forwards" });
+    e.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5)" }], { duration: 160, delay: del + dur, iterations: Infinity, direction: "alternate" }); return e; }; // できたら 少し ゆらぐ
+  const ft = T.y + T.h * 0.42; // 足もと
+  if (ue) mk("tama", T.x - T.w * 0.08, T.y - T.h * 0.42, T.w * 0.62, d * 0.1, d * 0.75);
+  else { mk("hikari", T.x, ft, T.w * 1.45, 0, d * 0.6); mk("hibi", T.x, ft + T.h * 0.02, T.w * 1.25, d * 0.3, d * 0.6); }
+}
 function btLog(t, c, side) { const l = $("btLog"), T = btPos(side); l.style.left = T.x + "px"; l.style.top = (T.y - T.h * 0.62) + "px"; l.textContent = t; l.className = "btLog " + c; void l.offsetWidth; l.classList.add("show"); }
-function btWarn(on) { const w = $("btWarn"), au = $("btAura"); btMedal(on); if (!on) { w.hidden = true; w.classList.remove("go"); au.hidden = true; return; }
+function btWarn(on) { const w = $("btWarn"), au = $("btAura"); btMedal(on && BT_JOGE.MEDAL); btTameFx(on); if (!on) { w.hidden = true; w.classList.remove("go"); au.hidden = true; return; }
   { const T = btPos("R"), aw = T.w * 1.25, ah = aw * 332 / 300 * 1.0; Object.assign(au.style, { width: aw + "px", height: ah + "px", left: (T.x - aw / 2) + "px", top: (T.y + T.h * 0.5 - ah * 0.92) + "px", backgroundImage: `url(${GAZOU.fx.bt_kamae})` }); au.hidden = false; }
   const T = btPos("R"), ww = T.w * 1.15, wh = ww * 267 / 300; Object.assign(w.style, { width: ww + "px", height: wh + "px", left: (T.x - ww / 2) + "px", top: (T.y - wh / 2) + "px", backgroundImage: `url(${GAZOU.fx.bt_yokoku})` }); w.style.setProperty("--d", BT.foe.kamae + "s");
   w.hidden = false; w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
-  $("monR").animate([{ translate: "0 0" }, { translate: "24px 6px" }], { duration: BT.foe.kamae * 1000, fill: "forwards", easing: "ease-out" }); // 後ろに ためる
+  { const ue = BT.foe.ateK === "ue", el = $("monR"), d = BT.foe.kamae * 1000; el.style.transformOrigin = "50% 92%"; // v30.40 ため方（チャッピー 案1、ユーザー「アイコンより 敵の ため動作で 分かる 方が いい」）：地面＝低く ちぢむ、高い＝後ろに そる
+    el.animate(ue ? [{ translate: "0 0", rotate: "0deg" }, { translate: "14px -10px", rotate: "11deg" }] : [{ translate: "0 0", scale: "1 1" }, { translate: "18px 0", scale: "1.07 0.84" }], { duration: d * 0.7, fill: "forwards", easing: "cubic-bezier(.2,.8,.3,1)" }); }
   beep(880, 880, 0.08, "square", 0.05); setTimeout(() => BT && !BT.over && beep(880, 880, 0.08, "square", 0.05), 160); }
 function btPinch(dt) { const me = BT.me, on = me.hp > 0 && me.hp <= me.max * BATTLE.PINCH; $("btField").classList.toggle("pinch", on);
   if (!on) return; BT.dokun = (BT.dokun || 0) - dt; if (BT.dokun <= 0) { BT.dokun = 0.75; beep(70, 50, 0.12, "sine", 0.35); beep(70, 50, 0.1, "sine", 0.25, 0.16); } }
