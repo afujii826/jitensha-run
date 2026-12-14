@@ -1942,10 +1942,10 @@ const MONSTERS = [
 //   area を かくと、その エリア（0から かぞえる）が ひらくまで うりばに 出ない
 //   waribiki：しんかに いる クリスタルが なんばいに なるか（0.5 なら 半分）
 const TAMAGO = [ // v29.55 4しゅるい×3たい（ユーザー けってい。ならびは かえない＝mon.egg が ばんごう）
-  { namae: "草原の たまご",        nedan: 300, sp: [0, 1, 2] },                 // さいしょから：ほのお・水・森
-  { namae: "山の たまご",          nedan: 1000, sp: [5, 4, 8],   area: 4 },     // エリア5：岩・こおり・はがね
-  { namae: "空の たまご",          nedan: 2000, sp: [3, 7, 10],  area: 9, mada: true },     // エリア10：かみなり・空・エスパー
-  { namae: "夜の たまご",          nedan: 3000, sp: [6, 9, 11],  area: 14, mada: true } // v29.58 300/1000/2000/3000（ユーザー）。mada＝まだ 持って いない子が 先に 出る,    // エリア15：やみ・どく・ゴースト
+  { namae: "草原の たまご",        nedan: 300, sp: [0, 1, 2], kosu: 2 },                 // さいしょから：ほのお・水・森
+  { namae: "山の たまご",          nedan: 1000, sp: [5, 4, 8],   area: 4, kosu: 3 },     // エリア5：岩・こおり・はがね
+  { namae: "空の たまご",          nedan: 2000, sp: [3, 7, 10],  area: 9, mada: true, kosu: 4 },     // エリア10：かみなり・空・エスパー
+  { namae: "夜の たまご",          nedan: 3000, sp: [6, 9, 11],  area: 14, mada: true, kosu: 5 } // v29.58 300/1000/2000/3000（ユーザー）。mada＝まだ 持って いない子が 先に 出る,    // エリア15：やみ・どく・ゴースト
 ];
 
 // のうりょく：lv の レベルに なると もらえる（lv の 小さい じゅんに ならべる）
@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.31"; // ばんごう
+const BAN = "v30.32"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2671,6 +2671,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .bkTx{flex:1;min-width:0}.bkTx b{font-size:15px}.bkLv{color:#ffd54a}.bkTx ul{margin:4px 0;padding-left:16px;font-size:12px;opacity:.75}.bkTx li.on{opacity:1;color:#bff3ff}
 .bkBtns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.bkBtns .btn,.bkBtns .btn2{font-size:13px;padding:6px 12px}.bkMax{color:#ffd54a}
 .btItm{display:block;color:#ffe08a}
+.eggHashiru{margin:6px 0 4px;font-size:13px;font-weight:700;opacity:.9}.eggBar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:4px}.eggBar i{display:block;height:100%;background:linear-gradient(90deg,#7ff0ff,#ffd54a);border-radius:4px}.eggNaru{font-size:15px;font-weight:900;color:#ffd54a;margin:6px 0}
 .msL{display:flex;flex-direction:column;gap:2px;font-size:11px;text-align:left;background:rgba(0,0,0,.28);border-radius:8px;padding:5px 7px;margin:4px 0}.msL b{color:#ffd54a;font-size:11px}.msL span{opacity:.8}.msL span.ok{color:#9ff0a8;opacity:1}
 .bkNeed{width:100%;display:flex;flex-direction:column;gap:2px;font-size:12px;background:rgba(0,0,0,.25);border-radius:10px;padding:6px 8px}.bkNeed b{font-size:12px;color:#ffd54a}.bkNeed span{display:flex;align-items:center;gap:4px;opacity:.8}.bkNeed span.ok{color:#9ff0a8;opacity:1}.bkDoko{font-size:10px;opacity:.75;margin-left:12px}.bkD{display:block;font-size:12px;opacity:.85;margin:2px 0}
 @media (max-width:520px){.bkRow{flex-direction:column;align-items:stretch}.bkPic{width:140px;height:91px;align-self:center}}
@@ -3093,7 +3094,17 @@ function stageMax(a, k) {
   return (maxCache[key] = c);
 }
 // かえす・しんかに いる クリスタル：今 いちばん 先の めんの さいこうてん × SHINKA_WARIAI（金の たまごは 半分）
+// v30.32 たまごを 持って コースを 走ると かえる：本番の コースが おわる たびに、もって いる たまご ぜんぶが すすむ（ゴール 1、ミス＝走った わりあい）。いる 数は TAMAGO[].kosu
+function eggShirase(id) { const box = $(id).querySelector(".card"); if (!box) return; box.querySelectorAll(".eggNaru").forEach(e => e.remove()); if (!EGG_NARU) return; EGG_NARU = false;
+  const d = document.createElement("div"); d.className = "eggNaru"; d.textContent = "たまごが かえりそう。モンスターで かえせる。"; box.insertBefore(d, box.querySelector(".btns") || null); }
+function eggNeed(mon) { return (TAMAGO[mon.egg] && TAMAGO[mon.egg].kosu) || 3; }
+const eggOK = mon => mon.st === 0 && (mon.hashiru || 0) >= eggNeed(mon) - 1e-6;
+function eggSusumu(n) { if (TEST || DEMO || !(n > 0)) return; let naru = false;
+  for (const m of SAVE.mons) if (m.st === 0) { const was = eggOK(m); m.hashiru = Math.min(eggNeed(m), (m.hashiru || 0) + n); if (!was && eggOK(m)) naru = true; }
+  if (naru) EGG_NARU = true; save(); }
+let EGG_NARU = false; // かえせる たまごが できた → おわりの 画めんで しらせる
 function monCost(mon) {
+  return 0; // v30.32 たまごは クリスタルで なく コースを 走って かえす（ユーザー「買うのと かえすのに 2回 払うのは ぼったくり感」→ B）。下は 前の しくみ
   if (mon.st >= 1) return 0; // v29.55 しんかは レベル＋ミッション だけ（クリスタル いらない、おにいちゃん）
   const [a, k] = playable(), tk = TAMAGO[mon.egg];
   return Math.max(1, Math.round(stageMax(a, k) * S.SHINKA_WARIAI * ((tk && tk.waribiki) || 1)));
@@ -4158,7 +4169,7 @@ function update(dt) {
     endTimer -= dt;
     if (TEST) { if (endTimer <= 0 && !TEST.shown) { TEST.shown = true; testOwari(); } }
     else if (endTimer <= 0 && !$("over").classList.contains("show") && !$("goal").classList.contains("show")) {
-      $(state === "end" ? "over" : "goal").classList.add("show");
+      $(state === "end" ? "over" : "goal").classList.add("show"); if (!DEMO) eggSusumu(state === "end" ? Math.max(0, Math.min(1, P.x / GOAL_X)) : 1); eggShirase(state === "end" ? "over" : "goal");
       if (state !== "end") setTimeout(showNewNou, 500); // のうりょくの おしらせ → ランキングの あんない（はじめて クリアした 時 1回だけ）
     }
   }
@@ -5942,7 +5953,7 @@ function openRoom() {
   renderRoom();
   if (!SAVE.present) {
     SAVE.present = true; const egg = newEgg(); renderRoom();
-    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント", "たまごを 1こ てに いれた。<br>クリスタルを つかうと かえる。", [["OK", closeModal]]);
+    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント", "たまごを 1こ てに いれた。<br>コースを 走ると かえる。", [["OK", closeModal]]);
     SND.good();
   }
 }
@@ -5970,10 +5981,12 @@ function renderRoom() {
     }
     if (mon.st < 3) {
       const cost = monCost(mon), b = document.createElement("button");
-      b.className = "btn"; b.innerHTML = mon.st === 0 ? `かえす　${cost}` : "しんか させる";
-      const msOk = msDone(mon); b.disabled = SAVE.wallet < cost || !msOk; b.onclick = () => evolve(mon);
+      b.className = "btn"; b.innerHTML = mon.st === 0 ? "かえす" : "しんか させる";
+      const msOk = msDone(mon) && (mon.st > 0 || eggOK(mon)); b.disabled = SAVE.wallet < cost || !msOk; b.onclick = () => evolve(mon);
+      if (mon.st === 0 && !eggOK(mon)) { const need = eggNeed(mon), v = mon.hashiru || 0, d = document.createElement("div"); d.className = "eggHashiru";
+        d.innerHTML = `<div class="eggBar"><i style="width:${Math.round(v / need * 100)}%"></i></div><span>あと ${Math.ceil(need - v - 1e-6)}コースで かえる</span>`; card.appendChild(d); }
       if (msList(mon).length) { const d = document.createElement("div"); d.innerHTML = msHtml(mon); card.appendChild(d.firstChild); }
-      if (mon.st === 0 || msOk) card.appendChild(b); // v29.55 レベルと ミッションが そろったら ボタンが 出る（かってには しんか しない）
+      if (msOk) card.appendChild(b); // v29.55 レベルと ミッションが そろったら ボタンが 出る（かってには しんか しない）
       if (SAVE.wallet < cost) { const n = document.createElement("div"); n.className = "st"; n.textContent = `あと ${cost - SAVE.wallet} クリスタル`; card.appendChild(n); }
     }
     if (mon.st > 0) {
@@ -6020,7 +6033,7 @@ function msAdd(mon, k) { if (!mon || TEST || (DEMO && k !== "nodmg") || !msList(
 function msHtml(mon) { const L = msList(mon); if (!L.length) return ""; return `<div class="msL"><b>しんかの ミッション</b>${L.map(q => { const v = Math.min(q.n, msV(mon, q.k)); return `<span class="${v >= q.n ? "ok" : ""}">${v >= q.n ? "✓" : "・"} ${q.s}　${v}/${q.n}</span>`; }).join("")}</div>`; }
 function evolve(mon) {
   const cost = monCost(mon);
-  if (SAVE.wallet < cost || !msDone(mon)) return;
+  if (SAVE.wallet < cost || !msDone(mon) || (mon.st === 0 && !eggOK(mon))) return;
   SAVE.wallet -= cost;
   const m = MONSTERS[mon.sp], from = mon.st, before = monName(mon);
   mon.st++; mon.ms = {}; SAVE.dex[mon.sp] = Math.max(SAVE.dex[mon.sp] || 0, mon.st);
@@ -6144,7 +6157,7 @@ $("shopBtn").onclick = () => {
     b.onclick = () => {
       if (!tamagoOpen(tk) || SAVE.wallet < tk.nedan) return;
       SAVE.wallet -= tk.nedan; const egg = newEgg(k); renderRoom(); SND.good();
-      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "こうにゅう", tk.namae + " を てに いれた。", [["OK", closeModal]]);
+      showModal(c => drawEgg(c, MONSTERS[egg.sp], performance.now() / 1000), "こうにゅう", tk.namae + " を てに いれた。コースを " + (tk.kosu || 3) + "回 走ると かえる。", [["OK", closeModal]]);
     };
     row.appendChild(b); box.appendChild(row);
   });
