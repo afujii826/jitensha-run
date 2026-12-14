@@ -2088,7 +2088,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.13"; // ばんごう
+const BAN = "v30.14"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2598,6 +2598,15 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
 .ikuNm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ikuNm b{min-width:0;overflow-wrap:anywhere}.ikuNn{font-size:13px;padding:4px 10px;margin:0;min-height:0;flex:none}.ikuMoto{font-size:13px;opacity:.8}#nnIn{max-width:320px;display:block;margin-left:auto;margin-right:auto}.nnSetsu{display:block}
+#obOv{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(var(--c),.28),rgba(4,8,20,.9) 60%);opacity:0;transition:opacity .25s}#obOv.on{opacity:1}
+#obOv .obSt{position:relative;width:min(70vmin,340px);height:min(70vmin,340px)}#obOv .obSt>*{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none}
+#obOv .obMon{width:62%;filter:drop-shadow(0 0 0 rgba(var(--c),0));transition:filter .4s}#obOv .obMon.hika{filter:drop-shadow(0 0 18px rgba(var(--c),.95)) brightness(1.25)}
+#obOv .obL{width:100%;opacity:0;mix-blend-mode:screen}#obOv .obWz{background-repeat:no-repeat}
+#obOv .obTx{position:absolute;left:0;right:0;bottom:max(14px,6vh);text-align:center;pointer-events:none}#obOv .obTx small{display:block;font-size:15px;opacity:.85}#obOv .obTx b{display:block;font-size:34px;color:rgb(var(--c));text-shadow:0 0 14px rgba(var(--c),.8),0 2px 0 #000}#obOv .obTx i{display:block;font-style:normal;font-size:12px;opacity:.6;margin-top:6px}
+@media (max-height:440px){#obOv .obSt{width:min(56vmin,260px);height:min(56vmin,260px);margin-bottom:60px}#obOv .obTx b{font-size:26px}}
+.ikuSt.pop{animation:ikuPop .55s ease-out}@keyframes ikuPop{0%{background:rgba(var(--c),.45);transform:scale(1.04)}100%{background:transparent;transform:none}}
+.ikuPlus{position:fixed;z-index:96;font-size:18px;font-weight:800;color:#ffd54a;text-shadow:0 2px 0 #000;pointer-events:none}
+.ikuH img.pyon{animation:ikuPyon .45s ease-out}@keyframes ikuPyon{0%{transform:none;filter:none}35%{transform:translateY(-10px) scale(1.06);filter:drop-shadow(0 0 12px rgba(var(--c),.95)) brightness(1.3)}100%{transform:none;filter:none}}
 #btIku{position:fixed;z-index:80;overflow-y:auto;padding:16px 0}.ikuIn{width:min(560px,96vw);margin:auto;align-items:stretch!important;gap:8px!important}
 .ikuH>div:nth-child(2){min-width:0}.ikuH small{white-space:normal;display:block}.ikuPt{flex:0 0 auto;writing-mode:horizontal-tb}.btHyoW{flex-wrap:wrap;padding:0 8px}.btHyoW .btHyoB{flex:1 1 30%;min-width:0;padding-left:6px;padding-right:6px;font-size:14px;white-space:normal;--s:24px}.btSel{overflow-y:auto;justify-content:safe center}#btTitle{white-space:nowrap}.ikuBar{height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden;margin:4px 0 2px;max-width:200px}.ikuBar i{display:block;height:100%;background:linear-gradient(90deg,#ffb84a,#ffd54a)}.ikuWz.lock{opacity:.35;font-size:12px}.btEndL .shOK{color:#7cf0ff;font-weight:800}.ikuH{display:flex;align-items:center;gap:10px}.ikuH img{width:84px;height:70px;object-fit:contain}.ikuH>div:nth-child(2){flex:1}.ikuH b{font-size:18px}.ikuLv{font-size:24px;font-weight:900;color:#ffd54a}.ikuH small{font-size:13px;opacity:.85}
 .ikuPt{text-align:center;font-size:12px;font-weight:700;padding:6px 10px;border-radius:12px;background:rgba(255,213,74,.15);border:1px solid rgba(255,213,74,.6)}.ikuPt b{display:block;font-size:26px;color:#ffd54a}
@@ -7121,10 +7130,10 @@ function ikuOpen(mon) {
     <div class="ikuSec">おぼえられる わざ（そだてポイント 15〜25）</div><div class="ikuL">${oboe.map(id => wzB(id, "oboe" + (mon.pt >= wzP(id) ? "" : " dame"), `<i class="ikuCost">ポイント ${wzP(id)}${mon.pt >= wzP(id) ? "　おぼえる" : ""}</i>`)).join("") || "<small>ぜんぶ おぼえた</small>"}</div>
     <p class="ikuMsg" id="ikuMsg"></p><button class="btn2" id="btIkuX">とじる</button>`;
   const msg = t => { $("ikuMsg").textContent = t; };
-  el.querySelectorAll(".ikuUp").forEach(b => b.onclick = () => { if (mon.pt <= 0) return; mon.pt--; mon[b.dataset.k] = (mon[b.dataset.k] || 0) + 1; save(); se("get"); ikuOpen(mon); });
+  el.querySelectorAll(".ikuUp").forEach(b => b.onclick = () => { if (mon.pt <= 0) return; mon.pt--; mon[b.dataset.k] = (mon[b.dataset.k] || 0) + 1; save(); se("get"); ikuOpen(mon); ikuUpFx(mon, b.dataset.k); });
   el.querySelectorAll(".ikuWz.set").forEach(b => b.onclick = () => { mon.set = mon.set.filter(x => x !== b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.nai").forEach(b => b.onclick = () => { if (mon.set.length >= ikuWaku(mon)) { msg(ikuWaku(mon) < 3 ? `セットが いっぱい（すがた${mon.st}は ${ikuWaku(mon)}つ）。先に 1つ はずす` : "セットが いっぱい。先に 1つ はずす"); return; } mon.set.push(b.dataset.id); save(); ikuOpen(mon); });
-  el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { const p = wzP(b.dataset.id); if (mon.pt < p) { msg(`そだてポイントが たりない（あと ${p - mon.pt}）。バトルで レベルを あげると たまる`); return; } mon.pt -= p; mon.wz.push(b.dataset.id); if (mon.set.length < ikuWaku(mon)) mon.set.push(b.dataset.id); save(); se("goal"); ikuOpen(mon); });
+  el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { const p = wzP(b.dataset.id); if (mon.pt < p) { msg(`そだてポイントが たりない（あと ${p - mon.pt}）。バトルで レベルを あげると たまる`); return; } mon.pt -= p; mon.wz.push(b.dataset.id); if (mon.set.length < ikuWaku(mon)) mon.set.push(b.dataset.id); save(); ikuOpen(mon); oboeEnshutsu(mon, b.dataset.id); });
   $("ikuNn").onclick = () => { $("btIku").hidden = true; nnOpen(mon, () => ikuOpen(mon)); }; // modal は btIku より 下の 重なり → いったん かくす
   const kou = mon.set.some(wzKou); $("btIkuX").classList.toggle("dame", !kou); // v29.88 ユーザー「外しても いいけど 確定できない ように して、入れかえ 可能に」：はずすのは 自由、こうげきの わざが ない 間は とじられない
   if (!kou) msg(mon.set.length ? "こうげきの わざを 1つ セット すると とじられる" : "わざを 1つ セット すると とじられる");
@@ -7132,6 +7141,42 @@ function ikuOpen(mon) {
   $("btIku").hidden = false;
 }
 $("btIku").onclick = e => { if (e.target.id === "btIku") $("btIkuX").click(); };
+// v30.14 宣伝動画 スレッド経由 ユーザー「覚える 瞬間の 操作か アニメーションが 欲しい。必要なら エフェクトを 作る ところから」：わざを おぼえた 瞬間の 演出。絵は チャッピーの もの（fx_atsumaru・fx_goko・その わざの fx_wz_*）を 使い、コードは 位置・動き・光だけ
+const OBOE = { ATSUME: 0.75, DON: 0.75, WZ: 1.5, JIDOU: 3.6, TAP: 0.9 }; // 光が 集まる → ぱっと 光る → わざの 絵 → 自動で とじる（びょう）
+function oboeEnshutsu(mon, id) {
+  let ov = $("obOv"); if (ov) ov.remove();
+  const col = TAIPU_IRO[wzTp(id, mon)] || "255,255,255", F = FXWZ[id];
+  ov = document.createElement("div"); ov.id = "obOv"; ov.style.setProperty("--c", col);
+  ov.innerHTML = `<div class="obSt"><img class="obL obA" src="${GAZOU.fx.atsumaru}" alt=""><img class="obL obG" src="${GAZOU.fx.goko}" alt=""><img class="obMon" src="${GAZOU.monster[(mon.sp + 1) + "-" + mon.st]}" alt=""></div><div class="obTx"><small>${monYobi(mon)}は</small><b>${wzNamae(id, mon)}</b><small>を おぼえた</small><i>タップで とじる</i></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
+  const q = c => ov.querySelector(c), A = OBOE, t0 = performance.now(), txt = q(".obTx");
+  txt.style.opacity = 0;
+  se("shinka_tame");
+  q(".obA").animate([{ opacity: 0, transform: "scale(1.6) rotate(0deg)" }, { opacity: 1, transform: "scale(.7) rotate(160deg)" }, { opacity: 0, transform: "scale(.35) rotate(220deg)" }], { duration: A.ATSUME * 1000, easing: "ease-in", fill: "forwards" });
+  q(".obMon").animate([{ transform: "scale(1)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }], { duration: A.ATSUME * 1000, easing: "ease-in-out" });
+  const timers = [];
+  timers.push(setTimeout(() => { // ぱっと 光る
+    se("shinka_don", 0.7); q(".obMon").classList.add("hika");
+    q(".obG").animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "scale(1.15)", offset: .3 }, { opacity: 0, transform: "scale(1.6)" }], { duration: A.DON * 1000, easing: "ease-out", fill: "forwards" });
+    q(".obMon").animate([{ transform: "scale(1)" }, { transform: "scale(1.12)", offset: .25 }, { transform: "scale(1)" }], { duration: 500, easing: "ease-out" });
+    ov.animate([{ backgroundColor: "rgba(255,255,255,.55)" }, { backgroundColor: "rgba(255,255,255,0)" }], { duration: 300 });
+    txt.style.opacity = 1; txt.querySelector("b").animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: .6 }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+  }, A.ATSUME * 1000));
+  if (F) timers.push(setTimeout(() => { // その わざの 絵を 見せる
+    loadImg(wzFxSrc(id)); const st = q(".obSt"), W = st.clientWidth * 0.95, H = W / F.r, d = document.createElement("div"); d.className = "obWz";
+    Object.assign(d.style, { width: W + "px", height: H + "px", backgroundImage: `url(${wzFxSrc(id)})`, backgroundSize: `${F.n * 100}% 100%`, animation: `${F.n === 12 ? "btKoma12" : "btKoma"} ${F.m === "loop" ? F.n / 12 : 0.75}s steps(${F.n}) ${F.m === "loop" ? "infinite" : 2}` });
+    st.appendChild(d); d.animate([{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: A.WZ * 1000, fill: "forwards" });
+  }, (A.ATSUME + 0.25) * 1000));
+  const toji = () => { timers.forEach(clearTimeout); ov.classList.remove("on"); setTimeout(() => ov.remove(), 260); };
+  ov.onclick = () => { if (performance.now() - t0 > A.TAP * 1000) toji(); };
+  ov._toji = toji; timers.push(setTimeout(toji, A.JIDOU * 1000));
+}
+function ikuUpFx(mon, k) { // ＋で 強さを 上げた 瞬間：その 行が 光って「+2%」が うかぶ・あいぼうが ぴょん
+  const col = TAIPU_IRO[MONSTERS[mon.sp].taipu] || "255,255,255", row = $("btIkuIn").querySelector(`.ikuUp[data-k="${k}"]`)?.closest(".ikuSt"), im = $("btIkuIn").querySelector(".ikuH img");
+  if (row) { row.style.setProperty("--c", col); row.classList.add("pop"); const r = row.querySelector("b").getBoundingClientRect(), p = document.createElement("div"); p.className = "ikuPlus"; p.textContent = "+2%"; p.style.left = (r.right + 6) + "px"; p.style.top = (r.top - 4) + "px"; document.body.appendChild(p);
+    p.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-26px)", opacity: 0 }], { duration: 700, easing: "ease-out", fill: "forwards" }).onfinish = () => p.remove(); }
+  if (im) { im.style.setProperty("--c", col); im.classList.add("pyon"); }
+}
 $("btIkuB").onclick = () => ikuOpen();
 $("btIkuE").onclick = () => ikuOpen(BT && BT.me.ref);
 let btPt = null; // タップで こうげき、上 スワイプで よける（ゆびを はなした 時・上に 40px うごいた 時）
@@ -8011,6 +8056,7 @@ let modoruOwari = 0; // メニューで もどる → 2びょう いないに �
 function modoruToast(t) { let d = $("modoruT"); if (!d) { d = document.createElement("div"); d.id = "modoruT"; Object.assign(d.style, { position: "fixed", left: "50%", bottom: "calc(40px + env(safe-area-inset-bottom))", transform: "translateX(-50%)", zIndex: 99, background: "rgba(0,0,0,.8)", color: "#fff", font: "700 15px 'Zen Kaku Gothic New',sans-serif", padding: "10px 18px", borderRadius: "20px", pointerEvents: "none", transition: "opacity .3s", whiteSpace: "nowrap" }); document.body.appendChild(d); } d.textContent = t; d.style.opacity = 1; clearTimeout(d.t); d.t = setTimeout(() => d.style.opacity = 0, 1800); }
 function modoru() {
   const q = id => $(id), on = (id, c = "show") => q(id) && q(id).classList.contains(c), kk = id => { const b = q(id); if (b && mieru(b)) { b.click(); return true; } return false; };
+  if (q("obOv")) { q("obOv")._toji(); return; } // v30.14 わざを おぼえた 演出
   if (on("shOv")) { if (q("shTx").classList.contains("on")) q("shOk").click(); return; } // しんか・たまご：文字が 出てから
   if (on("modal")) { const bs = [...q("mBtns").querySelectorAll("button")], b = bs.reverse().find(x => /とじる|やめる|もどる|OK|キャンセル|メニュー|マップ/.test(x.textContent)); if (b) b.click(); else closeModal(); return; }
   if (q("tut") && !q("tut").hidden) { q("tutOk").click(); return; }
