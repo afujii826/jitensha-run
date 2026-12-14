@@ -2599,6 +2599,11 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 #btWz kbd{position:absolute;right:0;top:-6px;font:800 12px "Zen Kaku Gothic New",sans-serif;color:#ffd54a;z-index:3}
 @media (orientation:portrait){#btWz{right:calc(10px + env(safe-area-inset-right));gap:8px 12px;bottom:calc(200px + env(safe-area-inset-bottom))}#btWz .wz{--w:60px}}
 .btMon.tome{filter:saturate(.4) brightness(.8) drop-shadow(0 0 10px rgba(170,235,255,.9))}.btMon.katai{filter:drop-shadow(0 0 12px rgba(200,230,255,.95)) brightness(1.1)}.btMon.doku{filter:drop-shadow(0 0 12px rgba(185,90,230,.95)) hue-rotate(-20deg)}
+#btEndP:empty{display:none}.kkMi{display:flex;align-items:center;gap:8px;font-size:14px!important;color:#ffe9a8;font-weight:800;opacity:1!important}.kkMi::before,.kkMi::after{content:"";width:44px;height:1px;background:linear-gradient(90deg,transparent,#d9b35a)}.kkMi::after{background:linear-gradient(270deg,transparent,#d9b35a)}
+.kkRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:2px 0 8px}.kkC{position:relative;width:84px;padding:6px 4px 5px;border-radius:12px;border:1px solid rgba(230,190,100,.75);background:linear-gradient(180deg,rgba(45,80,145,.8),rgba(15,30,70,.88));box-shadow:inset 0 0 12px rgba(120,170,255,.25),0 4px 10px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:0;opacity:0;scale:.5}.kkC.on{animation:kkIn .45s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes kkIn{0%{opacity:0;scale:.5}100%{opacity:1;scale:1}}.kkC img{width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 0 6px rgba(140,200,255,.5))}.kkC .itIc{margin:1px 0}.btEndL .kkC small{font-size:11px;font-weight:700;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.3}.kkC b{font-size:19px;color:#fff;line-height:1.15}
+.kkPon{position:absolute;left:50%;top:50%;width:calc(150px*var(--s,1));height:calc(150px*var(--s,1));translate:-50% -50%;background:url(img/fx_tsubu_hiro.webp) 0 0/600% 100%;pointer-events:none;animation:kkPon .6s steps(5,jump-none) forwards;z-index:5}@keyframes kkPon{to{background-position:100% 0}}
+.kkBar{width:min(300px,76vw);margin:0 0 4px}.kkBH{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#cfe6ff;padding:0 4px}.kkBLv{color:#ffd54a}.kkW{position:relative;height:22px}.kkW::after{content:"";position:absolute;inset:0;border:solid transparent;border-width:0 13px;border-image:url(img/ui_bar_waku.webp) 0 60 fill/0 13px stretch;pointer-events:none;z-index:1}.kkN{position:absolute;left:3px;top:4px;bottom:4px;width:0;box-sizing:border-box;border:solid transparent;border-width:0 7px;border-image:url(img/ui_bar_naka.webp) 0 38 fill/0 7px stretch;z-index:2}.kkN.zero{opacity:0}.kkHo{position:absolute;top:50%;left:3px;width:48px;height:48px;translate:-50% -50%;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}.kkW.go .kkHo{opacity:1}.kkW.full .kkHo{animation:kkHoF .55s ease-out}@keyframes kkHoF{0%{scale:1}35%{scale:2.6}100%{scale:1}}
+.kkUp{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:4px;visibility:hidden}.kkUp.on{visibility:visible}.kkGo{position:absolute;left:50%;top:28px;width:260px;height:260px;translate:-50% -50%;pointer-events:none;opacity:0;z-index:0}.kkUp.on .kkGo{animation:kkGoIn .7s ease-out forwards,kkGoRot 12s linear infinite}@keyframes kkGoIn{0%{opacity:0;scale:.3}55%{opacity:1;scale:1.15}100%{opacity:.7;scale:1}}@keyframes kkGoRot{to{rotate:360deg}}.kkRib{position:relative;z-index:1;width:min(300px,76vw);aspect-ratio:800/163;background:url(img/ui_ribbon.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;opacity:0}.kkUp.on .kkRib{animation:kkRib .55s cubic-bezier(.2,1.7,.4,1) forwards}@keyframes kkRib{0%{scale:.2;opacity:0}100%{scale:1;opacity:1}}.kkRib b{font-size:24px;font-weight:900;letter-spacing:2px;background:linear-gradient(#fffbe0,#ffd54a 55%,#e39a22);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1800) drop-shadow(0 0 6px rgba(255,210,90,.55));margin-top:-8%}.kkLv{position:relative;z-index:1;font-size:18px;font-weight:900;color:#cfe6ff;line-height:1.3!important}.kkLv em{font-style:normal;font-size:27px;color:#ffd54a;text-shadow:0 0 10px rgba(255,200,60,.8)}.kkLv i{font-style:normal;color:#ffd54a;margin:0 4px}.kkUp small{position:relative;z-index:1}.kkUp>*:not(.kkGo){opacity:0}.kkUp.on>*:not(.kkGo):not(.kkRib){animation:kkIn .4s .25s cubic-bezier(.2,1.6,.4,1) forwards}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85;line-height:1.4}.btEndL>*{line-height:1.4}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
 .ikuNm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ikuNm b{min-width:0;overflow-wrap:anywhere}.ikuNn{font-size:13px;padding:4px 10px;margin:0;min-height:0;flex:none}.ikuMoto{font-size:13px;opacity:.8}#nnIn{max-width:320px;display:block;margin-left:auto;margin-right:auto}.nnSetsu{display:block}
@@ -2665,7 +2670,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 @keyframes btWinA{from{scale:2.4;opacity:0}to{scale:1;opacity:1}}
 .btEnd{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:6;padding:22px 26px;border-radius:20px;text-align:center;min-width:min(480px,90vw)}
 .btEnd h1{margin:0 0 8px}
-@media (orientation:landscape) and (max-height:520px){.btEnd{padding:10px 22px;max-height:calc(100% - 24px);overflow-y:auto}.btEnd h1{margin:0 0 2px}.btEnd h1 .btLogo{width:min(250px,34vw)}.btEnd.win #btEndP{font-size:22px}.btEnd #btEndP{margin:2px 0 6px}.btEndL .lvUp{font-size:18px}.btEnd .btns .btn{font-size:17px;padding:8px 18px;margin-top:4px}.btEnd .btns .btn2{margin-top:4px}} /* v30.48 よこ画面で WIN と メニューが 切れて いた */
+@media (orientation:landscape) and (max-height:520px){.btEnd{padding:10px 22px;max-height:calc(100% - 24px);overflow-y:auto}.btEnd h1{margin:0 0 2px}.btEnd h1 .btLogo{width:min(250px,34vw)}.btEnd.win #btEndP{font-size:22px}.btEnd #btEndP{margin:2px 0 6px}.btEndL .lvUp{font-size:18px}.btEnd .btns .btn{font-size:17px;padding:8px 18px;margin-top:4px}.btEnd .btns .btn2{margin-top:4px}.btEndL:has(.kkUp){display:grid;grid-template-columns:auto auto;column-gap:16px;row-gap:0;align-items:center;justify-items:center;margin:0 0 4px}.btEndL .kkMi,.btEndL .kkRow,.btEndL .kkBar{grid-column:1}.btEndL .kkUp{grid-column:2;grid-row:1/4;margin:0}.kkRow{margin:0 0 4px}.kkC{width:76px;padding:4px 3px}.kkC img{width:30px;height:30px}.kkC b{font-size:16px}.kkBar{width:min(270px,40vw)}.kkRib{width:min(270px,40vw)}.kkGo{width:210px;height:210px}.btEnd .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px}} /* v30.49 よこ画面：結果は 2列（左＝手に 入れた もの・バー、右＝レベル アップ）、ボタンは よこ ならび */ /* v30.48 よこ画面で WIN と メニューが 切れて いた */
 
 /* v29.40 じてん車や・アイテム */
 .itIc{display:inline-block;vertical-align:middle;background:url(img/ui_item.webp) calc(var(--k) / 4 * 100%) 0/500% 100% no-repeat;border-radius:50%;flex:none}
@@ -7064,6 +7069,36 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
   el.style.transformOrigin = "50% 100%";
   const fl = el.classList.contains("flip") ? -1 : 1; el.animate([{ scale: `${fl} 1`, easing: "cubic-bezier(.2,.9,.3,1.2)" }, { scale: `${fl * sx} ${sy}`, offset: 0.12 }, { scale: `${fl * sx} ${sy}`, offset: 0.8, easing: "ease-out" }, { scale: `${fl * 0.96} 1.06`, offset: 0.9 }, { scale: `${fl} 1` }], { duration: BATTLE.YOKE * 1000 });
 }
+// v30.49 バトルの 結果（ユーザー「バトル 終了後に ゲットした もの 一覧」「レベルアップ したら レベルアップ した の 表示」「グラフィックと 効果音は スキルに 沿って」）：チャッピー 案3（ゲットカード → けいけんちの バーが のびる → 満タンで 金の リボン）。絵は ぜんぶ チャッピー（ui_exp・ui_bar_waku/naka・fx_bar_hoshi・fx_tsubu_hiro・fx_gokou・ui_ribbon）、コードは 出る 順番・動き だけ
+const KK = { HAJIME: 0.25, POP: 0.3, BAR: 0.8, MATSU: 0.25, KAZOE: 0.6 }; // びょう：さいしょ・カードの 間・バーが のびる・満タンで 止まる・クリスタルを 数える
+function kkPon(el, s = 1, x = "50%") { const d = document.createElement("i"); d.className = "kkPon"; d.style.setProperty("--s", s); d.style.left = x; el.appendChild(d); setTimeout(() => d.remove(), 700); } // 光の 粒が 広がって 消える（6コマ）
+function btKekka(o) {
+  const L = $("btEndL"), m = o.ref; L.innerHTML = ""; if (!m) return;
+  const cards = [[`<img src="${GAZOU.crystal}" alt="">`, "クリスタル", o.kachi >= 0 ? "+0" : "−" + -o.kachi]];
+  if (o.exp && !(m.lv >= IKU.LV_MAX && !o.up)) cards.push([`<img src="img/ui_exp.webp" alt="">`, "けいけんち", "+" + o.exp]);
+  for (const k of o.itm) cards.push([itemIc(k, 36), BIKE_ITEM[k], "×1"]);
+  const max = m.lv >= IKU.LV_MAX && !o.up, need = ikuNeed(o.lvMae);
+  L.innerHTML = `<small class="kkMi">${o.win ? "手に 入れた もの" : "けっか"}</small><div class="kkRow">${cards.map(([ic, nm, v]) => `<div class="kkC">${ic}<small>${nm}</small><b>${v}</b></div>`).join("")}</div>`
+    + (max ? "" : `<div class="kkBar"><div class="kkBH"><span>けいけんち</span><span class="kkBLv">Lv ${o.lvMae}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div>`)
+    + (o.up ? `<div class="kkUp"><img class="kkGo" src="img/fx_gokou.webp" alt=""><div class="kkRib"><b>レベル アップ</b></div><div class="kkLv">Lv ${o.lvMae} <i>→</i> <em>Lv ${m.lv}</em></div><small>そだてポイント +${o.up * IKU.PT}</small>${shinkaOK(m) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}</div>` : "");
+  const C = [...L.querySelectorAll(".kkC")], t = i => (KK.HAJIME + i * KK.POP) * 1000;
+  C.forEach((c, i) => setTimeout(() => { if (!c.isConnected) return; c.classList.add("on"); kkPon(c, 0.9); beep(880 + i * 180, 1320 + i * 180, 0.09, "sine", 0.06);
+    if (i === 0 && o.kachi > 0) { const B = c.querySelector("b"), t0 = performance.now(), f = () => { if (!B.isConnected) return; const k = Math.min(1, (performance.now() - t0) / (KK.KAZOE * 1000)); B.textContent = "+" + Math.round(o.kachi * k); if (k < 1) requestAnimationFrame(f); }; f(); }
+  }, t(i)));
+  if (max) return;
+  const W = L.querySelector(".kkW"), N = W.querySelector(".kkN"), Ho = W.querySelector(".kkHo");
+  const setW = (p, sec) => { const tr = sec ? `width ${sec}s cubic-bezier(.3,.6,.3,1), left ${sec}s cubic-bezier(.3,.6,.3,1)` : "none"; N.style.transition = Ho.style.transition = tr; N.style.width = `calc((100% - 6px) * ${p / 100})`; Ho.style.left = `calc(3px + (100% - 6px) * ${p / 100})`; N.classList.toggle("zero", p <= 0); };
+  const pct = v => Math.max(0, Math.min(100, v / need * 100));
+  setW(pct(o.expMae), 0);
+  const tb = t(C.length) + 100;
+  setTimeout(() => { if (!W.isConnected) return; W.classList.add("go"); setW(o.up ? 100 : pct(m.exp), KK.BAR); beep(600, 1200, KK.BAR, "sine", 0.03); }, tb);
+  if (!o.up) { setTimeout(() => W.classList.remove("go"), tb + KK.BAR * 1000 + 300); return; }
+  const tf = tb + KK.BAR * 1000;
+  setTimeout(() => { if (!W.isConnected) return; W.classList.add("full"); kkPon(W, 1.3, "100%"); // 満タン：先の 光が 大きく、粒が はじける
+    const U = L.querySelector(".kkUp"); U.classList.add("on"); se("junbi"); kkPon(U.querySelector(".kkRib"), 2);
+    L.querySelector(".kkBLv").textContent = "Lv " + m.lv; }, tf);
+  setTimeout(() => { if (!W.isConnected) return; W.classList.remove("full"); setW(0, 0); requestAnimationFrame(() => requestAnimationFrame(() => { setW(pct(m.exp), 0.5); setTimeout(() => W.classList.remove("go"), 800); })); }, tf + KK.MATSU * 1000 + 350);
+}
 function btKachiPose() { // かった あいぼう：一歩 前へ・少し 大きく・うしろに 光が 立ちのぼる
   if (!BT || !BT.over) return; const el = $("monL"), T = btPos("L"), F = $("btField");
   const au = document.createElement("img"); au.className = "btKachiAura"; au.src = GAZOU.fx.aura; au.alt = "";
@@ -7104,17 +7139,17 @@ function btEnd(win) {
   const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1)); // すいよせ：×1.5
   if (win && !BT.me.hurt && BT.me.ref) msAdd(BT.me.ref, "nodmg"); // ノーダメージで かった
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
+  const expMae = BT.me.ref ? ikuMon(BT.me.ref).exp : 0; // v30.49 けいけんちの バーを 前の 所から のばす
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = BT.me.ref ? (win ? ikuKatsu(BT.me.ref, BT.boss) : ikuGain(BT.me.ref, IKU_EXP.MAKE)) : 0; // かつと けいけんち（ボスは 2ばい）、v30.40 負けても 少し
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
   const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { if (!BT.boss && Math.random() >= ITEM_BT) continue; const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
-    $("btIkuE").hidden = !win && !up; $("btEndL").innerHTML = BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `${win ? "" : `<small>けいけんち +${IKU_EXP.MAKE}</small>`}<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
-    if (up) setTimeout(() => { se("junbi"); $("btEndL").animate([{ scale: "0.6", opacity: 0 }, { scale: "1.15", opacity: 1 }, { scale: "1" }], { duration: 500 }); }, 700);
-    if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
-    se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
-    const iv = setInterval(() => { n = Math.min(kachi, n + step); P.textContent = `+${n} クリスタル`; beep(1400 + n * 3, 1400 + n * 3, 0.04, "sine", 0.05); if (n >= kachi) { clearInterval(iv); P.animate([{ scale: "1" }, { scale: "1.35" }, { scale: "1" }], { duration: 300 }); } }, 40);
+    $("btIkuE").hidden = !win && !up; $("btEndP").textContent = "";
+    btKekka({ win, kachi: win ? kachi : -(before - SAVE.wallet), exp: !BT.me.ref ? 0 : win ? (BT.boss ? IKU_EXP.BOSS : IKU_EXP.KATSU) : IKU_EXP.MAKE, ref: BT.me.ref, lvMae, expMae, up, itm }); // v30.49 手に 入れた もの・けいけんちの バー・レベル アップ（ユーザー「ゲットした もの 一覧」「レベルアップ した の 表示」、チャッピー 案3）
+    if (!win) { beep(392, 196, 0.6, "triangle", 0.1); return; }
+    se("goal");
     for (let i = 0; i < (BT.boss ? 60 : 30); i++) { const c = document.createElement("div"); c.className = "btKira"; c.innerHTML = `<img src="${GAZOU.crystal}" alt="">`; // クリスタルが ふる
       c.style.left = Math.random() * 100 + "%"; c.style.animationDelay = Math.random() * 0.8 + "s"; c.style.animationDuration = 1.2 + Math.random() * 0.8 + "s"; c.style.fontSize = 14 + Math.random() * 18 + "px";
       $("battle").appendChild(c); setTimeout(() => c.remove(), 3000); }
