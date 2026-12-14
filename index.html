@@ -6851,7 +6851,7 @@ function btAnim(src, x, y, w, dur, flip, futsu, n = 6) { // 6（か 12）コマ�
   if (flip) d.style.scale = "-1 1"; if (!futsu) d.style.mixBlendMode = "screen";
   $("btFx").appendChild(d); setTimeout(() => d.remove(), dur * 1000 + 50);
 }
-const BT_JOGE = { MEDAL: false, AURA: false, UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.14, 0.5] }; // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
+const BT_JOGE = { MEDAL: false, AURA: false, UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.1, 0.6] }; // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
 const BT_TAMA = { "ほのお": 0, "水": 1, "こおり": 2 }, BT_TOBU = { "森": 0, "岩": 1, "やみ": 2, "空": 3 };
 const btBossSa = () => { const B = BATTLE.BOSS, lv = BT && BT.boss && BT.me.ref ? ikuMon(BT.me.ref).lv : B.meyasu; return lv >= B.meyasu ? 1 : Math.max(B.saMin, 1 - B.sa * (B.meyasu - lv)); }; // ボスは Lv25：レベルが 下だと こうげきが ききにくい
 function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わざ（まちに かんけい なく うてる、ダメージ この ばい）
@@ -7049,6 +7049,9 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
   me.yoke = BATTLE.YOKE; me.yokeAt = performance.now(); me.cd = Math.max(me.cd, BATTLE.YOKE + BATTLE.YOKE_MACHI); btMachi(me);
   const el = $("monL"), g = el.cloneNode(true), [sx, sy] = BT_JOGE.FUSE; g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g);
   g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400);
+  { const A = btPos("L"), w = A.w * 1.6, h = A.h * 1.1, d = document.createElement("div"); d.className = "sp"; // v30.41 ユーザー「下回避の 絵が 要る、しょぼい」→ チャッピーの え fx_fuse（地面に 広がる 風と 土ぼこり＋頭の 上を かすめる 風）
+    Object.assign(d.style, { width: w + "px", height: h + "px", left: (A.x - w / 2) + "px", top: (A.y + A.h * 0.5 - h * 0.95) + "px", backgroundImage: "url(img/fx_fuse.webp)", backgroundSize: "600% 100%", mixBlendMode: "screen", filter: "brightness(1.6)", animation: `btKoma ${BATTLE.YOKE * 0.85}s steps(6) forwards` });
+    $("btFx").appendChild(d); setTimeout(() => d.remove(), BATTLE.YOKE * 850 + 60); }
   el.style.transformOrigin = "50% 100%";
   const fl = el.classList.contains("flip") ? -1 : 1; el.animate([{ scale: `${fl} 1`, easing: "cubic-bezier(.2,.9,.3,1.2)" }, { scale: `${fl * sx} ${sy}`, offset: 0.12 }, { scale: `${fl * sx} ${sy}`, offset: 0.8, easing: "ease-out" }, { scale: `${fl * 0.96} 1.06`, offset: 0.9 }, { scale: `${fl} 1` }], { duration: BATTLE.YOKE * 1000 });
 }
