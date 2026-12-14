@@ -7007,7 +7007,7 @@ function btWarn(on) { const w = $("btWarn"), au = $("btAura"); btMedal(on && BT_
   if (BT_JOGE.AURA) { const T = btPos("R"), ww = T.w * 1.15, wh = ww * 267 / 300; Object.assign(w.style, { width: ww + "px", height: wh + "px", left: (T.x - ww / 2) + "px", top: (T.y - wh / 2) + "px", backgroundImage: `url(${GAZOU.fx.bt_yokoku})` }); w.style.setProperty("--d", BT.foe.kamae + "s");
   w.hidden = false; w.classList.remove("go"); void w.offsetWidth; w.classList.add("go"); } // v30.41 前の 赤い オーラと 白い 予告は 出さない（金＝下・青＝上の 光が 見えなく なる）
   { const ue = BT.foe.ateK === "ue", el = $("monR"), d = BT.foe.kamae * 1000; el.style.transformOrigin = "50% 92%"; // v30.40 ため方（チャッピー 案1、ユーザー「アイコンより 敵の ため動作で 分かる 方が いい」）：地面＝低く ちぢむ、高い＝後ろに そる
-    el.animate(ue ? [{ translate: "0 0", rotate: "0deg" }, { translate: "14px -10px", rotate: "11deg" }] : [{ translate: "0 0", scale: "1 1" }, { translate: "18px 0", scale: "1.07 0.84" }], { duration: d * 0.7, fill: "forwards", easing: "cubic-bezier(.2,.8,.3,1)" }); }
+    el.animate(ue ? [{ translate: "0 0", rotate: "0deg" }, { translate: "14px -10px", rotate: "11deg" }] : [{ translate: "0 0", scale: el.classList.contains("flip") ? "-1 1" : "1 1" }, { translate: "18px 0", scale: el.classList.contains("flip") ? "-1.07 0.84" : "1.07 0.84" }], { duration: d * 0.7, fill: "forwards", easing: "cubic-bezier(.2,.8,.3,1)" }); }
   beep(880, 880, 0.08, "square", 0.05); setTimeout(() => BT && !BT.over && beep(880, 880, 0.08, "square", 0.05), 160); }
 function btPinch(dt) { const me = BT.me, on = me.hp > 0 && me.hp <= me.max * BATTLE.PINCH; $("btField").classList.toggle("pinch", on);
   if (!on) return; BT.dokun = (BT.dokun || 0) - dt; if (BT.dokun <= 0) { BT.dokun = 0.75; beep(70, 50, 0.12, "sine", 0.35); beep(70, 50, 0.1, "sine", 0.25, 0.16); } }
@@ -7050,7 +7050,7 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
   const el = $("monL"), g = el.cloneNode(true), [sx, sy] = BT_JOGE.FUSE; g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g);
   g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400);
   el.style.transformOrigin = "50% 100%";
-  el.animate([{ scale: "1 1", easing: "cubic-bezier(.2,.9,.3,1.2)" }, { scale: `${sx} ${sy}`, offset: 0.12 }, { scale: `${sx} ${sy}`, offset: 0.8, easing: "ease-out" }, { scale: "0.96 1.06", offset: 0.9 }, { scale: "1 1" }], { duration: BATTLE.YOKE * 1000 });
+  const fl = el.classList.contains("flip") ? -1 : 1; el.animate([{ scale: `${fl} 1`, easing: "cubic-bezier(.2,.9,.3,1.2)" }, { scale: `${fl * sx} ${sy}`, offset: 0.12 }, { scale: `${fl * sx} ${sy}`, offset: 0.8, easing: "ease-out" }, { scale: `${fl * 0.96} 1.06`, offset: 0.9 }, { scale: `${fl} 1` }], { duration: BATTLE.YOKE * 1000 });
 }
 function btKachiPose() { // かった あいぼう：一歩 前へ・少し 大きく・うしろに 光が 立ちのぼる
   if (!BT || !BT.over) return; const el = $("monL"), T = btPos("L"), F = $("btField");
@@ -7067,7 +7067,7 @@ function btKieru(el) {
   $("btFx").appendChild(d);
   d.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: K.T * 1000, delay: K.MACHI * 1000, fill: "both", easing: "steps(5, jump-none)" });
   d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: (K.T + K.MACHI) * 1000, fill: "forwards" });
-  el.animate([{ filter: "brightness(1)", opacity: 1, scale: "1" }, { filter: "brightness(2.6)", opacity: 1, scale: "1.04", offset: 0.25 }, { filter: "brightness(3)", opacity: 0, scale: "1.06" }], { duration: K.T * 450, delay: K.MACHI * 1000, fill: "forwards", easing: "ease-in" }); // 白く 光って 体が 消える → 粒が のこって 上へ
+  el.animate([{ filter: "brightness(1)", opacity: 1 }, { filter: "brightness(2.6)", opacity: 1, offset: 0.25 }, { filter: "brightness(3)", opacity: 0 }], { duration: K.T * 450, delay: K.MACHI * 1000, fill: "forwards", easing: "ease-in" }); // 白く 光って 体が 消える → 粒が のこって 上へ（scale は さわらない：あいては scale で 左右 はんてん して いる、ユーザー「消える 瞬間に 反対 向くの 変」）
   setTimeout(() => d.remove(), (K.T + K.MACHI) * 1000 + 100);
 }
 function btEnd(win) {
