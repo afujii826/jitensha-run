@@ -7060,13 +7060,24 @@ function btKachiPose() { // かった あいぼう：一歩 前へ・少し 大�
   el.animate([{ translate: "0 0", scale: "1", filter: "brightness(1)" }, { translate: "6% -3%", scale: "1.1", filter: "brightness(1.9)", offset: 0.35 }, { translate: "6% -3%", scale: "1.1", filter: "brightness(1.08)" }], { duration: 900, fill: "forwards", easing: "cubic-bezier(.2,.8,.2,1)" });
   se("kachi_aura");
 }
+const BT_KIERU = { T: 1.3, MACHI: 0.12 }; // 光の 粒で 消える びょう・はじまるまで
+function btKieru(el) {
+  const T = btPos("R"), w = T.w * 0.95, h = w * 279 / 192, ft = T.y + T.h * 0.46, d = document.createElement("div"), K = BT_KIERU; d.className = "sp";
+  Object.assign(d.style, { width: w + "px", height: h + "px", left: (T.x - w / 2) + "px", top: (ft - h) + "px", backgroundImage: "url(img/fx_kieru.webp)", backgroundSize: "500% 100%", mixBlendMode: "screen" });
+  $("btFx").appendChild(d);
+  d.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: K.T * 1000, delay: K.MACHI * 1000, fill: "both", easing: "steps(5, jump-none)" });
+  d.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: (K.T + K.MACHI) * 1000, fill: "forwards" });
+  el.animate([{ filter: "brightness(1)", opacity: 1, scale: "1" }, { filter: "brightness(2.6)", opacity: 1, scale: "1.04", offset: 0.25 }, { filter: "brightness(3)", opacity: 0, scale: "1.06" }], { duration: K.T * 450, delay: K.MACHI * 1000, fill: "forwards", easing: "ease-in" }); // 白く 光って 体が 消える → 粒が のこって 上へ
+  setTimeout(() => d.remove(), (K.T + K.MACHI) * 1000 + 100);
+}
 function btEnd(win) {
   BT.over = true; cancelAnimationFrame(BT.raf); btWarn(false); btWzFxAll(); $("btWz").style.display = "none"; $("btField").classList.remove("pinch");
   const loser = $(win ? "monR" : "monL"), F = $("btField");
   if (win) { // とどめ：まっしろ・ズーム・あいてが ふっとぶ
     const w = $("btRed"); w.className = "btRed fin"; void w.offsetWidth; w.classList.add("on");
     $("battle").querySelector(".bt").animate([{ scale: "1", translate: "0 0" }, { scale: "1.12", translate: "-4% 2%", offset: 0.25 }, { scale: "1.12", translate: "-4% 2%", offset: 0.7 }, { scale: "1", translate: "0 0" }], { duration: 1300, easing: "ease-out" });
-    loser.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "60px -50px", rotate: "25deg", offset: 0.3 }, { translate: "120px 10px", rotate: "80deg" }], { duration: 900, fill: "forwards", easing: "ease-out" });
+    if (BT.foe.teki && !BT.foe.mon && !BT.boss) btKieru(loser); // v30.41 ふつうの てき：光の 粒に なって 消える（ユーザー「コテッと たおれるのは 昭和すぎる」→ カードで「相手ごとに 3つ 使い分け」、チャッピーの え fx_kieru）
+    else loser.animate([{ translate: "0 0", rotate: "0deg" }, { translate: "60px -50px", rotate: "25deg", offset: 0.3 }, { translate: "120px 10px", rotate: "80deg" }], { duration: 900, fill: "forwards", easing: "ease-out" });
     beep(160, 40, 0.5, "sawtooth", 0.12); se("smash"); { const T = btPos("R"); btAnim(GAZOU.fx.bt_kachi, T.x, T.y, T.w * 1.8, 0.7); }
     setTimeout(btKachiPose, 850); // v30.01 ぴょんぴょん を やめて、前に 出て 光の オーラ（ユーザー「ふよん みたいな 動きが しょぼい」）
   } else loser.animate([{ translate: "0 0", opacity: 1 }, { translate: "0 40px", opacity: 0.3 }], { duration: 900, fill: "forwards" });
