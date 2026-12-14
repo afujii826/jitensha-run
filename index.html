@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.29"; // ばんごう
+const BAN = "v30.30"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3162,11 +3162,16 @@ function reset(i = STG, k = SUB, demoMap = null) {
 }
 // v29.98 うごく クリスタル（ユーザー「エリア10 以降で クリスタルが 動く ギミック」→ カードで「エリアが 進むほど 大きく」）
 // エリア10 で 小さく ゆっくり → エリア20 で 大きく 速く。上下に ゆれる。動く 数の わりあいも ふえる
-const CR_UGOKI = { AREA: 10, HABA: [16, 60], HAYASA: [1.6, 3.0], WARIAI: [0.35, 0.8], SHITA: 24, UE: 190 }; // UE＝1回の ジャンプで とどく 高さ（約 205）より 下まで // 始まる エリア・ゆれ はば(px)・速さ・動く わりあい（エリア10→20）
+// v30.30 ユーザー「動く 意味が ない（ゆれが 小さく 全部 取れる）」「しっかり 上下動の 幅が あれば いい」「3つ 続きで 別の 動きだと 取りにくい＝ステージが 進む 難しさ」
+// → どれも 下＝走ると 取れる（SHITA）と 上＝ジャンプ しないと 取れない（UE）を 行き来する。上と 下で 少し 止まる（TOMARI）。
+//   ならんだ クリスタル（KYORI 以内）は エリア10 では 同じ 動き → エリア20 に 近づくほど バラバラ（ZURE）
+const CR_UGOKI = { AREA: 10, SHITA: 40, UE: 160, TOMARI: 1.5, KYORI: 2.5, HAYASA: [1.5, 2.6], WARIAI: [0.35, 0.75], ZURE: [0, 1] }; // 速さ（rad/s）・動く わりあい・ずれ（1＝ばらばら）は エリア10→20
 function crUgokiSet(demo) { const a = STG + 1; if (a < CR_UGOKI.AREA) return; const f = Math.min(1, (a - CR_UGOKI.AREA) / 10), L = (r) => r[0] + (r[1] - r[0]) * f;
-  for (const it of items) { if (Math.random() >= L(CR_UGOKI.WARIAI)) continue; it.h0 = it.h; it.gb = gh(it.x); it.amp = Math.min(L(CR_UGOKI.HABA) * (0.8 + Math.random() * 0.4), CR_UGOKI.UE - (it.h - it.gb)); if (it.amp < 6) { it.amp = 0; continue; } it.w = L(CR_UGOKI.HAYASA); it.ph = Math.random() * 6.28; } }
+  let mae = -1e9, cph = 0, cw = 0; const C = CR_UGOKI;
+  for (const it of items) { if (it.x - mae > C.KYORI * B) { cph = Math.random() * 6.28; cw = L(C.HAYASA) * (0.9 + Math.random() * 0.2); } mae = it.x;
+    if (Math.random() >= L(C.WARIAI)) continue; it.h0 = it.h; it.gb = gh(it.x); it.amp = (C.UE - C.SHITA) / 2; it.w = cw * (1 + (Math.random() * 2 - 1) * 0.35 * L(C.ZURE)); it.ph = cph + (Math.random() * 2 - 1) * Math.PI * L(C.ZURE); } } // 後半は 速さも 1こずつ ちがう（組み合わせ）
 const SUI = { T: 0.45, MODORI: 1.4, UKI: 26 }; // v30.01 すいよせの 動き：かかる 時間・さいしょに うしろへ もどる 強さ・上に 浮く 高さ
-function crUgoki() { for (const it of items) if (it.amp && !it.got) it.h = Math.max(it.gb + CR_UGOKI.SHITA, it.h0 + it.amp * Math.sin(t * it.w + it.ph)); }
+function crUgoki() { const C = CR_UGOKI; for (const it of items) if (it.amp && !it.got) it.h = it.gb + (C.SHITA + C.UE) / 2 + it.amp * Math.max(-1, Math.min(1, C.TOMARI * Math.sin(t * it.w + it.ph))); }
 reset(0);
 
 function setKazu(n, cls) {
