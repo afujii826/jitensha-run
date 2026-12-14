@@ -6671,6 +6671,7 @@ const BATTLE = {
   DMG: [0, 10, 20, 30],           // 1タップ（1こうげき）の ダメージ
   SP_TAME: [0, 90, 200, 400],     // これだけ ダメージを あたえると ひっさつわざ（v29.88 わざが 強く なった ぶん ふやした。前は 60/100/150）
   SP_TAME_TEKI: [0, 60, 100, 150], // あいては 前の まま
+  TEKI_SP: false, // 12-15 ユーザー「ほかの 敵は 上下が あれば いい」→ ひっさつは ボスだけ（true で もどる）
   SP_DMG: [0, 50, 100, 160],      // ひっさつわざの ダメージ（v29.88 わざだけに なったので 大きく。前は 30/60/100）
   SP_DMG_TEKI: [0, 30, 60, 100],  // あいての ひっさつわざ（前の まま）
   TEKI_HP: [0, 0.8, 1.1, 1.2],          // v29.88 あいての 体力の ばい（すがた 1・2・3）
@@ -7028,7 +7029,7 @@ function btCpu(dt) { // コンピュータ：うてるように なったら 少
   for (const f of [BT.me, BT.foe]) if (f.cd > 0) { f.cd -= dt * (f === BT.me && f.hasteT > 0 ? 2 : 1); if (f.cd <= 0) { f.cd = 0; btMachi(f); } }
   const me = BT.me; if (me.yoke > 0) { me.yoke -= dt; if (me.yoke <= 0) me.yoke = 0; }
   const f = BT.foe; if (f.cd > 0 && !(f.kamae > 0)) return;
-  if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, f.tame >= BATTLE.SP_TAME_TEKI[f.st]);
+  if (f.kamae > 0) { f.kamae -= dt; if (f.kamae <= 0) { f.kamae = 0; $("monR").classList.remove("kamae"); btWarn(false); $("monR").getAnimations().forEach(a => a.cancel()); btAttack(f, (BT.boss || BATTLE.TEKI_SP) && f.tame >= BATTLE.SP_TAME_TEKI[f.st]);
       const r = f.ren; f.ren = 0; if (!r && !BT.over && f.renP > 0 && Math.random() < f.renP) { f.ren = 1; f.cd = BATTLE.HAYA.REN_MA; BT.next = 0; } } return; } // かまえ おわり → こうげき（v29.60 時どき すぐ もう 1回）
   BT.next -= dt * (f.slowT > 0 ? 0.5 : 1);
   if (BT.next <= 0) { const o = BATTLE.CPU_OSOSA, HY = BATTLE.HAYA, hy = f.haya || 0; BT.next = (o[0] + Math.random() * (o[1] - o[0])) * (1 - HY.OSOSA * hy); f.kamae = BATTLE.KAMAE[f.ren ? 1 : Math.floor(Math.random() * BATTLE.KAMAE.length)] * (1 - HY.KAMAE * hy); if (BT.tut) f.kamae = BT.tut.step === 2 || BT.tut.step === 31 ? 1.2 : BATTLE.KAMAE[2]; f.ateK = BT.tut ? (BT.tut.ue ? "ue" : "shita") : Math.random() < BT_JOGE.UE_P ? "ue" : "shita"; $("monR").classList.add("kamae"); btWarn(true); } // まず かまえる
