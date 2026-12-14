@@ -6794,7 +6794,7 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   $("btTitle").textContent = tut ? "チュートリアル" : BT_RENSHU ? (boss ? "れんしゅう ボス" : "れんしゅう バトル") : boss ? "ボス バトル" : "バトル";
   if (tut) $("btNmR").textContent = $("btNmR").textContent.replace(/ Lv\d+$/, "");
   btOsu = null; btNokori = {}; btOsuDraw(); document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); btWzDraw();
-  btDraw(); cancelAnimationFrame(BT.raf); let prev = performance.now();
+  btSomeJunbi(); btDraw(); cancelAnimationFrame(BT.raf); let prev = performance.now();
   const loop = now => { if (!BT || BT.over) return; const dt = Math.min(0.1, (now - prev) / 1000); prev = now; if (BT.stopT > 0) { BT.stopT -= dt; BT.raf = requestAnimationFrame(loop); return; } btOsuTick(dt); if (!BT || BT.over) return; if (BT.tut && btTutTick(dt)) { BT.raf = requestAnimationFrame(loop); return; } btCpu(dt); if (BT && !BT.over) { btGauge(); btPinch(dt); } BT.raf = requestAnimationFrame(loop); };
   BT.raf = requestAnimationFrame(loop);
 }
@@ -6899,7 +6899,7 @@ function btNami(from, A, T, hit, big) { // v30.35 あいてが 地面を たた�
   setTimeout(() => { if (!BT || BT.over) return; se("iwa");
     const w = T.w * (big ? 2.6 : 2.1), h = w * 256 / 384, gy = T.y + T.h * 0.5, x0 = Math.min(fw + w * 0.2, Math.max(A.x, T.x + w * 0.9)), x1 = T.x - w * 0.55;
     const d = document.createElement("div"); d.className = "sp";
-    Object.assign(d.style, { width: w + "px", height: h + "px", left: (x0 - w / 2) + "px", top: (gy - h * 0.76) + "px", backgroundImage: `url(${GAZOU.fx.shogeki})`, backgroundSize: "600% 100%", mixBlendMode: "screen", animation: `btKoma ${J.NAMI_T}s steps(6) forwards` });
+    Object.assign(d.style, { width: w + "px", height: h + "px", left: (x0 - w / 2) + "px", top: (gy - h * 0.76) + "px", backgroundImage: `url(${btSome("shogeki", GAZOU.fx.shogeki)})`, backgroundSize: "600% 100%", mixBlendMode: "screen", animation: `btKoma ${J.NAMI_T}s steps(6) forwards` });
     $("btFx").appendChild(d); d.animate([{ translate: "0 0" }, { translate: `${x1 - x0}px 0` }], { duration: J.NAMI_T * 1000, easing: "linear", fill: "forwards" }); setTimeout(() => d.remove(), J.NAMI_T * 1000 + 40);
   }, J.TATAKU * 1000);
   setTimeout(hit, (J.TATAKU + J.NAMI_T * J.NAMI_HIT) * 1000);
@@ -6964,18 +6964,41 @@ function btMedal(on) { // v30.35 よけ方の 予告：↑＝上スワイプで 
   m.animate([{ scale: "0.3", opacity: 0 }, { scale: "1.18", opacity: 1, offset: 0.6 }, { scale: "1", opacity: 1 }], { duration: 220, easing: "ease-out" });
   m.animate([{ translate: "0 0" }, { translate: `0 ${ue ? -6 : 6}px` }], { duration: 300, delay: 220, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }); // 矢印の 向きに ゆれる
 }
+const IRO_C = {}, SOME_C = {}; // v30.41 ユーザー「ための 色と 飛んで くる 玉の 色が ちがうと 違和感」「地面の 攻撃と ジャンプの 色が かぶる」→ チャッピーの 光の 絵に 相手の 色を つける
+function imgP(src) { return new Promise(res => { const im = loadImg(src); if (imgOK(im)) return res(im); im.addEventListener("load", () => res(im), { once: true }); im.addEventListener("error", () => res(null), { once: true }); }); }
+async function imgIro(src) { // 玉の 絵の 色（明るくて あざやかな 所の 平均）
+  if (IRO_C[src]) return IRO_C[src]; const im = await imgP(src); if (!im) return null;
+  const c = document.createElement("canvas"), W = 96, H = Math.max(8, Math.round(W * im.naturalHeight / im.naturalWidth)); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(im, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data; let R = 0, G = 0, B = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) { const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3], mx = Math.max(r, g, b), mn = Math.min(r, g, b); if (a < 128 || mx < 90 || mx - mn < 50) continue; const w = mx - mn; R += r * w; G += g * w; B += b * w; n += w; }
+  if (!n) return null; const k = 255 / Math.max(R / n, G / n, B / n); return IRO_C[src] = [R / n * k, G / n * k, B / n * k].map(Math.round).join(",");
+}
+async function someSrc(src, rgb) { // 白っぽい 光の 絵を rgb の 色に そめる（まん中の 明るい 所は 白く のこす）
+  const key = src + "|" + rgb; if (SOME_C[key]) return SOME_C[key]; const im = await imgP(src); if (!im) return src;
+  const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data, [cr, cg, cb] = rgb.split(",").map(Number);
+  for (let i = 0; i < d.length; i += 4) { const l = Math.max(d[i], d[i + 1], d[i + 2]) / 255, w = Math.max(0, Math.min(1, (l - 0.9) / 0.1)), q = Math.min(1, l * 1.3);
+    d[i] = Math.min(255, cr * q * (1 - w) + 255 * l * w); d[i + 1] = Math.min(255, cg * q * (1 - w) + 255 * l * w); d[i + 2] = Math.min(255, cb * q * (1 - w) + 255 * l * w); }
+  x.putImageData(id, 0, 0); return SOME_C[key] = await new Promise(res => c.toBlob(b => res(b ? URL.createObjectURL(b) : src), "image/webp", 0.9));
+}
+async function btSomeJunbi() { // バトルの はじめに：あいての 玉の 色で ための 光・衝撃波を そめて おく
+  const f = BT && BT.foe; if (!f) return; const tp = btTaipu(f) || btTp(f), tk = !btTaipu(f) && f.teki ? GAZOU.btTama[f.teki] : null;
+  const iro = (tk && await imgIro(tk.src)) || TAIPU_IRO[tp] || "255,236,190"; if (!BT || BT.foe !== f) return; f.iro = iro; f.some = {};
+  for (const [k, src] of [...Object.entries(BT_TAME_FX).map(([k, v]) => [k, v[0]]), ["shogeki", GAZOU.fx.shogeki]]) { const u = await someSrc(src, iro); if (BT && BT.foe === f) f.some[k] = u; }
+}
+const btSome = (k, src) => (BT && BT.foe.some && BT.foe.some[k]) || src;
 const BT_TAME_FX = { hikari: ["img/fx_tame_hikari.webp", 1016 / 4 / 105], hibi: ["img/fx_tame_hibi.webp", 1016 / 4 / 133], tama: ["img/fx_tame_tama.webp", 1016 / 4 / 232] }; // v30.40 チャッピーの え（各 4コマ、黒は screen で ぬける）
 function btTameFx(on) { // ため中の 光：地面＝足もとの 金白の 光＋光る ひび、高い＝頭の 近くに 青白い 光の 玉が 集まる
   (BT.tameFx || []).forEach(d => d.remove()); BT.tameFx = []; if (!on || !BT || BT.over) return;
   const f = BT.foe, T = btPos("R"), d = f.kamae * 1000, ue = f.ateK === "ue";
   const mk = (k, x, y, w, del, dur) => { const [src, a] = BT_TAME_FX[k], h = w / a, e = document.createElement("div"); e.className = "sp btTameFx";
-    Object.assign(e.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${src})`, backgroundSize: "400% 100%", mixBlendMode: "screen", opacity: 0 });
+    Object.assign(e.style, { width: w + "px", height: h + "px", left: (x - w / 2) + "px", top: (y - h / 2) + "px", backgroundImage: `url(${btSome(k, src)})`, backgroundSize: "400% 100%", mixBlendMode: "screen", opacity: 0 });
     $("btFx").appendChild(e); BT.tameFx.push(e);
     e.animate([{ backgroundPositionX: "0%" }, { backgroundPositionX: "100%" }], { duration: dur, delay: del, fill: "forwards", easing: "steps(4, jump-none)" });
     e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: del, fill: "forwards" });
     e.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.5)" }], { duration: 160, delay: del + dur, iterations: Infinity, direction: "alternate" }); return e; }; // できたら 少し ゆらぐ
   const ft = T.y + T.h * 0.42; // 足もと
-  if (ue) mk("tama", T.x - T.w * 0.36, T.y - T.h * 0.2, T.w * 0.85, 0, d * 0.5); // 頭の 前
+  if (ue) mk("tama", T.x - T.w * 0.3, T.y - T.h * 0.18, T.w * 0.4, 0, d * 0.5); // ユーザー「ための 方が 大きいと 攻撃が しょぼく 見える」→ 飛ぶ 玉より 小さく // 頭の 前
   else { mk("hikari", T.x, ft, T.w * 1.45, 0, d * 0.6); mk("hibi", T.x, ft + T.h * 0.02, T.w * 1.25, d * 0.3, d * 0.6); }
 }
 function btLog(t, c, side) { const l = $("btLog"), T = btPos(side); l.style.left = T.x + "px"; l.style.top = (T.y - T.h * 0.62) + "px"; l.textContent = t; l.className = "btLog " + c; void l.offsetWidth; l.classList.add("show"); }
