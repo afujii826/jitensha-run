@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.39"; // ばんごう
+const BAN = "v30.40"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7006,13 +7006,13 @@ function btEnd(win) {
   const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1)); // すいよせ：×1.5
   if (win && !BT.me.hurt && BT.me.ref) msAdd(BT.me.ref, "nodmg"); // ノーダメージで かった
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
-  const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = win && BT.me.ref ? ikuKatsu(BT.me.ref, BT.boss) : 0; // かつと けいけんち（ボスは 2）
+  const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = BT.me.ref ? (win ? ikuKatsu(BT.me.ref, BT.boss) : ikuGain(BT.me.ref, IKU_EXP.MAKE)) : 0; // かつと けいけんち（ボスは 2ばい）、v30.40 負けても 少し
   if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
   const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { if (!BT.boss && Math.random() >= ITEM_BT) continue; const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
     if (win) { const F = $("btField").getBoundingClientRect(), fw = Math.min(F.width * 1.1, 900); btAnim(GAZOU.fx.bt_kachi, F.width / 2, F.height * 0.38, fw, 0.9); }
-    $("btIkuE").hidden = !win; $("btEndL").innerHTML = win && BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}。「そだてる・わざ」で つかう</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
+    $("btIkuE").hidden = !win && !up; $("btEndL").innerHTML = BT.me.ref ? (up ? `<b class="lvUp">レベル アップ　Lv ${lvMae} → ${BT.me.ref.lv}</b><small>そだてポイント +${up * IKU.PT}。「そだてる・わざ」で つかう</small>${shinkaOK(BT.me.ref) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}` : BT.me.ref.lv >= IKU.LV_MAX ? "" : `${win ? "" : `<small>けいけんち +${IKU_EXP.MAKE}</small>`}<small>Lv ${BT.me.ref.lv}　つぎの レベルまで あと ${Math.ceil((ikuNeed(BT.me.ref.lv) - BT.me.ref.exp) / IKU_EXP.KATSU)}勝</small>`) : ""; if (itm.length) $("btEndL").innerHTML += `<small class="btItm">アイテム ${itm.map(k => itemIc(k, 26) + BIKE_ITEM[k]).join("・")}</small>`;
     if (up) setTimeout(() => { se("junbi"); $("btEndL").animate([{ scale: "0.6", opacity: 0 }, { scale: "1.15", opacity: 1 }, { scale: "1" }], { duration: 500 }); }, 700);
     if (!win) { $("btEndP").textContent = `−${before - SAVE.wallet} クリスタル`; beep(392, 196, 0.6, "triangle", 0.1); return; }
     se("goal"); let n = 0; const P = $("btEndP"), step = Math.max(1, Math.round(kachi / 30)); P.textContent = "+0 クリスタル";
@@ -7362,7 +7362,7 @@ let trail = [];
 const WZ_TAIPU = TYPES;
 // v29.55（おにいちゃんと 決めた）：1レベルで 5ポイント・強さは 1ポイントずつ（上がる 量は まえの 1/5）・わざは 15〜25。レベルは バトル 2勝で 1つ（どの レベルも 同じ）
 const IKU = { LV_MAX: 30, PT: 5, HP: 0.02, ATK: 0.02, SPD: 0.02, SPD_MAX: 2, POW3: 15 }; // v29.58 1ポイントで 3つとも +2%（すばやさは 2ばい まで）。 // ランの 強さは こうげき 15ポイントで +1
-const IKU_EXP = { KATSU: 20, BOSS: 40, TEKI: 4, GOAL: 6 }; // バトルで かつ 20（ボス 40）。コース：あいぼうの わざで てき 4・ゴール 6（v30.38 ユーザー「1コースで バトル1回ぶん くらい」。ライダーの わざで たおした 時は なし）
+const IKU_EXP = { KATSU: 30, BOSS: 60, MAKE: 10, TEKI: 4, GOAL: 6 }; // v30.40 ユーザー「負けたら 10・勝ったら 30」（前 勝ち 20・負け 0、ボスは 2ばい）「コースは バトルと 一緒で なくて いい」。コース：あいぼうの わざで てき 4・ゴール 6（v30.38 ユーザー「1コースで バトル1回ぶん くらい」。ライダーの わざで たおした 時は なし）
 const ikuNeed = lv => 40; // つぎの レベルまで（バトル 2勝）
 const SHINKA_LV = [0, 10, 20]; // この レベルで しんか できる（ミッションも いる）
 const ikuWaku = m => Math.max(1, Math.min(3, m.st || 1)); // わざの わく：すがた1は 1つ・2は 2つ・3は 3つ
