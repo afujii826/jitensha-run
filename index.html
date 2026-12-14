@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.24"; // ばんごう
+const BAN = "v30.25"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7165,7 +7165,7 @@ function bikeEnshutsu(id, lv) { // v30.15 宣伝動画 スレッド経由 ユー
   const B = BIKE[id], k = BIKE_IDS.indexOf(id), col = { mamori: "120,150,255", jishaku: "90,170,255", hikou: "200,235,255", fukkatsu: "255,120,70", kouun: "110,230,120" }[id] || "255,255,255";
   const pic = v => `<div class="obBike" style="--k:${k};--v:${v}"></div>`, sf = BIKE_E[id][lv - 1] || "";
   ov = document.createElement("div"); ov.id = "obOv"; ov.style.setProperty("--c", col);
-  ov.innerHTML = `<div class="obSt"><img class="obL obA" src="${GAZOU.fx.atsumaru}" alt="">${lv > 1 ? pic(lv - 2).replace("obBike", "obBike obMae") : ""}<img class="obL obG" src="${GAZOU.fx.goko}" alt="">${pic(lv - 1).replace("obBike", "obBike obAto")}<img class="obRider" src="img/rider_${id}${sf}_1.webp" alt=""></div><div class="obTx"><small>${B.namae}</small><b>${lv === 1 ? "じてん車が できた" : `Lv${lv} ${["", "タイヤ", "ヘルメットと ふく"][lv - 1]}が できた`}</b><small>${B.d}：${B.s(B.k[lv - 1], lv - 1)}</small><i>タップで とじる</i></div>`;
+  ov.innerHTML = `<div class="obSt"><img class="obL obA" src="${GAZOU.fx.atsumaru}" alt="">${lv > 1 ? pic(lv - 2).replace("obBike", "obBike obMae") : ""}<img class="obL obG" src="${GAZOU.fx.goko}" alt="">${pic(lv - 1).replace("obBike", "obBike obAto")}<img class="obRider" src="img/rider_${id}${sf}_1.webp" alt=""></div><div class="obTx"><small>${B.namae}</small><b>${lv === 1 ? "じてん車が できた" : `Lv${lv} ${["", "ホイール", "ライダーセット"][lv - 1]}が できた`}</b><small>${B.d}：${B.s(B.k[lv - 1], lv - 1)}</small><i>タップで とじる</i></div>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
   const q = c => ov.querySelector(c), A = OBOE, t0 = performance.now(), txt = q(".obTx"), ato = q(".obAto"), rd = q(".obRider"), timers = [];
   txt.style.opacity = 0; ato.style.opacity = 0; rd.style.opacity = 0; se("shinka_tame");
@@ -7410,7 +7410,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
 };
 // v29.40 じてん車 5台（ユーザー：とくべつな のうりょくの じてん車を クリスタルで かう → てきが おとす アイテムで Lv3 まで 強く）
 const BIKE_KOUCHIN = [1500, 2000, 2500]; // v29.44 Lv1 じてん車（フレーム）・Lv2 タイヤ・Lv3 ヘルメット を 作って もらう さぎょう だい（ユーザー「かうのでなく ざいりょうを もっていって 作って もらう」）
-const BIKE_TSUKURU = ["じてん車を 作る", "タイヤを 作る", "ヘルメットと ふくを 作る"]; // v29.81 Lv3 は ヘルメット＋ふく＋手ぶくろ（ユーザー・息子「全部 B」）
+const BIKE_TSUKURU = ["フレームを 作る", "ホイールを 作る", "ライダーセットを 作る"]; // v30.25 ユーザー「フレーム・ホイール・ライダーセット に しよう」 // v29.81 Lv3 は ヘルメット＋ふく＋手ぶくろ（ユーザー・息子「全部 B」）
 const BIKE_E = { mamori: ["N", "L2t", "L3t"], /* v30.19 ユーザー「もうちょい 太くても、フレームとの バランスが 悪い」→ 細いと ファットの 中間の 太さ（chappy bikeL2t・L3t_mamori）。v30.18 ユーザー「ゴツすぎる」→「さりげなさすぎ、ほかと 温度感 合わせて」：細い タイヤを 銀と紺の うろこで はっきり（chappy bikeL2m・L3m_mamori） */ /* v30.16 ユーザー「Lv1 の タイヤは どれも 通常（初期）」：v30.13 の 太い タイヤは まちがい → 前の 絵の ピンクだけ 消した rider_mamoriN。店の Lv1 の 絵（ui_bike2）も ふつうの タイヤに */ jishaku: ["", "L2", "L3"], hikou: ["", "L2", "L3"], fukkatsu: ["", "L2", "L3"], kouun: ["", "L2", "L3"] }; // Lv ごとの え の 名前（rider_<id><これ>_1〜5）。Lv1 フレームだけ そざい・Lv2 タイヤも・Lv3 ヘルメットも
 const BIKE = {
   mamori: { namae: "まもりの じてん車", item: "teppan", k: [1.8, 1.6, 1.4], d: "てきや 石で へる クリスタルが 少ない（ふつう ÷2）", s: k => `÷${k}` },
@@ -7474,8 +7474,8 @@ function bikeOpen() {
   const items = `<div class="bkItems">${ITEM_NARABI.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
   box.innerHTML = `<p class="small">◆${SAVE.wallet}　てきが おとす ざいりょう＋◆で 作って もらえる。のれるのは 1台。<br>バトルでは まだ 行けない エリアの ざいりょうが 出やすい。</p>${items}` + BIKE_NARABI.map(id => { const i = BIKE_IDS.indexOf(id);
     const B = BIKE[id], lv = b.have[id] || 0, need = bikeNeed(id, lv), kc = BIKE_KOUCHIN[lv] || 0, can = need && SAVE.wallet >= kc && Object.entries(need).every(([k, n]) => (b.items[k] || 0) >= n);
-    const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}${j === Math.max(lv, 1) - 1 ? " sel" : ""}" data-v="${j}">Lv${j + 1} ${["じてん車", "タイヤ", "ヘルメットと ふく"][j]}：${B.s(B.k[j], j)}</li>`).join("");
-    const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>つぎ：${["じてん車", "タイヤ", "ヘルメットと ふく"][lv]}</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}${itemDoko(k) ? `<small class="bkDoko">よく出る：${itemDoko(k)}</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>作って もらう</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
+    const lvs = [0, 1, 2].map(j => `<li class="${j < lv ? "on" : ""}${j === Math.max(lv, 1) - 1 ? " sel" : ""}" data-v="${j}">Lv${j + 1} ${["フレーム", "ホイール", "ライダーセット"][j]}：${B.s(B.k[j], j)}</li>`).join("");
+    const btn = `${!lv ? "" : b.cur === id ? `<button class="btn2 bkOff" data-id="${id}">のって いる（おりる）</button>` : `<button class="btn bkOn" data-id="${id}">のる</button>`}${need ? `<div class="bkNeed"><b>つぎ：${["フレーム", "ホイール", "ライダーセット"][lv]}</b>${Object.entries(need).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? "ok" : ""}">${itemIc(k, 22)}${BIKE_ITEM[k]}　${b.items[k] || 0} / ${n}${itemDoko(k) ? `<small class="bkDoko">よく出る：${itemDoko(k)}</small>` : ""}</span>`).join("")}<span class="${SAVE.wallet >= kc ? "ok" : ""}">◆${kc}</span></div><button class="btn2 bkUp" data-id="${id}" ${can ? "" : "disabled"}>作って もらう</button>` : `<small class="bkMax">さいこう Lv</small>`}`;
     return `<div class="bkRow glass ${b.cur === id ? "cur" : ""}"><div class="bkPic${lv ? "" : " lock"}" style="--k:${i};--v:${Math.max(lv, 1) - 1}" data-lv="${lv}"></div><div class="bkTx"><b>${B.namae}${lv ? ` <span class="bkLv">Lv${lv}</span>` : ""}</b><small class="bkD">${B.d}</small><ul>${lvs}</ul><div class="bkBtns">${btn}</div></div></div>`;
   }).join("");
   $("mText").appendChild(box);
