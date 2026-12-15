@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.60"; // ばんごう
+const BAN = "v30.61"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6636,13 +6636,14 @@ async function rkToken() { // とくめいの ログイン（名前・メール�
   const j = await r.json(); RK = Object.assign(RK || {}, { uid: j.localId, rt: j.refreshToken }); rkSave();
   rkTok = j.idToken; rkTokT = Date.now() + (+j.expiresIn - 120) * 1000; return rkTok;
 }
+const rkTotal = () => getExp() + Math.max(0, Math.floor(SAVE.btCr || 0)); // コース（jr_exp）＋バトルで もらった ぶん（SAVE.btCr、負けて へった ぶんは ひかない）
 async function rkSend(force) { // 自分の きろくを おくる
   if (!rkOn() || !RK || !RK.name) return false;
-  const total = getExp(); if (!force && RK.sent === total) return true;
+  const total = rkTotal(); if (!force && RK.sent === total) return true; // v30.61 ランキングは コース＋バトルの クリスタル（ユーザー「反映させたい」）。レベルは コースの ぶんだけ
   try {
     const tok = await rkToken();
     const body = { writes: [{ update: { name: `projects/${RANKING.projectId}/databases/(default)/documents/ranking/${RK.uid}`,
-      fields: { name: { stringValue: RK.name }, lv: { integerValue: String(lvOf(total)) }, total: { integerValue: String(total) } } },
+      fields: { name: { stringValue: RK.name }, lv: { integerValue: String(lvOf(getExp())) }, total: { integerValue: String(total) } } },
       updateTransforms: [{ fieldPath: "t", setToServerValue: "REQUEST_TIME" }] }] };
     const r = await fetch(FS() + ":commit?key=" + encodeURIComponent(RANKING.apiKey), { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(body) });
     if (!r.ok) return false;
@@ -6676,11 +6677,11 @@ async function rkShow(box) { // ランキングの いちらん
   if (RK && RK.name) await rkSend();
   let list;
   try { list = await rkLoad(); } catch (e) { box.innerHTML = `<p class="small">つながらない。あとで もう いちど。</p>`; return; }
-  const me = RK && RK.uid, total = getExp(), i = list.findIndex(x => x.id === me);
+  const me = RK && RK.uid, total = rkTotal(), i = list.findIndex(x => x.id === me);
   const row = (x, n) => `<div class="rkRow${x.id === me ? " me" : ""}${n <= 3 ? " top" : ""}"><span class="rn">${n}</span><span class="nm">${rkEsc(x.name)}</span><span class="rl">Lv ${x.lv}</span><span class="tt">${x.total.toLocaleString()}</span></div>`;
-  box.innerHTML = `<div class="rkRow" style="opacity:.6;font-size:12px;border:0;padding-bottom:2px"><span class="rn"></span><span>名前</span><span>レベル</span><span class="tt" style="color:inherit">クリスタル ごうけい</span></div>
+  box.innerHTML = `<div class="rkRow" style="opacity:.6;font-size:12px;border:0;padding-bottom:2px"><span class="rn"></span><span>名前</span><span>レベル</span><span class="tt" style="color:inherit">クリスタル ごうけい（コース＋バトル）</span></div>
     <div class="rkList">${list.map((x, n) => row(x, n + 1)).join("") || '<p class="small" style="text-align:center;opacity:.7">まだ だれも いない</p>'}</div>
-    ${RK && RK.name ? (i < 0 ? `<p class="small" style="opacity:.75">${rkEsc(RK.name)}　Lv ${lvOf(total)}　${total.toLocaleString()}（${RANKING.kazu}い より した）</p>` : "") +
+    ${RK && RK.name ? (i < 0 ? `<p class="small" style="opacity:.75">${rkEsc(RK.name)}　Lv ${lvOf(getExp())}　${total.toLocaleString()}（${RANKING.kazu}い より した）</p>` : "") +
       `<div class="btns" style="margin-top:6px"><button class="btn2" id="rkRename">名前を かえる</button><button class="btn2" id="rkLeave">ランキングから ぬける</button></div>`
     : `<div class="btns" style="margin-top:6px"><button class="btn" id="rkJoin">さんか する</button></div>`}`;
   const sc = box.querySelector(".rkList .me"); if (sc) sc.scrollIntoView({ block: "center" });
@@ -7330,7 +7331,7 @@ function btHit(from, to, dmg, sp, kaunta, ak) {
   if (to === BT.me) btAnim(GAZOU.fx.hibana, T.x, T.y - T.h * 0.05, T.w * 1.1, 0.42); // v30.35 当たった 火花と 衝撃リング（チャッピー）
   el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 160);
   el.animate([{ translate: "0 0" }, { translate: `${to.side === "L" ? -40 : 40}px -10px`, offset: 0.25 }, { translate: "0 0" }], { duration: 380, easing: "ease-out" });
-  if (from === BT.me && !BT.renshu) { BT.cryP = (BT.cryP || 0) + dmg / BT_CRY; const g = Math.floor(BT.cryP); BT.cryP -= g; SAVE.wallet += g; save(); $("btWal").textContent = SAVE.wallet; // 10ダメージ＝1クリスタル
+  if (from === BT.me && !BT.renshu) { BT.cryP = (BT.cryP || 0) + dmg / BT_CRY; const g = Math.floor(BT.cryP); BT.cryP -= g; SAVE.wallet += g; SAVE.btCr = (SAVE.btCr || 0) + g; save(); $("btWal").textContent = SAVE.wallet; // 10ダメージ＝1クリスタル
     if (g) { const c = document.createElement("div"); c.className = "dmg k"; c.textContent = "◆+" + g; c.style.left = (T.x + 20) + "px"; c.style.top = (T.y - T.h * 0.2) + "px"; $("btFx").appendChild(c); setTimeout(() => c.remove(), 820); } }
   if (sp) $("battle").querySelector(".bt").animate([{ translate: "0 0" }, { translate: "6px -4px" }, { translate: "-6px 4px" }, { translate: "0 0" }], { duration: 260 });
   se(sp ? "inseki" : "hajiku") || beep(sp ? 200 : 520, sp ? 60 : 260, sp ? 0.3 : 0.08, "square", 0.06);
@@ -7568,7 +7569,7 @@ function btEnd(win) {
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
   const expMae = BT.me.ref ? ikuMon(BT.me.ref).exp : 0; // v30.49 けいけんちの バーを 前の 所から のばす
   const lvMae = BT.me.ref ? ikuMon(BT.me.ref).lv : 0, up = BT.me.ref ? (win ? ikuKatsu(BT.me.ref, BT.boss) : ikuGain(BT.me.ref, IKU_EXP.MAKE)) : 0; // かつと けいけんち（ボスは 2ばい）、v30.40 負けても 少し
-  if (win) SAVE.wallet += kachi; else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
+  if (win) { SAVE.wallet += kachi; if (!BT.renshu) SAVE.btCr = (SAVE.btCr || 0) + kachi; setTimeout(rkSend, 1500); } else SAVE.wallet = Math.max(0, SAVE.wallet - BATTLE.MAKE);
   const itm = []; if (win) for (let k = 0; k < (BT.boss ? 3 : 1); k++) { if (!BT.boss && Math.random() >= ITEM_BT) continue; const it = itemBattle(); itm.push(it); itemGet(it); } // v29.40 かつと アイテム（ボス 3こ）
   save(); $("btWal").textContent = SAVE.wallet; btDraw();
   setTimeout(() => { if (!BT || !BT.over) return; const E = $("btEnd"); E.hidden = false; E.classList.toggle("win", win); $("btEndH").innerHTML = `<img class="btLogo" src="img/ui_${win ? "win" : "lose"}.webp" alt="${win ? "WIN" : "LOSE"}">` + (win && BT.boss ? `<small>BOSS</small>` : "");
