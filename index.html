@@ -2484,7 +2484,6 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMe{display:flex;align-items:center;gap:10px;font-weight:800}
 .btMe{display:flex;gap:10px;overflow-x:auto;max-width:94vw;padding:4px 2px 8px;scroll-snap-type:x mandatory}
 .btSel>*{flex-shrink:0}#btSelNote{font-size:13px;line-height:1.5;margin:0;max-width:min(760px,94vw);opacity:.8;text-align:center}/* v29.65：あいぼうの 列が つぶれない（はみ出たら たてに スクロール） */
-@media(max-width:600px){.btKo{width:112px!important}.btKo img{height:64px!important}}
 .btKo{border:1px solid rgba(255,255,255,.3);background:rgba(10,20,40,.45);color:#fff;font:inherit;flex:0 0 auto;width:132px;padding:8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;scroll-snap-align:start;opacity:.75}
 .btKo img{width:100%;height:76px;object-fit:contain}
 .btAite{display:flex;align-items:center;gap:14px;padding:8px 18px;border-radius:16px;background:rgba(60,10,10,.45);border:1px solid rgba(255,120,120,.45)}
@@ -2531,13 +2530,38 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.R.boss{width:min(48vw,430px);filter:drop-shadow(0 0 18px rgba(255,60,60,.65))}
 .btLvs button b{display:block;font-size:22px}
 .btLvs button small{display:block;opacity:.8;margin-top:4px}
-@media (orientation:landscape) and (max-height:520px){/* v29.65：スマホの 横画面は 左＝あいて・スタート、右＝あいぼう */
-.btSel{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"aite vs" "aite me" "lvs me" "lvs hyo" "note note";align-content:safe center;align-items:center;justify-items:center;gap:6px 16px;padding:4px 16px 20px}
-.btAite{grid-area:aite}.btVs{grid-area:vs}.btMe{grid-area:me;justify-self:stretch;min-width:0;max-width:none;padding-bottom:4px}.btHyoW{grid-area:hyo;margin:0;width:100%}#btSelNote{grid-area:note}
-.btLvs{grid-area:lvs;width:100%;grid-template-columns:minmax(0,1fr);gap:8px}.btLvs .btGo{min-width:0;width:100%;font-size:20px}.btLvs button{padding:10px 6px}
-.btKo{padding:6px!important}.btKo img{height:54px!important}
-.btAite .btKae{padding:8px 10px;font-size:14px}
+/* v30.54 バトル前の 画面（チャッピー イメージ mock_btsel_a、ユーザー OK）：たて＝上 あいて・下 えらんだ 子と スタート、よこ＝左 あいて・ほうしゅう・スタート、右 カード 3列 */
+#btSel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"mode" "aite" "mid" "me" "erabi" "hou" "lvs" "note";align-items:stretch;justify-items:stretch;align-content:stretch;gap:8px;padding:2px 12px 14px;width:min(560px,100%);margin:0 auto;min-height:0}
+.btQ{width:38px;height:38px;border-radius:50%;font:900 20px "Zen Kaku Gothic New",sans-serif;color:#fff;border:1px solid rgba(255,255,255,.5);flex-shrink:0;cursor:pointer;padding:0}
+@media(max-width:380px){.btTop{gap:8px}.btTop .btn2{padding-left:12px;padding-right:12px}}.btTop b{white-space:nowrap}
+.btMode{grid-area:mode;display:flex;gap:10px;justify-content:center}.btMode button{flex:0 1 150px;width:150px;height:34px;border-radius:10px;font:800 16px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(10,20,45,.72);border:1px solid rgba(230,190,100,.7);cursor:pointer}
+.btMode button.on{background:linear-gradient(#45a8ff,#1f62d6);border-color:#9fd6ff}.btMode button.on[data-b="1"]{background:linear-gradient(#ffd75e,#c8901c);color:#3a2400;border-color:#ffe9a8}
+#btSel .btAite{grid-area:aite;justify-self:stretch;width:auto;box-sizing:border-box;justify-content:center;gap:14px;padding:8px 16px;background:rgba(10,20,45,.72);border:1px solid rgba(230,190,100,.7)}
+.btAiteL{display:flex;flex-direction:column;align-items:center;padding-right:14px;border-right:1px solid rgba(230,190,100,.45)}#btSel .btAite img.nazo{width:84px;height:64px}.btAiteL span{font-weight:900;font-size:15px;letter-spacing:3px}
+.btAiteR{display:flex;flex-direction:column;align-items:center;gap:2px}#btSel .btAite .t1{font-size:13px;opacity:.85}#btSel .btAite .t3{font-size:26px;font-weight:900;margin:0;--s:30px;white-space:nowrap}#btSel .btAite .t4{font-size:15px;font-weight:800;color:#dbe9ff}
+.btMid{grid-area:mid;display:flex;align-items:center;justify-content:space-between;gap:8px}.btMid .btVs{font-size:18px;font-weight:900;margin:0}.btMid .btHyoB{margin:0}
+#btSel .btMe{grid-area:me;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;overflow-y:auto;overflow-x:hidden;max-width:none;min-height:0;padding:2px 2px 6px;scroll-snap-type:none}
+#btSel .btKo{width:auto;min-width:0;opacity:1;padding:24px 8px 8px;gap:1px;border-radius:14px;background:rgba(10,20,45,.72);border:1px solid rgba(140,180,255,.35);outline:none;scroll-snap-align:none;cursor:pointer}
+#btSel .btKo.on{border:2px solid #ffd36b;box-shadow:0 0 12px rgba(255,211,107,.45);background:rgba(45,42,30,.7)}#btSel .btKo.yasumi{background:rgba(0,0,0,.6);border:1px dashed rgba(255,255,255,.18)}
+#btSel .btKo img{width:100%;height:70px}
+.btKoN{display:flex;gap:6px;align-items:baseline;justify-content:center;white-space:nowrap;max-width:100%}.btKoN b{font-size:16px!important;overflow:hidden;text-overflow:ellipsis;min-width:0}.btKoN .ikLv{font-size:14px;color:#ffd54a;font-weight:800;flex-shrink:0}
+.btKoT{font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap}.btKoT .keitai{width:30px;height:20px}
+.btKoS{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%;margin-top:4px}.btKoS>div{background:rgba(0,0,0,.35);border-radius:8px;padding:1px 0 3px;display:flex;flex-direction:column;align-items:center}.btKoS small{font-size:11px!important;opacity:.85}.btKoS b{font-size:22px!important;line-height:1.05;font-weight:900}
+.btAiB{position:absolute;left:6px;top:5px;font-style:normal;font-size:12px;font-weight:900;padding:1px 8px;border-radius:8px;background:#55607a;white-space:nowrap}.btAiB.up{background:#2f9e5b}.btAiB.dn{background:#a83a3a}
+#btSel .btKo .ptMaru{position:absolute;right:6px;top:4px;margin:0}
+.btChk{position:absolute;right:8px;top:74px;width:22px;height:22px;border-radius:50%;background:#ffd36b;color:#3a2a00;font-style:normal;font-weight:900;font-size:14px;line-height:22px;text-align:center}
+.btErabi{grid-area:erabi;display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:14px;background:rgba(10,20,45,.72);border:1px solid rgba(140,180,255,.35)}.btErabi img{height:40px;width:56px;object-fit:contain}.btErabi b{flex:1;font-size:17px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.btErabi .btHyoB{margin:0;min-height:36px;padding:4px 14px}
+.btHou{grid-area:hou;display:flex;flex-direction:column;align-items:center;gap:3px}.btHouR{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.btHouR span{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;border-radius:10px;background:rgba(10,20,45,.72);border:1px solid rgba(140,180,255,.3);font-weight:800;font-size:15px;white-space:nowrap}.btHouR img{width:18px;height:18px;object-fit:contain}.btHouR b{font-size:20px;color:#ffd54a}.btHouR .mk b{color:#ffb0a0}.btHouY{font-size:13px;opacity:.85;font-weight:700}
+#btSel .btLvs{grid-area:lvs;display:block;width:100%}#btSel .btLvs .btGo{display:block;width:100%;min-width:0;font-size:24px;padding:12px 6px;margin:0}#btSel .btGo.btGold{background:linear-gradient(#ffd75e,#c8901c);color:#3a2400;border-color:#ffe9a8}#btSel .btGo:disabled{font-size:17px;opacity:.75}
+#btSel #btSelNote{grid-area:note;margin:0}#btSelNote:empty{display:none}#btSel .btAite .btKae{margin:0 0 0 6px}
+@media (orientation:landscape) and (max-height:520px){
+#btSel{width:100%;max-width:1040px;grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mode mid" "aite me" "hou me" "lvs erabi" "note note";column-gap:14px;row-gap:6px;padding:0 16px 12px}
+#btSel .btAite{flex-direction:column;gap:4px;padding:6px 10px;align-self:stretch}.btAiteL{flex-direction:row;gap:8px;padding:0 0 4px;border-right:0;border-bottom:1px solid rgba(230,190,100,.45)}#btSel .btAite img.nazo{width:64px;height:48px}#btSel .btAite .t3{font-size:22px}
+#btSel .btMe{grid-template-columns:repeat(3,minmax(0,1fr))}#btSel .btKo{padding-top:22px}#btSel .btKo img{height:50px}.btChk{top:52px}.btKoS b{font-size:19px!important}
+.btHouR span{height:34px}#btSel .btLvs .btGo{font-size:22px;padding:9px 6px}.btErabi{padding:3px 10px}.btErabi img{height:34px}
 }
+@media (orientation:landscape) and (max-width:820px){.btHouR span{font-size:13px;gap:2px}.btHouR b{font-size:17px}}
+@media (orientation:landscape) and (max-height:360px){#btSel .btAite .t1{display:none}.btAiteL{display:none!important}#btSel .btAite{justify-content:center}#btSel .btAite .t3{font-size:20px}.btHouY{font-size:12px}#btSel .btKo img{height:42px}.btChk{top:44px}.btMode button{height:30px}}
 .btField{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .btBar{position:absolute;top:6px;width:min(40vw,360px)}
 .btBar.L{left:16px}.btBar.R{right:16px;text-align:right}
@@ -2792,13 +2816,15 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 </div></div>
 
 <div class="over" id="battle"><div class="bt">
-  <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span></div>
+  <div class="btTop"><button class="btn2" id="btBack">‹ メニュー</button><b id="btTitle">バトル</b><span class="btWal glass">◆ <span id="btWal">0</span></span><button class="btQ glass" id="tutBBtn" aria-label="あそびかた">?</button></div>
   <div id="btHyo" class="btHyo" hidden><div class="btHyoIn glass"><div class="btHyoM" id="btHyoM"></div><div class="btHyoL">左＝こうげき する がわ　上＝うける がわ</div><div class="btHyoG" id="btHyoG"></div><button class="btn2" id="btHyoX">とじる</button></div></div>
   <div id="btSel" class="btSel">
+    <div class="btMode" id="btMode"><button data-b="0">ふつう</button><button data-b="1">ボス</button></div>
     <div class="btAite" id="btAite"></div>
-    <p class="btVs" id="btVs">あいぼうを えらぶ</p>
+    <div class="btMid"><b class="btVs" id="btVs">あいぼうを えらぶ</b><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button></div>
     <div class="btMe" id="btMe"></div>
-    <p class="btHyoW"><button class="btHyoB" id="btIkuB">そだてる・わざ</button><button class="btHyoB" id="btHyoB"><i class="ti" style="--k:10"></i>あいしょう ひょう</button><button class="btHyoB" id="tutBBtn">あそびかた</button></p>
+    <div class="btErabi" id="btErabi"><img alt=""><b></b><button class="btHyoB" id="btIkuB">そだてる・わざ</button></div>
+    <div class="btHou" id="btHou"></div>
     <div class="btLvs" id="btLvs"></div>
     <p class="small" id="btSelNote"></p>
   </div>
@@ -6883,30 +6909,45 @@ function btMonDiv(el, side, f) { // f：{ mon: {sp,st} } か { teki: keshiki }
   const im = loadImg(src); const fit = () => { if (imgOK(im)) el.style.aspectRatio = (im.naturalWidth / n) / im.naturalHeight; };
   if (imgOK(im)) fit(); else im.addEventListener("load", fit, { once: true });
 }
+let BT_BOSS = false, BT_MON_AITE = null; // v30.54 ふつう／ボス の 切りかえ・あいぼうを 手で えらんだ 時の あいて
+function btAiT(m) { const ft = btTp(btAiteKime()), at = MONSTERS[m.sp].taipu, t = btBai(at, ft) / btBai(ft, at); return t > 1 ? 1 : t < 1 ? -1 : 0; } // あいしょう 1 強い／-1 弱い／0 ふつう
 function openBattle() {
   setTimeout(hkOshirase, 400);
-  let mon = btSelMon(); if (mon && btYasumi(mon)) { const ok = btMons().find(m => !btYasumi(m)); if (ok && !openBattle.te) mon = ok; } openBattle.te = false; // 休み の子が えらばれて いたら げんきな 子に
+  const A = btAiteKime(), te = openBattle.te; openBattle.te = false;
+  if (te) BT_MON_AITE = A;
+  let mon = btSelMon();
+  if (!te && BT_MON_AITE !== A) { const ok = btMons().filter(m => !btYasumi(m)); if (ok.length) { const ai = aibouMon(); mon = ok.slice().sort((a, b) => (BT_BOSS && !BT_RENSHU ? (b.st === 3) - (a.st === 3) : 0) || btAiT(b) - btAiT(a) || (b === ai) - (a === ai) || ikuMon(b).lv - ikuMon(a).lv)[0]; } } // はじめは あいしょうの 良い 子（コースの あいぼうは 変えない）
+  if (mon && btYasumi(mon) && !te) { const ok = btMons().find(m => !btYasumi(m)); if (ok) mon = ok; }
   if (mon) BT_MON = mon.id; $("btSel").classList.toggle("ren", BT_RENSHU); $("btTitle").style.fontSize = BT_RENSHU ? "18px" : "";
   $("start").classList.remove("show"); $("battle").classList.add("show"); document.body.classList.add("menuOn");
   const a = Math.max(1, Math.min(20, playable()[0] + 1)); $("battle").querySelector(".bt").style.backgroundImage = `url(${GAZOU.haikei[a] || GAZOU.haikei[1]})`;
   $("btTitle").textContent = BT_RENSHU ? "れんしゅう バトル" : "バトル"; $("btWal").textContent = SAVE.wallet; $("btSel").hidden = false; $("btField").hidden = true; $("btEnd").hidden = true;
-  const me = $("btMe"); me.innerHTML = "";
-  { const A = btAiteKime(), st = mon ? mon.st : 1, el = $("btAite");
-    const atp = A.mon ? MONSTERS[A.mon.sp].taipu : BT_TEKI_TAIPU[A.teki]; // v30.36 あいては かげと タイプ だけ（名前・Lv は バトルが 始まって から。ユーザー「相手の タイプだけ わかってる」）
-    el.innerHTML = `<img class="nazo" src="img/bt_nazo.webp" alt=""><div><div class="t1">つぎの あいて</div><div class="t2">？？？</div><div class="t3">${BT_TI(atp)}${atp}</div></div>`;
-    if (BT_RENSHU) { const k = document.createElement("button"); k.className = "btn2 btKae"; k.textContent = "かえる"; k.onclick = () => { BT_AITE = null; openBattle.te = true; openBattle(); }; el.appendChild(k); } } // v29.68 れんしゅう：あいてを かえる
-  if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btSelNote").textContent = ""; return; }
-  btMons().forEach(m => { const b = document.createElement("button"), y = btYasumi(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
-    b.innerHTML = `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><b>${monYobi(m)}</b><small class="tp">${BT_TI(MONSTERS[m.sp].taipu)}${MONSTERS[m.sp].taipu}</small><small class="ikLv">Lv ${ikuMon(m).lv}${m.pt ? `<i class="ptN">${m.pt}</i>` : ""}</small>${y ? "" : `<small>体力 ${ikuDisp(m).hp}</small><small>こうげき ${ikuDisp(m).atk}</small>`}${y ? btYaBar(m) : btAiLabel(MONSTERS[m.sp].taipu)}`;
+  $("btMode").querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.b === +BT_BOSS); b.onclick = () => { BT_BOSS = b.dataset.b === "1"; const c = btSelMon(); if (BT_BOSS && !BT_RENSHU && c && c.st < 3) { const m3 = btMons().filter(m => m.st === 3 && !btYasumi(m)).sort((x, y) => btAiT(y) - btAiT(x) || ikuMon(y).lv - ikuMon(x).lv)[0]; if (m3) BT_MON = m3.id; } openBattle.te = true; openBattle(); }; }); // ボスに したら すがた3 の 子を えらぶ
+  const me = $("btMe"), scMae = me.scrollTop; me.innerHTML = ""; /* タップで えらんだ 時は スクロールを 保つ */
+  { const st = mon ? mon.st : 1, el = $("btAite");
+    const atp = A.mon ? MONSTERS[A.mon.sp].taipu : BT_TEKI_TAIPU[A.teki]; // v30.36 あいては タイプ だけ（名前・Lv は バトルが 始まって から）
+    const yu = atp && BT_AISHO[atp] ? BT_AISHO[atp].yowai.slice(0, 2) : [];
+    el.innerHTML = BT_BOSS ? `<div class="btAiteL"><img class="nazo" src="img/bt_nazo.webp" alt=""><span>ボス</span></div><div class="btAiteR"><div class="t1">ボス バトル</div><div class="t3">${BATTLE.BOSS.namae}</div><div class="t4">体力 ${BATTLE.BOSS.hp}</div></div>`
+      : `<div class="btAiteL"><img class="nazo" src="img/bt_nazo.webp" alt=""><span>？？？</span></div><div class="btAiteR"><div class="t1">つぎの あいて</div><div class="t3">${BT_TI(atp)}${atp}タイプ</div>${yu.length ? `<div class="t4">${yu.join("・")}が ゆうり</div>` : ""}</div>`;
+    if (BT_RENSHU && !BT_BOSS) { const k = document.createElement("button"); k.className = "btn2 btKae"; k.textContent = "かえる"; k.onclick = () => { BT_AITE = null; openBattle.te = true; openBattle(); }; el.appendChild(k); } } // v29.68 れんしゅう：あいてを かえる
+  if (!mon) { me.textContent = "たまごを かえすと バトル できる"; $("btLvs").innerHTML = ""; $("btHou").innerHTML = ""; $("btErabi").hidden = true; $("btSelNote").textContent = ""; return; }
+  $("btErabi").hidden = false;
+  const L = btMons(), ys = L.filter(m => !btYasumi(m)).concat(L.filter(m => btYasumi(m))); // 休み中の 子は 最後
+  ys.forEach(m => { const b = document.createElement("button"), y = btYasumi(m), at = MONSTERS[m.sp].taipu, k = btAiT(m), D = ikuDisp(m); b.className = "btKo" + (m === mon ? " on" : "") + (y ? " yasumi" : "");
+    b.innerHTML = (y ? "" : `<i class="btAiB ${k > 0 ? "up" : k < 0 ? "dn" : ""}">${k > 0 ? "↑ 強い" : k < 0 ? "↓ 弱い" : "ー ふつう"}</i>`) + (m.pt ? `<i class="ptMaru">${m.pt}</i>` : "")
+      + `<img src="${GAZOU.monster[(m.sp + 1) + "-" + m.st]}" alt=""><div class="btKoN"><b>${monYobi(m)}</b><span class="ikLv">Lv${ikuMon(m).lv}</span></div><div class="btKoT"><i class="keitai" style="--k:${m.st - 1}"></i>${at}</div>`
+      + (y ? btYaBar(m) : `<div class="btKoS"><div><small>体力</small><b>${D.hp}</b></div><div><small>こうげき</small><b>${D.atk}</b></div></div>`) + (m === mon ? `<i class="btChk">✓</i>` : "");
     b.onclick = () => { BT_MON = m.id; openBattle.te = true; openBattle(); }; me.appendChild(b); });
-  $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">バトル スタート<small>あいては 同じくらいの 強さ・かつと +${BATTLE.KACHI[mon.st]}</small></button>` +
-    (mon.st === 3 ? `<button class="btn btGo btBoss" data-boss="1">ボスに いどむ<small>体力 ${BATTLE.BOSS.hp}・かつと +${BATTLE.BOSS.kachi}</small></button>` : `<p class="small btBossN">ボスには すがた3 の モンスターで いどめる（かつと +${BATTLE.BOSS.kachi}）</p>`);
-  if (BT_RENSHU) $("btLvs").innerHTML = `<button class="btn btGo" data-lv="${mon.st}">れんしゅう スタート<small>あいては 同じくらいの 強さ・何回でも できる</small></button><button class="btn btGo btBoss" data-boss="1">ボスと れんしゅう<small>体力 ${BATTLE.BOSS.hp}・めやす Lv${BATTLE.BOSS.meyasu}</small></button>`;
-  $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => { if (b.dataset.kae) { BT_AITE = null; openBattle.te = true; openBattle(); return; } btStart(+b.dataset.lv || 3, !!b.dataset.boss); });
-  if (BT_RENSHU) { $("btSelNote").textContent = "れんしゅう：休み なしで 何回でも できる。かっても まけても クリスタル・けいけんち・ミッションは かわらない"; return; }
-  const y = btYasumi(mon);
-  if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.lv) b.innerHTML = `${monYobi(mon)}は 休み ちゅう<small>あと ${y}分。ほかの あいぼうを えらぶ</small>`; });
-  $("btSelNote").textContent = (y ? `${monYobiT(mon)}は 休み ちゅう。あと ${y}分。ほかの モンスターなら できる。` : `バトルに 出す モンスターを えらぶ。バトルした モンスターは ${BATTLE.YASUMI}分 休む。`) + `かつと +30（すがた1）・+50（すがた2）・+100（すがた3）、まけると −${BATTLE.MAKE}。10ダメージ＝1クリスタル`;
+  if (te) me.scrollTop = scMae; else { me.scrollTop = 0; const on = me.querySelector(".btKo.on"); if (on) requestAnimationFrame(() => { const r = on.offsetTop - me.offsetTop; if (r + on.offsetHeight > me.clientHeight) me.scrollTop = r - 4; }); } // はじめは えらんだ 子が 見える 所に
+  { const E = $("btErabi"); E.querySelector("img").src = GAZOU.monster[(mon.sp + 1) + "-" + mon.st]; E.querySelector("b").textContent = monYobi(mon); }
+  const y = btYasumi(mon), bossOK = mon.st === 3 || BT_RENSHU, cr = `<img src="${GAZOU.crystal}" alt="">`;
+  $("btHou").innerHTML = BT_RENSHU ? `<small class="btHouY">れんしゅう：休み なし・何回でも。クリスタルは かわらない</small>`
+    : `<div class="btHouR"><span>かつと ${cr}<b>+${BT_BOSS ? BATTLE.BOSS.kachi : BATTLE.KACHI[mon.st]}</b></span><span class="mk">まけると ${cr}<b>−${BATTLE.MAKE}</b></span></div><small class="btHouY">バトルの あと ${BATTLE.YASUMI}分 休む</small>`; // ユーザー「20分 休む の ボタンは 意味 わからん」→ 小さい 文字
+  $("btLvs").innerHTML = BT_BOSS ? (bossOK ? `<button class="btn btGo btGold" data-boss="1">${BT_RENSHU ? "ボスと れんしゅう" : "ボスに いどむ"}</button>` : `<button class="btn btGo btGold" disabled>ボスは すがた3 の 子だけ</button>`)
+    : `<button class="btn btGo" data-lv="${mon.st}">${BT_RENSHU ? "れんしゅう スタート" : "バトル スタート"}</button>`;
+  $("btLvs").querySelectorAll("button").forEach(b => b.onclick = () => btStart(+b.dataset.lv || 3, !!b.dataset.boss));
+  $("btSelNote").textContent = "";
+  if (y) $("btLvs").querySelectorAll("button").forEach(b => { b.disabled = true; b.textContent = `休み ちゅう　あと ${y}分`; });
 }
 function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then }）
   if (!tut && btTutIru()) { btTutStart("", () => btStart(lv, boss)); return; }
