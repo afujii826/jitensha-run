@@ -2556,12 +2556,12 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 #btSel #btSelNote{grid-area:note;margin:0}#btSelNote:empty{display:none}#btSel .btAite .btKae{margin:0 0 0 6px}
 @media (orientation:landscape) and (max-height:520px){
 #btSel{width:100%;max-width:1040px;grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"mode mid" "aite me" "hou me" "lvs erabi" "note note";column-gap:14px;row-gap:6px;padding:0 16px 12px}
-#btSel .btAite{flex-direction:column;gap:4px;padding:6px 10px;align-self:stretch}.btAiteL{flex-direction:row;gap:8px;padding:0 0 4px;border-right:0;border-bottom:1px solid rgba(230,190,100,.45)}#btSel .btAite img.nazo{width:64px;height:48px}#btSel .btAite .t3{font-size:22px}
+#btSel .btAite{flex-direction:row;gap:10px;padding:6px 10px;align-self:stretch} /* ユーザー「2列に、左に キャラ 右に タイプ」 */.btAiteL{padding-right:10px}#btSel .btAite img.nazo{width:72px;height:58px}#btSel .btAite .t3{font-size:20px;--s:24px}#btSel .btAite .t4{font-size:13px;text-align:center;word-break:keep-all}.btAiteR{min-width:0}
 #btSel .btMe{grid-template-columns:repeat(3,minmax(0,1fr))}#btSel .btKo{padding-top:22px}#btSel .btKo img{height:50px}.btChk{top:52px}.btKoS b{font-size:19px!important}
 .btHouR span{height:34px}#btSel .btLvs .btGo{font-size:22px;padding:9px 6px}.btErabi{padding:3px 10px}.btErabi img{height:34px}
 }
 @media (orientation:landscape) and (max-width:820px){.btHouR span{font-size:13px;gap:2px}.btHouR b{font-size:17px}}
-@media (orientation:landscape) and (max-height:360px){#btSel .btAite .t1{display:none}.btAiteL{display:none!important}#btSel .btAite{justify-content:center}#btSel .btAite .t3{font-size:20px}.btHouY{font-size:12px}#btSel .btKo img{height:42px}.btChk{top:44px}.btMode button{height:30px}}
+@media (orientation:landscape) and (max-height:360px){#btSel .btAite .t1{display:none}.btAiteL span{display:none}#btSel .btAite img.nazo{width:58px;height:46px} /* ユーザー「影の 絵は 入れて 欲しい」 */#btSel .btAite .t3{font-size:18px}.btHouY{font-size:12px}#btSel .btKo img{height:42px}.btChk{top:44px}.btMode button{height:30px}}
 .btField{position:relative;flex:1;touch-action:none;user-select:none;-webkit-user-select:none}
 .btBar{position:absolute;top:6px;width:min(40vw,360px)}
 .btBar.L{left:16px}.btBar.R{right:16px;text-align:right}
