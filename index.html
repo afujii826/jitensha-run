@@ -3599,8 +3599,7 @@ function kudakeOto(vol = 0.5) { // 岩が くだける 音：ひくい どすん
 function tekiTaosu(x, h, col) {
   itemDrop(x, h);
   const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); SND.teki();
-  pop(x, h + 40, "+" + v, "#bff3ff", 40, true);
-  if (HAJIKE.on && fxImg("hk_m")) { ring(x, h - gh(x), col, 90, 0.5, 7); if (fxImg("tsubu")) fx("tsubu", { x0: x, h0: h + 30, dur: 0.5, S: 170 }); return; } // v30.55 白金の 粒が はじけて 消える だけ（オレンジの 爆発・画面の 色・こまかい 点は やめた、ユーザー「くどい」）
+  pop(x, h + 40, "+" + v, "#bff3ff", 40, true); // v30.56 たおす 時は v30.54 の まま（ユーザー「今の ままで いい、ダサいと 思った こと ない」）
   fx("baku", { x0: x, h0: h, dur: 0.6 }); ring(x, h - gh(x), col, 90, 0.5, 7); ring(x, h - gh(x), "255,255,255", 55, 0.35, 3); doFlash(col, 0.18);
   for (let i = 0; i < 18; i++) parts.push({ x, h, b: 0, vx: (Math.random() - .5) * 420, vh: Math.random() * 420, life: 0.9, kind: "star" });
 }
