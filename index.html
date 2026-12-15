@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.61"; // ばんごう
+const BAN = "v30.62"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -8051,6 +8051,14 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
 };
 // v29.40 じてん車 5台（ユーザー：とくべつな のうりょくの じてん車を クリスタルで かう → てきが おとす アイテムで Lv3 まで 強く）
 const BIKE_KOUCHIN = [1500, 2000, 2500]; // v29.44 Lv1 じてん車（フレーム）・Lv2 タイヤ・Lv3 ヘルメット を 作って もらう さぎょう だい（ユーザー「かうのでなく ざいりょうを もっていって 作って もらう」）
+(function btCrSuitei() { // v30.61 ユーザー「総獲得数で」：前の バトルの ぶんは 記録が ない → 1回だけ だいたいの 数を 入れる（今の 手持ち＋使った ぶん − コースの 合計 − おくりもの）
+  if (SAVE.btCrK) return; SAVE.btCrK = 1;
+  const tama = SAVE.mons.reduce((n, m) => n + ((TAMAGO[m.egg || 0] || TAMAGO[0]).nedan || 0), 0) - (SAVE.present ? TAMAGO[0].nedan : 0); // たまご（さいしょの 1こは ただ）
+  const have = (SAVE.bike && SAVE.bike.have) || {}, jitensha = Object.values(have).reduce((n, lv) => n + BIKE_KOUCHIN.slice(0, lv).reduce((p, q) => p + q, 0), 0);
+  const okuri = (SAVE.okuri || []).reduce((n, o) => n + (o.mono || []).reduce((p, x) => p + (x.k === "cr" ? x.n : 0), 0), 0);
+  const est = Math.max(0, Math.round(SAVE.wallet + Math.max(0, tama) + jitensha - getExp() - okuri));
+  SAVE.btCr = Math.max(SAVE.btCr || 0, est); save();
+})();
 const BIKE_TSUKURU = ["フレームを 作る", "ホイールを 作る", "ライダーセットを 作る"]; // v30.25 ユーザー「フレーム・ホイール・ライダーセット に しよう」 // v29.81 Lv3 は ヘルメット＋ふく＋手ぶくろ（ユーザー・息子「全部 B」）
 const BIKE_E = { mamori: ["N", "L2t", "L3t"], /* v30.19 ユーザー「もうちょい 太くても、フレームとの バランスが 悪い」→ 細いと ファットの 中間の 太さ（chappy bikeL2t・L3t_mamori）。v30.18 ユーザー「ゴツすぎる」→「さりげなさすぎ、ほかと 温度感 合わせて」：細い タイヤを 銀と紺の うろこで はっきり（chappy bikeL2m・L3m_mamori） */ /* v30.16 ユーザー「Lv1 の タイヤは どれも 通常（初期）」：v30.13 の 太い タイヤは まちがい → 前の 絵の ピンクだけ 消した rider_mamoriN。店の Lv1 の 絵（ui_bike2）も ふつうの タイヤに */ jishaku: ["", "L2", "L3"], hikou: ["", "L2", "L3"], fukkatsu: ["", "L2", "L3"], kouun: ["", "L2", "L3"] }; // Lv ごとの え の 名前（rider_<id><これ>_1〜5）。Lv1 フレームだけ そざい・Lv2 タイヤも・Lv3 ヘルメットも
 const BIKE = {
