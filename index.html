@@ -2034,7 +2034,7 @@ const GAZOU = {
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   noruRider: "img/rider_noru.webp", // v29.78 ひっさつわざの 間：じてん車を おりて あいぼうに のる 少年（チャッピー「少年の乗馬姿を描画」）
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hit_hb: "img/fx_hit_hibana.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hit_hb: "img/fx_hit_hibana.webp", ribbon_fx: "img/ui_ribbon_fx.webp", cut_hikari: "img/fx_cut_hikari.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -3314,15 +3314,19 @@ function tryReload() {
 }
 setTimeout(checkBan, 1500); setInterval(checkBan, 5 * 60 * 1000);
 
-const HOSEKI = { on: true, r: 2, kesu: {} }; // 宝石風の 文字（r＝ためる 絵の 細かさ）
+const HOSEKI = { on: true, r: 2, kesu: {}, ribbon: /^(ボーナス|★ \+|PERFECT|ミッション|Lv )/ }; // 宝石風の 文字（r＝ためる 絵の 細かさ）
 function iroRGB(c) { if (c[0] === "#") { let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, "$&$&"); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); } const m = c.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; }
 function hosekiMoji(text, color, size) { // 紺の ふち＋金の 細い ふち＋上が 明るい グラデーション＋上半分に つや。光は 1回だけ shadowBlur
-  const key = text + "|" + color + "|" + size, kk = HOSEKI.kesu; if (kk[key]) return kk[key];
+  const rbIm = HOSEKI.ribbon.test(text) && loadImg("img/ui_ribbon_fx.webp"), rb = rbIm && imgOK(rbIm); // とくべつな 文字は 金の リボン（チャッピー 案 2b）
+  const key = text + "|" + color + "|" + size + "|" + !!rb, kk = HOSEKI.kesu; if (kk[key]) return kk[key];
   const r = HOSEKI.r, c = document.createElement("canvas"), x = c.getContext("2d"), f = `900 ${size}px ${FONT}`; x.font = f;
   const tw = x.measureText(text).width, pad = size * 0.45; c.width = Math.ceil((tw + pad * 2 + size * 0.2) * r); c.height = Math.ceil(size * 1.9 * r);
+  if (rb) { const H = size * 1.75, k = H / rbIm.naturalHeight, eS = 160, eW = eS * k, mW = Math.max(tw + size * 0.7, size * 1.5), W = eW * 2 + mW, iw = rbIm.naturalWidth, ih = rbIm.naturalHeight;
+    c.width = Math.ceil((W + 8) * r); c.height = Math.ceil((H + size * 0.5) * r); x.scale(r, r); const L = 4, T = size * 0.25; // はしは そのまま、まん中だけ のばす
+    x.drawImage(rbIm, 0, 0, eS, ih, L, T, eW, H); x.drawImage(rbIm, eS, 0, iw - eS * 2, ih, L + eW, T, mW, H); x.drawImage(rbIm, iw - eS, 0, eS, ih, L + eW + mW, T, eW, H); x.setTransform(1, 0, 0, 1, 0, 0); }
   x.scale(r, r); x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; const cx = c.width / r / 2, cy = c.height / r / 2;
   x.transform(1, 0, -0.1, 1, cy * 0.1, 0); // 少し ななめ
-  let [R, G, B] = iroRGB(color); const mn = Math.min(R, G, B), mx = Math.max(R, G, B); if (mn > 150 && mx - mn > 30) [R, G, B] = [R, G, B].map(v => Math.max(0, Math.round(255 - (255 - v) * 2.2))); // うすい 色は こく（宝石らしく）
+  let [R, G, B] = iroRGB(rb ? "#ffd54a" : color); // リボンの 上は いつも 金の 文字（イメージ どおり） const mn = Math.min(R, G, B), mx = Math.max(R, G, B); if (mn > 150 && mx - mn > 30) [R, G, B] = [R, G, B].map(v => Math.max(0, Math.round(255 - (255 - v) * 2.2))); // うすい 色は こく（宝石らしく）
   const mix = (a, t) => a.map(v => Math.round(v + (t > 0 ? (255 - v) * t : v * t)));
   const sv = (a, al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`;
   x.shadowColor = sv([R, G, B], 0.9); x.shadowBlur = size * 0.35; x.lineWidth = size * 0.22; x.strokeStyle = "rgba(14,22,58,.95)"; x.strokeText(text, cx, cy); x.shadowBlur = 0; // 紺の ふち＋光
@@ -3344,7 +3348,7 @@ function hajike(x, hAbs, r) { // r＝前の わの 大きさ。小 <70・中 <12
   for (const f of FX) if (f.k.startsWith("hk_") && t - f.t0 < 0.06 && Math.abs(f.x0 - x) < 60) { f.S = Math.max(f.S, r * HAJIKE[z][1]); return true; } // 同じ ところに 2つ 出さない（大きい 方に）
   fx(k, { x0: x, h0: hAbs, dur: HAJIKE[z][0], S: r * HAJIKE[z][1] }); return true;
 }
-setTimeout(() => ["hk_s", "hk_m", "hk_l", "hit_hb"].forEach(fxImg), 1200); // 先に 読んで おく
+setTimeout(() => ["hk_s", "hk_m", "hk_l", "hit_hb", "ribbon_fx", "cut_hikari"].forEach(fxImg), 1200); // 先に 読んで おく
 function ring(x, h, col, r = 60, life = 0.45, w = 5) { if (hajike(x, h + gh(x), r)) return; parts.push({ x, h: h + gh(x), b: 0, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
 function doFlash(col, a = 0.35) { flash = { col, a }; }
 
@@ -3591,6 +3595,7 @@ function cutIn(name, col) { // あいぼうの えと わざの 名前が 画め
 function drawCutIn() {
   if (!CUT) return;
   const e = t - CUT.t0, D = 0.85; if (e > D) { CUT = null; return; }
+  const obi = HAJIKE.on && loadImg("img/ui_cutin_obi.webp"); if (imgOK(obi)) { drawCutInObi(obi, e, D); return; }
   const a = Math.min(1, e / 0.14), b = Math.max(0, (e - (D - 0.2)) / 0.2);
   const slide = Math.pow(1 - a, 3) * viewW - b * b * viewW * 1.2, col = CUT.col;
   const y0 = 116, h = 92; /* ひかえめ：細く・うすく・みじかく */
@@ -3610,6 +3615,20 @@ function drawCutIn() {
   ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.min(40, viewW / 15)}px ${FONT}`;
   ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(CUT.name, 0, 0);
   ctx.shadowColor = `rgb(${col})`; ctx.shadowBlur = 12; ctx.fillStyle = "#ffffff"; ctx.fillText(CUT.name, 0, 0); ctx.restore();
+  ctx.restore();
+}
+function drawCutInObi(im, e, D) { // v30.53 紺の ガラスの 帯＋金の ふち（チャッピー 案 3）。帯の 左は うすく 消える。まん中だけ のばす
+  const a = Math.min(1, e / 0.16), b = Math.max(0, (e - (D - 0.2)) / 0.2), col = CUT.col;
+  const ka = 1 - Math.pow(1 - a, 3), slide = (1 - ka) * -viewW * 0.9 + b * b * viewW * 1.1; // 左から 入って 右へ ぬける（ease-out）
+  const H = Math.max(76, Math.min(112, viewW * 0.11)), k = H / im.naturalHeight, W = viewW + 14, iw = im.naturalWidth, ih = im.naturalHeight, lS = 300, rS = 200, lW = lS * k, rW = rS * k, mW = Math.max(10, W - lW - rW);
+  const x0 = -20, y0 = 104; // 右の 葉が 画面に 入る ように
+  ctx.save(); ctx.setTransform(sc, 0, 0, sc, 0, oy * sc); ctx.translate(slide, 0); ctx.globalAlpha = 1 - b;
+  ctx.drawImage(im, 0, 0, lS, ih, x0, y0, lW, H); ctx.drawImage(im, lS, 0, iw - lS - rS, ih, x0 + lW, y0, mW, H); ctx.drawImage(im, iw - rS, 0, rS, ih, x0 + lW + mW, y0, rW, H);
+  const sw = fxImg("cut_hikari"); if (sw) { ctx.save(); ctx.globalCompositeOperation = "lighter"; drawKoma(sw, Math.min(5, Math.floor(Math.min(1, e / (D * 0.8)) * 6)), x0, y0 - H * 0.4, W, H * 1.8); ctx.restore(); } // 帯を 走る 光
+  const m = MONSTERS[CUT.mon.sp];
+  if (m) { ctx.save(); ctx.translate(Math.max(70, viewW * 0.2), y0 + H + 4); const k2 = Math.min(0.72, H / 130); ctx.scale(k2, k2); drawMon(ctx, m, CUT.mon.st, t * 4, { ph: t * 22 }); ctx.restore(); }
+  const fs = Math.round(Math.min(40, H * 0.4, viewW / 13)), c = hosekiMoji(CUT.name, "#ffdf8a", fs), tw = c.width / HOSEKI.r, th = c.height / HOSEKI.r;
+  ctx.drawImage(c, Math.min(viewW * 0.6, viewW - tw / 2 - rW * 0.7) - tw / 2, y0 + H / 2 - th / 2, tw, th);
   ctx.restore();
 }
 function spark(x, h, col, n, sp = 500, up = 0) { // 光る ひばな
@@ -7716,7 +7735,7 @@ function bikeRevive(fix, naze) { // ふっかつの じてん車：ゲームオ�
   reviveLeft--; P.crashed = false; if (fix) fix();
   doFlash("255,213,74", 0.45); ring(P.x, 40, "255,213,74", 150, 0.6, 9);
   if (TEST && TEST.renshu) { TEST.miss++; renshuIu((naze || "ミス") + "。そのまま つづける", 2.2); } // れんしゅう：何回でも つづく
-  else pop(P.x, 170, `ふっかつ！ のこり ${reviveLeft}`, "#ffd54a", 40);
+  else pop(P.x, 170, `ふっかつ のこり ${reviveLeft}`, "#ffd54a", 40);
   SND.jump(); return true;
 }
 function bikeKouunGate(g) { // こううん：赤 ゲートを 青 に・マイナスを へらす
