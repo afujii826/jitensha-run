@@ -3414,7 +3414,7 @@ function aibouPower(a = STG) { // あいぼうの 強さ ＝ すがた（1〜3�
 }
 const tekiTsuyosa = () => (STAGES[STG].teki && STAGES[STG].teki.tsuyosa) || 1;
 const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // たおした 時の クリスタル
-const KIZUKI = { t0: -9, T: 0.75, S: 72 }; // あいぼうが 取りのがしに 気づいた マーク（ユーザー「その場所に のこってるのが おかしい」）
+const KIZUKI = { t0: -9, T: 0.75, S: 44 }; // あいぼうが 取りのがしに 気づいた マーク（ユーザー「その場所に のこってるのが おかしい」）
 let AIBOU_TORI = null, AIBOU_VX = 300, AIBOU_PX = 0; // v30.22 取りに 行く 1こ・主人公の 速さ（px/秒）
 let AIBOU_YORI = 0; // v29.98 あいぼうが 取りのがした クリスタルに 少し 寄る 高さ（px）
 const YORI = { MAX: 30, MODORU: 0.45, JOBAN: 50, JOBAN_AREA: 5, MODOSU: 5, MAE: 260, HAYASA: 6, HAYASA_JOBAN: 22 }; // v30.21 ユーザー「おしい！ みたいな やつを 拾って くれたら いい、かすりも しない やつは いらない」：あいぼうが 取りに 行くのは 主人公の 取れる 高さから yoriMax() いないで はずれた ものだけ（JOBAN 130→50）。v30.20 HAYASA_JOBAN：序盤の 寄る 速さ（ユーザー「序盤は もう少し サポート」、前は 6 で ジャンプの 道を なぞったまま 間に 合わなかった） // v29.98（ユーザー「取り逃がしに 少しだけ 寄ろう」）：上下に いちばん 寄る はば・どれだけ 先の クリスタルを 見るか・寄る 速さ
@@ -7870,7 +7870,7 @@ function drawPartner() {
   else if (tk.f >= 1 && tk.on) hikari(0.36 + 0.08 * Math.sin(t * 5), 0.82); // つかえる：タイプの 色で ふんわり 光る
   monNuri(m, mon.st, t * 2, { ph: px / 18, sora }, jk <= 0 && tk.f < 1 ? `rgba(14,18,34,${(0.42 * (1 - tk.f)).toFixed(2)})` : "", jk); // わざの まち：少し くらい → だんだん もとの 色に
   ctx.restore();
-  drawKizuki(x + w0 * k * 0.12, sy(y) - w0 * k * 0.62);
+  drawKizuki(x + w0 * k * 0.12, sy(y) - w0 * k * 0.58);
 }
 function drawKizuki(x, y) { // 気づきマーク：ぽんと 出て（行きすぎて 戻る）、少し ゆれて、すぐ 消える
   const e = t - KIZUKI.t0; if (e < 0 || e > KIZUKI.T) return;
