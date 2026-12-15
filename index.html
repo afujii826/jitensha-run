@@ -2034,7 +2034,7 @@ const GAZOU = {
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   noruRider: "img/rider_noru.webp", // v29.78 ひっさつわざの 間：じてん車を おりて あいぼうに のる 少年（チャッピー「少年の乗馬姿を描画」）
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -3317,7 +3317,15 @@ setTimeout(checkBan, 1500); setInterval(checkBan, 5 * 60 * 1000);
 function pop(x, h, text, color, size = 40, abs = false) {
   if (DEMO) return; pops.push({ x, h: h + (abs ? 0 : gh(x)), text, color, size, life: 1.2 }); }
 // 文字を つかわない えんしゅつ：広がる わ（ring）と 画めんの 光り（flash）
-function ring(x, h, col, r = 60, life = 0.45, w = 5) { parts.push({ x, h: h + gh(x), b: 0, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
+const HAJIKE = { on: true, s: [0.3, 4.4], m: [0.42, 3.1], l: [0.62, 3.0] }; // v30.53 細い わ → チャッピーの 光の 粒が はじける（小・中・大：[秒, わの 半径×]）。ユーザー「エフェクトが しょぼい」
+function hajike(x, hAbs, r) { // r＝前の わの 大きさ。小 <70・中 <120・大
+  const z = r < 70 ? "s" : r < 120 ? "m" : "l", k = "hk_" + (z === "l" && !fxImg("hk_l") ? "m" : z);
+  if (!HAJIKE.on || !fxImg(k)) return false;
+  for (const f of FX) if (f.k.startsWith("hk_") && t - f.t0 < 0.06 && Math.abs(f.x0 - x) < 60) { f.S = Math.max(f.S, r * HAJIKE[z][1]); return true; } // 同じ ところに 2つ 出さない（大きい 方に）
+  fx(k, { x0: x, h0: hAbs, dur: HAJIKE[z][0], S: r * HAJIKE[z][1] }); return true;
+}
+setTimeout(() => ["hk_s", "hk_m", "hk_l"].forEach(fxImg), 1200); // 先に 読んで おく
+function ring(x, h, col, r = 60, life = 0.45, w = 5) { if (hajike(x, h + gh(x), r)) return; parts.push({ x, h: h + gh(x), b: 0, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
 function doFlash(col, a = 0.35) { flash = { col, a }; }
 
 function hitGate(gt, g = gt.g) {
@@ -3635,6 +3643,7 @@ function fxE(f, e) { // え が ある エフェクト（ない 時は false で
   else if (f.k.startsWith("hj_")) { const H = 250 * (f.sc || 1), W = H * (im.naturalWidth / 6) / im.naturalHeight; drawFxKoma(im, e, f.x0 - camX - 0.9 * W, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（タイプごとの チャッピーの え、コマの よこ 90%・たて まん中が 当った めん）
   else if (f.k === "wareru") { const S = 190; drawKomaIro(im, Math.min(5, Math.floor(e * 6)), f.x0 - camX - 0.6 * S, sy(f.h0) - 0.5 * S, S, S, f.col); return true; } // はじかれて われる（当った ところ＝コマの よこ 60%・たて まん中）
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まん中が 当った ところ）
+  else if (f.k.startsWith("hk_")) { S = f.S; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.ang) { // ななめに むけた わざ（あいぼう → いんせき）。あいぼうも いんせきも うごくので まいかい 今の いちに あわせる（v28.73、ユーザー「ぜんぜん ちがう ところに でてる」）
     if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
