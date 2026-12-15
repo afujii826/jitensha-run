@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.57"; // ばんごう
+const BAN = "v30.58"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7622,7 +7622,7 @@ function ikuOpen(mon) {
     <div class="ikuSec">セット ちゅうの わざ（${W}つまで・タップで はずす。すがた${Math.min(3, st + 1)}で ${Math.min(3, W + 1)}つ）</div>
     <div class="ikuSet">${[0, 1, 2].map(i => i >= W ? `<div class="ikuWz kara lock">すがた${i + 1}</div>` : mon.set[i] ? wzB(mon.set[i], "set") : `<div class="ikuWz kara">あき</div>`).join("")}</div>
     ${nai.length ? `<div class="ikuSec">おぼえた わざ（タップで セット）</div><div class="ikuL">${nai.map(id => wzB(id, "nai")).join("")}</div>` : ""}
-    <div class="ikuSec">おぼえられる わざ（そだてポイント 15〜25）</div><div class="ikuL">${oboe.map(id => wzB(id, "oboe" + (mon.pt >= wzP(id) ? "" : " dame"), `<i class="ikuCost">ポイント ${wzP(id)}${mon.pt >= wzP(id) ? "　おぼえる" : ""}</i>`)).join("") || "<small>ぜんぶ おぼえた</small>"}</div>
+    <div class="ikuSec">おぼえられる わざ（そだてポイント 10〜15）</div><div class="ikuL">${oboe.map(id => wzB(id, "oboe" + (mon.pt >= wzP(id) ? "" : " dame"), `<i class="ikuCost">ポイント ${wzP(id)}${mon.pt >= wzP(id) ? "　おぼえる" : ""}</i>`)).join("") || "<small>ぜんぶ おぼえた</small>"}</div>
     <p class="ikuMsg" id="ikuMsg"></p><button class="btn2" id="btIkuX">とじる</button>`;
   const msg = t => { $("ikuMsg").textContent = t; };
   el.querySelectorAll(".ikuUp").forEach(b => b.onclick = () => { if (mon.pt <= 0) return; mon.pt--; mon[b.dataset.k] = (mon[b.dataset.k] || 0) + 1; save(); se("get"); ikuOpen(mon); ikuUpFx(mon, b.dataset.k); });
@@ -7804,7 +7804,8 @@ function ikuMon(m) { if (!m) return m; if (m.lv == null) Object.assign(m, { lv: 
   { const mn = SHINKA_LV[(m.st || 1) - 1] || 1; if (m.lv < mn) { m.pt = (m.pt || 0) + IKU.PT * (mn - m.lv); m.lv = mn; m.exp = 0; } } // v29.58 すがた2 は Lv10 から・すがた3 は Lv20 から（前に しんか した子に レベルと そだてポイントを たす。あいての レベルと そろえる）
   if (!m.hk) { m.hk = 1; const mn = SHINKA_LV[(m.st || 1) - 1] || 1, hiki = IKU.PT * (mn - 1); // v30.05 引き上げ（すがた2＝Lv10・すがた3＝Lv20）で もらった そだてポイントを 体力・こうげき・すばやさに 同じだけ ふる（ユーザー「引き上げで 能力値が 低い まま」→ カードで「自動で 均等に ふる＋お知らせ」）。まだ 1つも ふって いない 子だけ・1回だけ
     if (hiki > 0 && m.st > 0 && !(m.hpU || m.atU || m.spU) && m.pt > 0) { const P = Math.min(m.pt, hiki), e = Math.floor(P / 3), r = P - e * 3; m.hpU = e + (r > 0 ? 1 : 0); m.atU = e + (r > 1 ? 1 : 0); m.spU = e; m.pt -= P; m.hkN = P; } }
- if (!m.wz) m.wz = ["tokugi"]; if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m));
+ if (!m.wz) m.wz = ["tokugi"]; if (!m.wz3) { m.wz3 = 1; m.pt = (m.pt || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + Math.max(0, wzPMae(id) - wzP(id)), 0); } // v30.58 前に 高い ねだんで おぼえた わざの さを そだてポイントに もどす（1回だけ）
+ if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m));
   { const kei = IKU.PT * (Math.max(1, m.lv) - 1), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta);
     if (!m.hk2) { m.hk2 = 1; const hiki = IKU.PT * ((SHINKA_LV[(m.st || 1) - 1] || 1) - 1), P = Math.min(m.pt, Math.max(0, hiki - tsukatta)); // v30.07 前に 少し ふって いた 子も、引き上げ ぶん（すがた3＝95）に 足りない ぶんを 均等に ふる（ユーザー「いくつか 振った 子が 余って いる」）
       if (m.st > 0 && P > 0) { const e = Math.floor(P / 3), r = P - e * 3; m.hpU = (m.hpU || 0) + e + (r > 0 ? 1 : 0); m.atU = (m.atU || 0) + e + (r > 1 ? 1 : 0); m.spU = (m.spU || 0) + e; m.pt -= P; m.hkN = (m.hkN || 0) + P; } } } // v30.06 そだてポイントは ぜんぶで 5×（Lv−1）。多すぎる「のこり」だけ へらす（ふった ぶん・おぼえた わざは そのまま。ユーザーが カードで「正しい 数に もどす」）
@@ -7838,7 +7839,8 @@ const WZ = {
   psycho: { p: 5, namae: "サイコバースト", tp: "エスパー", cd: 12, bcd: 11, s: "とても 強い いちげき／画めんの てき・いんせきを こわす" },
   hitodama: { p: 3, namae: "ひとだま", tp: "ゴースト", cd: 9, bcd: 8, s: "3回 つづけて ダメージ／てきに とんでいく" },
 };
-function wzP(id) { return ((WZ[id] && WZ[id].p) || 3) * IKU.PT; } // わざを おぼえる けいけんち（v29.39 ユーザー「3〜5くらい」）
+function wzP(id) { const p = (WZ[id] && WZ[id].p) || 3; return Math.min(15, Math.max(10, Math.round(10 + (p - 3) * 2.5))); } // わざを おぼえる そだてポイント：p 3/4/5 → 10/13/15（v30.58 ユーザー「多すぎる」「10-15に」。前は p×5＝15〜25）
+function wzPMae(id) { return ((WZ[id] && WZ[id].p) || 3) * IKU.PT; } // v30.57 までの ねだん（もどす 計算 用）
 function wzNamae(id, mon) { return id === "tokugi" ? ((TOKUGI[MONSTERS[mon.sp].taipu] || {}).namae || "とくぎ") : WZ[id].namae; }
 function wzTp(id, mon) { return id === "tokugi" ? MONSTERS[mon.sp].taipu : WZ[id].tp || null; }
 function wzOboeru(mon) { const tp = MONSTERS[mon.sp].taipu; ikuMon(mon); return Object.keys(WZ).filter(k => k !== "tokugi" && (!WZ[k].tp || WZ[k].tp === tp) && !mon.wz.includes(k)); } // まだ おぼえて いない、おぼえられる わざ
