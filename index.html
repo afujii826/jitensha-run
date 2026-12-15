@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.55"; // ばんごう
+const BAN = "v30.56"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2191,11 +2191,13 @@ body.wzOn #wzBar{display:grid}
 .mon .btn{font-size:18px;padding:10px 14px;width:100%;margin-top:8px}
 .mon .btn2{font-size:15px;padding:6px 10px;width:100%;margin-top:6px}
 .mon .nigasu{font-size:13px;padding:4px 8px;opacity:.6;border-color:rgba(255,120,120,.4)}
-.monSt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;font-size:10px;letter-spacing:-.3px;margin:6px 0;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 4px}.monSt>span{display:flex;flex-direction:column;align-items:center;line-height:1.25;white-space:nowrap;opacity:.95}.monSt b{color:#ffd54a;font-size:15px}.monSt>.monWz,.monSt>em{grid-column:1/-1}.monSt em{width:100%;font-style:normal;color:#9ff0a8;font-weight:700}.monWz{width:100%;display:flex;justify-content:center;gap:2px;margin-top:4px}.monWz>i{display:flex;flex-direction:column;align-items:center;font-style:normal;flex:1;min-width:0;max-width:88px}.monWz small{font-size:10px;opacity:.85;line-height:1.2;text-align:center;overflow-wrap:anywhere;max-width:100%}.ptMaru{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;margin-left:6px;border-radius:11px;background:#e04848;color:#fff;font-style:normal;font-size:13px;font-weight:800;vertical-align:1px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}.monIku{margin-bottom:6px}#monGrid{grid-auto-rows:1fr}#monGrid>.mon{display:flex;flex-direction:column}#monGrid>.mon>button:first-of-type{margin-top:auto}#monGrid>.mon>.nm{white-space:nowrap;overflow:hidden}.monWz{height:52px;align-items:flex-start}.mon.partner{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a,0 6px 20px rgba(0,0,0,.3)}.aiFx{position:absolute;inset:0;pointer-events:none;border-radius:inherit}.aiBk{z-index:0}.aiFr{z-index:5}.mon.aiPop>canvas{position:relative;z-index:1}.aiG{position:absolute;left:50%;top:var(--cy);width:230px;height:230px;translate:-50% -50%;opacity:0;animation:aiG 1.4s .2s ease-out forwards}@keyframes aiG{0%{opacity:0;scale:.3;rotate:0deg}30%{opacity:1;scale:1.1}100%{opacity:0;scale:1;rotate:40deg}}.aiA{position:absolute;left:50%;top:var(--cy);width:170px;height:170px;translate:-50% -50%;opacity:0;animation:aiA .5s ease-in forwards}@keyframes aiA{0%{opacity:0;scale:1.6}40%{opacity:1}100%{opacity:0;scale:.35}}.aiHo{position:absolute;left:0;top:0;width:44px;height:44px;offset-path:border-box;offset-rotate:0deg;offset-distance:0%;opacity:0;animation:aiHo .6s .45s ease-in-out forwards}@keyframes aiHo{0%{opacity:1;offset-distance:0%}90%{opacity:1}100%{opacity:0;offset-distance:100%}}canvas.aiMon{animation:aiMon .7s .3s cubic-bezier(.2,1.6,.4,1)}@keyframes aiMon{0%{scale:1}40%{scale:1.15;translate:0 -6px}100%{scale:1;translate:0 0}}.mon.aiPop{position:relative;z-index:2}@keyframes aiPop{0%{transform:scale(1)}25%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd54a,0 0 60px 18px rgba(255,213,74,.85)}100%{transform:scale(1)}}@keyframes aiRing{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.monSt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;font-size:10px;letter-spacing:-.3px;margin:6px 0;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 4px}.monSt>span{display:flex;flex-direction:column;align-items:center;line-height:1.25;white-space:nowrap;opacity:.95}.monSt b{color:#ffd54a;font-size:15px}.monSt>.monWz,.monSt>em{grid-column:1/-1}.monSt em{width:100%;font-style:normal;color:#9ff0a8;font-weight:700}.monWz{width:100%;display:flex;justify-content:center;gap:2px;margin-top:4px}.monWz>i{display:flex;flex-direction:column;align-items:center;font-style:normal;flex:1;min-width:0;max-width:88px}.monWz small{font-size:10px;opacity:.85;line-height:1.2;text-align:center;overflow-wrap:anywhere;max-width:100%}.ptMaru{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;margin-left:6px;border-radius:11px;background:rgba(14,34,70,.92);color:#bfe9ff;font-style:normal;font-size:13px;font-weight:800;vertical-align:1px;box-shadow:inset 0 0 0 1.5px rgba(120,200,255,.75),0 1px 4px rgba(0,0,0,.4)} /* v30.56 ユーザー「真っ赤は うるさい、トーンを おさえる」→ 紺に 空色の ふち */.monIku{margin-bottom:6px}#monGrid{grid-auto-rows:1fr}#monGrid>.mon{display:flex;flex-direction:column}#monGrid>.mon>button:first-of-type{margin-top:auto}#monGrid>.mon>.nm{white-space:nowrap;overflow:hidden}.monWz{height:52px;align-items:flex-start}.mon.partner{border-color:#ffd54a;box-shadow:0 0 0 2px #ffd54a,0 6px 20px rgba(0,0,0,.3)}.aiFx{position:absolute;inset:0;pointer-events:none;border-radius:inherit}.aiBk{z-index:0}.aiFr{z-index:5}.mon.aiPop>canvas{position:relative;z-index:1}.aiG{position:absolute;left:50%;top:var(--cy);width:230px;height:230px;translate:-50% -50%;opacity:0;animation:aiG 1.4s .2s ease-out forwards}@keyframes aiG{0%{opacity:0;scale:.3;rotate:0deg}30%{opacity:1;scale:1.1}100%{opacity:0;scale:1;rotate:40deg}}.aiA{position:absolute;left:50%;top:var(--cy);width:170px;height:170px;translate:-50% -50%;opacity:0;animation:aiA .5s ease-in forwards}@keyframes aiA{0%{opacity:0;scale:1.6}40%{opacity:1}100%{opacity:0;scale:.35}}.aiHo{position:absolute;left:0;top:0;width:44px;height:44px;offset-path:border-box;offset-rotate:0deg;offset-distance:0%;opacity:0;animation:aiHo .6s .45s ease-in-out forwards}@keyframes aiHo{0%{opacity:1;offset-distance:0%}90%{opacity:1}100%{opacity:0;offset-distance:100%}}canvas.aiMon{animation:aiMon .7s .3s cubic-bezier(.2,1.6,.4,1)}@keyframes aiMon{0%{scale:1}40%{scale:1.15;translate:0 -6px}100%{scale:1;translate:0 0}}.mon.aiPop{position:relative;z-index:2}@keyframes aiPop{0%{transform:scale(1)}25%{transform:scale(1.12);box-shadow:0 0 0 3px #ffd54a,0 0 60px 18px rgba(255,213,74,.85)}100%{transform:scale(1)}}@keyframes aiRing{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
 .empty{grid-column:1/-1;text-align:center;opacity:.7;font-size:18px;padding:30px}
 /* v30.54 モンスター一覧（チャッピー 案 mock_room_a）：上＝見出し、まん中＝一覧（スクロール）、下＝あいぼうと コース。たて は タップで くわしい 画面、よこ は 右に くわしい */
 #room.show{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #room .roomTop,#room .roomBtns{width:100%;flex-shrink:0}#room .roomBtns{justify-content:flex-end;margin-top:8px}#roomModoru{display:none;margin-right:auto!important}#room.shosai #roomModoru{display:inline-block}
+#room{background:linear-gradient(rgba(6,12,26,.30),rgba(6,12,26,.55)),url(img/bg_room.webp) center 35%/cover no-repeat,#0b1322} /* v30.56 森の 休けい基地（チャッピー「背景案の作成」①、ユーザー「整理しすぎて さみしい」） */
+#room #monGrid .rk{background:rgba(9,18,40,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .roomBody{flex:1;min-height:0;display:flex;gap:12px;width:100%;max-width:1100px;margin:10px auto 0}
 #room #monGrid{flex:1;min-width:0;margin:0;max-width:none;overflow-y:auto;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:2px 2px 8px;grid-auto-rows:1fr}
 #monShosai{display:none;flex:1;min-width:0;overflow-y:auto;border-radius:18px;padding:14px 16px}
@@ -2677,7 +2679,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkCry div{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.gkCry small{font-size:13px;font-weight:800;color:#cfe6ff}.gkCry b{font-size:36px;color:#fff;font-weight:900;text-align:left;font-variant-numeric:tabular-nums}
 .gkTags{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
 .gkTags span,.gkItm span{opacity:0;animation:kkIn .4s cubic-bezier(.2,1.6,.4,1) forwards}
-.gkTags span{white-space:nowrap;font-size:13px;font-weight:900;color:#ffe08a;padding:3px 10px;border-radius:8px;border:1px solid #d9b35a;background:rgba(20,30,60,.85)}
+.gkTags span{white-space:nowrap;font-size:13px;font-weight:900;font-style:italic;color:#fff;padding:5px 6px 6px 4px;border:solid transparent;border-width:0 .75em 0 2.1em;border-image:url(img/ui_ribbon_chk.webp) 0 95 0 215 fill/0 .75em 0 2.1em stretch;text-shadow:0 1px 2px rgba(0,0,0,.6)} /* v30.56 チェッカーフラッグの 札（ユーザー「これが いいね」） */
 .gkGot{font-size:15px;font-weight:700;color:#dbe9ff}.gkGot b{color:#fff;font-size:17px;margin-left:4px}.gkGot i{font-style:normal;font-size:13px;color:#ffb0a0;margin-left:10px}
 .gkItm{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.gkItm span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(230,190,100,.6);background:rgba(15,30,70,.8)}.gkItm b{color:#ffe08a;margin-left:2px}
 .gkRow{position:relative;width:min(310px,78vw);padding:20px 10px 8px;border-radius:14px;border:1px solid rgba(230,190,100,.55);background:rgba(10,22,52,.75);box-sizing:border-box}
@@ -2699,7 +2701,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 #goal .card{max-width:min(800px,88vw)!important;padding:14px 30px 16px}#goal .card>h1{font-size:34px;margin:0 0 14px}
 #goalPg.gkPg1{column-gap:26px;row-gap:10px;margin:0 0 14px}
 .gkPg1 .gkCry{padding:14px 24px 14px 20px;gap:12px;border-radius:16px}.gkPg1 .gkCry img{width:74px;height:74px}.gkPg1 .gkCry small{font-size:18px}.gkPg1 .gkCry b{font-size:56px}
-.gkPg1 .gkTags span{font-size:17px;padding:4px 14px}.gkPg1 .gkGot{font-size:19px}.gkPg1 .gkGot b{font-size:21px}.gkPg1 .gkItm span{font-size:17px;padding:5px 16px 5px 8px}
+.gkPg1 .gkTags span{font-size:17px}.gkPg1 .gkGot{font-size:19px}.gkPg1 .gkGot b{font-size:21px}.gkPg1 .gkItm span{font-size:17px;padding:5px 16px 5px 8px}
 #goalDan1 .goalOk{min-width:240px;min-height:46px;font-size:20px}
 .gkPg2 .gkRow{width:min(360px,42vw)!important}#goalPg.gkPg2{margin-top:26px!important;margin-bottom:14px}
 #goal:not(.dan1) .card>h1{margin-bottom:2px}#goal:not(.dan1) #goalNext{font-size:18px;margin:0 0 12px}
@@ -3445,19 +3447,20 @@ function tryReload() {
 }
 setTimeout(checkBan, 1500); setInterval(checkBan, 5 * 60 * 1000);
 
+const RIBBON = { src: "img/ui_ribbon_chk.webp", h: 1.6, L: 215, R: 95, iro: "#ffffff" }; // v30.56 帯（チャッピー「チャリモン札デザイン案」：左に チェッカーフラッグ、右は ななめ）。L・R＝のばさない はしの はば（絵の px）
 const HOSEKI = { on: true, r: 2, kesu: {}, ribbon: /^(ボーナス|★ \+|PERFECT|ミッション|Lv )/ }; // 宝石風の 文字（r＝ためる 絵の 細かさ）
 function iroRGB(c) { if (c[0] === "#") { let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, "$&$&"); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); } const m = c.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; }
 function hosekiMoji(text, color, size) { // 紺の ふち＋金の 細い ふち＋上が 明るい グラデーション＋上半分に つや。光は 1回だけ shadowBlur
-  const rbIm = HOSEKI.ribbon.test(text) && loadImg("img/ui_ribbon_fx.webp"), rb = rbIm && imgOK(rbIm); // とくべつな 文字は 金の リボン（チャッピー 案 2b）
+  const rbIm = HOSEKI.ribbon.test(text) && loadImg(RIBBON.src), rb = rbIm && imgOK(rbIm); // とくべつな 文字は 帯（v30.56 チェッカーフラッグ、ユーザー「金と 紺の 帯は 王国っぽい」）
   const key = text + "|" + color + "|" + size + "|" + !!rb, kk = HOSEKI.kesu; if (kk[key]) return kk[key];
   const r = HOSEKI.r, c = document.createElement("canvas"), x = c.getContext("2d"), f = `900 ${size}px ${FONT}`; x.font = f;
   const tw = x.measureText(text).width, pad = size * 0.45; c.width = Math.ceil((tw + pad * 2 + size * 0.2) * r); c.height = Math.ceil(size * 1.9 * r);
-  if (rb) { const H = size * 1.75, k = H / rbIm.naturalHeight, eS = 160, eW = eS * k, mW = Math.max(tw + size * 0.7, size * 1.5), W = eW * 2 + mW, iw = rbIm.naturalWidth, ih = rbIm.naturalHeight;
+  let tx0 = 0; if (rb) { const H = size * RIBBON.h, k = H / rbIm.naturalHeight, eL = RIBBON.L, eR = RIBBON.R, lW = eL * k, rW = eR * k, mW = Math.max(tw + size * 0.8, size * 1.5), W = lW + rW + mW, iw = rbIm.naturalWidth, ih = rbIm.naturalHeight;
     c.width = Math.ceil((W + 8) * r); c.height = Math.ceil((H + size * 0.5) * r); x.scale(r, r); const L = 4, T = size * 0.25; // はしは そのまま、まん中だけ のばす
-    x.drawImage(rbIm, 0, 0, eS, ih, L, T, eW, H); x.drawImage(rbIm, eS, 0, iw - eS * 2, ih, L + eW, T, mW, H); x.drawImage(rbIm, iw - eS, 0, eS, ih, L + eW + mW, T, eW, H); x.setTransform(1, 0, 0, 1, 0, 0); }
-  x.scale(r, r); x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; const cx = c.width / r / 2, cy = c.height / r / 2;
+    x.drawImage(rbIm, 0, 0, eL, ih, L, T, lW, H); x.drawImage(rbIm, eL, 0, iw - eL - eR, ih, L + lW, T, mW, H); x.drawImage(rbIm, iw - eR, 0, eR, ih, L + lW + mW, T, rW, H); x.setTransform(1, 0, 0, 1, 0, 0); tx0 = (lW - rW) / 2; }
+  x.scale(r, r); x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; const cx = c.width / r / 2 + tx0, cy = c.height / r / 2 - (rb ? size * 0.04 : 0);
   x.transform(1, 0, -0.1, 1, cy * 0.1, 0); // 少し ななめ
-  let [R, G, B] = iroRGB(rb ? "#ffd54a" : color); // リボンの 上は いつも 金の 文字（イメージ どおり） const mn = Math.min(R, G, B), mx = Math.max(R, G, B); if (mn > 150 && mx - mn > 30) [R, G, B] = [R, G, B].map(v => Math.max(0, Math.round(255 - (255 - v) * 2.2))); // うすい 色は こく（宝石らしく）
+  let [R, G, B] = iroRGB(rb ? RIBBON.iro : color); // リボンの 上は いつも 金の 文字（イメージ どおり） const mn = Math.min(R, G, B), mx = Math.max(R, G, B); if (mn > 150 && mx - mn > 30) [R, G, B] = [R, G, B].map(v => Math.max(0, Math.round(255 - (255 - v) * 2.2))); // うすい 色は こく（宝石らしく）
   const mix = (a, t) => a.map(v => Math.round(v + (t > 0 ? (255 - v) * t : v * t)));
   const sv = (a, al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`;
   x.shadowColor = sv([R, G, B], 0.9); x.shadowBlur = size * 0.35; x.lineWidth = size * 0.22; x.strokeStyle = "rgba(14,22,58,.95)"; x.strokeText(text, cx, cy); x.shadowBlur = 0; // 紺の ふち＋光
@@ -3479,7 +3482,7 @@ function hajike(x, hAbs, r) { // r＝前の わの 大きさ。小 <70・中 <12
   for (const f of FX) if (f.k.startsWith("hk_") && t - f.t0 < 0.06 && Math.abs(f.x0 - x) < 60) { f.S = Math.max(f.S, r * HAJIKE[z][1]); return true; } // 同じ ところに 2つ 出さない（大きい 方に）
   fx(k, { x0: x, h0: hAbs, dur: HAJIKE[z][0], S: r * HAJIKE[z][1] }); return true;
 }
-setTimeout(() => ["hk_s", "hk_m", "hk_l", "hit_hb", "ribbon_fx", "cut_hikari", "kizuki", "fukkatsu", "crash_hb", "tsubu"].forEach(fxImg), 1200); // 先に 読んで おく
+setTimeout(() => ["hk_s", "hk_m", "hk_l", "hit_hb", "cut_hikari", "kizuki", "fukkatsu", "crash_hb", "tsubu"].forEach(fxImg), 1200); // 先に 読んで おく
 function ring(x, h, col, r = 60, life = 0.45, w = 5) { if (hajike(x, h + gh(x), r)) return; parts.push({ x, h: h + gh(x), b: 0, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
 function doFlash(col, a = 0.35) { flash = { col, a }; }
 const AKA_MOJI = "#ff6a4a"; // v30.55 へった 数字は 赤銅の 宝石（チャッピー）
