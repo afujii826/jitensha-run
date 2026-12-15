@@ -1952,14 +1952,14 @@ const TAMAGO = [ // v29.55 4しゅるい×3たい（ユーザー けってい。
 //   2ほんの ゆびの わざは ぜんぶ あいぼうが つかう
 //   id は プログラムが つかう 名前（ならびかえは できるけど、id は かえないでね）
 const NOURYOKU = [ // sousa：つかいかた（ゆびの うごき）
-  { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1回 タップ。広い あなを こえられる" },
-  { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても 広い あなを こえられる" },
-  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "右に スワイプ。いっしゅんで 前へ とびだす。てつの かべと 岩を くだき、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない。つかうと 2.5びょう 休み（後ろの わが たまると また つかえる）" },
-  { id: "drill", lv: 6,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる" },
-  { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "頭の 上に はる。上から おちて くる いんせきを ふせぐ。まえからの てきは ふせげない" },
-  { id: "tokugi", lv: 5,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど 強く なる（したの ひょう）" },
-  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_tap", setsumei: "じてん車を おりて あいぼうに のり、5びょう むてきで 走る。画めんの てきと いんせきは ぜんぶ たおし、あなの 上も 岩も かべも 赤 ゲートも へいき（1角 コースで 1回）" },
-  { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "上に スワイプ。とても 高く とぶ。ふつうの ジャンプでは のぼれない 高い がけを のぼれる（くうちゅうでも 1回）" },
+  { id: "nidan", lv: 2,    namae: "にだんジャンプ",       sousa: "tap2",   setsumei: "くうちゅうで もう1回 タップ。広い あなを こえられる", kajo: ["広い あなを こえられる"] },
+  { id: "glide", lv: 3,    namae: "グライダー",           sousa: "hold",   setsumei: "くうちゅうで おしつづけると ゆっくり かっくう。とても 広い あなを こえられる", kajo: ["ゆっくり おりる", "とても 広い あなを こえられる"] },
+  { id: "kabe", lv: 4,     namae: "ダッシュ",             sousa: "right",  setsumei: "右に スワイプ。いっしゅんで 前へ とびだす。てつの かべと 岩を くだき、てきを たおし、おちて くる いんせきも よけられる。こえられる あなは 1マスだけ。ジャンプ ちゅうは つかえない。つかうと 2.5びょう 休み（後ろの わが たまると また つかえる）", kajo: ["てつの かべ・岩・てきを たおす", "いんせきを よけられる", "ジャンプ ちゅうは つかえない", "つかうと 2.5びょう 休み"] },
+  { id: "drill", lv: 6,    namae: "きゅうこうか",         sousa: "down",   setsumei: "くうちゅうで したに スワイプ。まっすぐ おちて、ちゃくちの しょうげきで まわりの てきを たおす。したの ゲートや クリスタルを ねらえる", kajo: ["まっすぐ おちる", "ちゃくちで まわりの てきを たおす"] },
+  { id: "baria", lv: 7,    namae: "バリア",               sousa: "left",   setsumei: "頭の 上に はる。上から おちて くる いんせきを ふせぐ。まえからの てきは ふせげない", kajo: ["上からの いんせきを ふせぐ", "前からの てきは ふせげない"] },
+  { id: "tokugi", lv: 5,   namae: "あいぼうの とくぎ",     sousa: "two",    setsumei: "あいぼうが タイプの とくぎを つかう。とくぎは モンスターの タイプで ちがい、すがたが あがるほど 強く なる（したの ひょう）", kajo: ["タイプで ちがう わざ", "すがたが 上がると 強く なる"] },
+  { id: "hissatsu", lv: 14, namae: "あいぼうの ひっさつわざ", sousa: "two_tap", setsumei: "じてん車を おりて あいぼうに のり、5びょう むてきで 走る。画めんの てきと いんせきは ぜんぶ たおし、あなの 上も 岩も かべも 赤 ゲートも へいき（1角 コースで 1回）", kajo: ["あいぼうに のって 5びょう むてき", "てき・いんせき・岩・かべを たおす", "1コースで 1回"] },
+  { id: "rocket", lv: 17,   namae: "ロケット ジャンプ",     sousa: "up",     setsumei: "上に スワイプ。とても 高く とぶ。ふつうの ジャンプでは のぼれない 高い がけを のぼれる（くうちゅうでも 1回）", kajo: ["とても 高く とぶ", "高い がけを のぼれる", "くうちゅうでも 1回"] },
 ];
 // あいぼうの とくぎ（2ほんの ゆびで タップ）：モンスターの タイプで ちがう
 const TOKUGI = {
@@ -2354,7 +2354,7 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .nouRow{display:flex;gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
 .nouRow .lvl{display:block;font-weight:900;color:#ffd54a;font-size:13px;margin-top:2px}.nouRow.lock{opacity:.5}.nouRow.lock .lvl{color:#bbb}.nouRow b{display:block;font-size:17px}
 .nouRow span{display:block}.tokHyou{margin:14px 0 4px;text-align:left}.tokHyou h4{margin:0 0 6px;font-size:15px}.tokRow{display:flex;gap:10px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.05);margin:5px 0;font-size:13px;line-height:1.45}.tokRow>b{min-width:58px;font-size:14px}.tokRow span b{display:block;font-size:14px}.tokRow.my{outline:2px solid rgba(143,227,255,.7)}.tokRow i{display:block;font-style:normal;color:#ffd54a;font-size:12.5px}
-.nouRow .how{color:#8fe3ff;font-weight:900;font-size:14px}.nouRow .pckey{display:inline-block;color:#ffd54a;font-weight:900;font-size:13px;border:1px solid rgba(255,213,74,.55);border-radius:6px;padding:0 6px;margin:2px 0}.nouRow.big .pckey{font-size:16px;margin-bottom:6px}.nouRow .gcv{flex:none}
+.nouRow .how{color:#8fe3ff;font-weight:900;font-size:14px}.nouRow .pckey{display:inline-block;color:#ffd54a;font-weight:900;font-size:13px;border:1px solid rgba(255,213,74,.55);border-radius:6px;padding:0 6px;margin:2px 0}.nouRow.big .pckey{font-size:16px;margin-bottom:6px}.nouRow .gcv{flex:none}.nouKajo{margin:4px 0 2px;padding:0;list-style:none;font-size:15px;line-height:1.45}.nouKajo li::before{content:"・";color:#ffd54a}.nouRow.big .nouKajo{display:inline-block;text-align:left;font-size:16px}@media (orientation:landscape) and (max-height:520px){.nouRow.big{flex-direction:row!important;text-align:left!important;gap:18px;justify-content:center}.nouRow.big .gcv{width:96px!important;height:96px!important}.nouRow.big b{font-size:20px;margin:0 0 2px}.nouRow.big .how{font-size:16px;margin-bottom:2px}.nouRow.big .pckey{display:inline-block;margin-bottom:2px}#modal .card:has(.nouRow.big) h1{font-size:22px;margin:0 0 4px}.nouRow.big .lvl{display:none}.nouRow.big .nouKajo{display:block;font-size:14px;line-height:1.35}.nouRow.big .pckey{display:table!important}#modal .card:has(.nouRow.big){padding-top:8px;padding-bottom:10px}#modal .card:has(.nouRow.big) .btn{margin-top:4px}}
 .nouRow.big{flex-direction:column;text-align:center;background:none;font-size:16px}.nouRow.big b{font-size:24px;margin:6px 0}.nouRow.big .how{font-size:18px;margin-bottom:6px}
 #pause{z-index:15}
 /* はじめの 画めん */
@@ -2625,7 +2625,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkT>span:first-child{white-space:nowrap;overflow:hidden;min-width:0;margin-right:6px}.gkL{font-size:14px;color:#fff;white-space:nowrap;flex:none}.gkL em{font-style:normal;font-size:18px;color:#ffd54a;text-shadow:0 0 8px rgba(255,200,60,.8)}.gkL i{font-style:normal;color:#ffd54a;margin:0 2px}
 .gkRow.ai .kkN{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15)}
 .gkSub{display:block;text-align:center;font-size:13px!important;font-weight:800;color:#ffe08a;margin-top:6px;opacity:0}.gkRow.up .gkSub{animation:kkIn .4s .2s cubic-bezier(.2,1.6,.4,1) forwards}
-.gkPg2{gap:20px!important;margin-top:16px!important}
+.gkPg2{gap:26px!important;margin-top:30px!important}
 @media (orientation:landscape) and (max-height:520px){.gkPg2{flex-direction:row!important;align-items:stretch!important;justify-content:center;gap:12px!important}.gkPg2 .gkRow{width:min(320px,44vw)}#goal .card:has(.gkPg2){max-width:min(760px,96vw)}.gkPg1{flex-direction:row!important;flex-wrap:wrap;justify-content:center}}#goal.kk #goalLv,#goal.kk #goalLv+.bar,#goal.kk #goalKazu,#goal.kk #goalGot,#goal.kk #goalBest{display:none}#goalDan1 .btEndL{margin:4px 0 10px}#goal .card>.btns:last-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:12px auto 0}#goal .card>.btns:last-child>button{width:100%;margin:0;min-height:46px;white-space:nowrap}#nextBtn2{grid-column:1/-1}@media (orientation:landscape) and (max-height:520px){#goal .card>.btns:last-child{max-width:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#nextBtn2{grid-column:auto}}.goalOk{min-width:160px}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85;line-height:1.4}.btEndL>*{line-height:1.4}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
@@ -4125,7 +4125,7 @@ function goal() {
   $("goalNou").textContent = "のうりょく かいほう：" + got.join("・");
   if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
-  GOAL_O = { ai: GKK, kachi: crystals, pf: perfect, hb: hb > 0, bonus: bonus > 0, gotN, itemsN: items.length, gateMiss, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT }, eMae: before, eAto: after }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
+  GOAL_O = { ai: GKK, kachi: crystals, pf: perfect ? pb : 0, hb, gotN, itemsN: items.length, gateMiss, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT }, eMae: before, eAto: after }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
   endTimer = 2.0;
 }
@@ -6336,7 +6336,7 @@ function nouCard(i, big) { // のうりょく 1つぶんの せつめい
   d.className = "nouRow" + (ok ? "" : " lock") + (big ? " big" : "");
   d.appendChild(gestureCanvas(nr.sousa, big ? 150 : 64));
   const tx = document.createElement("div");
-  tx.innerHTML = `<b>${nr.namae}</b><span class="how">${nr.sousa ? SOUSA[nr.sousa] : TAMAGO.some(tk => tk.nouryoku === nr.id) ? "ショップに ついか" : "いつでも はたらく"}</span>${pcKey(nr.sousa)}<span>${nr.setsumei}</span><span class="lvl">${ok ? "✓ かくとく ずみ" : "レベル " + nouLv(i) + " で かいほう"}</span>`;
+  tx.innerHTML = `<b>${nr.namae}</b><span class="how">${nr.sousa ? SOUSA[nr.sousa] : TAMAGO.some(tk => tk.nouryoku === nr.id) ? "ショップに ついか" : "いつでも はたらく"}</span>${pcKey(nr.sousa)}${nr.kajo ? `<ul class="nouKajo">${nr.kajo.map(k => `<li>${k}</li>`).join("")}</ul>` : `<span>${nr.setsumei}</span>`}<span class="lvl">${ok ? "✓ かくとく ずみ" : "レベル " + nouLv(i) + " で かいほう"}</span>`;
   d.appendChild(tx); return d;
 }
 function tokugiHyou() { // タイプごとの とくぎ
@@ -7172,12 +7172,24 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
 const GK = { KAZOE: 0.7, BAR: 0.9, AIDA: 0.35 };
 var GK_PG = 0, GK_ATO = null;
 const gkRibbon = () => `<div class="gkRib"><svg viewBox="0 0 800 163" aria-label="レベル アップ"><defs><linearGradient id="gkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#e39a22"/></linearGradient><path id="gkP" d="M 196,66 Q 400,50 604,66"/></defs><text><textPath href="#gkP" startOffset="50%">レベル アップ</textPath></text></svg></div>`;
+function gkKao(cv) { // 顔の 切りぬき：ライダーは 顔、モンスターは 頭（右向き）を まん中に（ユーザー「切り抜く 場所 ずれてる」）
+  const im = new Image(); im.onload = () => { if (!cv.isConnected) return;
+    const W = 160, H = Math.round(W * im.naturalHeight / im.naturalWidth), o = document.createElement("canvas"); o.width = W; o.height = H; const oc = o.getContext("2d"); oc.drawImage(im, 0, 0, W, H);
+    const a = oc.getImageData(0, 0, W, H).data; let t = H, b = 0, l = W, r = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[(y * W + x) * 4 + 3] > 60) { if (y < t) t = y; if (y > b) b = y; if (x < l) l = x; if (x > r) r = x; }
+    if (b <= t) return; const bh = b - t, bw = r - l; let sx, sy, sz;
+    if (cv.dataset.k === "rd") { let n = 0, sm = 0; for (let y = t; y < t + bh * 0.06; y++) for (let x = l; x <= r; x++) if (a[(y * W + x) * 4 + 3] > 60) { n++; sm += x; } const hx = n ? sm / n : (l + r) / 2; sz = bh * 0.4; sx = hx - sz / 2; sy = t - bh * 0.02; }
+    else { sz = Math.min(bw, bh) * 0.72; sx = r - sz + bw * 0.02; sy = t + bh * 0.02; }
+    const k = im.naturalWidth / W, dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth || 44; cv.width = cv.height = w * dpr;
+    cv.getContext("2d").drawImage(im, sx * k, sy * k, sz * k, sz * k, 0, 0, cv.width, cv.height); };
+  im.src = cv.dataset.src;
+}
 function goalDan3() { GK_PG = 3; $("goal").classList.remove("dan1"); $("goal").querySelector("h1").textContent = "ステージ クリア"; setTimeout(showNewNou, 400); }
 function goalPg(n) {
   const o = GOAL_O, P = $("goalPg"), h1 = $("goal").querySelector("h1"); if (!o) return; GK_PG = n; P.className = "gkPg" + n;
   if (n === 1) {
     h1.textContent = "ステージ クリア";
-    const tags = [o.pf && "PERFECT", o.hb && "はじめて★", o.bonus && "ボーナス"].filter(Boolean);
+    const tags = [o.hb && `はじめて クリア +${o.hb}`, o.pf && `PERFECT +${o.pf}`].filter(Boolean); // ユーザー「はじめて★ ボーナスは 意味 わからない」→ 何の 分か と 数を 書く（ボーナスは v25 から 0）
     P.innerHTML = `<div class="gkCry"><img src="${GAZOU.crystal}" alt=""><div><small>クリスタル</small><b>+0</b></div></div>`
       + (tags.length ? `<div class="gkTags">${tags.map(s => `<span>${s}</span>`).join("")}</div>` : "")
       + `<div class="gkGot">とった クリスタル <b>${o.gotN} / ${o.itemsN}</b>${o.gateMiss ? `<i>ゲート ミス ${o.gateMiss}</i>` : ""}</div>`
@@ -7190,14 +7202,15 @@ function goalPg(n) {
   const rows = [];
   { const L0 = lvOf(o.eMae), L1 = lvOf(o.eAto), pr = (e, L) => (e - lvStart(L)) / lvNeed(L) * 100, nou = [];
     for (let i = nouKazu(o.eMae); i < Math.min(nouKazu(o.eAto), NOURYOKU.length); i++) nou.push(nouName(i));
-    let kao = ""; try { kao = `<img src="${riderSet().koki[0]}" alt="">`; } catch (e) {}
+    let kao = ""; try { kao = `<canvas data-src="${riderSet().koki[0]}" data-k="rd"></canvas>`; } catch (e) {}
     rows.push({ c: "rd", kao, nm: "ライダー", l0: L0, l1: L1, p0: pr(o.eMae, L0), p1: pr(o.eAto, L1), sub: nou.length ? "新しい のうりょく：" + nou.join("・") : "" }); }
   if (o.ai && o.ai.ref) { const a = o.ai, m = a.ref, mx = m.lv >= IKU.LV_MAX && !a.up;
-    let kao = ""; try { const im = monImg(MONSTERS[m.sp] || MONSTERS[0], m.st); if (im) kao = `<img class="mk" src="${im.src}" alt="">`; } catch (e) {}
+    let kao = ""; try { const im = monImg(MONSTERS[m.sp] || MONSTERS[0], m.st); if (im) kao = `<canvas data-src="${im.src}" data-k="mon"></canvas>`; } catch (e) {}
     if (!mx) rows.push({ c: "ai", kao, mon: m, nm: monYobi(m), l0: a.lvMae, l1: m.lv, p0: a.expMae / ikuNeed(a.lvMae) * 100, p1: m.exp / ikuNeed(m.lv) * 100, sub: a.up ? `そだてポイント +${a.up * IKU.PT}` + (shinkaOK(m) ? "　しんか できる" : "") : "" }); }
   P.innerHTML = rows.map(r => `<div class="gkRow ${r.c}">${r.l1 > r.l0 ? gkRibbon() : ""}<div class="gkIn"><div class="gkKao">${r.kao || "<canvas></canvas>"}</div><div class="gkR"><div class="gkT"><span>${r.nm}</span><span class="gkL">Lv ${r.l0}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div></div>${r.sub ? `<small class="gkSub">${r.sub}</small>` : ""}</div>`).join("");
   rows.forEach((r, i) => {
     const R = P.children[i], W = R.querySelector(".kkW"), N = W.querySelector(".kkN"), Ho = W.querySelector(".kkHo"), up = r.l1 > r.l0;
+    R.querySelectorAll("canvas[data-src]").forEach(gkKao);
     if (r.mon && !r.kao) { const cv = R.querySelector("canvas"), mm = MONSTERS[r.mon.sp] || MONSTERS[0]; requestAnimationFrame(() => paint(cv, c => drawMon(c, mm, r.mon.st, 0))); }
     const setW = (p, sec) => { const tr = sec ? `width ${sec}s cubic-bezier(.3,.6,.3,1), left ${sec}s cubic-bezier(.3,.6,.3,1)` : "none"; N.style.transition = Ho.style.transition = tr; p = Math.max(0, Math.min(100, p)); N.style.width = `calc((100% - 6px) * ${p / 100})`; Ho.style.left = `calc(3px + (100% - 6px) * ${p / 100})`; N.classList.toggle("zero", p <= 0); };
     setW(r.p0, 0);
