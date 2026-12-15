@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.58"; // ばんごう
+const BAN = "v30.59"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2483,9 +2483,9 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .kkTab{flex:1;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:7px 4px}
 .kkTab.on{background:#2f7de1;border-color:#7cc0ff}
 .kkCtl{display:flex;align-items:center;gap:4px;flex:none}
-.kkN{min-width:30px;text-align:center;font-size:16px;font-weight:700}
+.kkSu{min-width:30px;text-align:center;font-size:16px;font-weight:700}
 .kkP.on{background:rgba(60,140,255,.16);border-radius:8px}
-.kkP.on .kkN{color:#8fd0ff}
+.kkP.on .kkSu{color:#8fd0ff}
 .kkP .kkCtl .btn2{padding:4px 10px;font-size:15px}
 .kkP.pop,.kkSide.pop{animation:kkPop .45s ease-out}
 @media (orientation:landscape) and (max-height:520px){ /* v30.26 スマホの よこ：左＝えらんだ もの・もうしこむ、右＝リスト */
@@ -6819,9 +6819,9 @@ function kkTsukuru(box, to, E) { // もうしこみを 作る。E＝{ dasu:[], h
   const crMax = d ? Math.min(S.wallet, KOKAN.crystalMax) : KOKAN.crystalMax;
   const btn = (cls, k, v, t, off) => `<button class="btn2 ${cls}" data-k="${k}" data-v="${v}"${off ? " disabled" : ""}>${t}</button>`;
   const row = (html, k, v, max, ng) => { const n = kazu(k, v), atarashii = !n && full(L);
-    const ctl = k === "cr" ? `${btn("kkHiku", k, 100, "−", !n)}<span class="kkN">${n}</span>${KOKAN.crystalKizami.map(c => btn("kkAdd", k, c, "＋" + c, n >= max || atarashii)).join("")}`
+    const ctl = k === "cr" ? `${btn("kkHiku", k, 100, "−", !n)}<span class="kkSu">${n}</span>${KOKAN.crystalKizami.map(c => btn("kkAdd", k, c, "＋" + c, n >= max || atarashii)).join("")}`
       : max === 1 ? (n ? btn("kkHiku", k, v, "はずす") : btn("kkAdd", k, v, "えらぶ", ng || atarashii))
-      : `${btn("kkHiku", k, v, "−", !n)}<span class="kkN">${n}</span>${btn("kkAdd", k, v, "＋", ng || n >= max || atarashii)}`;
+      : `${btn("kkHiku", k, v, "−", !n)}<span class="kkSu">${n}</span>${btn("kkAdd", k, v, "＋", ng || n >= max || atarashii)}`;
     return `<div class="kkP${n ? " on" : ""}" data-key="${k}:${v}"><div>${html}</div><div class="kkCtl">${ctl}</div></div>`; };
   let pick = "";
   if (d) { // 自分の 持ちものから
