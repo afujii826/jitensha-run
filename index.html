@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.51"; // ばんごう
+const BAN = "v30.52"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2994,7 +2994,7 @@ function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
   } catch (e) {}
 }
 // こうかおん（ElevenLabs で 作った 音。よみこめて いない 時は beep の 音）
-const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.52, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6, baria: 0.65, hajiku: 0.7, w_honoo: 0.55, w_mizu: 0.55, w_mori: 0.55, w_kami: 0.55, w_kori: 0.65, w_iwa: 0.55, w_yami: 0.55, w_sora: 0.7, junbi: 0.7, shinka_tame: 0.6, shinka_don: 0.7, kara_hibi: 0.7, kara_pon: 0.7, kachi_aura: 0.6 }; // 名前: 大きさ
+const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6, baria: 0.65, hajiku: 0.7, w_honoo: 0.55, w_mizu: 0.55, w_mori: 0.55, w_kami: 0.55, w_kori: 0.65, w_iwa: 0.55, w_yami: 0.55, w_sora: 0.7, junbi: 0.7, shinka_tame: 0.6, shinka_don: 0.7, kara_hibi: 0.7, kara_pon: 0.7, kachi_aura: 0.6 }; // 名前: 大きさ
 const otoBuf = {}; let otoYomu = false;
 function otoLoad() { // さいしょに 画めんに ふれた 時に よみこむ
   if (otoYomu || !ac) return; otoYomu = true;
