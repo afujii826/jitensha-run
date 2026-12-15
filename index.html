@@ -2034,7 +2034,7 @@ const GAZOU = {
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   noruRider: "img/rider_noru.webp", // v29.78 ひっさつわざの 間：じてん車を おりて あいぼうに のる 少年（チャッピー「少年の乗馬姿を描画」）
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hit_hb: "img/fx_hit_hibana.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -3314,6 +3314,26 @@ function tryReload() {
 }
 setTimeout(checkBan, 1500); setInterval(checkBan, 5 * 60 * 1000);
 
+const HOSEKI = { on: true, r: 2, kesu: {} }; // 宝石風の 文字（r＝ためる 絵の 細かさ）
+function iroRGB(c) { if (c[0] === "#") { let h = c.slice(1); if (h.length === 3) h = h.replace(/./g, "$&$&"); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); } const m = c.match(/\d+/g); return m ? m.slice(0, 3).map(Number) : [255, 255, 255]; }
+function hosekiMoji(text, color, size) { // 紺の ふち＋金の 細い ふち＋上が 明るい グラデーション＋上半分に つや。光は 1回だけ shadowBlur
+  const key = text + "|" + color + "|" + size, kk = HOSEKI.kesu; if (kk[key]) return kk[key];
+  const r = HOSEKI.r, c = document.createElement("canvas"), x = c.getContext("2d"), f = `900 ${size}px ${FONT}`; x.font = f;
+  const tw = x.measureText(text).width, pad = size * 0.45; c.width = Math.ceil((tw + pad * 2 + size * 0.2) * r); c.height = Math.ceil(size * 1.9 * r);
+  x.scale(r, r); x.font = f; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; const cx = c.width / r / 2, cy = c.height / r / 2;
+  x.transform(1, 0, -0.1, 1, cy * 0.1, 0); // 少し ななめ
+  let [R, G, B] = iroRGB(color); const mn = Math.min(R, G, B), mx = Math.max(R, G, B); if (mn > 150 && mx - mn > 30) [R, G, B] = [R, G, B].map(v => Math.max(0, Math.round(255 - (255 - v) * 2.2))); // うすい 色は こく（宝石らしく）
+  const mix = (a, t) => a.map(v => Math.round(v + (t > 0 ? (255 - v) * t : v * t)));
+  const sv = (a, al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`;
+  x.shadowColor = sv([R, G, B], 0.9); x.shadowBlur = size * 0.35; x.lineWidth = size * 0.22; x.strokeStyle = "rgba(14,22,58,.95)"; x.strokeText(text, cx, cy); x.shadowBlur = 0; // 紺の ふち＋光
+  x.lineWidth = size * 0.11; const gg = x.createLinearGradient(0, cy - size / 2, 0, cy + size / 2); const kin = R > 200 && G > 150 && B < 170; // 金色の 文字だけ 金の ふち、ほかは 自分の 色の 明るい ふち
+  if (kin) { gg.addColorStop(0, "#fff6d0"); gg.addColorStop(0.5, "#e8b44a"); gg.addColorStop(1, "#9a6a1c"); } else { gg.addColorStop(0, sv(mix([R, G, B], 0.9))); gg.addColorStop(1, sv(mix([R, G, B], -0.35))); } x.strokeStyle = gg; x.strokeText(text, cx, cy); // 金の ふち
+  const g = x.createLinearGradient(0, cy - size * 0.5, 0, cy + size * 0.5); g.addColorStop(0, sv(mix([R, G, B], 0.7))); g.addColorStop(0.45, sv([R, G, B])); g.addColorStop(0.55, sv(mix([R, G, B], -0.3))); g.addColorStop(1, sv(mix([R, G, B], -0.05)));
+  const c2 = document.createElement("canvas"); c2.width = c.width; c2.height = c.height; const y = c2.getContext("2d"); y.setTransform(x.getTransform()); y.font = f; y.textAlign = "center"; y.textBaseline = "middle";
+  y.fillStyle = g; y.fillText(text, cx, cy); y.globalCompositeOperation = "source-atop"; const tg = y.createLinearGradient(0, cy - size * 0.5, 0, cy); tg.addColorStop(0, "rgba(255,255,255,.7)"); tg.addColorStop(1, "rgba(255,255,255,0)"); y.fillStyle = tg; y.fillRect(-size, cy - size * 0.6, c.width, size * 0.55); // 上の つや（文字の 中だけ）
+  x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c2, 0, 0);
+  const ks = Object.keys(kk); if (ks.length > 60) delete kk[ks[0]]; return (kk[key] = c);
+}
 function pop(x, h, text, color, size = 40, abs = false) {
   if (DEMO) return; pops.push({ x, h: h + (abs ? 0 : gh(x)), text, color, size, life: 1.2 }); }
 // 文字を つかわない えんしゅつ：広がる わ（ring）と 画めんの 光り（flash）
@@ -3324,7 +3344,7 @@ function hajike(x, hAbs, r) { // r＝前の わの 大きさ。小 <70・中 <12
   for (const f of FX) if (f.k.startsWith("hk_") && t - f.t0 < 0.06 && Math.abs(f.x0 - x) < 60) { f.S = Math.max(f.S, r * HAJIKE[z][1]); return true; } // 同じ ところに 2つ 出さない（大きい 方に）
   fx(k, { x0: x, h0: hAbs, dur: HAJIKE[z][0], S: r * HAJIKE[z][1] }); return true;
 }
-setTimeout(() => ["hk_s", "hk_m", "hk_l"].forEach(fxImg), 1200); // 先に 読んで おく
+setTimeout(() => ["hk_s", "hk_m", "hk_l", "hit_hb"].forEach(fxImg), 1200); // 先に 読んで おく
 function ring(x, h, col, r = 60, life = 0.45, w = 5) { if (hajike(x, h + gh(x), r)) return; parts.push({ x, h: h + gh(x), b: 0, vx: 0, vh: 0, life, max: life, r, col, w, kind: "ring" }); }
 function doFlash(col, a = 0.35) { flash = { col, a }; }
 
@@ -3448,8 +3468,8 @@ function tekiHit(x, nani = "しょうがいぶつ") { // てき・岩・いん�
   gateMiss++;
   if (crystals <= 0) { if (!bikeRevive()) crash("クリスタル 0 で<br>" + nani + "に ぶつかった"); return; }
   const dv = bikeK("mamori") || 2, before = crystals; crystals = Math.floor(crystals / dv); const lost = before - crystals; // まもりの じてん車 ÷1.8〜1.4
-  SND.kurau(); setKazu(crystals, "ouch"); shake = 0.5; doFlash("255,60,60", 0.22); pop(P.x, 150, "÷" + dv, "#ff7a7a", 52);
-  P.hitT = t; if (P.onGround) { P.vy = 330; P.onGround = false; lastGround = -9; } // くらった：少し はねて のけぞる
+  SND.kurau(); setKazu(crystals, "ouch"); shake = 0.5; if (HAJIKE.on && fxImg("hit_hb")) { fx("hit_hb", { x0: P.x + 34, h0: P.y + 66, dur: 0.32, S: 300 }); doFlash("255,235,200", 0.12); } else doFlash("255,60,60", 0.22); pop(P.x, 150, "÷" + dv, "#ff7a7a", 52);
+  P.hitT = t; /* v30.53 当たった 時は 白〜オレンジの 火花（チャッピー 案 4） */ if (P.onGround) { P.vy = 330; P.onGround = false; lastGround = -9; } // くらった：少し はねて のけぞる
   for (let i = 0; i < Math.min(lost, 40); i++) parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
 const mamori = () => WAZA.shield > 0 || WAZA.yane > 0 || WAZA.guard > 0 || WAZA.noru > 0; // うえからの いんせきを ふせぐ
@@ -3643,7 +3663,7 @@ function fxE(f, e) { // え が ある エフェクト（ない 時は false で
   else if (f.k.startsWith("hj_")) { const H = 250 * (f.sc || 1), W = H * (im.naturalWidth / 6) / im.naturalHeight; drawFxKoma(im, e, f.x0 - camX - 0.9 * W, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（タイプごとの チャッピーの え、コマの よこ 90%・たて まん中が 当った めん）
   else if (f.k === "wareru") { const S = 190; drawKomaIro(im, Math.min(5, Math.floor(e * 6)), f.x0 - camX - 0.6 * S, sy(f.h0) - 0.5 * S, S, S, f.col); return true; } // はじかれて われる（当った ところ＝コマの よこ 60%・たて まん中）
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まん中が 当った ところ）
-  else if (f.k.startsWith("hk_")) { S = f.S; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
+  else if (f.k.startsWith("hk_") || f.k === "hit_hb") { S = f.S; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.ang) { // ななめに むけた わざ（あいぼう → いんせき）。あいぼうも いんせきも うごくので まいかい 今の いちに あわせる（v28.73、ユーザー「ぜんぜん ちがう ところに でてる」）
     if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
@@ -5381,7 +5401,12 @@ function draw() {
   }
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (const p of pops) {
-    const age = 1.2 - p.life, k = age < 0.12 ? 1.25 - age / 0.12 * 0.25 : 1;
+    const age = 1.2 - p.life;
+    if (HOSEKI.on) { // v30.53 宝石風の 立体文字（チャッピー 案 2a）。1回 作って ためた 絵を 使う
+      const c = hosekiMoji(p.text, p.color, p.size), u = Math.min(1, age / 0.22), k = u < 1 ? 0.4 + 0.6 * (1 + 2.6 * Math.pow(u - 1, 3) + 1.6 * Math.pow(u - 1, 2)) : 1; // 出る 時 行きすぎて 戻る（back）
+      ctx.globalAlpha = Math.min(1, p.life * 3); const w = c.width / HOSEKI.r * k, h = c.height / HOSEKI.r * k;
+      ctx.drawImage(c, p.x - camX - w / 2, sy(p.h) - h / 2, w, h); continue; }
+    const k = age < 0.12 ? 1.25 - age / 0.12 * 0.25 : 1;
     ctx.globalAlpha = Math.min(1, p.life * 2.5);
     ctx.save(); ctx.translate(p.x - camX, sy(p.h)); ctx.scale(k, k); ctx.transform(1, 0, -0.12, 1, 0, 0);
     ctx.font = `900 ${p.size}px ${FONT}`;
@@ -6058,7 +6083,7 @@ function msV(mon, k) { return k === "lv" ? (mon.lv || 1) : ((mon.ms || {})[k] ||
 const shinkaOK = mon => !!mon && mon.st >= 1 && mon.st < 3 && msDone(mon);
 function msDone(mon) { return msList(mon).every(q => msV(mon, q.k) >= q.n); }
 function msAdd(mon, k) { if (!mon || TEST || (DEMO && k !== "nodmg") || !msList(mon).some(q => q.k === k)) return; mon.ms = mon.ms || {}; const q = msList(mon).find(q => q.k === k), was = (mon.ms[k] || 0) >= q.n; mon.ms[k] = (mon.ms[k] || 0) + 1; save();
-  if (!was && mon.ms[k] >= q.n && state === "play") pop(P.x, 220, "ミッション クリア！", "#ffd54a", 38); }
+  if (!was && mon.ms[k] >= q.n && state === "play") pop(P.x, 220, "ミッション クリア", "#ffd54a", 38); }
 function msHtml(mon) { const L = msList(mon); if (!L.length) return ""; return `<div class="msL"><b>しんかの ミッション</b>${L.map(q => { const v = Math.min(q.n, msV(mon, q.k)); return `<span class="${v >= q.n ? "ok" : ""}">${v >= q.n ? "✓" : "・"} ${q.s}　${v}/${q.n}</span>`; }).join("")}</div>`; }
 function evolve(mon) {
   const cost = monCost(mon);
