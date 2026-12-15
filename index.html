@@ -2604,7 +2604,29 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .kkPon{position:absolute;left:50%;top:50%;width:calc(150px*var(--s,1));height:calc(150px*var(--s,1));translate:-50% -50%;background:url(img/fx_tsubu_hiro.webp) 0 0/600% 100%;pointer-events:none;animation:kkPon .6s steps(5,jump-none) forwards;z-index:5}@keyframes kkPon{to{background-position:100% 0}}
 .kkBar{width:min(300px,76vw);margin:0 0 4px}.kkBH{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#cfe6ff;padding:0 4px}.kkBLv{color:#ffd54a}.kkW{position:relative;height:22px}.kkW::after{content:"";position:absolute;inset:0;border:solid transparent;border-width:0 13px;border-image:url(img/ui_bar_waku.webp) 0 60 fill/0 13px stretch;pointer-events:none;z-index:1}.kkN{position:absolute;left:3px;top:4px;bottom:4px;width:0;box-sizing:border-box;border:solid transparent;border-width:0 7px;border-image:url(img/ui_bar_naka.webp) 0 38 fill/0 7px stretch;z-index:2}.kkN.zero{opacity:0}.kkHo{position:absolute;top:50%;left:3px;width:48px;height:48px;translate:-50% -50%;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}.kkW.go .kkHo{opacity:1}.kkW.full .kkHo{animation:kkHoF .55s ease-out}@keyframes kkHoF{0%{scale:1}35%{scale:2.6}100%{scale:1}}
 .kkUp{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:4px;visibility:hidden}.kkUp.on{visibility:visible}.kkGo{position:absolute;left:50%;top:28px;width:260px;height:260px;translate:-50% -50%;pointer-events:none;opacity:0;z-index:0}.kkUp.on .kkGo{animation:kkGoIn .7s ease-out forwards,kkGoRot 12s linear infinite}@keyframes kkGoIn{0%{opacity:0;scale:.3}55%{opacity:1;scale:1.15}100%{opacity:.7;scale:1}}@keyframes kkGoRot{to{rotate:360deg}}.kkRib{position:relative;z-index:1;width:min(300px,76vw);aspect-ratio:800/163;background:url(img/ui_ribbon.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;opacity:0}.kkUp.on .kkRib{animation:kkRib .55s cubic-bezier(.2,1.7,.4,1) forwards}@keyframes kkRib{0%{scale:.2;opacity:0}100%{scale:1;opacity:1}}.kkRib svg{width:100%;height:100%;overflow:visible}.kkRib text{font-size:60px;font-weight:900;letter-spacing:4px;fill:url(#kkG);stroke:#2a1800;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 0 6px rgba(255,210,90,.55))}.kkLv{position:relative;z-index:1;font-size:18px;font-weight:900;color:#cfe6ff;line-height:1.3!important}.kkLv em{font-style:normal;font-size:27px;color:#ffd54a;text-shadow:0 0 10px rgba(255,200,60,.8)}.kkLv i{font-style:normal;color:#ffd54a;margin:0 4px}.kkUp small{position:relative;z-index:1}.kkUp>*:not(.kkGo){opacity:0}.kkUp.on>*:not(.kkGo):not(.kkRib){animation:kkIn .4s .25s cubic-bezier(.2,1.6,.4,1) forwards}
-#goal.dan1 .card>:not(h1):not(#goalDan1){display:none!important}#goal:not(.dan1) #goalDan1{display:none}#goal.kk #goalLv,#goal.kk #goalLv+.bar,#goal.kk #goalKazu,#goal.kk #goalGot,#goal.kk #goalBest{display:none}#goalDan1 .btEndL{margin:4px 0 10px}#goal .card>.btns:last-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:12px auto 0}#goal .card>.btns:last-child>button{width:100%;margin:0;min-height:46px;white-space:nowrap}#nextBtn2{grid-column:1/-1}@media (orientation:landscape) and (max-height:520px){#goal .card>.btns:last-child{max-width:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#nextBtn2{grid-column:auto}}.goalOk{min-width:160px}
+#goal.dan1 .card>:not(h1):not(#goalDan1){display:none!important}#goal:not(.dan1) #goalDan1{display:none}#goal.kk #goalLvUp,#goal.kk #goalNou{display:none!important}
+#goalDan1 .btns{justify-content:center}#goalPg{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0 12px}
+.gkCry{display:flex;align-items:center;gap:10px;padding:8px 22px 8px 14px;border-radius:14px;border:1px solid rgba(230,190,100,.75);background:linear-gradient(180deg,rgba(45,80,145,.8),rgba(15,30,70,.88));box-shadow:inset 0 0 14px rgba(120,170,255,.25),0 4px 12px rgba(0,0,0,.3)}
+.gkCry img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(140,200,255,.6))}
+.gkCry div{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.gkCry small{font-size:13px;font-weight:800;color:#cfe6ff}.gkCry b{font-size:36px;color:#fff;font-weight:900;min-width:3.2em;text-align:left}
+.gkTags{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
+.gkTags span,.gkItm span{opacity:0;animation:kkIn .4s cubic-bezier(.2,1.6,.4,1) forwards}
+.gkTags span{white-space:nowrap;font-size:13px;font-weight:900;color:#ffe08a;padding:3px 10px;border-radius:8px;border:1px solid #d9b35a;background:rgba(20,30,60,.85)}
+.gkGot{font-size:15px;font-weight:700;color:#dbe9ff}.gkGot b{color:#fff;font-size:17px;margin-left:4px}.gkGot i{font-style:normal;font-size:13px;color:#ffb0a0;margin-left:10px}
+.gkItm{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.gkItm span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(230,190,100,.6);background:rgba(15,30,70,.8)}.gkItm b{color:#ffe08a;margin-left:2px}
+.gkRow{position:relative;width:min(310px,78vw);padding:20px 10px 8px;border-radius:14px;border:1px solid rgba(230,190,100,.55);background:rgba(10,22,52,.75);box-sizing:border-box}
+.gkRow .gkRib{position:absolute;left:50%;top:-20px;width:180px;aspect-ratio:800/163;translate:-50% 0;background:url(img/ui_ribbon.webp) center/contain no-repeat;opacity:0;z-index:3}
+.gkRow.up .gkRib{animation:kkRib .55s cubic-bezier(.2,1.7,.4,1) forwards}
+.gkRib svg{width:100%;height:100%;overflow:visible}.gkRib text{font-size:60px;font-weight:900;letter-spacing:4px;fill:url(#gkG);stroke:#2a1800;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central}
+.gkIn{display:flex;align-items:center;gap:10px}
+.gkKao{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid rgba(230,190,100,.7);background:rgba(30,50,100,.7);overflow:hidden}
+.gkKao img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;scale:1.5;translate:0 14%}.gkKao canvas{width:100%;height:100%;display:block}.gkKao img.mk{object-fit:contain;object-position:50% 50%;scale:1.9;translate:-14% 10%}
+.gkR{flex:1;min-width:0}.gkT{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#cfe6ff;padding:0 2px 2px}
+.gkT>span:first-child{white-space:nowrap;overflow:hidden;min-width:0;margin-right:6px}.gkL{font-size:14px;color:#fff;white-space:nowrap;flex:none}.gkL em{font-style:normal;font-size:18px;color:#ffd54a;text-shadow:0 0 8px rgba(255,200,60,.8)}.gkL i{font-style:normal;color:#ffd54a;margin:0 2px}
+.gkRow.ai .kkN{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15)}
+.gkSub{display:block;text-align:center;font-size:13px!important;font-weight:800;color:#ffe08a;margin-top:6px;opacity:0}.gkRow.up .gkSub{animation:kkIn .4s .2s cubic-bezier(.2,1.6,.4,1) forwards}
+.gkPg2{gap:20px!important;margin-top:16px!important}
+@media (orientation:landscape) and (max-height:520px){.gkPg2{flex-direction:row!important;align-items:stretch!important;justify-content:center;gap:12px!important}.gkPg2 .gkRow{width:min(320px,44vw)}#goal .card:has(.gkPg2){max-width:min(760px,96vw)}.gkPg1{flex-direction:row!important;flex-wrap:wrap;justify-content:center}}#goal.kk #goalLv,#goal.kk #goalLv+.bar,#goal.kk #goalKazu,#goal.kk #goalGot,#goal.kk #goalBest{display:none}#goalDan1 .btEndL{margin:4px 0 10px}#goal .card>.btns:last-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:12px auto 0}#goal .card>.btns:last-child>button{width:100%;margin:0;min-height:46px;white-space:nowrap}#nextBtn2{grid-column:1/-1}@media (orientation:landscape) and (max-height:520px){#goal .card>.btns:last-child{max-width:none;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}#nextBtn2{grid-column:auto}}.goalOk{min-width:160px}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85;line-height:1.4}.btEndL>*{line-height:1.4}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
 .ikuNm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ikuNm b{min-width:0;overflow-wrap:anywhere}.ikuNn{font-size:13px;padding:4px 10px;margin:0;min-height:0;flex:none}.ikuMoto{font-size:13px;opacity:.8}#nnIn{max-width:320px;display:block;margin-left:auto;margin-right:auto}.nnSetsu{display:block}
@@ -2775,7 +2797,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div class="over" id="goal"><div class="card glass">
   <h1>ステージ クリア</h1>
-  <div id="goalDan1"><div class="btEndL" id="goalKkL"></div><div class="btns"><button class="btn goalOk" id="goalOk">OK</button></div></div>
+  <div id="goalDan1"><div id="goalPg"></div><div class="btns"><button class="btn goalOk" id="goalOk">OK</button></div></div>
   <p id="goalKazu"></p>
   <p id="goalGot" class="small got"></p>
   <p id="goalItem" class="goalItem" style="display:none"></p>
@@ -4103,7 +4125,7 @@ function goal() {
   $("goalNou").textContent = "のうりょく かいほう：" + got.join("・");
   if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
-  GOAL_O = { ...(GKK || {}), win: true, kachi: crystals, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT } }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
+  GOAL_O = { ai: GKK, kachi: crystals, pf: perfect, hb: hb > 0, bonus: bonus > 0, gotN, itemsN: items.length, gateMiss, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT }, eMae: before, eAto: after }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
   endTimer = 2.0;
 }
@@ -4237,7 +4259,7 @@ function update(dt) {
     if (TEST) { if (endTimer <= 0 && !TEST.shown) { TEST.shown = true; testOwari(); } }
     else if (endTimer <= 0 && !$("over").classList.contains("show") && !$("goal").classList.contains("show")) {
       $(state === "end" ? "over" : "goal").classList.add("show");
-      if (state !== "end" && GOAL_O) { $("goal").classList.add("dan1", "kk"); $("goalKazu").textContent = "もっている クリスタル " + SAVE.wallet; /* v30.54 ユーザー「情報 被ってる」＝ +186 は 1だんめで 見せた */ btKekka({ ...GOAL_O, L: $("goalKkL") }); GOAL_O = null; } // 1だんめ：手に 入れた もの → OK で 2だんめ（メニュー）
+      if (state !== "end" && GOAL_O) { $("goal").classList.add("dan1", "kk"); $("goalKazu").textContent = "もっている クリスタル " + SAVE.wallet; /* v30.54 ユーザー「情報 被ってる」＝ +186 は 1だんめで 見せた */ goalPg(1); } // 1だんめ：手に 入れた もの → OK で 2だんめ（メニュー）
       else if (state !== "end") setTimeout(showNewNou, 500); // のうりょくの おしらせ → ランキングの あんない（はじめて クリアした 時 1回だけ）
     }
   }
@@ -6325,7 +6347,7 @@ function tokugiHyou() { // タイプごとの とくぎ
 }
 let nouQueue = [];
 function showNewNou() { // 新しい のうりょくの おしらせ
-  if (!nouQueue.length) { if (rkAnnaiNeed()) rkAnnai(); return; }
+  if (!nouQueue.length) { if (GK_ATO) { const f = GK_ATO; GK_ATO = null; f(); return; } if (rkAnnaiNeed()) rkAnnai(); return; }
   const i = nouQueue.shift();
   showModal(() => {}, "新しい のうりょく", "", [[nouQueue.length ? "つぎへ" : "OK", () => { closeModal(); showNewNou(); }]]);
   $("mcv").style.display = "none"; $("mText").appendChild(nouCard(i, true));
@@ -7146,6 +7168,48 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
   const fl = el.classList.contains("flip") ? -1 : 1; el.animate([{ scale: `${fl} 1`, easing: "cubic-bezier(.2,.9,.3,1.2)" }, { scale: `${fl * sx} ${sy}`, offset: 0.12 }, { scale: `${fl * sx} ${sy}`, offset: 0.8, easing: "ease-out" }, { scale: `${fl * 0.96} 1.06`, offset: 0.9 }, { scale: `${fl} 1` }], { duration: BATTLE.YOKE * 1000 });
 }
 // v30.49 バトルの 結果（ユーザー「バトル 終了後に ゲットした もの 一覧」「レベルアップ したら レベルアップ した の 表示」「グラフィックと 効果音は スキルに 沿って」）：チャッピー 案3（ゲットカード → けいけんちの バーが のびる → 満タンで 金の リボン）。絵は ぜんぶ チャッピー（ui_exp・ui_bar_waku/naka・fx_bar_hoshi・fx_tsubu_hiro・fx_gokou・ui_ribbon）、コードは 出る 順番・動き だけ
+// v30.54 コースクリアの 3まい（チャッピー mock_goal3_a、ユーザー「3まいに しよう」「51/53 は 要る」「はじめて★ ボーナスが 2行は 変」「ライダーの 顔は 大きいと 子ども向け すぎ」「新しい のうりょくは 使い方と セットの カードで」）
+const GK = { KAZOE: 0.7, BAR: 0.9, AIDA: 0.35 };
+var GK_PG = 0, GK_ATO = null;
+const gkRibbon = () => `<div class="gkRib"><svg viewBox="0 0 800 163" aria-label="レベル アップ"><defs><linearGradient id="gkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#e39a22"/></linearGradient><path id="gkP" d="M 196,66 Q 400,50 604,66"/></defs><text><textPath href="#gkP" startOffset="50%">レベル アップ</textPath></text></svg></div>`;
+function goalDan3() { GK_PG = 3; $("goal").classList.remove("dan1"); $("goal").querySelector("h1").textContent = "ステージ クリア"; setTimeout(showNewNou, 400); }
+function goalPg(n) {
+  const o = GOAL_O, P = $("goalPg"), h1 = $("goal").querySelector("h1"); if (!o) return; GK_PG = n; P.className = "gkPg" + n;
+  if (n === 1) {
+    h1.textContent = "ステージ クリア";
+    const tags = [o.pf && "PERFECT", o.hb && "はじめて★", o.bonus && "ボーナス"].filter(Boolean);
+    P.innerHTML = `<div class="gkCry"><img src="${GAZOU.crystal}" alt=""><div><small>クリスタル</small><b>+0</b></div></div>`
+      + (tags.length ? `<div class="gkTags">${tags.map(s => `<span>${s}</span>`).join("")}</div>` : "")
+      + `<div class="gkGot">とった クリスタル <b>${o.gotN} / ${o.itemsN}</b>${o.gateMiss ? `<i>ゲート ミス ${o.gateMiss}</i>` : ""}</div>`
+      + (o.itm.length ? `<div class="gkItm">${o.itm.map(k => `<span>${itemIc(k, 28)}${BIKE_ITEM[k]}<b>×${o.itmN[k] || 1}</b></span>`).join("")}</div>` : "");
+    const B = P.querySelector(".gkCry b"), t0 = performance.now(), f = () => { if (!B.isConnected || GK_PG !== 1) return; const k = Math.min(1, (performance.now() - t0) / (GK.KAZOE * 1000)); B.textContent = "+" + Math.round(o.kachi * (1 - (1 - k) * (1 - k))); if (k < 1) requestAnimationFrame(f); else kkPon(P.querySelector(".gkCry"), 1.1); };
+    setTimeout(f, 250); P.querySelectorAll(".gkTags span,.gkItm span").forEach((e, i) => { e.style.animationDelay = (0.5 + i * 0.12) + "s"; });
+    return;
+  }
+  h1.textContent = "けいけんち";
+  const rows = [];
+  { const L0 = lvOf(o.eMae), L1 = lvOf(o.eAto), pr = (e, L) => (e - lvStart(L)) / lvNeed(L) * 100, nou = [];
+    for (let i = nouKazu(o.eMae); i < Math.min(nouKazu(o.eAto), NOURYOKU.length); i++) nou.push(nouName(i));
+    let kao = ""; try { kao = `<img src="${riderSet().koki[0]}" alt="">`; } catch (e) {}
+    rows.push({ c: "rd", kao, nm: "ライダー", l0: L0, l1: L1, p0: pr(o.eMae, L0), p1: pr(o.eAto, L1), sub: nou.length ? "新しい のうりょく：" + nou.join("・") : "" }); }
+  if (o.ai && o.ai.ref) { const a = o.ai, m = a.ref, mx = m.lv >= IKU.LV_MAX && !a.up;
+    let kao = ""; try { const im = monImg(MONSTERS[m.sp] || MONSTERS[0], m.st); if (im) kao = `<img class="mk" src="${im.src}" alt="">`; } catch (e) {}
+    if (!mx) rows.push({ c: "ai", kao, mon: m, nm: monYobi(m), l0: a.lvMae, l1: m.lv, p0: a.expMae / ikuNeed(a.lvMae) * 100, p1: m.exp / ikuNeed(m.lv) * 100, sub: a.up ? `そだてポイント +${a.up * IKU.PT}` + (shinkaOK(m) ? "　しんか できる" : "") : "" }); }
+  P.innerHTML = rows.map(r => `<div class="gkRow ${r.c}">${r.l1 > r.l0 ? gkRibbon() : ""}<div class="gkIn"><div class="gkKao">${r.kao || "<canvas></canvas>"}</div><div class="gkR"><div class="gkT"><span>${r.nm}</span><span class="gkL">Lv ${r.l0}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div></div>${r.sub ? `<small class="gkSub">${r.sub}</small>` : ""}</div>`).join("");
+  rows.forEach((r, i) => {
+    const R = P.children[i], W = R.querySelector(".kkW"), N = W.querySelector(".kkN"), Ho = W.querySelector(".kkHo"), up = r.l1 > r.l0;
+    if (r.mon && !r.kao) { const cv = R.querySelector("canvas"), mm = MONSTERS[r.mon.sp] || MONSTERS[0]; requestAnimationFrame(() => paint(cv, c => drawMon(c, mm, r.mon.st, 0))); }
+    const setW = (p, sec) => { const tr = sec ? `width ${sec}s cubic-bezier(.3,.6,.3,1), left ${sec}s cubic-bezier(.3,.6,.3,1)` : "none"; N.style.transition = Ho.style.transition = tr; p = Math.max(0, Math.min(100, p)); N.style.width = `calc((100% - 6px) * ${p / 100})`; Ho.style.left = `calc(3px + (100% - 6px) * ${p / 100})`; N.classList.toggle("zero", p <= 0); };
+    setW(r.p0, 0);
+    const tb = (0.3 + i * (GK.BAR + GK.AIDA + (rows[0] && rows[0].l1 > rows[0].l0 ? 0.6 : 0))) * 1000;
+    setTimeout(() => { if (!W.isConnected) return; W.classList.add("go"); setW(up ? 100 : r.p1, GK.BAR); beep(600, 1200, GK.BAR, "sine", 0.03); }, tb);
+    if (!up) { setTimeout(() => W.classList.remove("go"), tb + GK.BAR * 1000 + 300); return; }
+    const tf = tb + GK.BAR * 1000;
+    setTimeout(() => { if (!W.isConnected) return; W.classList.add("full"); kkPon(W, 1.3, "100%"); R.classList.add("up"); se("junbi"); kkPon(R.querySelector(".gkRib"), 1.6);
+      R.querySelector(".gkL").innerHTML = `Lv ${r.l0} <i>→</i> <em>Lv ${r.l1}</em>`; }, tf);
+    setTimeout(() => { if (!W.isConnected) return; W.classList.remove("full"); setW(0, 0); requestAnimationFrame(() => requestAnimationFrame(() => { setW(r.p1, 0.5); setTimeout(() => W.classList.remove("go"), 800); })); }, tf + 600);
+  });
+}
 const KK = { HAJIME: 0.25, POP: 0.3, BAR: 0.8, MATSU: 0.25, KAZOE: 0.6 }; // びょう：さいしょ・カードの 間・バーが のびる・満タンで 止まる・クリスタルを 数える
 function kkPon(el, s = 1, x = "50%") { const d = document.createElement("i"); d.className = "kkPon"; d.style.setProperty("--s", s); d.style.left = x; el.appendChild(d); setTimeout(() => d.remove(), 700); } // 光の 粒が 広がって 消える（6コマ）
 function btKekka(o) {
@@ -8367,7 +8431,9 @@ function renshuOwari() {
 function renshuModoru() { const tut = TEST && TEST.renshu === "tut" && !TEST.kara; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
-$("goalOk").onclick = () => { $("goal").classList.remove("dan1"); beep(660, 990, 0.08, "sine", 0.06); setTimeout(showNewNou, 400); }; // v30.54 2だんめ（メニュー）へ
+$("goalOk").onclick = () => { beep(660, 990, 0.08, "sine", 0.06); // v30.54 3まい：1 クリスタル → 2 けいけんち → のうりょくの カード → 3 メニュー（ユーザー）
+  if (GK_PG === 1 && GOAL_O && (GOAL_O.eAto > GOAL_O.eMae || GOAL_O.ai)) { goalPg(2); return; }
+  if (nouQueue.length) { GK_ATO = goalDan3; showNewNou(); } else goalDan3(); };
 
 // ---------- v30.08 Android の「もどる」（ユーザー「たてに 長くて 閉じる ボタンが 見えない 時に もどると アプリが 終わる」「こうなる ところ いっぱい ある」）：アプリを 終わらせず、いちばん 上の 画面を 閉じる ----------
 const mieru = el => !!el && !el.hidden && el.getClientRects().length > 0;
