@@ -2604,6 +2604,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .kkPon{position:absolute;left:50%;top:50%;width:calc(150px*var(--s,1));height:calc(150px*var(--s,1));translate:-50% -50%;background:url(img/fx_tsubu_hiro.webp) 0 0/600% 100%;pointer-events:none;animation:kkPon .6s steps(5,jump-none) forwards;z-index:5}@keyframes kkPon{to{background-position:100% 0}}
 .kkBar{width:min(300px,76vw);margin:0 0 4px}.kkBH{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#cfe6ff;padding:0 4px}.kkBLv{color:#ffd54a}.kkW{position:relative;height:22px}.kkW::after{content:"";position:absolute;inset:0;border:solid transparent;border-width:0 13px;border-image:url(img/ui_bar_waku.webp) 0 60 fill/0 13px stretch;pointer-events:none;z-index:1}.kkN{position:absolute;left:3px;top:4px;bottom:4px;width:0;box-sizing:border-box;border:solid transparent;border-width:0 7px;border-image:url(img/ui_bar_naka.webp) 0 38 fill/0 7px stretch;z-index:2}.kkN.zero{opacity:0}.kkHo{position:absolute;top:50%;left:3px;width:48px;height:48px;translate:-50% -50%;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}.kkW.go .kkHo{opacity:1}.kkW.full .kkHo{animation:kkHoF .55s ease-out}@keyframes kkHoF{0%{scale:1}35%{scale:2.6}100%{scale:1}}
 .kkUp{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:4px;visibility:hidden}.kkUp.on{visibility:visible}.kkGo{position:absolute;left:50%;top:28px;width:260px;height:260px;translate:-50% -50%;pointer-events:none;opacity:0;z-index:0}.kkUp.on .kkGo{animation:kkGoIn .7s ease-out forwards,kkGoRot 12s linear infinite}@keyframes kkGoIn{0%{opacity:0;scale:.3}55%{opacity:1;scale:1.15}100%{opacity:.7;scale:1}}@keyframes kkGoRot{to{rotate:360deg}}.kkRib{position:relative;z-index:1;width:min(300px,76vw);aspect-ratio:800/163;background:url(img/ui_ribbon.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;opacity:0}.kkUp.on .kkRib{animation:kkRib .55s cubic-bezier(.2,1.7,.4,1) forwards}@keyframes kkRib{0%{scale:.2;opacity:0}100%{scale:1;opacity:1}}.kkRib svg{width:100%;height:100%;overflow:visible}.kkRib text{font-size:60px;font-weight:900;letter-spacing:4px;fill:url(#kkG);stroke:#2a1800;stroke-width:6px;stroke-linejoin:round;paint-order:stroke;text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 0 6px rgba(255,210,90,.55))}.kkLv{position:relative;z-index:1;font-size:18px;font-weight:900;color:#cfe6ff;line-height:1.3!important}.kkLv em{font-style:normal;font-size:27px;color:#ffd54a;text-shadow:0 0 10px rgba(255,200,60,.8)}.kkLv i{font-style:normal;color:#ffd54a;margin:0 4px}.kkUp small{position:relative;z-index:1}.kkUp>*:not(.kkGo){opacity:0}.kkUp.on>*:not(.kkGo):not(.kkRib){animation:kkIn .4s .25s cubic-bezier(.2,1.6,.4,1) forwards}
+#goal.dan1 .card>:not(h1):not(#goalDan1){display:none!important}#goal:not(.dan1) #goalDan1{display:none}#goalDan1 .btEndL{margin:4px 0 10px}.goalOk{min-width:160px}
 .btEndL{margin:-4px 0 12px;display:flex;flex-direction:column;gap:2px;align-items:center}.btEndL .lvUp{font-size:22px;color:#ffd54a;text-shadow:0 0 12px rgba(255,200,60,.8)}.btEndL small{font-size:14px;opacity:.85;line-height:1.4}.btEndL>*{line-height:1.4}
 .btKo .ikLv{font-weight:800;opacity:1!important;color:#ffd54a}.btKo .ptN{font-style:normal;margin-left:4px;background:#e04848;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
 .ikuNm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ikuNm b{min-width:0;overflow-wrap:anywhere}.ikuNn{font-size:13px;padding:4px 10px;margin:0;min-height:0;flex:none}.ikuMoto{font-size:13px;opacity:.8}#nnIn{max-width:320px;display:block;margin-left:auto;margin-right:auto}.nnSetsu{display:block}
@@ -2772,6 +2773,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 
 <div class="over" id="goal"><div class="card glass">
   <h1>ステージ クリア</h1>
+  <div id="goalDan1"><div class="btEndL" id="goalKkL"></div><div class="btns"><button class="btn goalOk" id="goalOk">OK</button></div></div>
   <p id="goalKazu"></p>
   <p id="goalGot" class="small got"></p>
   <p id="goalItem" class="goalItem" style="display:none"></p>
@@ -3180,6 +3182,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
   crUgokiSet(demoMap);
   bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; reviveLeft = bikeK("fukkatsu") || 0; ITEM_POP = []; ITEM_GOT = {}; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; WZFX = []; CUT = null; GHOST = [];
   crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
+  try { const am = aibouMon(); GKK = am && am.st && !TEST && !DEMO ? (ikuMon(am), { ref: am, lvMae: am.lv, expMae: am.exp, exp: 0, up: 0 }) : null; } catch (e) { GKK = null; } GOAL_O = null; $("goal").classList.remove("dan1"); // さいしょの デモ（よみこみ中）は まだ aibouMon が 使えない // v30.54 コースで ふえた あいぼうの けいけんち（ゴールの 1だんめで 見せる）
   setKazu(0);
 }
 // v29.98 うごく クリスタル（ユーザー「エリア10 以降で クリスタルが 動く ギミック」→ カードで「エリアが 進むほど 大きく」）
@@ -3415,6 +3418,7 @@ function aibouPower(a = STG) { // あいぼうの 強さ ＝ すがた（1〜3�
 const tekiTsuyosa = () => (STAGES[STG].teki && STAGES[STG].teki.tsuyosa) || 1;
 const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // たおした 時の クリスタル
 const KIZUKI = { t0: -9, T: 0.75, S: 44 }; // あいぼうが 取りのがしに 気づいた マーク（ユーザー「その場所に のこってるのが おかしい」）
+var GKK = null, GOAL_O = null; // ゴールの 1だんめ（手に 入れた もの）。var：さいしょの デモの 前に 使う
 let AIBOU_TORI = null, AIBOU_VX = 300, AIBOU_PX = 0; // v30.22 取りに 行く 1こ・主人公の 速さ（px/秒）
 let AIBOU_YORI = 0; // v29.98 あいぼうが 取りのがした クリスタルに 少し 寄る 高さ（px）
 const YORI = { MAX: 30, MODORU: 0.45, JOBAN: 50, JOBAN_AREA: 5, MODOSU: 5, MAE: 260, HAYASA: 6, HAYASA_JOBAN: 22 }; // v30.21 ユーザー「おしい！ みたいな やつを 拾って くれたら いい、かすりも しない やつは いらない」：あいぼうが 取りに 行くのは 主人公の 取れる 高さから yoriMax() いないで はずれた ものだけ（JOBAN 130→50）。v30.20 HAYASA_JOBAN：序盤の 寄る 速さ（ユーザー「序盤は もう少し サポート」、前は 6 で ジャンプの 道を なぞったまま 間に 合わなかった） // v29.98（ユーザー「取り逃がしに 少しだけ 寄ろう」）：上下に いちばん 寄る はば・どれだけ 先の クリスタルを 見るか・寄る 速さ
@@ -4086,7 +4090,7 @@ function goal() {
   $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}` + (gateMiss ? `　ゲート ミス ${gateMiss}` : "");
   $("goalGot").classList.toggle("pf", perfect);
   { const ks = ITEM_IDS.filter(k => ITEM_GOT[k]), el = $("goalItem"); // v29.78 ユーザー「コース クリアの 画めんで、ゲットした アイテムを 表示して」
-    el.style.display = ks.length ? "" : "none"; $("goal").classList.toggle("item", ks.length > 0); el.innerHTML = ks.length ? `<span>手に 入れた アイテム</span>` + ks.map(k => `<b>${itemIc(k, 30)}${BIKE_ITEM[k]} ×${ITEM_GOT[k]}</b>`).join("") : ""; }
+    el.style.display = "none"; $("goal").classList.remove("item"); /* v30.54 アイテムは 1だんめ（手に 入れた もの）で 見せる */ el.innerHTML = ks.length ? `<span>手に 入れた アイテム</span>` + ks.map(k => `<b>${itemIc(k, 30)}${BIKE_ITEM[k]} ×${ITEM_GOT[k]}</b>`).join("") : ""; }
   $("goalBest").textContent = crystals > best ? "ベスト こうしん" : "ベスト " + best;
   const up = lvOf(after) - lvOf(before);
   $("goalLvUp").style.display = up > 0 ? "block" : "none";
@@ -4097,6 +4101,7 @@ function goal() {
   $("goalNou").textContent = "のうりょく かいほう：" + got.join("・");
   if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
+  GOAL_O = { ...(GKK || {}), win: true, kachi: crystals, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT } }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
   endTimer = 2.0;
 }
@@ -4230,7 +4235,8 @@ function update(dt) {
     if (TEST) { if (endTimer <= 0 && !TEST.shown) { TEST.shown = true; testOwari(); } }
     else if (endTimer <= 0 && !$("over").classList.contains("show") && !$("goal").classList.contains("show")) {
       $(state === "end" ? "over" : "goal").classList.add("show");
-      if (state !== "end") setTimeout(showNewNou, 500); // のうりょくの おしらせ → ランキングの あんない（はじめて クリアした 時 1回だけ）
+      if (state !== "end" && GOAL_O) { $("goal").classList.add("dan1"); btKekka({ ...GOAL_O, L: $("goalKkL") }); GOAL_O = null; } // 1だんめ：手に 入れた もの → OK で 2だんめ（メニュー）
+      else if (state !== "end") setTimeout(showNewNou, 500); // のうりょくの おしらせ → ランキングの あんない（はじめて クリアした 時 1回だけ）
     }
   }
   for (const p of pops) { p.life -= dt; p.h += 40 * dt; }
@@ -7141,11 +7147,11 @@ function btFuseru(me) { // v30.35 ふせる：ぐっと ひくく → がまん 
 const KK = { HAJIME: 0.25, POP: 0.3, BAR: 0.8, MATSU: 0.25, KAZOE: 0.6 }; // びょう：さいしょ・カードの 間・バーが のびる・満タンで 止まる・クリスタルを 数える
 function kkPon(el, s = 1, x = "50%") { const d = document.createElement("i"); d.className = "kkPon"; d.style.setProperty("--s", s); d.style.left = x; el.appendChild(d); setTimeout(() => d.remove(), 700); } // 光の 粒が 広がって 消える（6コマ）
 function btKekka(o) {
-  const L = $("btEndL"), m = o.ref; L.innerHTML = ""; if (!m) return;
+  const L = o.L || $("btEndL"), m = o.ref; L.innerHTML = ""; if (!m && !o.L) return; // o.L：ゴールの 1だんめでも 使う（v30.54）
   const cards = [[`<img src="${GAZOU.crystal}" alt="">`, "クリスタル", o.kachi >= 0 ? "+0" : "−" + -o.kachi]];
-  if (o.exp && !(m.lv >= IKU.LV_MAX && !o.up)) cards.push([`<img src="img/ui_exp.webp" alt="">`, "けいけんち", "+" + o.exp]);
-  for (const k of o.itm) cards.push([itemIc(k, 36), BIKE_ITEM[k], "×1"]);
-  const max = m.lv >= IKU.LV_MAX && !o.up, need = ikuNeed(o.lvMae);
+  if (o.exp && m && !(m.lv >= IKU.LV_MAX && !o.up)) cards.push([`<img src="img/ui_exp.webp" alt="">`, "けいけんち", "+" + o.exp]);
+  for (const k of o.itm) cards.push([itemIc(k, 36), BIKE_ITEM[k], "×" + ((o.itmN || {})[k] || 1)]);
+  const max = !m || (m.lv >= IKU.LV_MAX && !o.up), need = m ? ikuNeed(o.lvMae) : 1;
   L.innerHTML = `<small class="kkMi">${o.win ? "手に 入れた もの" : "けっか"}</small><div class="kkRow">${cards.map(([ic, nm, v]) => `<div class="kkC">${ic}<small>${nm}</small><b>${v}</b></div>`).join("")}</div>`
     + (max ? "" : `<div class="kkBar"><div class="kkBH"><span>けいけんち</span><span class="kkBLv">Lv ${o.lvMae}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div>`)
     + (o.up ? `<div class="kkUp"><img class="kkGo" src="img/fx_gokou.webp" alt=""><div class="kkRib"><svg viewBox="0 0 800 163" aria-label="レベル アップ"><defs><linearGradient id="kkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#e39a22"/></linearGradient><path id="kkP" d="M 196,66 Q 400,50 604,66"/></defs><text><textPath href="#kkP" startOffset="50%">レベル アップ</textPath></text></svg></div><div class="kkLv">Lv ${o.lvMae} <i>→</i> <em>Lv ${m.lv}</em></div><small>そだてポイント +${o.up * IKU.PT}</small>${shinkaOK(m) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}</div>` : "");
@@ -7617,7 +7623,7 @@ const WZ_ICON = ["mamoru", "niramu", "suiyose", "kasoku", "kaen", "honokabe", "t
 function wzIcon(id, mon, s) { const wi = WZ_ICON.indexOf(id); if (wi >= 0) return `<i class="ti wi" style="--k:${wi}${s ? ";--s:" + s : ""}"></i>`;
   const tp = wzTp(id, mon), k = WZ[id] && WZ[id].ic != null ? WZ[id].ic : TP_K(tp); return k >= 0 ? `<i class="ti" style="--k:${k}${s ? ";--s:" + s : ""}"></i>` : `<b class="wzNm">${wzNamae(id, mon)}</b>`; }
 function ikuCourse(n) { // コースの けいけんち（TEST・DEMO は なし）
-  const am = aibouMon(); if (!am || TEST || DEMO) return; const up = ikuGain(am, n);
+  const am = aibouMon(); if (!am || TEST || DEMO) return; const up = ikuGain(am, n); if (GKK && GKK.ref === am && am.st) { GKK.exp += n; GKK.up += up; }
   if (up) { pop(P.x, 150, "Lv " + am.lv, "#ffd54a", 46); ring(P.x, 120, "255,213,74", 140, 0.6, 6); }
 }
 function ikuKatsu(mon, boss) { return ikuGain(mon, boss ? IKU_EXP.BOSS : IKU_EXP.KATSU); } // バトルに かった
@@ -8358,6 +8364,7 @@ function renshuOwari() {
 function renshuModoru() { const tut = TEST && TEST.renshu === "tut" && !TEST.kara; $("tutBox").classList.remove("on"); TEST = null; state = "title"; clearTimeout(renshuIu.t); $("renHint").classList.remove("on"); showMenu(); if (!tut) renshuOpen(); }
 $("againBtn1").onclick = () => start(STG, SUB);
 $("againBtn2").onclick = () => start(STG, SUB);
+$("goalOk").onclick = () => { $("goal").classList.remove("dan1"); beep(660, 990, 0.08, "sine", 0.06); setTimeout(showNewNou, 400); }; // v30.54 2だんめ（メニュー）へ
 
 // ---------- v30.08 Android の「もどる」（ユーザー「たてに 長くて 閉じる ボタンが 見えない 時に もどると アプリが 終わる」「こうなる ところ いっぱい ある」）：アプリを 終わらせず、いちばん 上の 画面を 閉じる ----------
 const mieru = el => !!el && !el.hidden && el.getClientRects().length > 0;
