@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.62"; // ばんごう
+const BAN = "v30.63"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2764,6 +2764,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkIn{display:flex;align-items:center;gap:10px}
 .gkKao{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid rgba(230,190,100,.7);background:rgba(30,50,100,.7);overflow:hidden}
 .gkKao img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;scale:1.5;translate:0 14%}.gkKao canvas{width:100%;height:100%;display:block}.gkKao img.mk{object-fit:contain;object-position:50% 50%;scale:1.9;translate:-14% 10%}
+.rkKijun{font-size:12px!important;font-weight:500!important;opacity:.7;text-align:left;line-height:1.5;margin:6px 2px 0!important}@media (orientation:landscape) and (max-height:520px){.rkKijun{font-size:11px!important;margin:2px 2px 0!important;line-height:1.35}}
 .kkKz{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#cfe6ff;padding:3px 4px 0;white-space:nowrap}.kkKz>span:first-child{color:#8fe3ff}.kkKz b{color:#fff;font-size:13px}.gkPg2 .kkKz{font-size:14px}.gkPg2 .kkKz b{font-size:15px}.gkR{flex:1;min-width:0}.gkT{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#cfe6ff;padding:0 2px 2px}
 .gkT>span:first-child{white-space:nowrap;overflow:hidden;min-width:0;margin-right:6px}.gkL{font-size:14px;color:#fff;white-space:nowrap;flex:none}.gkL em{font-style:normal;font-size:18px;color:#ffd54a;text-shadow:0 0 8px rgba(255,200,60,.8)}.gkL i{font-style:normal;color:#ffd54a;margin:0 2px}
 .gkRow.ai .kkN{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15)}
@@ -6679,8 +6680,9 @@ async function rkShow(box) { // ランキングの いちらん
   try { list = await rkLoad(); } catch (e) { box.innerHTML = `<p class="small">つながらない。あとで もう いちど。</p>`; return; }
   const me = RK && RK.uid, total = rkTotal(), i = list.findIndex(x => x.id === me);
   const row = (x, n) => `<div class="rkRow${x.id === me ? " me" : ""}${n <= 3 ? " top" : ""}"><span class="rn">${n}</span><span class="nm">${rkEsc(x.name)}</span><span class="rl">Lv ${x.lv}</span><span class="tt">${x.total.toLocaleString()}</span></div>`;
-  box.innerHTML = `<div class="rkRow" style="opacity:.6;font-size:12px;border:0;padding-bottom:2px"><span class="rn"></span><span>名前</span><span>レベル</span><span class="tt" style="color:inherit">クリスタル ごうけい（コース＋バトル）</span></div>
+  box.innerHTML = `<div class="rkRow" style="opacity:.6;font-size:12px;border:0;padding-bottom:2px"><span class="rn"></span><span>名前</span><span>レベル</span><span class="tt" style="color:inherit">クリスタル ごうけい</span></div>
     <div class="rkList">${list.map((x, n) => row(x, n + 1)).join("") || '<p class="small" style="text-align:center;opacity:.7">まだ だれも いない</p>'}</div>
+    <p class="rkKijun">じゅんいは、コースと バトルで もらった クリスタルの 合計（つかっても へらない）。おくりもの・こうかんで もらった ぶんは 入らない。レベルは コースの ぶんだけで きまる。</p>
     ${RK && RK.name ? (i < 0 ? `<p class="small" style="opacity:.75">${rkEsc(RK.name)}　Lv ${lvOf(getExp())}　${total.toLocaleString()}（${RANKING.kazu}い より した）</p>` : "") +
       `<div class="btns" style="margin-top:6px"><button class="btn2" id="rkRename">名前を かえる</button><button class="btn2" id="rkLeave">ランキングから ぬける</button></div>`
     : `<div class="btns" style="margin-top:6px"><button class="btn" id="rkJoin">さんか する</button></div>`}`;
