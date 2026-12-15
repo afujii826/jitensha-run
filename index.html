@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.54"; // ばんごう
+const BAN = "v30.55"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2687,7 +2687,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkIn{display:flex;align-items:center;gap:10px}
 .gkKao{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid rgba(230,190,100,.7);background:rgba(30,50,100,.7);overflow:hidden}
 .gkKao img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;scale:1.5;translate:0 14%}.gkKao canvas{width:100%;height:100%;display:block}.gkKao img.mk{object-fit:contain;object-position:50% 50%;scale:1.9;translate:-14% 10%}
-.gkR{flex:1;min-width:0}.gkT{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#cfe6ff;padding:0 2px 2px}
+.kkKz{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:#cfe6ff;padding:3px 4px 0;white-space:nowrap}.kkKz>span:first-child{color:#8fe3ff}.kkKz b{color:#fff;font-size:13px}.gkPg2 .kkKz{font-size:14px}.gkPg2 .kkKz b{font-size:15px}.gkR{flex:1;min-width:0}.gkT{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:800;color:#cfe6ff;padding:0 2px 2px}
 .gkT>span:first-child{white-space:nowrap;overflow:hidden;min-width:0;margin-right:6px}.gkL{font-size:14px;color:#fff;white-space:nowrap;flex:none}.gkL em{font-style:normal;font-size:18px;color:#ffd54a;text-shadow:0 0 8px rgba(255,200,60,.8)}.gkL i{font-style:normal;color:#ffd54a;margin:0 2px}
 .gkRow.ai .kkN{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15)}
 .gkSub{display:block;text-align:center;font-size:13px!important;font-weight:800;color:#ffe08a;margin-top:6px;opacity:0}.gkRow.up .gkSub{animation:kkIn .4s .2s cubic-bezier(.2,1.6,.4,1) forwards}
@@ -7332,11 +7332,11 @@ function goalPg(n) {
   { const L0 = lvOf(o.eMae), L1 = lvOf(o.eAto), pr = (e, L) => (e - lvStart(L)) / lvNeed(L) * 100, nou = [];
     for (let i = nouKazu(o.eMae); i < Math.min(nouKazu(o.eAto), NOURYOKU.length); i++) nou.push(nouName(i));
     let kao = ""; try { kao = `<canvas data-src="${riderSet().koki[0]}" data-k="rd"></canvas>`; } catch (e) {}
-    rows.push({ c: "rd", kao, nm: "ライダー", l0: L0, l1: L1, p0: pr(o.eMae, L0), p1: pr(o.eAto, L1), sub: nou.length ? "新しい のうりょく：" + nou.join("・") : "" }); }
+    rows.push({ c: "rd", kao, nm: "ライダー", l0: L0, l1: L1, p0: pr(o.eMae, L0), p1: pr(o.eAto, L1), g: o.eAto - o.eMae, ato: lvStart(L1) + lvNeed(L1) - o.eAto, sub: nou.length ? "新しい のうりょく：" + nou.join("・") : "" }); }
   if (o.ai && o.ai.ref) { const a = o.ai, m = a.ref, mx = m.lv >= IKU.LV_MAX && !a.up;
     let kao = ""; try { const im = monImg(MONSTERS[m.sp] || MONSTERS[0], m.st); if (im) kao = `<canvas data-src="${im.src}" data-k="mon"></canvas>`; } catch (e) {}
-    if (!mx) rows.push({ c: "ai", kao, mon: m, nm: monYobi(m), l0: a.lvMae, l1: m.lv, p0: a.expMae / ikuNeed(a.lvMae) * 100, p1: m.exp / ikuNeed(m.lv) * 100, sub: a.up ? `そだてポイント +${a.up * IKU.PT}` + (shinkaOK(m) ? "　しんか できる" : "") : "" }); }
-  P.innerHTML = rows.map(r => `<div class="gkRow ${r.c}">${r.l1 > r.l0 ? gkRibbon() : ""}<div class="gkIn"><div class="gkKao">${r.kao || "<canvas></canvas>"}</div><div class="gkR"><div class="gkT"><span>${r.nm}</span><span class="gkL">Lv ${r.l0}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div></div>${r.sub ? `<small class="gkSub">${r.sub}</small>` : ""}</div>`).join("");
+    if (!mx) rows.push({ c: "ai", kao, mon: m, nm: monYobi(m), l0: a.lvMae, l1: m.lv, p0: a.expMae / ikuNeed(a.lvMae) * 100, p1: m.exp / ikuNeed(m.lv) * 100, g: a.exp, ato: m.lv >= IKU.LV_MAX ? null : ikuNeed(m.lv) - m.exp, sub: a.up ? `そだてポイント +${a.up * IKU.PT}` + (shinkaOK(m) ? "　しんか できる" : "") : "" }); }
+  P.innerHTML = rows.map(r => `<div class="gkRow ${r.c}">${r.l1 > r.l0 ? gkRibbon() : ""}<div class="gkIn"><div class="gkKao">${r.kao || "<canvas></canvas>"}</div><div class="gkR"><div class="gkT"><span>${r.nm}</span><span class="gkL">Lv ${r.l0}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div>${kkKazu(r.g, r.ato)}</div></div>${r.sub ? `<small class="gkSub">${r.sub}</small>` : ""}</div>`).join("");
   rows.forEach((r, i) => {
     const R = P.children[i], W = R.querySelector(".kkW"), N = W.querySelector(".kkN"), Ho = W.querySelector(".kkHo"), up = r.l1 > r.l0;
     R.querySelectorAll("canvas[data-src]").forEach(gkKao);
@@ -7353,6 +7353,7 @@ function goalPg(n) {
   });
 }
 const KK = { HAJIME: 0.25, POP: 0.3, BAR: 0.8, MATSU: 0.25, KAZOE: 0.6 }; // びょう：さいしょ・カードの 間・バーが のびる・満タンで 止まる・クリスタルを 数える
+function kkKazu(g, ato) { return `<div class="kkKz"><span>+${Math.max(0, Math.round(g || 0))}</span>${ato == null ? "<span>さいこう Lv</span>" : `<span>つぎの Lv まで あと <b>${Math.max(0, Math.round(ato))}</b></span>`}</div>`; } // v30.55 ユーザー「ここ 数字 書いて ほしい」「どれだけ かくとく したのか、あと どれくらい なのか」
 function kkPon(el, s = 1, x = "50%") { const d = document.createElement("i"); d.className = "kkPon"; d.style.setProperty("--s", s); d.style.left = x; el.appendChild(d); setTimeout(() => d.remove(), 700); } // 光の 粒が 広がって 消える（6コマ）
 function btKekka(o) {
   const L = o.L || $("btEndL"), m = o.ref; L.innerHTML = ""; if (!m && !o.L) return; // o.L：ゴールの 1だんめでも 使う（v30.54）
@@ -7361,7 +7362,7 @@ function btKekka(o) {
   for (const k of o.itm) cards.push([itemIc(k, 36), BIKE_ITEM[k], "×" + ((o.itmN || {})[k] || 1)]);
   const max = !m || (m.lv >= IKU.LV_MAX && !o.up), need = m ? ikuNeed(o.lvMae) : 1;
   L.innerHTML = `<small class="kkMi">${o.win ? "手に 入れた もの" : "けっか"}</small><div class="kkRow">${cards.map(([ic, nm, v]) => `<div class="kkC">${ic}<small>${nm}</small><b>${v}</b></div>`).join("")}</div>`
-    + (max ? "" : `<div class="kkBar"><div class="kkBH"><span>けいけんち</span><span class="kkBLv">Lv ${o.lvMae}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div></div>`)
+    + (max ? "" : `<div class="kkBar"><div class="kkBH"><span>けいけんち</span><span class="kkBLv">Lv ${o.lvMae}</span></div><div class="kkW"><div class="kkN"></div><img class="kkHo" src="img/fx_bar_hoshi.webp" alt=""></div>${kkKazu(o.exp, m.lv >= IKU.LV_MAX ? null : ikuNeed(m.lv) - m.exp)}</div>`)
     + (o.up ? `<div class="kkUp"><img class="kkGo" src="img/fx_gokou.webp" alt=""><div class="kkRib"><svg viewBox="0 0 800 163" aria-label="レベル アップ"><defs><linearGradient id="kkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".55" stop-color="#ffd54a"/><stop offset="1" stop-color="#e39a22"/></linearGradient><path id="kkP" d="M 196,66 Q 400,50 604,66"/></defs><text><textPath href="#kkP" startOffset="50%">レベル アップ</textPath></text></svg></div><div class="kkLv">Lv ${o.lvMae} <i>→</i> <em>Lv ${m.lv}</em></div><small>そだてポイント +${o.up * IKU.PT}</small>${shinkaOK(m) ? `<small class="shOK">しんか できる（モンスター）</small>` : ""}</div>` : "");
   const C = [...L.querySelectorAll(".kkC")], t = i => (KK.HAJIME + i * KK.POP) * 1000;
   C.forEach((c, i) => setTimeout(() => { if (!c.isConnected) return; c.classList.add("on"); kkPon(c, 0.9); beep(880 + i * 180, 1320 + i * 180, 0.09, "sine", 0.06);
