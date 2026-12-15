@@ -2627,7 +2627,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkSub{display:block;text-align:center;font-size:13px!important;font-weight:800;color:#ffe08a;margin-top:6px;opacity:0}.gkRow.up .gkSub{animation:kkIn .4s .2s cubic-bezier(.2,1.6,.4,1) forwards}
 .gkPg2{gap:26px!important;margin-top:30px!important}
 @media (orientation:landscape) and (max-height:520px){.gkPg2{flex-direction:row!important;align-items:stretch!important;justify-content:center;gap:12px!important}.gkPg2 .gkRow{width:min(320px,44vw)}#goal .card:has(.gkPg2){max-width:min(760px,96vw)}.gkPg1{display:grid!important;grid-template-columns:auto auto;grid-auto-rows:auto;column-gap:18px;row-gap:8px;justify-content:center;align-items:center;justify-items:start}.gkPg1 .gkCry{grid-column:1;grid-row:1/span 3;align-self:center}.gkPg1>:not(.gkCry){grid-column:2}.gkPg1 .gkItm{justify-content:flex-start}}#goal.kk #goalLv,#goal.kk #goalLv+.bar,#goal.kk #goalKazu,#goal.kk #goalGot,#goal.kk #goalBest{display:none}#goalDan1 .btEndL{margin:4px 0 10px}#goal .card>.btns:last-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:340px;margin:12px auto 0}#goal .card>.btns:last-child>button{width:100%;margin:0;min-height:46px;white-space:nowrap}#nextBtn2{grid-column:1/-1}@media (orientation:landscape) and (max-height:520px){#goal .card>.btns:last-child{display:flex;flex-wrap:wrap;justify-content:center;max-width:560px;gap:8px}#goal .card>.btns:last-child>button{flex:1 1 0;min-height:40px}#goal .card>.btns:last-child::before{content:"";flex-basis:100%;order:2}#nextBtn2,#againBtn2,#toMap2{order:1}#toRoom2,#toMenu2{order:3;flex:0 1 160px!important}#nextBtn2{grid-column:auto}} /* ユーザー「横に ならべすぎ、似た 物で まとめて 2行」：1行目 コース（つぎへ・もういちど・マップ）、2行目 画面（モンスター・メニュー） */.goalOk{min-width:160px}
-.nouH1{display:none}#goalNext{word-break:keep-all}
+.nouH1{display:none}#goalNext{word-break:keep-all}.gkMigi{display:contents}
+@media (orientation:landscape) and (max-height:520px){#goalPg.gkPg1{display:flex!important;flex-direction:row;align-items:stretch;justify-content:center;column-gap:26px}.gkPg1 .gkCry{align-self:stretch;min-height:96px}.gkMigi{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px}.gkMigi:has(>:nth-child(2)){justify-content:space-between}.gkMigi .gkItm{justify-content:flex-start}}
 @media (orientation:landscape) and (max-height:520px){ /* v30.54 チャッピーの よこ画面 イメージ（mock_goal3_yoko_a）に 合わせる：カードを 大きく・文字を 大きく */
 #goal .card{max-width:min(800px,88vw)!important;padding:14px 30px 16px}#goal .card>h1{font-size:34px;margin:0 0 6px}
 #goalPg.gkPg1{column-gap:26px;row-gap:10px;margin:4px 0 14px}
@@ -7221,10 +7222,10 @@ function goalPg(n) {
   if (n === 1) {
     h1.textContent = "ステージ クリア";
     const tags = [o.hb && `はじめて クリア +${o.hb}`, o.pf && `PERFECT +${o.pf}`].filter(Boolean); // ユーザー「はじめて★ ボーナスは 意味 わからない」→ 何の 分か と 数を 書く（ボーナスは v25 から 0）
-    P.innerHTML = `<div class="gkCry"><img src="${GAZOU.crystal}" alt=""><div><small>クリスタル</small><b>+0</b></div></div>`
+    P.innerHTML = `<div class="gkCry"><img src="${GAZOU.crystal}" alt=""><div><small>クリスタル</small><b>+0</b></div></div><div class="gkMigi">` /* よこ画面は 右の 列を クリスタルの 箱と 同じ 高さに */
       + (tags.length ? `<div class="gkTags">${tags.map(s => `<span>${s}</span>`).join("")}</div>` : "")
       + `<div class="gkGot">とった クリスタル <b>${o.gotN} / ${o.itemsN}</b>${o.gateMiss ? `<i>ゲート ミス ${o.gateMiss}</i>` : ""}</div>`
-      + (o.itm.length ? `<div class="gkItm">${o.itm.map(k => `<span>${itemIc(k, 28)}${BIKE_ITEM[k]}<b>×${o.itmN[k] || 1}</b></span>`).join("")}</div>` : "");
+      + (o.itm.length ? `<div class="gkItm">${o.itm.map(k => `<span>${itemIc(k, 28)}${BIKE_ITEM[k]}<b>×${o.itmN[k] || 1}</b></span>`).join("")}</div>` : "") + "</div>";
     const B = P.querySelector(".gkCry b"), t0 = performance.now(), f = () => { if (!B.isConnected || GK_PG !== 1) return; const k = Math.min(1, (performance.now() - t0) / (GK.KAZOE * 1000)); B.textContent = "+" + Math.round(o.kachi * (1 - (1 - k) * (1 - k))); if (k < 1) requestAnimationFrame(f); else kkPon(P.querySelector(".gkCry"), 1.1); };
     setTimeout(f, 250); P.querySelectorAll(".gkTags span,.gkItm span").forEach((e, i) => { e.style.animationDelay = (0.5 + i * 0.12) + "s"; });
     return;
