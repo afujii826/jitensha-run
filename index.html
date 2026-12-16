@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.66"; // ばんごう
+const BAN = "v30.67"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2261,6 +2261,8 @@ body.wzOn #wzBar{display:grid}
 .mpN.s1,.mpN.s2{color:#0d2150;text-shadow:0 0 3px rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.8)} /* v30.65 白・水色の 宝石は 紺の 字 */
 .mpN.now::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 3px rgba(130,225,255,.8),0 0 18px 5px rgba(130,225,255,.65);animation:mpPulse 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes mpPulse{50%{transform:scale(1.2);opacity:.35}}
+.mpWa{position:absolute;pointer-events:none;transform:translate(-50%,-50%);animation:mpWa 1.8s ease-in-out infinite}
+@keyframes mpWa{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
 .mpRider{position:absolute;pointer-events:none;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.65));animation:mpUki 1.6s ease-in-out infinite}
 @keyframes mpUki{50%{margin-top:-5px}}
 .mapBar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:26px calc(14px + var(--sr)) calc(12px + env(safe-area-inset-bottom,0px)) calc(14px + var(--sl));background:linear-gradient(transparent,rgba(6,10,20,.9) 55%);pointer-events:none}
@@ -6127,11 +6129,13 @@ function mapNode(cls, txt, x, y, size) {
   const b = document.createElement("button"); b.className = "mpN " + cls; b.textContent = txt;
   b.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;font-size:${Math.max(11, Math.round(size * 0.3))}px`; return b;
 }
+const MAP_WA = 2.6; // 光の 輪の はば（マスの 何ばい）
 function mapRider(box, size, pos, t0, mae, tmax) { // v29.71 ユーザー「進む 向きを 向く」「タップした 所へ アニメーションで 動く」。pos(t)＝道の 上の 場所、mae＝「前」を 見る はば
   const F = riderSet().koki; F.forEach(u => { const i = new Image(); i.src = u; });
   const r = new Image(); r.className = "mpRider"; r.alt = ""; r.src = F[0]; r.style.width = Math.round(size * 0.95) + "px"; box.appendChild(r);
+  const wa = new Image(); wa.className = "mpWa"; wa.alt = ""; wa.src = "img/ui_mapwa.webp"; wa.style.width = Math.round(size * MAP_WA) + "px"; box.insertBefore(wa, box.querySelector(".bg")?.nextSibling || box.firstChild); // v30.67 自分の いる 所に 光の 輪（ユーザー「自分の キャラが いる 場所 見つけにくい」）。マスの 後ろに 置くので 数字は かくれない
   const R = { el: r, t: t0, muki: 1, raf: 0, ugoki: false };
-  const oku = t => { const [x, y] = pos(t); r.style.left = x + "px"; r.style.top = (y - size * 0.3) + "px"; R.t = t; };
+  const oku = t => { const [x, y] = pos(t); r.style.left = x + "px"; r.style.top = (y - size * 0.3) + "px"; wa.style.left = x + "px"; wa.style.top = (y + size * 0.12) + "px"; R.t = t; };
   const muku = dx => { if (Math.abs(dx) > 1.5) R.muki = dx > 0 ? 1 : -1; r.style.transform = `translate(-50%,-100%) scaleX(${R.muki})`; };
   const yasumu = () => { R.ugoki = false; r.src = F[0]; const t = R.t; muku(t + mae <= tmax ? pos(t + mae)[0] - pos(t)[0] : pos(t)[0] - pos(t - mae)[0]); }; // 止まって いる 時は 道の 先を 向く
   R.iku = (t1, sec) => { cancelAnimationFrame(R.raf); const ta = R.t, t00 = performance.now(); if (Math.abs(t1 - ta) < 1e-6) return yasumu(); R.ugoki = true; let km = -1;
