@@ -2034,7 +2034,7 @@ const GAZOU = {
   rider: { koki: ["img/rider_1.webp", "img/rider_2.webp", "img/rider_3.webp", "img/rider_4.webp"], jump: "img/rider_jump.webp" },
   ookisa: { monster: [0, 125, 170, 215], rider: 105 },
   noruRider: "img/rider_noru.webp", // v29.78 ひっさつわざの 間：じてん車を おりて あいぼうに のる 少年（チャッピー「少年の乗馬姿を描画」）
-  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hit_hb: "img/fx_hit_hibana.webp", fukkatsu: "img/fx_fukkatsu.webp", crash_hb: "img/fx_crash_hibana.webp", tsubu: "img/fx_tsubu_hiro.webp", ribbon_fx: "img/ui_ribbon_fx.webp", cut_hikari: "img/fx_cut_hikari.webp", kizuki: "img/ui_kizuki.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
+  fx: { wing: "img/fx_nidan.webp", slide: "img/fx_slide.webp", dash: "img/fx_dash.webp", baria: "img/fx_baria2.webp", rocket: "img/fx_rocket.webp", kaze: "img/fx_kaze.webp", baku: "img/fx_baku.webp", hk_s: "img/fx_hajike_s.webp", hk_m: "img/fx_hajike_m.webp", hk_l: "img/fx_hajike_l.webp", hit_hb: "img/fx_hit_hibana.webp", fukkatsu: "img/fx_fukkatsu.webp", crash_hb: "img/fx_crash_hibana.webp", tsubu: "img/fx_tsubu_hiro.webp", ribbon_fx: "img/ui_ribbon_fx.webp", cut_hikari: "img/fx_cut_hikari.webp", keikai: "img/ui_keikai.webp", hj_honoo: "img/fx_hj_honoo.webp", hj_mizu: "img/fx_hj_mizu.webp", hj_kami: "img/fx_hj_kami.webp", hj_kori: "img/fx_hj_kori.webp", bt_mori: "img/fx_bt_mori.webp", bt_iwa: "img/fx_bt_iwa.webp", bt_yami: "img/fx_bt_yami.webp", bt_sora: "img/fx_bt_sora.webp", bt_hagane: "img/fx_bt_hagane.webp", bt_doku: "img/fx_bt_doku.webp", bt_esper: "img/fx_bt_esper.webp", bt_ghost: "img/fx_bt_ghost.webp", bt_hikkaki: "img/fx_bt_hikkaki.webp", bt_kamae: "img/fx_bt_kamae.webp", bt_kachi: "img/fx_bt_kachi.webp", aura: "img/fx_aura.webp", goko: "img/fx_goko.webp", atsumaru: "img/fx_atsumaru.webp", bt_yokoku: "img/fx_bt_yokoku12.webp", bt_yoke: "img/fx_bt_yoke.webp", shogeki: "img/fx_shogeki.webp", hibana: "img/fx_hibana.webp", bt_iwa_sp: "img/fx_bt_iwa_sp.webp",
     honoo: "img/fx_honoo.webp", nami: "img/fx_nami.webp", tsuru: "img/fx_tsuru.webp", kori: "img/fx_kori.webp", kami: "img/fx_kami.webp", iwa: "img/fx_iwa.webp", yami: "img/fx_yami.webp", sora: "img/fx_sora.webp", hissatsu: "img/fx_hissatsu.webp", kyukouka: "img/fx_kyukouka.webp" },
   glider: "img/glider2.webp",
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
@@ -3626,7 +3626,7 @@ function aibouPower(a = STG) { // あいぼうの 強さ ＝ すがた（1〜3�
 }
 const tekiTsuyosa = () => (STAGES[STG].teki && STAGES[STG].teki.tsuyosa) || 1;
 const tekiHoubi = () => Math.max(2, Math.round(stageMax(STG, SUB) * 0.012)); // たおした 時の クリスタル
-const KIZUKI = { t0: -9, T: 0.75, S: 44 }; // あいぼうが 取りのがしに 気づいた マーク（ユーザー「その場所に のこってるのが おかしい」）
+const KEIKAI = { t0: -9, T: 1.1, S: 50, YOKO: 0.25 }; // v30.67 てきが 来た：あいぼうの 頭の 上に 警戒の「!」（ユーザー「◀ を やめて あいぼうが ! で 気づく」）。YOKO＝よこ画めん・タブレットは 画めんに 入る 何びょう 前か（たて スマホは TEKI_YOKOKU）
 var GKK = null, GOAL_O = null; // ゴールの 1だんめ（手に 入れた もの）。var：さいしょの デモの 前に 使う
 let AIBOU_TORI = null, AIBOU_VX = 300, AIBOU_PX = 0; // v30.22 取りに 行く 1こ・主人公の 速さ（px/秒）
 let AIBOU_YORI = 0; // v29.98 あいぼうが 取りのがした クリスタルに 少し 寄る 高さ（px）
@@ -4392,7 +4392,7 @@ function update(dt) {
           if (T && T.items !== items) AIBOU_TORI = null;
           if (!AIBOU_TORI) {
             let tgt = null; for (const it of items) if (!it.got && it.x < pcx - mg && (it.gap ?? 1e9) <= yoriMax() && it.x > ax + 20 && it.x < ax + YORI.MAE && (!tgt || it.x < tgt.x)) tgt = it; // 主人公が 通りすぎた「おしい」もの
-            if (tgt) { AIBOU_TORI = { it: tgt, items, ph: "iku", t: 0, y0: now, T: Math.max(0.22, (tgt.x - ax) / Math.max(150, AIBOU_VX)) }; KIZUKI.t0 = t; } // v30.54 「!」は あいぼうの 頭の 上に ついて いく（drawKizuki）
+            if (tgt) { AIBOU_TORI = { it: tgt, items, ph: "iku", t: 0, y0: now, T: Math.max(0.22, (tgt.x - ax) / Math.max(150, AIBOU_VX)) }; } // v30.67 取りのがしの「!」は やめた（ユーザー「全然 機能してない」）
             else AIBOU_YORI *= Math.max(0, 1 - dt * 6); // 何も ない 時は 主人公の 道に もどった まま
           }
           const R = AIBOU_TORI;
@@ -4910,15 +4910,11 @@ const TEKI_IRO = { kougen: ["#6a5a48", "#a89070", "255,210,120"], kazan: ["#a830
   kumo: ["#5a6278", "#9aa4bc", "255,240,120"], tenku: ["#6a4a7a", "#c89ac8", "255,240,160"], yami: ["#2a1240", "#7040a8", "230,120,255"], saigo: ["#3a2a1a", "#c09040", "255,80,80"] };
 const TEKI_YOKOKU = 1.3; // てきが 画めんに 入る 前の よこくの びょうすう
 const SUMAHO = Math.min(screen.width, screen.height) < 600; // スマホ（みじかい ほうの へんが 600px みまん）
-function drawTekiYokoku() { // 画めんの そとから くる てき：みぎはしに しるし（ちかづくほど こく・大きく）
-  if (state !== "play" || DEMO || !SUMAHO || innerWidth > innerHeight) return; // v30.37 よこ 画めんも ださない（ユーザー「横画面は 出さないって 言ってたのに 出てる」）。タブレット・パソコンでは ださない（v28.93、ユーザー「タブレットだと はやくから たいさく できて かんたん すぎる」）
-  for (const e of teki) { if (!e.alive) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * TEKI_YOKOKU) continue;
-    const k = 1 - out / (HAYASA * TEKI_YOKOKU), blink = 0.5 + 0.5 * Math.sin(t * 14), x = viewW - 26, y = Math.max(topV + 90, Math.min(GROUND_Y - 20, sy(e.b + (e.h || 0) + 40)));
-    if (!e.yokoku) { e.yokoku = true; beep(520, 660, 0.09, "triangle", 0.05); }
-    ctx.save(); ctx.globalAlpha = 0.35 + 0.6 * k; ctx.translate(x - 4, y); const r = 17 + 6 * k;
-    ctx.fillStyle = "rgba(20,10,10,.6)"; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 7); ctx.fill();
-    ctx.strokeStyle = `rgba(255,110,80,${0.7 + 0.3 * blink})`; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, 7); ctx.stroke();
-    ctx.fillStyle = "rgba(255,235,225,.95)"; ctx.beginPath(); ctx.moveTo(-r * 0.55, 0); ctx.lineTo(r * 0.35, -r * 0.5); ctx.lineTo(r * 0.35, r * 0.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function drawTekiYokoku() { // 画めんの そとから くる てき：あいぼうが 気づいて 頭の 上に「!」（v30.67、前は みぎはしに ◀）
+  if (state !== "play" || DEMO) return;
+  const mae = SUMAHO && innerWidth <= innerHeight ? TEKI_YOKOKU : KEIKAI.YOKO; // たて スマホ＝少し 前（前の ◀ と 同じ）、よこ・タブレット・パソコン＝入る 寸前
+  for (const e of teki) { if (!e.alive || e.yokoku) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * mae) continue;
+    e.yokoku = true; if (t - KEIKAI.t0 > KEIKAI.T * 0.6) { KEIKAI.t0 = t; beep(520, 660, 0.09, "triangle", 0.05); } } // つづけて 来た 時は 1回だけ
 }
 let kiraCv = null;
 function kirari(im, L, T, W, H, u) { // はじいた てきの からだに 白い 光りが 左→右へ 走る（からだの 形の 中だけ）
@@ -8207,8 +8203,8 @@ function auraOn(mon) { // わざを つかった あとや ガード・のる �
 function trailY(x) { for (let i = trail.length - 1; i > 0; i--) { const a = trail[i - 1], b = trail[i]; if (a.x <= x && x <= b.x) return a.y + (b.y - a.y) * (x - a.x) / Math.max(1e-6, b.x - a.x); } return gh(x); } // 主人公が x を 通った 時の 高さ
 function drawPartner() {
   const mon = curMon();
-  if (!mon || mon.st < 1) return;
-  const m = MONSTERS[mon.sp]; if (!m) return;
+  if (!mon || mon.st < 1 || !MONSTERS[mon.sp]) { drawKeikai(P.x - camX + 10, sy(P.y + 120)); return; } // あいぼうが いない 時は ライダーの 頭の 上
+  const m = MONSTERS[mon.sp];
   const last = trail[trail.length - 1];
   if (last && P.x < last.x - 1) trail = [];                         // 新しく はしりはじめた
   if (!last || P.x > last.x || !trail.length) trail.push({ x: P.x, y: P.y });
@@ -8223,7 +8219,7 @@ function drawPartner() {
   if (WAZA.noru > 0 || WAZA.guard > 0) { // のる：じてん車の した ／ ガード：頭の 上
     const k = WAZA.noru > 0 ? noruK(mon) : aibouK(mon), gy = WAZA.noru > 0 ? P.y - NORU_TAKASA : P.y + 150 + Math.sin(t * 4) * 6;
     ctx.save(); ctx.translate(P.x - camX + (WAZA.noru > 0 ? 6 : 0), sy(gy)); ctx.scale(k, k);
-    auraOn(mon); drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); return;
+    auraOn(mon); drawMon(ctx, m, mon.st, t * 3, { ph: P.x / 14, sora: WAZA.guard > 0 || isHole(P.x) }); ctx.restore(); drawKeikai(P.x - camX + 10, sy(WAZA.guard > 0 ? gy + 70 : P.y + 120)); return;
   }
   AIBOU_Y = { x: px, y }; y += AIBOU_YORI; // v29.98 取りのがした クリスタルに 寄った ぶん
   const x = px - camX, k = aibouK(mon), gb = gh(px), sora = y - gb > 3;
@@ -8244,15 +8240,16 @@ function drawPartner() {
   else if (tk.f >= 1 && tk.on) hikari(0.36 + 0.08 * Math.sin(t * 5), 0.82); // つかえる：タイプの 色で ふんわり 光る
   monNuri(m, mon.st, t * 2, { ph: px / 18, sora }, jk <= 0 && tk.f < 1 ? `rgba(14,18,34,${(0.42 * (1 - tk.f)).toFixed(2)})` : "", jk); // わざの まち：少し くらい → だんだん もとの 色に
   ctx.restore();
-  drawKizuki(x + w0 * k * 0.12, sy(y) - w0 * k * 0.58);
+  drawKeikai(x + w0 * k * 0.12, sy(y) - w0 * k * 0.58);
 }
-function drawKizuki(x, y) { // 気づきマーク：ぽんと 出て（行きすぎて 戻る）、少し ゆれて、すぐ 消える
-  const e = t - KIZUKI.t0; if (e < 0 || e > KIZUKI.T) return;
-  const u = Math.min(1, e / 0.16), k = u < 1 ? 0.3 + 0.7 * (1 + 2.6 * Math.pow(u - 1, 3) + 1.6 * Math.pow(u - 1, 2)) : 1, a = e > KIZUKI.T - 0.2 ? (KIZUKI.T - e) / 0.2 : 1;
-  const im = loadImg("img/ui_kizuki.webp"), S = KIZUKI.S * k, yy = y - 6 * Math.sin(Math.min(1, e / 0.3) * Math.PI);
+function drawKeikai(x, y) { // 警戒マーク：ぽんと 出て（行きすぎて 戻る）、はじめに 小きざみに ゆれて、少し のこって 消える
+  const e = t - KEIKAI.t0; if (e < 0 || e > KEIKAI.T) return;
+  const u = Math.min(1, e / 0.14), k = u < 1 ? 0.3 + 0.7 * (1 + 2.6 * Math.pow(u - 1, 3) + 1.6 * Math.pow(u - 1, 2)) : 1, a = e > KEIKAI.T - 0.2 ? (KEIKAI.T - e) / 0.2 : 1;
+  const yure = e < 0.4 ? Math.sin(e * 70) * 3 * (1 - e / 0.4) : 0; // ハッと する ゆれ（はじめの 0.4びょう だけ）
+  const im = loadImg("img/ui_keikai.webp"), S = KEIKAI.S * k, yy = y - 8 * Math.sin(Math.min(1, e / 0.25) * Math.PI); x += yure;
   ctx.save(); ctx.globalAlpha = Math.max(0, a);
   if (imgOK(im)) ctx.drawImage(im, x - S / 2, yy - S, S, S);
-  else { const c = hosekiMoji("!", "#ffd54a", 40), w = c.width / HOSEKI.r * k, h = c.height / HOSEKI.r * k; ctx.drawImage(c, x - w / 2, yy - h, w, h); }
+  else { const c = hosekiMoji("!", AKA_MOJI, 44), w = c.width / HOSEKI.r * k, h = c.height / HOSEKI.r * k; ctx.drawImage(c, x - w / 2, yy - h, w, h); }
   ctx.restore();
 }
 
