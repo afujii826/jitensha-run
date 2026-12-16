@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.68"; // ばんごう
+const BAN = "v30.69"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3317,7 +3317,7 @@ function stageMax(a, k) {
 }
 // かえす・しんかに いる クリスタル：今 いちばん 先の めんの さいこうてん × SHINKA_WARIAI（金の たまごは 半分）
 // v30.34 たまごは 買ってから EGG_JIKAN たつと かえる（ユーザー「6時間で 孵化、それくらい 待てる、他に やる こと いっぱい ある」）。v30.32 の 走って かえすは やめた
-const EGG_JIKAN = 6 * 3600e3;
+const EGG_JIKAN = 3 * 3600e3; // v30.69 6→3時間（ユーザー「卵 かえるまでの 時間を 3時間に」）
 function eggT(mon) { if (!mon.t) { mon.t = Date.now() - Math.min(1, (mon.hashiru || 0) / (((TAMAGO[mon.egg] || {}).kosu) || 3)) * EGG_JIKAN; save(); } return mon.t; } // 前の たまごは 今から（走った ぶんは へらす）
 const eggNokori = mon => Math.max(0, eggT(mon) + EGG_JIKAN - Date.now());
 const eggOK = mon => mon.st === 0 && eggNokori(mon) <= 0;
@@ -6236,7 +6236,7 @@ function openRoom() {
   renderRoom();
   if (!SAVE.present) {
     SAVE.present = true; const egg = newEgg(); renderRoom();
-    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント", "たまごを 1こ てに いれた。<br>6時間 たつと かえる。", [["OK", closeModal]]);
+    showModal(c => drawEgg(c, MONSTERS[egg.sp], t), "プレゼント", "たまごを 1こ てに いれた。<br>" + Math.round(EGG_JIKAN / 3600e3) + "時間 たつと かえる。", [["OK", closeModal]]);
     SND.good();
   }
 }
