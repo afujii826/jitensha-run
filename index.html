@@ -8241,7 +8241,7 @@ function drawPartner() {
   monNuri(m, mon.st, t * 2, { ph: px / 18, sora }, jk <= 0 && tk.f < 1 ? `rgba(14,18,34,${(0.42 * (1 - tk.f)).toFixed(2)})` : "", jk); // わざの まち：少し くらい → だんだん もとの 色に
   ctx.restore();
   const atm = atamaIchi(m, mon.st, w0); // ユーザー「もう少し 頭に 近い ところ」：絵から 頭の 上を さがす
-  drawKeikai(x + (atm ? atm.x : w0 * KEIKAI.X) * k, sy(y) + (atm ? atm.y + 6 : -w0 * KEIKAI.Y) * k); // +6：頭に 少し かさねる
+  drawKeikai(x + (atm ? atm.x : w0 * KEIKAI.X) * k, sy(y) + (atm ? atm.y - 8 : -w0 * KEIKAI.Y) * k); // -8：頭に かぶらない（ユーザー「キャラに 被らない くらい」）
 }
 const ATAMA = new Map(); // 走る 絵の 1コマめから 頭の 上の 位置を 1回だけ しらべて ためる（前＝右がわ 28% の いちばん 上＝頭）
 function atamaIchi(m, st, w) {
