@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.69"; // ばんごう
+const BAN = "v30.70"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3390,7 +3390,8 @@ function reset(i = STG, k = SUB, demoMap = null) {
   }
   crUgokiSet(demoMap);
   bariaLeft = 0; fukkatsuLeft = has("fukkatsu") ? 1 : 0; reviveLeft = bikeK("fukkatsu") || 0; ITEM_POP = []; ITEM_GOT = {}; WAZA = { slide: 0, shield: 0, sup: 0, cdSlide: 0, cdShield: 0, cdRocket: 0, rocketAir: false, drill: false, hissatsu: 1, storm: 1, slow: 1, slowT: 0, lastSide: -9, falling: 0, cdTokugi: 0, hissatsuN: 1, hissatsuT: 0, dash: 0, toppa: 0, cdDash: 0, ghostT: 0, yane: 0, kage: 0, kaze: 0, noru: 0, noruN: 1, guard: 0, guardN: 1 }; BRIDGE = {}; FX = []; WZFX = []; CUT = null; GHOST = [];
-  crystals = 0; t = 0; shake = 0; endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
+  crystals = 0; t = 0; try { KEIKAI.t0 = -9; } catch (e) {} shake = 0; // v30.70 KEIKAI.t0 も もどす（前の コースの 時こくが のこり、t が そこを 通る 時に「!」が 出て いた。さいしょの reset は KEIKAI を 作る 前なので try。ユーザー「通過して しばらく してから ! が 出た」）
+  endTimer = 0; lastGround = 0; jumpBuf = -1; jumpsLeft = 1;
   try { const am = aibouMon(); GKK = am && am.st && !TEST && !DEMO ? (ikuMon(am), { ref: am, lvMae: am.lv, expMae: am.exp, exp: 0, up: 0 }) : null; } catch (e) { GKK = null; } GOAL_O = null; $("goal").classList.remove("dan1", "kk"); // さいしょの デモ（よみこみ中）は まだ aibouMon が 使えない // v30.54 コースで ふえた あいぼうの けいけんち（ゴールの 1だんめで 見せる）
   setKazu(0);
 }
