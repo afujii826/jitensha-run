@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.64"; // ばんごう
+const BAN = "v30.65"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2255,9 +2255,10 @@ body.wzOn #wzBar{display:grid}
 .wmIn{position:relative;flex:none;overflow:hidden}
 .wmScroll.pan{overflow-x:auto;touch-action:pan-x pan-y;justify-content:flex-start}.wmScroll.pan .wmIn{margin:0 auto}
 .wmIn>img.bg,.smIn>img.bg{position:absolute;top:0;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
-.mpN{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;margin:0;background:url(img/ui_mapnode.webp) 0 0/400% 100% no-repeat;color:#fff;font:800 15px/1 "Zen Kaku Gothic New",sans-serif;cursor:pointer;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9);filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));-webkit-tap-highlight-color:transparent}
+.mpN{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;margin:0;background:url(img/ui_mapnode2.webp) 0 0/400% 100% no-repeat;color:#fff;font:800 15px/1 "Zen Kaku Gothic New",sans-serif;cursor:pointer;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.9);filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));-webkit-tap-highlight-color:transparent}
 .mpN.s1{background-position:33.333% 0}.mpN.s2{background-position:66.667% 0}.mpN.s3{background-position:100% 0}
-.mpN.s0{color:#99a2b4}
+.mpN.s0{color:#aeb6c4}
+.mpN.s1,.mpN.s2{color:#0d2150;text-shadow:0 0 3px rgba(255,255,255,.95),0 0 7px rgba(255,255,255,.8)} /* v30.65 白・水色の 宝石は 紺の 字 */
 .mpN.now::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:0 0 0 3px rgba(130,225,255,.8),0 0 18px 5px rgba(130,225,255,.65);animation:mpPulse 1.5s ease-in-out infinite;pointer-events:none}
 @keyframes mpPulse{50%{transform:scale(1.2);opacity:.35}}
 .mpRider{position:absolute;pointer-events:none;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.65));animation:mpUki 1.6s ease-in-out infinite}
@@ -6117,7 +6118,7 @@ function stageBtns(box, small) { // マップ
 
 // ---------- v29.64 新しい マップ（じゅんび。MAP_RICH の 時だけ 出る）----------
 //   エリア選択＝島の 地図に 20マス（WMAP.node＝絵の 中の ざひょう）。ステージ選択＝エリアの 地図（SMAP、keshiki ごと）の 道に そって マスを 同じ 間かくで 置く
-//   マスの 絵 img/ui_mapnode.webp＝左から まだ・ひらいた・クリア・パーフェクト
+//   マスの 絵 img/ui_mapnode2.webp＝左から まだ（灰色＋鍵）・ひらいた（白い 宝石）・クリア（水色＋✓）・パーフェクト（紺＋チェッカーフラッグ）。v30.65 チャッピー（部屋「地図画面案の比較」）、ユーザーと 決めた
 const WMAP_T = { src: "img/map_world_t3.webp", w: 1024, h: 2908, cx: 512, haba: 1024, zmin: 0.36, zmax: 1.1, masu: 84, min: 46, umi: ["#002e81", "#00305c"], // たて画面用。v29.79 ユーザー「大きく 蛇行して 幅広く」「もう少し ランダムに、規則正しすぎる。エリアの 形も 合わせて」：チャッピーの 上下 2枚（chappy wmap3_hi・wmap3_lo）を つないだ 絵。絵の はば いっぱいを 画めんの はばに 合わせる（haba 1024）。michi＝道（20px ごと）、ni＝マスが 道の 何番目か（/tmp/wm/stitch3.py・way3.py・nodes3b.py）。前の 絵は img/map_world_t2.webp
   node: [[383,2630],[551,2447],[302,2312],[865,2225],[133,2029],[757,1916],[358,1824],[922,1724],[114,1586],[531,1516],[184,1356],[783,1195],[289,1056],[929,920],[877,675],[123,473],[509,399],[914,334],[292,203],[697,133]],
   ni: [19,66,84,113,161,193,214,244,286,308,328,360,389,427,510,557,577,598,631,652],
