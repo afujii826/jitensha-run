@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.65"; // ばんごう
+const BAN = "v30.66"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2927,7 +2927,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div class="mGrid"><!-- v29.68 まとめた（ユーザー「要素が ふえて きた」）：お店＝たまご・じてん車や、きろく＝ステータス・ずかん・のうりょく・ランキング -->
     <button class="mt" id="mBattle"><b>バトル</b><small>コンピュータと たいせん</small></button>
     <button class="mt" id="mRoom"><b>モンスター</b><small>かえす・しんか・あいぼう</small><i class="mBadge" id="roomBadge" style="display:none">!</i></button>
-    <button class="mt" id="mMise"><b>お店</b><small>たまご・じてん車</small><i class="mBadge" id="miseBadge" style="display:none">!</i></button>
+    <button class="mt" id="mMise"><b>ショップ</b><small>たまご・じてん車</small><i class="mBadge" id="miseBadge" style="display:none">!</i></button>
     <button class="mt" id="mRenshu"><b>れんしゅう</b><small>コースと バトルを ためす</small></button>
     <button class="mt" id="mKiroku"><b>きろく</b><small>ずかん・ランキング など</small></button>
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
@@ -8121,7 +8121,7 @@ function bikeKouunGate(g) { // こううん：赤 ゲートを 青 に・マイ�
 }
 function bikeOpen() {
   const b = bikeSave();
-  showModal(() => {}, "じてん車や", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
+  showModal(() => {}, "じてん車ショップ", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div"); box.className = "bkBox";
   const items = `<div class="bkItems">${ITEM_NARABI.map(k => `<span>${itemIc(k, 30)}<small>${BIKE_ITEM[k]}</small><b>${b.items[k] || 0}</b></span>`).join("")}</div>`;
   box.innerHTML = `<p class="small">◆${SAVE.wallet}　てきが おとす ざいりょう＋◆で 作って もらえる。のれるのは 1台。<br>バトルでは まだ 行けない エリアの ざいりょうが 出やすい。</p>${items}` + BIKE_NARABI.map(id => { const i = BIKE_IDS.indexOf(id);
@@ -8694,11 +8694,11 @@ $("mRenshu").onclick = renshuOpen;
 function menuMatome(title, rows) { // メニューの まとめ：えらぶと 前から ある ボタンの はたらきを よぶ
   showModal(() => {}, title, "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div");
-  rows.forEach(([namae, s, id]) => { const r = document.createElement("div"); r.className = "shopRow"; r.innerHTML = `<div><b>${namae}</b><small>${s}</small></div>`; const b = document.createElement("button"); b.className = "btn"; b.textContent = "ひらく";
+  rows.forEach(([namae, s, id, aida]) => { const r = document.createElement("div"); r.className = "shopRow"; if (aida) r.style.marginTop = "22px"; /* aida：前と 少し 間を あける */ r.innerHTML = `<div><b>${namae}</b><small>${s}</small></div>`; const b = document.createElement("button"); b.className = "btn"; b.textContent = "ひらく";
     b.onclick = () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; $(id).click(); }; r.appendChild(b); box.appendChild(r); });
   $("mText").appendChild(box);
 }
-$("mMise").onclick = () => menuMatome("お店", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車や", "とくべつな じてん車を 作る・強く する", "mBike"]].concat([["おくりもの", "コードで プレゼントを うけとる", "mOkuri"]]).concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan"]] : [])); // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
+$("mMise").onclick = () => menuMatome("ショップ", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車ショップ", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan", 1]] : []).concat([["おくりもの", "コードで プレゼントを うけとる", "mOkuri", !KOKAN.on]])); // v30.66 お店 → ショップ、じてん車や → じてん車ショップ、間を あけて こうかん・おくりもの（ユーザー） // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
 $("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen();
 $("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
