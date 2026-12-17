@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.71"; // ばんごう
+const BAN = "v30.72"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2509,6 +2509,12 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .okHako.aku img{animation:okAku .4s cubic-bezier(.2,1.6,.4,1)}@keyframes okAku{0%{scale:.8}100%{scale:1}}
 .okuri .okT{font-size:18px!important;margin:6px 0 10px!important}
 .okCode{position:relative;display:flex;gap:5px;justify-content:center;margin:0 auto;cursor:text}
+#hkLock{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,14,30,.94)}#hkLock.on{display:flex}
+#hkLock .hkW{width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;color:#fff;border:2px solid rgba(140,190,255,.45);border-radius:18px;padding:20px 16px;background:linear-gradient(180deg,#16305a,#0d1d3a)}
+#hkLock h2{font-size:22px;margin:0 0 10px}#hkLock p{font-size:15px;line-height:1.6;margin:8px 0}
+.hkCode{font:900 34px/1.2 "Zen Kaku Gothic New",sans-serif;letter-spacing:.08em;margin:12px 0;padding:10px;border-radius:12px;background:rgba(0,0,0,.35);border:2px solid #5cd0ff}
+#hkLock .btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}#hkLock .hkMsg{min-height:1.4em;font-size:14px;opacity:.85}
+@media (max-height:480px){#hkLock{padding:10px}#hkLock .hkW{padding:12px}#hkLock h2{font-size:18px;margin-bottom:4px}.hkCode{font-size:28px;margin:6px 0;padding:6px}#hkLock p{font-size:14px;margin:4px 0}#hkLock .btns{flex-direction:row;justify-content:center;margin-top:8px}}
 .okCode span{width:34px;height:46px;border-radius:8px;border:2px solid rgba(140,190,255,.45);background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font:900 24px "Zen Kaku Gothic New",sans-serif;color:#fff}
 .okCode span.on{border-color:#5cd0ff;box-shadow:0 0 10px rgba(80,190,255,.8)}
 .okCode input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;padding:0;margin:0}
@@ -7883,12 +7889,98 @@ const btClose = () => { const T = BT && BT.tut; BT_RENSHU = false; if (BT) { BT.
 $("btBack").onclick = btClose; $("btMenu").onclick = btClose;
 $("mBattle").onclick = () => { BT_RENSHU = false; openBattle(); }; $("mBike").onclick = bikeOpen;
 ["toMenu1", "toMenu2"].forEach(id => $(id).onclick = () => { TEST = null; state = "title"; showMenu(); }); // クリア・ミス 画めんから メニューへ（v28.69）
+
+// ---------- v30.72 スマホの ひきつぎ（ユーザー「端末 引き継ぐ」→ コード方式・引っこし だけ）----------
+// 前の スマホ：コードを 出す → Firestore hikitsugi/{code} に データ（jr_save など と ランキングの 匿名 uid）を おく → この スマホは「ひっこし ちゅう」で 止まる
+// 新しい スマホ：コードを 入れる → used に して 中身を けす（1回だけ）→ データを 入れて 読みなおす。前の スマホは 次に 見た 時に はじめからに なる
+const HK = { nagasa: 8, jikan: 24 * 3600e3, moji: "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", keys: ["jr_save", "jr_exp", "jr_best", "jr_keizai", "jr_rk", "jr_rk_annai"] };
+const hkMise = c => c.slice(0, 4) + "-" + c.slice(4);
+const hkGet = () => { try { return JSON.parse(localStorage.getItem("jr_hk") || "null"); } catch (e) { return null; } };
+const hkSet = o => { try { o ? localStorage.setItem("jr_hk", JSON.stringify(o)) : localStorage.removeItem("jr_hk"); } catch (e) {} };
+async function hkDoc(c) { try { const d = await kkFetch("/hikitsugi/" + c), f = d.fields || {}; return { uid: (f.uid || {}).stringValue, kigen: +((f.kigen || {}).integerValue || 0), used: +((f.used || {}).integerValue || 0), data: (f.data || {}).stringValue || "", ut: d.updateTime }; }
+  catch (e) { if (/ 404| 403/.test(e.message)) return null; throw e; } }
+async function hkKesu(c) { try { await kkFetch("/hikitsugi/" + c, { method: "DELETE" }); } catch (e) {} }
+function hkDasuKiku() {
+  if (!rkOn()) { showModal(() => {}, "ひきつぎ", `<p class="small">じゅんび ちゅう</p>`, [["OK", closeModal]]); $("mcv").style.display = "none"; return; }
+  showModal(() => {}, "ひきつぎ コード", `<p class="small" style="line-height:1.7">コードを 出すと、この スマホでは あそべなく なります。<br>新しい スマホで コードを 入れると、レベル・クリスタル・モンスター・ランキングが うつります。<br>コードは ${HK.jikan / 3600e3}時間 つかえます。</p>`,
+    [["出す", hkDasu], ["やめる", closeModal]]); $("mcv").style.display = "none";
+}
+async function hkDasu() {
+  const b = $("mBtns").querySelector("button"); if (b) { b.disabled = true; b.textContent = "まって…"; }
+  try { save(); await rkToken();
+    const ls = {}; HK.keys.forEach(k => { const v = localStorage.getItem(k); if (v != null) ls[k] = v; });
+    const kigen = Date.now() + HK.jikan, data = JSON.stringify({ v: 1, ls });
+    for (let n = 0; n < 4; n++) { const a = new Uint32Array(HK.nagasa); crypto.getRandomValues(a); const c = Array.from(a, x => HK.moji[x % HK.moji.length]).join("");
+      try { await kkFetch(`/hikitsugi?documentId=${c}`, { method: "POST", body: JSON.stringify({ fields: { uid: { stringValue: RK.uid }, kigen: { integerValue: String(kigen) }, used: { integerValue: "0" }, data: { stringValue: data } } }) });
+        hkSet({ c, kigen }); closeModal(); hkLock(); return; } catch (e) { if (!/ 409/.test(e.message)) throw e; } } // おなじ コードが あったら 作りなおす
+    throw new Error("409");
+  } catch (e) { if (b) { b.disabled = false; b.textContent = "出す"; } $("mText").insertAdjacentHTML("beforeend", `<p class="small" style="color:#ff9a8a">つながらない。あとで もう 一回。</p>`); }
+}
+function hkLockBox() { let L = $("hkLock"); if (!L) { L = document.createElement("div"); L.id = "hkLock"; document.body.appendChild(L); } L.classList.add("on"); return L; }
+function hkLock(m) { // この スマホは ひっこし ちゅう：あそべない
+  const h = hkGet(); if (!h) { const L = $("hkLock"); if (L) L.classList.remove("on"); return; }
+  const L = hkLockBox(), nokori = Math.max(0, Math.ceil((h.kigen - Date.now()) / 3600e3));
+  if (Date.now() > h.kigen) { L.innerHTML = `<div class="hkW"><h2>コードの 時間が おわった</h2><p>まだ うつして いない ときは、もう一度 コードを 出してね。</p><p class="hkMsg">${m || ""}</p>
+    <div class="btns"><button class="btn" id="hkMata">もう一度 出す</button><button class="btn2" id="hkYame">この スマホで つづける</button></div></div>`;
+    $("hkMata").onclick = () => hkKakunin(async () => { await hkKesu(h.c); hkSet(null); hkLock(); hkDasu2(); });
+    $("hkYame").onclick = () => hkKakunin(async () => { await hkKesu(h.c); hkSet(null); hkLock(); });
+    return; }
+  L.innerHTML = `<div class="hkW"><h2>ひっこし ちゅう</h2><p>新しい スマホで チャリモンを ひらいて、<br>せってい →「コードを 入れる」で 入れてね。</p>
+    <div class="hkCode">${hkMise(h.c)}</div><p class="small" style="opacity:.75">あと ${nokori}時間 つかえる</p><p class="hkMsg">${m || ""}</p>
+    <div class="btns"><button class="btn" id="hkMiru">うつせたか 見る</button><button class="btn2" id="hkYame">ひっこしを やめる</button></div></div>`;
+  $("hkMiru").onclick = () => hkKakunin();
+  let arm = 0; $("hkYame").onclick = () => { const b = $("hkYame"); if (!arm) { arm = 1; b.textContent = "もう1回 おす"; setTimeout(() => { arm = 0; if (b.isConnected) b.textContent = "ひっこしを やめる"; }, 4000); return; }
+    hkKakunin(async () => { await hkKesu(h.c); hkSet(null); hkLock(); }); };
+}
+function hkDasu2() { showModal(() => {}, "ひきつぎ コードを 出す", `<p class="small">まって…</p>`, []); $("mcv").style.display = "none"; hkDasu(); }
+async function hkKakunin(mada) { // うつったか サーバーで 見る。うつって いなければ mada()
+  const h = hkGet(); if (!h) return; const M = $("hkLock") && $("hkLock").querySelector(".hkMsg"); if (M) M.textContent = "見て いる…";
+  let d; try { d = await hkDoc(h.c); } catch (e) { if (M) M.textContent = "つながらない。あとで もう 一回。"; return; }
+  if (d && d.used) { hkOwari(h); return; }
+  if (mada) { await mada(); return; }
+  if (!d) { hkLock("コードが 見つからない。やめて もう一度 出してね。"); return; }
+  hkLock("まだ うつって いない");
+}
+function hkOwari(h) { // 新しい スマホに うつった：この スマホは はじめから
+  const L = hkLockBox(); L.innerHTML = `<div class="hkW"><h2>うつせた</h2><p>新しい スマホに データを うつしました。<br>この スマホは はじめからに なります。</p><div class="btns"><button class="btn" id="hkOk">OK</button></div></div>`;
+  $("hkOk").onclick = async () => { $("hkOk").disabled = true; await hkKesu(h.c);
+    HK.keys.concat(["jr_hk"]).forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); location.reload(); };
+}
+function hkIreruOpen() {
+  showModal(() => {}, "コードを 入れる", "", []); $("mcv").style.display = "none";
+  const box = document.createElement("div"); box.className = "kx okuri"; $("mText").appendChild(box);
+  box.innerHTML = `<div class="kxScroll okMain"><p class="okT">前の スマホに 出た コード</p>
+    <label class="okCode">${Array.from({ length: HK.nagasa }, (_, i) => `<span data-i="${i}"></span>`).join("")}<input id="hkIn" maxlength="${HK.nagasa + 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text"></label>
+    <p class="small" style="opacity:.75;margin-top:8px">この スマホの 今の データは きえて、前の スマホの データに なります。</p>
+    <p class="kkMsg okMsg"></p><button class="btn kxGo okGo" id="hkGo" disabled>うつす ›</button></div><div class="kxBot"><button class="btn2" id="hkTojiru">とじる</button></div>`;
+  const inp = $("hkIn"), upd = () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, HK.nagasa); if (inp.value !== v) inp.value = v;
+    box.querySelectorAll(".okCode span").forEach((s, i) => { s.textContent = v[i] || ""; s.classList.toggle("on", i === Math.min(v.length, HK.nagasa - 1) && document.activeElement === inp); }); $("hkGo").disabled = v.length !== HK.nagasa; };
+  inp.oninput = () => { box.querySelector(".okMsg").textContent = ""; upd(); }; inp.onfocus = upd; inp.onblur = upd; upd();
+  inp.onkeydown = e => { if (e.key === "Enter" && !$("hkGo").disabled) $("hkGo").click(); };
+  $("hkTojiru").onclick = closeModal;
+  const ng = t => { box.querySelector(".okMsg").textContent = t; const c = box.querySelector(".okCode"); c.classList.add("ng"); setTimeout(() => c.classList.remove("ng"), 500); $("hkGo").disabled = false; $("hkGo").textContent = "うつす ›"; };
+  $("hkGo").onclick = async () => { const c = inp.value; inp.blur(); $("hkGo").disabled = true; $("hkGo").textContent = "まって…";
+    if (!rkOn()) return ng("じゅんび ちゅう");
+    const h = hkGet(); if (h && h.c === c) return ng("この スマホで 出した コード");
+    let d; try { d = await hkDoc(c); } catch (e) { return ng("つながらない。あとで もう 一回。"); }
+    if (!d) return ng("コードが ちがう"); if (d.used) return ng("この コードは もう つかった"); if (Date.now() > d.kigen) return ng("この コードは 時間が おわった");
+    let o; try { o = JSON.parse(d.data); } catch (e) { o = null; } if (!o || !o.ls || !o.ls.jr_save) return ng("コードが ちがう");
+    try { await kkFetch(`/hikitsugi/${c}?updateMask.fieldPaths=used&updateMask.fieldPaths=data&currentDocument.updateTime=${encodeURIComponent(d.ut)}`, { method: "PATCH", body: JSON.stringify({ fields: { used: { integerValue: "1" }, data: { stringValue: "" } } }) }); } // 1回だけ（同時に 2台で 入れても 1台だけ）
+    catch (e) { return ng(/ 400| 403| 409| 412/.test(e.message) ? "この コードは もう つかった" : "つながらない。あとで もう 一回。"); }
+    HK.keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); for (const k in o.ls) if (HK.keys.includes(k)) try { localStorage.setItem(k, o.ls[k]); } catch (e) {}
+    hkSet(null); try { sessionStorage.setItem("jr_hk_ok", "1"); } catch (e) {} location.reload(); };
+}
+function hkBoot() { // 読みこみ時：ひっこし ちゅう なら 止める・うつった あとなら しらせる
+  if (hkGet()) { hkLock(); hkKakunin(() => hkLock()); }
+  try { if (sessionStorage.getItem("jr_hk_ok")) { sessionStorage.removeItem("jr_hk_ok"); setTimeout(() => { showModal(() => {}, "うつせた", `<p class="small">前の スマホの データを うつしました。</p>`, [["OK", closeModal]]); $("mcv").style.display = "none"; }, 600); } } catch (e) {}
+}
 $("mSet").onclick = () => {
   showModal(() => {}, "せってい", "", [["とじる", closeModal]]);
   $("mcv").style.display = "none";
   const box = document.createElement("div");
   box.innerHTML = `<div class="setRow"><span>ぜんがめん</span><button class="btn2" id="setFs"></button></div>
     <div class="setRow"><span>音</span><button class="btn2" id="setOto"></button></div>
+    <div class="setRow"><span>スマホを かえる 時<br><small style="opacity:.6;font-weight:500">ひきつぎ コードで データを うつす</small></span><span style="display:flex;flex-direction:column;gap:6px"><button class="btn2" id="setHkDasu">コードを 出す</button><button class="btn2" id="setHkIreru">コードを 入れる</button></span></div>
     <div class="setRow"><span>きろくを けして はじめから<br><small style="opacity:.6;font-weight:500">レベル・クリスタル・モンスター・ずかんが きえる</small></span><button class="btn2 danger" id="setReset">けす</button></div>
     <p class="small" style="text-align:center;opacity:.6;margin:14px 0 0">おんがく：Suno　こうかおん：elevenlabs.io</p>`;
   $("mText").appendChild(box);
@@ -7896,6 +7988,7 @@ $("mSet").onclick = () => {
   upd();
   $("setFs").onclick = () => { $("fsBtn").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); setTimeout(upd, 400); };
   $("setOto").onclick = () => { $("oto").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); upd(); };
+  $("setHkDasu").onclick = hkDasuKiku; $("setHkIreru").onclick = hkIreruOpen;
   let armT = 0;
   $("setReset").onclick = () => {
     const b = $("setReset");
@@ -8603,7 +8696,7 @@ function testBind() {
   $("tGo").onclick = () => testStart(read());
 }
 $("kanriClose").onclick = () => { location.hash = ""; $("kanri").classList.remove("show"); };
-addEventListener("hashchange", kanriCheck); kanriCheck();
+addEventListener("hashchange", kanriCheck); kanriCheck(); setTimeout(hkBoot, 0);
 
 // はじめの 画めん：後ろで じてん車と あいぼうが かってに 走る
 function startDemo() {
