@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.74"; // ばんごう
+const BAN = "v30.75"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3751,10 +3751,11 @@ function updateTeki(dt) {
       if (e.kind === "fuyo") e.h = 55 * TJ * TJ * (1 - Math.cos(e.ph * 0.35)); // ふよふよ：地めん〜110 を ゆっくり うえした
       else if (e.kind === "jump") { if (e.h <= 0 && e.vh <= 0) { e.h = 0; e.vh = 0; e.jt -= dt; if (e.jt <= 0) { e.vh = 560 * TJ; e.jt = 0.55; } } else { e.h += e.vh * dt; e.vh -= 1500 * dt; if (e.h <= 0) { e.h = 0; e.vh = 0; } } } } // はねる：高さ 約100、0.75びょう とんで 0.55びょう まつ
     const eh = e.b + e.h;
-    if (!P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - eh < 44 && eh - P.y < 72) { // 上を とびこす か、したを くぐれば 当らない
+    if (!e.suri && !P.falling && !P.crashed && Math.abs(e.x - P.x) < 34 + (WAZA.slide > 0 ? 20 : 0) && P.y - eh < 44 && eh - P.y < 72) { // 上を とびこす か、したを くぐれば 当らない
       if (e.kind === "katai" && !mamoriMae() && WAZA.kage <= 0 && (WAZA.slide > 0 || WAZA.toppa > 0 || (WAZA.drill && P.vy < 0))) { // かたい てき：ダッシュでは たおせない
         e.alive = false; hajikare(e.x - 20, eh + 30, "225,235,255"); impact(1.4, false, 0.3);
         WAZA.toppa = 0; WAZA.dash = 0; tekiHit(e.x, "はがねの てき"); continue; }
+      if (WAZA.kage > 0 && !(WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0))) { e.suri = true; continue; } // v30.75 かげで すりぬけ：てきは 消さずに 通りぬける（前は 消えて、とんで いる あいぼうの わざが 当たらず「何も 起きない」＝息子さん）
       e.alive = false;
       if (WAZA.slide > 0 || WAZA.toppa > 0 || mamoriMae() || (WAZA.drill && P.vy < 0)) { tekiTaosu(e.x, eh + 20, "255,255,255"); if (WAZA.toppa > 0) se("smash"); impact(0.8); continue; }
       if (WAZA.kage > 0) continue; // かげで すりぬけ
