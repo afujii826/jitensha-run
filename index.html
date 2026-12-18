@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.75"; // ばんごう
+const BAN = "v30.76"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -6231,6 +6231,22 @@ function smapOpen(a, nokosu) {
 }
 $("wmBack").onclick = mapClose;
 $("smBack").onclick = () => wmapOpen(mapIma);
+// v30.76 ステージ地図で たてスワイプ＝エリアを かえる（ユーザー「縦スワイプで 次の エリア 行けると いい」）：上＝次・下＝前。行けない 時は 地図が 少し はねて もどる。MIN＝動かす きょり px・NANAME＝たてが よこの 何ばい 以上・JIKAN＝この ミリびょう いないの 速い うごき・IDO＝地図が 動く はば px
+const SM_SWIPE = { MIN: 60, NANAME: 1.5, JIKAN: 700, IDO: 36 };
+let smSw = null, smSwT = -1e9;
+$("smap").addEventListener("pointerdown", e => { smSw = e.target.closest(".mapBar") ? null : { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
+addEventListener("pointerup", e => { const w = smSw; smSw = null; if (!w || e.pointerId !== w.id || typeof mapIma !== "number" || !$("smap").classList.contains("show")) return;
+  const dx = e.clientX - w.x, dy = e.clientY - w.y; if (Math.abs(dy) < SM_SWIPE.MIN || Math.abs(dy) < Math.abs(dx) * SM_SWIPE.NANAME || performance.now() - w.t > SM_SWIPE.JIKAN) return;
+  smSwT = performance.now(); smSwipe(dy < 0 ? 1 : -1); });
+addEventListener("pointercancel", () => { smSw = null; });
+$("smap").addEventListener("click", e => { if (performance.now() - smSwT < 400) { e.stopPropagation(); e.preventDefault(); } }, true); // スワイプの 指を はなした 時の click で マスを おさない
+function smSwipe(muki) {
+  const a = mapIma + muki, I = SM_SWIPE.IDO;
+  if (a < 0 || a >= STAGES.length || !areaOpen(a)) { $("smIn").animate([{ translate: "0 0" }, { translate: `0 ${-muki * I * 0.45}px` }, { translate: "0 0" }], { duration: 300, easing: "ease-out" }); if (a > 0 && a < STAGES.length) $("smInfo").textContent = `エリア ${a + 1}：${areaAto(a)}`; return; }
+  smapOpen(a);
+  $("smIn").animate([{ translate: `0 ${muki * I}px`, opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 280, easing: "cubic-bezier(.2,.8,.3,1.12)" });
+  $("smHead").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280 });
+}
 addEventListener("resize", () => { if (mapIma === "w") wmapOpen(mapSel.w); else if (mapIma != null) smapOpen(mapIma, true); });
 
 function hkOshirase() { // v30.05 自動で ふった ことを 1回 だけ 知らせる
