@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>チャリモン かくにん</title></head><body style="background:#000;color:#fff;font:16px sans-serif">よみこみ中…<script>
+(async () => {
+  const INJ = `<script>(function(){var E=[];function show(m){E.push(m);var d=document.getElementById('__err');if(!d){d=document.createElement('pre');d.id='__err';d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:50%;overflow:auto;z-index:2147483647;background:#600;color:#fff;font:13px monospace;margin:0;padding:6px;white-space:pre-wrap;pointer-events:none';(document.body||document.documentElement).appendChild(d);}d.textContent=E.join('\\n');}
+window.__show=show;addEventListener('error',function(e){show('E: '+e.message+' @'+e.lineno+':'+e.colno+(e.error&&e.error.stack?'\\n'+String(e.error.stack).slice(0,300):''));},true);
+addEventListener('unhandledrejection',function(e){show('P: '+String(e.reason&&e.reason.stack||e.reason).slice(0,300));});
+var ce=console.error;console.error=function(){try{show('C: '+[].slice.call(arguments).join(' ').slice(0,200));}catch(x){}return ce.apply(console,arguments);};
+var n=0;setInterval(function(){n++;var h=document.getElementById('__hb');if(!h){h=document.createElement('div');h.id='__hb';h.style.cssText='position:fixed;left:4px;top:4px;z-index:2147483647;background:#ff0;color:#000;font:bold 14px monospace;padding:3px 6px;pointer-events:none';(document.body||document.documentElement).appendChild(h);}
+var k=[];try{for(var i=0;i<localStorage.length;i++){var key=localStorage.key(i);k.push(key+':'+(localStorage.getItem(key)||'').length);}}catch(x){k.push('LS NG '+x.message);}
+var s='?';try{s=state+'/'+DEMO;}catch(x){s='no state';}h.textContent='うごいてる '+n+' | '+s+' | '+k.join(' ');},500);
+})();<\/script>`;
+  try {
+    let html = await (await fetch('index.html?kakunin=' + Date.now(), { cache: 'no-store' })).text();
+    html = html.replace(/<head>/i, '<head>' + INJ);
+    document.open(); document.write(html); document.close();
+  } catch (e) { document.body.textContent = 'よみこめない ' + e.message; }
+})();
+</script></body></html>
