@@ -7833,7 +7833,7 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
 // v29.83 ボタンは タップでは 出ない。おしつづけて 出す（ユーザー「ボタンタップで 攻撃 出るの やめよう。長押しじゃないと ダメに」）
 // v29.85 おしつづける びょう（ユーザー「強い 攻撃は 長い ため時間、弱い 技は 短い → 3つの 技の 構成を 考える 要素に」「0.5秒 短くない？」「そのための 素早さ」）
 // 強さで 3だんかい × すばやさ（ikuSpd＝そだてポイントを ふると 小さく なる、下は 0.5）。1つだけ 変える 時は BT_WZ の osu（"yowai"・"futsu"・"tsuyoi"）
-function btRendaAtk(id, A, T, dir) { const sx = A.x + dir * A.w * 0.3, w = Math.min(110, A.w * 0.45); btWzFx(id, sx, A.y - A.h * 0.1, w, { dur: 0.28, tobu: [T.x - sx, T.y - A.y + A.h * 0.1] }); return 280; } /* れんだの わざ（ひのこ 等）：小さい 玉が 相手へ 飛ぶ */
+function btRendaAtk(id, A, T, dir) { const sx = A.x + dir * A.w * 0.3, w = Math.min(110, A.w * 0.45) * (RENDA_K[id] || 1); btWzFx(id, sx, A.y - A.h * 0.1, w, { dur: 0.28, tobu: [T.x - sx, T.y - A.y + A.h * 0.1] }); return 280; } /* れんだの わざ（ひのこ 等）：小さい 玉が 相手へ 飛ぶ */
 const BT_OSU = { yowai: 0.5, futsu: 1, tsuyoi: 1.5, sp: 1.5, renda: 0.12, nagai: 2.4 }; // v30.82 renda＝連打の わざ、nagai＝ソーラービーム
 function btOsuDan(id) { const w = BT_WZ[id] || {}; if (w.osu) return w.osu; const d = (w.bai || 0) * (w.n || 1);
   return w.blk || w.dodge || w.half || w.haste ? "yowai" : d >= 1.8 || w.heal || (!w.bai && w.tome >= 2.5) ? "tsuyoi" : "futsu"; } // まもる・よける・かそく＝みじかい、大きい ダメージ・かいふく・長く 止める＝長い
@@ -8275,10 +8275,11 @@ function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげ�
   if (teki.some(mae)) impact(0.8, false, 0);
   WZ_UTSU = true; try { for (const e of teki) if (mae(e)) utsu(e, "teki"); for (const m of inseki) if (insekiMieru(m) && !m.uta) utsu(m, "inseki"); } finally { WZ_UTSU = false; }
 }
+const RENDA_K = { shadow: 0.55, ishitsubute: 0.55 }; /* v30.95 玉が 大きく 描かれた 絵は 小さく して ほかと そろえる */
 const HINOKO_S = 170; /* v30.94 ユーザー「さすがに 小さい、見えない」コースの ひのこの 絵の 大きさ 80→170（玉は 絵の 約0.57） */
 function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(2 * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
 const RENDA_IRO = { hinoko: "255,150,60", hiyamizu: "120,200,255", dokuzuki: "190,90,240", shadow: "150,90,220", ishitsubute: "205,170,120" };
-function rendaUtsu(id) { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx(id, { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S, dur: 0.26, fade: 0.05, fadeIn: 0.03 }); if (e) setTimeout(() => hinokoAteru(e, id), 250); } /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
+function rendaUtsu(id) { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx(id, { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S * (RENDA_K[id] || 1), dur: 0.26, fade: 0.05, fadeIn: 0.03 }); if (e) setTimeout(() => hinokoAteru(e, id), 250); } /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
 function hinokoAteru(e, id = "hinoko") { if (!e.alive || state !== "play") return; const col = RENDA_IRO[id] || "255,255,255", tp = WZ[id] && WZ[id].tp; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), col, 40, 0.25, 3); se("w_" + (TP_R[tp] || "honoo"));
   if (e.hinoHp <= 0) tekiKorosu(e, col); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
 function tekiKorosu(e, col) { if (!e.alive) return; e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
