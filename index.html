@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.92"; // ばんごう
+const BAN = "v30.93"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -4202,7 +4202,7 @@ function waza(kind) {
   }
   if (kind === "right" && has("kabe") && WAZA.cdDash > 0) { if (WAZA.cdDash > 0.25) WAZA.dashNG = 0.35; return false; } // 休み ちゅう：ゲージが ゆれる だけ
   if (kind === "right" && has("kabe") && (P.onGround || t - lastGround < 0.1)) { // ダッシュは 地めんの 上だけ
-    WAZA.dash = 0.2; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.6; WAZA.cdDash = S.DASH_YASUMI; fx("dash", { dur: 0.35 }); se("dash") || beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
+    WAZA.dash = 0.2; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.6; WAZA.toppaDash = true; WAZA.cdDash = S.DASH_YASUMI; fx("dash", { dur: 0.35 }); se("dash") || beep(400, 1400, 0.2, "sawtooth", 0.08); if (!fxImg("dash")) ring(P.x, P.y - gh(P.x) + 40, "255,255,255", 110, 0.35, 7); doFlash("255,255,255", 0.22); spark(P.x - 20, P.y + 40, "200,240,255", 24, 300, 0); ghost(); shake = Math.max(shake, 0.12);
     if (!P.onGround && P.vy < 0) P.vy = 0; return true;
   }
   if ((kind === "side" || kind === "left") && has("baria") && WAZA.cdShield <= 0) {
@@ -4471,7 +4471,7 @@ function update(dt) {
           const D = raiunDaen(r); if (P.x > r.x + D.rx + RAIUN.HABA) { r.done = true; continue; }
           const yo = P.y - r.b, naka = raiunAtaru(D, P.x, yo, 0);
           if (WAZA.noru > 0 && Math.abs(P.x - r.x) < 50) { kowasu(r); continue; }
-          if (WAZA.toppa > 0 && raiunAtaru(D, P.x, yo, 30)) { kowasu(r); se("smash"); impact(0.7); continue; }
+          if (WAZA.toppa > 0 && !WAZA.toppaDash && raiunAtaru(D, P.x, yo, 30)) { kowasu(r); /* v30.93 ユーザー「雷雲は ダッシュでは 壊せない、あいぼうの わざでは こわせる」 */ se("smash"); impact(0.7); continue; }
           if (!naka || P.falling) continue;
           r.done = true; if (WAZA.kage > 0) continue; tekiHit(r.x, "雷雲"); r.biri = t; continue; /* v30.85 当たっても くだけない（ユーザー「当たった とき 砕け散るの おかしい」）→ 雲が バチッと 光る */
         }
@@ -8281,7 +8281,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   mamoru: (m, c) => { wzGuard(2.5, c); wzFx("mamoru", { f: "me", dx: 34, dy: -55, S: 190, dur: 2.5, until: () => WAZA.guard > 0 }); },
   niramu: () => { WAZA.tome = 3; WAZA.kori = false; doFlash("255,80,80", 0.2); wzFx("niramu", { f: "aibou", dx: 30, dy: -95, S: 190, dur: 0.75 }); },
   suiyose: () => { wzFx("suiyose", { f: "naka", dy: 0, S: 230, dur: SUIYOSE.JIKAN }); WAZA.suiMade = t + SUIYOSE.JIKAN; suiyoseHiku(true); }, // v30.79 ユーザー「通りすぎた クリスタルも」「2〜3びょう すいよせて」
-  kasoku: (m, c) => { wzGuard(3, c); WAZA.dash = 0.3; WAZA.toppa = 0.8; wzFx("kasoku", { f: "me", dx: -95, dy: -50, S: 210, dur: 3 }); },
+  kasoku: (m, c) => { wzGuard(3, c); WAZA.toppaDash = false; WAZA.dash = 0.3; WAZA.toppa = 0.8; wzFx("kasoku", { f: "me", dx: -95, dy: -50, S: 210, dur: 3 }); },
   kaen: () => { const ku = aibouKuchi(), K = SEN.KAEN, x1 = ku.x + 300 * K.L, lo = ku.h - 300 * K.LO, hi = ku.h + 300 * K.HI; wzFx("kaen", { f: "kuchi", dx: 150, S: 300, dur: 0.8 }); wzUtsuAll(senMae(ku.x - 40, x1, lo, hi)); for (const r of rocks) if (r.x > P.x && senIwa(r, P.x, x1, lo, hi)) kowasu(r); },
   honokabe: (m, c) => { wzGuard(3, c); WAZA.honoMade = t + 3; wzFx("honokabe", { f: "me", dx: HONOKABE.DX, dy: -70, S: HONOKABE.S, dur: 3 }); },
   takinobori: () => { if (!P.falling) { P.vy = S.JUMP * 1.45; P.onGround = false; lastGround = -9; } wzFx("takinobori", { x: P.x + 10, h: gh(P.x) + 110, S: 250, dur: 0.75 }); SND.jump(); },
@@ -8289,7 +8289,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   tsuru: () => { WAZA.tome = 4; WAZA.kori = false; wzFxTeki("tsuru", { S: 180, dur: 4, until: () => WAZA.tome > 0 }); },
   kogo: () => { WAZA.cdTokugi = 0; for (const k in WAZA.wcd || {}) if (k !== "kogo") WAZA.wcd[k] = 0; doFlash("110,220,110", 0.2); wzFx("kogo", { f: "aibou", dy: -20, S: 230, dur: 1.4 }); },
   denji: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("denji", { x: ku.x + 40, h: ku.h, x1, h1, S: 160, dur: 0.4 }); setTimeout(() => wzUtsuAll(null), 380); },
-  denko: () => { WAZA.dash = 0.2; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.6; wzFx("denko", { f: "me", dx: 20, dy: -50, S: 170, dur: 0.45 }); se("dash"); doFlash("255,225,70", 0.15); if (!P.onGround && P.vy < 0) P.vy = 0; },
+  denko: () => { WAZA.toppaDash = false; WAZA.dash = 0.2; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.6; wzFx("denko", { f: "me", dx: 20, dy: -50, S: 170, dur: 0.45 }); se("dash"); doFlash("255,225,70", 0.15); if (!P.onGround && P.vy < 0) P.vy = 0; },
   koridzuke: () => { WAZA.tome = 5; WAZA.kori = true; doFlash("170,235,255", 0.2); wzFxTeki("koridzuke", { S: 190, dur: 5, until: () => WAZA.tome > 0 }); },
   yoroi: () => { WAZA.ana = 8; doFlash("170,235,255", 0.2); wzFx("yoroi", { f: "me", dy: -55, S: 140, dur: 8, a2: 0.6, until: () => WAZA.ana > 0 }); },
   nadare: () => { wzFxTeki("nadare", { S: 170, dur: 0.7 }); wzUtsuAll(null); shake = Math.max(shake, 0.4); },
@@ -8297,7 +8297,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   kageuchi: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFxTeki("kageuchi", { S: 150, dur: 0.55 }); wzUtsuAll(null); },
   kieru: () => { WAZA.kage = 4; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("kieru", { f: "me", dy: -55, S: 150, dur: 0.6 }); },
   tatsumaki: () => { wzFxTeki("tatsumaki", { S: 210, dur: 1.2 }); wzUtsuAll(null); },
-  tackle: (m, c) => { wzGuard(1.2, c); WAZA.dash = 0.35; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.9; se("dash"); wzFx("tackle", { f: "me", dx: 60, dy: -50, S: 200, dur: 0.6 }); for (const r of rocks) if (!r.done && r.x > P.x && r.x < P.x + 420) kowasu(r); if (!P.onGround && P.vy < 0) P.vy = 0; },
+  tackle: (m, c) => { wzGuard(1.2, c); WAZA.toppaDash = false; WAZA.dash = 0.35; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.9; se("dash"); wzFx("tackle", { f: "me", dx: 60, dy: -50, S: 200, dur: 0.6 }); for (const r of rocks) if (!r.done && r.x > P.x && r.x < P.x + 420) kowasu(r); if (!P.onGround && P.vy < 0) P.vy = 0; },
   dokukiba: () => { wzFxTeki("dokukiba", { S: 170, dur: 0.6 }); wzUtsuAll(null); },
   psycho: () => { doFlash("255,70,170", 0.25); wzFxTeki("psycho", { S: 200, dur: 0.7 }); wzUtsuAll(null); shake = Math.max(shake, 0.3); },
   hitodama: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("hitodama", { x: ku.x + 30, h: ku.h, x1, h1, S: 150, dur: 0.5 }); setTimeout(() => wzUtsuAll(null), 480); },
