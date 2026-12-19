@@ -2064,7 +2064,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.81"; // ばんごう
+const BAN = "v30.82"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2621,7 +2621,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite img.kage{filter:brightness(0) drop-shadow(0 0 6px rgba(160,190,255,.55));opacity:.9}
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
-.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1600% 100%;background-position:calc(var(--k) / 15 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza.webp);background-size:2400% 100%;background-position:calc(var(--k) / 23 * 100%) 0}
+.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1600% 100%;background-position:calc(var(--k) / 15 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza2.webp);background-size:3500% 100%;background-position:calc(var(--k) / 34 * 100%) 0}
 .btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
 .btHyoW{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px;flex:1;max-width:230px;justify-content:center;min-height:46px}
 .btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
@@ -3213,7 +3213,7 @@ function beep(f1, f2, dur, type = "square", vol = 0.12, delay = 0) {
   } catch (e) {}
 }
 // こうかおん（ElevenLabs で 作った 音。よみこめて いない 時は beep の 音）
-const OTO_SE = { jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6, baria: 0.65, hajiku: 0.7, w_honoo: 0.55, w_mizu: 0.55, w_mori: 0.55, w_kami: 0.55, w_kori: 0.65, w_iwa: 0.55, w_yami: 0.55, w_sora: 0.7, junbi: 0.7, shinka_tame: 0.6, shinka_don: 0.7, kara_hibi: 0.7, kara_pon: 0.7, kachi_aura: 0.6, bt_start: 0.6, bt_kamae: 0.55, bt_nami: 0.6, bt_jump: 0.5, bt_fuse: 0.5, bt_yoketa: 0.55, bt_kurau: 0.65, bt_tame: 0.45, bt_tame_max: 0.6, bt_utsu: 0.6, bt_hit: 0.6, bt_kieru: 0.6, bt_kachi: 0.6, bt_make: 0.55, bt_lvup: 0.65 }; // 名前: 大きさ（bt_＝v30.71 バトル専用、ElevenLabs、chappy s9_*）
+const OTO_SE = { raiun: 0.6, jump: 0.4, nidan: 0.5, get: 0.4, gate_good: 0.55, gate_bad: 0.6, teki: 0.6, kurau: 0.65, ochiru: 0.6, goal: 0.6, dash: 0.45, tetsu: 0.7, iwa: 0.6, inseki: 0.65, smash: 0.6, baria: 0.65, hajiku: 0.7, w_honoo: 0.55, w_mizu: 0.55, w_mori: 0.55, w_kami: 0.55, w_kori: 0.65, w_iwa: 0.55, w_yami: 0.55, w_sora: 0.7, junbi: 0.7, shinka_tame: 0.6, shinka_don: 0.7, kara_hibi: 0.7, kara_pon: 0.7, kachi_aura: 0.6, bt_start: 0.6, bt_kamae: 0.55, bt_nami: 0.6, bt_jump: 0.5, bt_fuse: 0.5, bt_yoketa: 0.55, bt_kurau: 0.65, bt_tame: 0.45, bt_tame_max: 0.6, bt_utsu: 0.6, bt_hit: 0.6, bt_kieru: 0.6, bt_kachi: 0.6, bt_make: 0.55, bt_lvup: 0.65 }; // 名前: 大きさ（bt_＝v30.71 バトル専用、ElevenLabs、chappy s9_*）
 const otoBuf = {}; let otoYomu = false;
 function otoLoad() { // さいしょに 画めんに ふれた 時に よみこむ
   if (otoYomu || !ac) return; otoYomu = true;
@@ -3707,7 +3707,7 @@ function tekiHit(x, nani = "しょうがいぶつ") { // てき・岩・いん�
   gateMiss++;
   if (crystals <= 0) { if (!bikeRevive()) crash("クリスタル 0 で<br>" + nani + "に ぶつかった"); return; }
   const dv = bikeK("mamori") || 2, before = crystals; crystals = Math.floor(crystals / dv); const lost = before - crystals; // まもりの じてん車 ÷1.8〜1.4
-  SND.kurau(); setKazu(crystals, "ouch"); shake = 0.5; if (HAJIKE.on && fxImg("hit_hb")) { fx("hit_hb", { x0: P.x + 34, h0: P.y + 66, dur: 0.32, S: 300 }); } else doFlash("255,60,60", 0.22); pop(P.x, 150, "÷" + dv, AKA_MOJI, 52);
+  if (nani !== "雷雲" || !se("raiun")) SND.kurau(); setKazu(crystals, "ouch"); /* v30.82 雷雲は ビリッ（ユーザー「ドカッ でなく ビリッ・バチッ」） */ shake = 0.5; if (HAJIKE.on && fxImg("hit_hb")) { fx("hit_hb", { x0: P.x + 34, h0: P.y + 66, dur: 0.32, S: 300 }); } else doFlash("255,60,60", 0.22); pop(P.x, 150, "÷" + dv, AKA_MOJI, 52);
   P.hitT = t; /* v30.53 当たった 時は 白〜オレンジの 火花（チャッピー 案 4） */ if (P.onGround) { P.vy = 330; P.onGround = false; lastGround = -9; } // くらった：少し はねて のけぞる
   for (let i = 0; i < Math.min(lost, 40); i++) parts.push({ x: P.x, h: 50, vx: -150 - Math.random() * 350, vh: 300 + Math.random() * 450, life: 1.3, kind: "cry" });
 }
@@ -3814,7 +3814,7 @@ function updateTeki(dt) {
       o.done = true;
       const alive = o.kind === "teki" ? tg.alive : tg.ph === "fall";
       if (!alive) continue;
-      if (o.ok || o.super) { if (o.kind === "teki") { tg.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); } else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
+      if (o.ok || o.super) { if (o.kind === "teki") { tg.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); } else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (tg.x2) tekiX2(tx, th); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
       else { hajikare(tx, th, o.col, o.kind === "teki" ? tg : null, o.tp, SUGATA_OOKISA[o.st || 1]); impact(1.6, false, 0.18); } // はじかれた：その ばで はじける だけ（やまなりに はねかえるのは やめた v28.92、ユーザー「弧を描くのが嫌」）
     }
   }
@@ -4076,7 +4076,7 @@ function kabeKudaku(r) { // てつの はしらが くだける：え が ギザ
 }
 function kowasu(r) { // 岩・かべを こわす
   r.done = true; r.broken = true; const i = Math.floor(r.x / B); if (MAP[i] === "#") setCell(i, "-");
-  if (r.kumo) { const rim = loadImg(GAZOU.raiun), lo = RAIUN[r.kumo === "hi" ? "HI" : "LO"][0]; shake = Math.max(shake, 0.2); se("w_kami") || se("iwa"); // v30.81 雷雲：え を わって ちらす＋白い けむり
+  if (r.kumo) { const rim = loadImg(GAZOU.raiun), lo = RAIUN[r.kumo === "hi" ? "HI" : "LO"][0]; shake = Math.max(shake, 0.2); if (!r.oto) se("raiun") || se("w_kami"); // v30.81 雷雲：え を わって ちらす＋白い けむり
     if (imgOK(rim)) { const W = RAIUN.W, H = W * rim.naturalHeight / rim.naturalWidth; kudakeE(GAZOU.raiun, r.x, lo - RAIUN.SITA, W, H, 10, W * 0.25, H * 0.4, 420, false); }
     for (let k = 0; k < 8; k++) parts.push({ kind: "kemuri", x: r.x + (Math.random() - 0.4) * 60, h: lo + Math.random() * 50, vx: 30 + Math.random() * 140, vh: 10 + Math.random() * 60, life: 0.8, s: 20 + Math.random() * 20 });
     return; }
@@ -4392,7 +4392,8 @@ function update(dt) {
       // クリスタル
       if (WAZA.kaze > 0) WAZA.kazeSui = true; else if (P.onGround) WAZA.kazeSui = false; // おいかぜが 切れても、地めんに つくまでは すいよせる
       const pcx = P.x, pch = P.y + 45; crUgoki(); if (dt > 0 && P.x > AIBOU_PX && P.x - AIBOU_PX < 60) AIBOU_VX += ((P.x - AIBOU_PX) / dt - AIBOU_VX) * Math.min(1, dt * 4); AIBOU_PX = P.x;
-      if (WAZA.suiMade > t) suiyoseHiku(false); // v30.79 すいよせ 中は 新しく 見えた クリスタルも すいよせる
+      if (WAZA.suiMade > t) suiyoseHiku(false);
+      if (WAZA.numa && WAZA.numa.made > t) for (const e of teki) if (e.alive && Math.abs(e.x - WAZA.numa.x) < 45 && !(e.h > 40)) tekiKorosu(e, "190,90,240"); // v30.82 どくどく：どくの 水たまりを 通った てき // v30.79 すいよせ 中は 新しく 見えた クリスタルも すいよせる
       for (const it of items) {
         if (it.got) continue;
         const mg = STG < JOBAN.AREA ? JOBAN.MG : 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
@@ -4450,7 +4451,7 @@ function update(dt) {
           if (WAZA.noru > 0 && Math.abs(P.x - r.x) < 50) { kowasu(r); continue; }
           if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - RAIUN.HABA && yo < hi - 4 && yo + RAIUN.SE > lo + 4) { kowasu(r); se("smash"); impact(0.7); continue; }
           if (!naka || P.falling) continue;
-          r.done = true; if (WAZA.kage > 0) continue; tekiHit(r.x, "雷雲"); if (!P.crashed) kowasu(r); continue;
+          r.done = true; if (WAZA.kage > 0) continue; tekiHit(r.x, "雷雲"); if (!P.crashed) { r.oto = 1; kowasu(r); } continue;
         }
         if (P.x > r.x + 26) { r.done = true; continue; }
         if (r.kabe) {
@@ -5074,7 +5075,7 @@ function monNuri(m, st, anim, run, nuri, akari = 0) { // あいぼうを 色で 
   if (akari > 0) { const go = ctx.globalCompositeOperation, ga = ctx.globalAlpha; ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = ga * Math.min(1, akari * 1.1);
     for (let i = 0; i < 2; i++) ctx.drawImage(MONCV, 0, 0, bw, bh, -bw / 2 / S, -fy / S, bw / S, bh / S); ctx.globalCompositeOperation = go; ctx.globalAlpha = ga; }
 }
-const RAIUN = { LO: [20, 112], HI: [124, 222], SITA: 10, HABA: 40, SE: 70, KANKAKU: 30, HI_WARIAI: 0.35, W: 150, YURE: 4 }; // v30.81 空の コース（雲の 上・天くう）の 雷雲（ユーザー「空に 岩は 変、雷雲に」「地面から 少し 浮かせる」「ジャンプした 高さにも、クリスタルを 取る 時に じゃまで いい」）。LO＝低い 雲（とびこえる）・HI＝ジャンプの 高さ（とぶと 当たる）、あしもと からの 高さ［下, 上］。SE＝ライダーの せの 高さ
+const RAIUN = { LO: [20, 112], HI: [124, 222], SITA: 10, HABA: 40, SE: 70, KANKAKU: 30, HI_WARIAI: 0.35, W: 190, YURE: 4 }; // v30.81 空の コース（雲の 上・天くう）の 雷雲（ユーザー「空に 岩は 変、雷雲に」「地面から 少し 浮かせる」「ジャンプした 高さにも、クリスタルを 取る 時に じゃまで いい」）。LO＝低い 雲（とびこえる）・HI＝ジャンプの 高さ（とぶと 当たる）、あしもと からの 高さ［下, 上］。SE＝ライダーの せの 高さ
 function raiunSora() { const k = STAGES[STG] && STAGES[STG].keshiki; return k === "kumo" || k === "tenku"; } // function に する（起動の さいしょの reset は この 行より 前に 走る）
 function raiunOku(demo) { // 空の コース：岩（#）を 低い 雷雲に して、あいて いる 所に 低い・高い 雷雲を 足す（MAP から いつも 同じ 置き方）
   if (demo || !raiunSora()) return;
@@ -5094,7 +5095,7 @@ function drawRaiun(r) { // 雷雲の え（チャッピー）。ふわっと 上
   const im = loadImg(GAZOU.raiun); if (!imgOK(im)) return;
   if (!raiunCv || raiunCv.src !== im.src) { // ふちの 光は 1回だけ 作って ためる（毎コマ filter を 使わない）
     const P2 = 24, c = document.createElement("canvas"); c.width = im.naturalWidth + P2 * 2; c.height = im.naturalHeight + P2 * 2; const g = c.getContext("2d");
-    g.filter = "drop-shadow(0 0 3px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(255,240,170,.8))"; g.drawImage(im, P2, P2); raiunCv = { cv: c, p: P2, src: im.src }; }
+    g.filter = "drop-shadow(0 0 10px rgba(255,225,130,.45))"; /* v30.82 リアルな 絵（岩の トンマナ）なので 黒い ふちは なし */ g.drawImage(im, P2, P2); raiunCv = { cv: c, p: P2, src: im.src }; }
   const [lo] = RAIUN[r.kumo === "hi" ? "HI" : "LO"], W = RAIUN.W, k = W / im.naturalWidth, H = im.naturalHeight * k, y = sy(r.b + lo) + Math.sin(t * 2.2 + r.x * 0.01) * RAIUN.YURE, p = raiunCv.p * k;
   ctx.drawImage(raiunCv.cv, x - W / 2 - p, y + RAIUN.SITA - H - p, W + p * 2, H + p * 2); // え の 下（いなずまの 先）は 当たる 高さより SITA だけ 下
 }
@@ -7391,11 +7392,15 @@ function btHit(from, to, dmg, sp, kaunta, ak) {
   if (btYoketa(to, ak)) {
     btLog("SAFE", "blue", "L"); se("bt_yoketa") || se("nidan");
     return; }
-  if (to === BT.me && !sp && to.dodge) { to.dodge = 0; btWzFxEnd("dodge"); $("monL").style.opacity = ""; btLog("SAFE", "blue", "L"); se("nidan"); return; } // きえる
+  if (to === BT.me && !sp && to.mutekiT > 0) { btLog("SAFE", "blue", "L"); se("nidan"); return; } // v30.82 そらをとぶ・ゴーストダイブ 中
+  if (to === BT.me && !sp && to.dodge) { to.dodge = 0; btWzFxEnd("dodge"); $("monL").style.opacity = ""; btLog("SAFE", "blue", "L"); se("nidan");
+    if (to.tele) { const b = to.tele; to.tele = 0; setTimeout(() => { if (BT && !BT.over) btAttack(BT.me, false, b, BT_WZFX.teleport.atk); }, 250); } // v30.82 テレポート：よけた あとに こうげき（ユーザー）
+    return; } // きえる
   if (to === BT.me && to.blk) { to.blk = 0; btWzFxEnd("blk"); btLog("GUARD", "blue", "L"); se("baria"); // まもる・ほのおのかべ
     if (to.kaunta) { to.kaunta = false; setTimeout(() => { if (BT && !BT.over) { btLog("COUNTER", "yel", "R"); btHit(BT.me, BT.foe, Math.max(1, Math.round(BATTLE.DMG[BT.me.st] * 3 * (BT.me.atk || 1))), false, true); } }, 300); }
     return; }
   if (to === BT.me && to.halfT > 0) dmg = Math.max(1, Math.ceil(dmg / 2)); // こおりの よろい・かたくなる
+  if (from === BT.me && from.kyuu && !sp) { const n = Math.max(1, Math.round(dmg * from.kyuu)); from.kyuu = 0; from.hp = Math.min(from.max, from.hp + n); setTimeout(() => btLog(`HEAL +${n}`, "blue", "L"), 300); } // v30.82 パラボラチャージ
   { const need = BATTLE.SP_TAME[from.st], mae = from.tame; to.hp -= dmg; from.tame += dmg; if (sp) from.tame = 0; if (from === BT.me && !sp && mae < need && from.tame >= need && to.hp > 0) setTimeout(() => BT && !BT.over && se("bt_tame_max"), 250); } // v30.71 ひっさつわざが たまった
   if (to === BT.me) { to.hurt = true; btStop(); btLog(`−${dmg}`, "red", "L"); btCryMinus(dmg); // v30.55 画面の ふちを 赤く しない・数字は 宝石風（チャッピー）
     $("battle").querySelector(".bt").animate([{ translate: "0 0" }, { translate: "-8px 4px" }, { translate: "8px -4px" }, { translate: "0 0" }], { duration: 220 }); }
@@ -7640,7 +7645,7 @@ function btEnd(win) {
     return;
   }
   const before = SAVE.wallet;
-  const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1)); // すいよせ：×1.5
+  const kachi = Math.round((BT.boss ? BATTLE.BOSS.kachi : BATTLE.KACHI[BT.me.st]) * (BT.kane || 1) * ((BT_WZ[BT.lastWz] || {}).x2 ? 2 : 1)); // v30.82 クリスタルラッシュの とどめ：2ばい // すいよせ：×1.5
   if (win && !BT.me.hurt && BT.me.ref) msAdd(BT.me.ref, "nodmg"); // ノーダメージで かった
   if (win && BT.boss && BT.me.ref) msAdd(BT.me.ref, "boss");
   const expMae = BT.me.ref ? ikuMon(BT.me.ref).exp : 0; // v30.49 けいけんちの バーを 前の 所から のばす
@@ -7669,6 +7674,10 @@ const BT_WZ = { // bai＝ダメージの ばい（BATTLE.DMG の 何ばいか）
   kasoku: { haste: 5 }, hayate: { haste: 6 }, yoroi: { half: 6 }, katai: { half: 6 },
   iyashi: { heal: 0.25 }, kogo: { heal: 0.2 }, suiyose: { kane: 1.5 },
   tackle: { bai: 3.6 }, dokukiba: { bai: 2, doku: 6 }, psycho: { bai: 4.2 }, hitodama: { bai: 1.2, n: 3 },
+  // v30.82 新わざ：renda＝ため 0.12びょう・休み 0.16びょう（10びょうで ふつうの わざの 約9わり）、mei＝当たる わりあい、muteki＋ato＝その びょう数 当たらず、あとで こうげき、tele＝つぎの こうげきを よけて はんげき、kyuu＝ダメージの この わりあい かいふく、doku2＝[何びょうごと, 体力の わりあい, 何びょう]、x2＝とどめなら 勝ちの クリスタル 2ばい
+  hinoko: { bai: 0.2, osu: "renda" }, kongen: { bai: 4 }, solar: { bai: 5.6, osu: "nagai" }, teleport: { dodge: 1, tele: 3.2 },
+  crlush: { bai: 0.65, n: 6, x2: 1 }, jiware: { bai: 6, mei: 0.6 }, soratobu: { muteki: 1.2, ato: 3 }, parabola: { bai: 3, kyuu: 0.5 },
+  dokudoku: { bai: 0.5, doku2: [2, 0.6, 12] }, ghostdive: { muteki: 1.6, ato: 2.8 }, fubuki: { bai: 2.4, slow: 5 },
 };
 const wzKou = id => !!(BT_WZ[id] || {}).bai; // こうげきの わざ
 function wzKouIru(mon) { // v29.88 セットに こうげきの わざが 1つも ないと 何も できない → とくぎを 入れる
@@ -7696,8 +7705,13 @@ function btWaza(i) {
   const mon = me.ref, tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255";
   me.wcd[id] = btWzCdMax(id); btLog(wzNamae(id, mon), "blue", "L"); se(tp ? "w_" + TP_R[tp] : "baria");
   const A = btPos("L"); $("monL").animate([{ filter: "brightness(1)" }, { filter: `brightness(1.8) drop-shadow(0 0 18px rgb(${col}))` }, { filter: "brightness(1)" }], { duration: 500 });
-  const B = BT_WZFX[id]; if (w.bai) for (let k = 0; k < (w.n || 1); k++) setTimeout(() => btAttack(me, false, w.bai, B && B.atk), k * 300);
+  const B = BT_WZFX[id]; BT.lastWz = id; // v30.82 さいごに 使った わざ（クリスタルラッシュの とどめ）
+  if (w.bai && w.mei && Math.random() > w.mei) { const T = btPos("R"); if (B && B.atk) B.atk(A, T, 1); setTimeout(() => { if (!BT || BT.over) return; btLog("MISS", "blue", "R"); $("monR").animate([{ translate: "0 0" }, { translate: "0 -70px", easing: "ease-in" }, { translate: "0 0" }], { duration: 480, easing: "ease-out" }); }, 200); } // じわれ：はずれ（あいてが とんで よける）
+  else if (w.bai) { if (w.kyuu) me.kyuu = w.kyuu; for (let k = 0; k < (w.n || 1); k++) setTimeout(() => btAttack(me, false, w.bai, B && B.atk), k * (w.n > 3 ? 220 : 300)); }
   if (B && B.me) B.me(A, btPos("R"));
+  if (w.muteki) { me.mutekiT = w.muteki; setTimeout(() => { if (BT && !BT.over) btAttack(me, false, w.ato, B && B.atk); }, w.muteki * 1000); } // そらをとぶ・ゴーストダイブ
+  if (w.tele) me.tele = w.tele; // テレポート：よけたら はんげき
+  if (w.doku2) setTimeout(() => { if (BT && !BT.over) { BT.foe.doku2T = w.doku2[2]; BT.foe.doku2Ma = w.doku2[0]; BT.foe.doku2W = w.doku2[1]; $("monR").classList.add("doku"); } }, 350);
   if (w.slow) BT.foe.slowT = w.slow;
   if (w.tome) btFoeTome(w.tome);
   if (w.blk) { me.blk = 1; me.kaunta = !!w.kaunta; }
@@ -7728,6 +7742,18 @@ function btWzFxEnd(key) { const d = BT_WZEL[key]; if (!d) return; delete BT_WZEL
 function btWzFxAll() { for (const k in BT_WZEL) btWzFxEnd(k); }
 const btKyori = (A, T) => Math.abs(T.x - A.x);
 const BT_WZFX = { // atk：こうげきの え（あたるまでの ms を かえす）／ me：つかった 時の え
+  // v30.82 新わざ
+  hinoko: { atk: (A, T, dir) => { const sx = A.x + dir * A.w * 0.3, w = Math.min(110, A.w * 0.45); btWzFx("hinoko", sx, A.y - A.h * 0.1, w, { dur: 0.28, tobu: [T.x - sx, T.y - A.y + A.h * 0.1] }); return 280; } },
+  kongen: { atk: (A, T) => { btWzFx("kongen", T.x, T.y - T.h * 0.05, T.w * 1.8, { dur: 0.7 }); return 320; } },
+  solar: { atk: (A, T) => { const L = btKyori(A, T); btWzFx("solar", (A.x + T.x) / 2, A.y - A.h * 0.1, L * 1.15, { h: Math.min(L * 0.5, A.h * 0.9), dur: 0.6 }); return 300; } },
+  teleport: { me: A => btWzFx("teleport", A.x, A.y, A.w * 1.2, { dur: 0.5 }), atk: (A, T) => { $("monL").animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 600 }); btWzFx("teleport", T.x, T.y, T.w * 1.4, { dur: 0.6 }); return 320; } },
+  crlush: { me: A => btWzFx("crlush", A.x, A.y, A.w * 1.6, { dur: 0.6 }), atk: (A, T) => { btWzFx("crlush", T.x, T.y - T.h * 0.05, T.w * 1.2, { dur: 0.3 }); return 150; } },
+  jiware: { atk: (A, T) => { const L = btKyori(A, T); btWzFx("jiware", (A.x + T.x) / 2, T.y + T.h * 0.3, L * 1.1, { h: T.h * 0.6, dur: 0.6 }); return 420; } },
+  soratobu: { me: A => { $("monL").animate([{ translate: "0 0" }, { translate: "0 -140px", offset: 0.25 }, { translate: "0 -140px", offset: 0.8 }, { translate: "0 0" }], { duration: 1200, easing: "ease-out" }); btWzFx("soratobu", A.x, A.y, A.w * 1.3, { dur: 1.2 }); }, atk: (A, T) => { btWzFx("soratobu", T.x, T.y - T.h * 0.3, T.w * 1.2, { dur: 0.4 }); return 250; } },
+  parabola: { atk: (A, T) => { btWzFx("parabola", T.x, T.y, T.w * 1.6, { dur: 0.6 }); return 300; } },
+  dokudoku: { atk: (A, T) => { btWzFx("dokudoku", T.x, T.y + T.h * 0.25, T.w * 1.5, { dur: 0.7 }); return 300; } },
+  ghostdive: { me: A => { $("monL").animate([{ translate: "0 0", opacity: 1 }, { translate: "0 60px", opacity: 0, offset: 0.2 }, { translate: "0 60px", opacity: 0, offset: 0.85 }, { translate: "0 0", opacity: 1 }], { duration: 1600 }); btWzFx("ghostdive", A.x, A.y + A.h * 0.3, A.w * 1.2, { dur: 0.6 }); }, atk: (A, T) => { btWzFx("ghostdive", T.x, T.y + T.h * 0.2, T.w * 1.3, { dur: 0.6 }); return 300; } },
+  fubuki: { atk: (A, T) => { btWzFx("fubuki", T.x, T.y, T.w * 2.2, { dur: 0.8 }); return 400; } },
   takinobori: { atk: (A, T) => { btWzFx("takinobori", T.x, T.y - T.h * 0.1, T.w * 1.2, { dur: 0.75 }); return 320; } },
   nadare: { atk: (A, T) => { btWzFx("nadare", T.x, T.y - T.h * 0.15, T.w * 1.8, { dur: 0.75 }); return 420; } },
   kageuchi: { atk: (A, T) => { btWzFx("kageuchi", T.x, T.y, T.w * 1.5, { dur: 0.5 }); return 200; } },
@@ -7759,6 +7785,10 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
   for (const k in me.wcd) me.wcd[k] = Math.max(0, me.wcd[k] - dt * (me.hasteT > 0 ? BATTLE.HASTE : 1)); // v29.88 かそく ちゅうは 休みも 速く おわる
   for (const k of ["hasteT", "halfT"]) if (me[k] > 0) { me[k] -= dt; if (me[k] <= 0) { me[k] = 0; if (k === "halfT") { $("monL").classList.remove("katai"); btWzFxEnd("half"); } if (k === "hasteT") btWzFxEnd("haste"); } }
   for (const k of ["slowT", "tomeT"]) if (f[k] > 0) { f[k] -= dt; if (f[k] <= 0) { f[k] = 0; if (k === "tomeT") { $("monR").classList.remove("tome"); btWzFxEnd("tome"); } } }
+  if (me.mutekiT > 0) me.mutekiT = Math.max(0, me.mutekiT - dt);
+  if (f.doku2T > 0 && !BT.over) { f.doku2T -= dt; f.doku2Acc = (f.doku2Acc || 0) + dt; // v30.82 どくどく：doku2Ma びょうごとに ふつうの 1こうげきの doku2W ばい（体力の わりあい だと ボスに 強すぎ・ふつうの 敵に 弱すぎた）
+    if (f.doku2Acc >= f.doku2Ma) { f.doku2Acc -= f.doku2Ma; const me = BT.me, n = Math.max(1, Math.round((me.dmg || BATTLE.DMG[me.st]) * (me.atk || 1) * f.doku2W * btBai(btTp(me), btTp(f)))); f.hp = Math.max(1, f.hp - n); btLog(`−${n}`, "yel", "R"); btDraw(); }
+    if (f.doku2T <= 0) { f.doku2T = 0; if (!(f.dokuT > 0)) $("monR").classList.remove("doku"); } }
   if (f.dokuT > 0 && !BT.over) { const d0 = Math.min(dt, f.dokuT); f.dokuT -= dt; f.dokuAcc = (f.dokuAcc || 0) + f.max * 0.03 * d0; // どくのきば：1びょうに 体力の 3%
     if (f.dokuAcc >= 1) { const n = Math.floor(f.dokuAcc); f.dokuAcc -= n; f.hp = Math.max(1, f.hp - n); btDraw(); }
     if (f.dokuT <= 0) { f.dokuT = 0; $("monR").classList.remove("doku"); } }
@@ -7767,7 +7797,7 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
 // v29.83 ボタンは タップでは 出ない。おしつづけて 出す（ユーザー「ボタンタップで 攻撃 出るの やめよう。長押しじゃないと ダメに」）
 // v29.85 おしつづける びょう（ユーザー「強い 攻撃は 長い ため時間、弱い 技は 短い → 3つの 技の 構成を 考える 要素に」「0.5秒 短くない？」「そのための 素早さ」）
 // 強さで 3だんかい × すばやさ（ikuSpd＝そだてポイントを ふると 小さく なる、下は 0.5）。1つだけ 変える 時は BT_WZ の osu（"yowai"・"futsu"・"tsuyoi"）
-const BT_OSU = { yowai: 0.5, futsu: 1, tsuyoi: 1.5, sp: 1.5 };
+const BT_OSU = { yowai: 0.5, futsu: 1, tsuyoi: 1.5, sp: 1.5, renda: 0.12, nagai: 2.4 }; // v30.82 renda＝連打の わざ、nagai＝ソーラービーム
 function btOsuDan(id) { const w = BT_WZ[id] || {}; if (w.osu) return w.osu; const d = (w.bai || 0) * (w.n || 1);
   return w.blk || w.dodge || w.half || w.haste ? "yowai" : d >= 1.8 || w.heal || (!w.bai && w.tome >= 2.5) ? "tsuyoi" : "futsu"; } // まもる・よける・かそく＝みじかい、大きい ダメージ・かいふく・長く 止める＝長い
 let btOsu = null; // { k: "wz"|"sp", i, id, t, need, el }
@@ -8135,13 +8165,25 @@ const WZ = {
   dokukiba: { p: 4, namae: "どくのきば", tp: "どく", cd: 9, bcd: 9, s: "どくで 体力が へりつづける／てきを まとめて たおす" },
   psycho: { p: 5, namae: "サイコバースト", tp: "エスパー", cd: 12, bcd: 11, s: "とても 強い いちげき／画めんの てき・いんせきを こわす" },
   hitodama: { p: 3, namae: "ひとだま", tp: "ゴースト", cd: 9, bcd: 8, s: "3回 つづけて ダメージ／てきに とんでいく" },
+  // v30.82 息子さんの 新わざ（タイプごとに まず 1つ）。強さ・まちは Claude（ユーザー「いい感じに」）、連打は 10びょうの ダメージが ふつうの わざの 約9わり
+  hinoko: { p: 3, namae: "ひのこ", tp: "ほのお", cd: 0.35, bcd: 0.45, s: "小さい 火の玉を れんだ／てきに 何回か 当てて たおす" },
+  kongen: { p: 5, namae: "こんげんのはどう", tp: "水", cd: 12, bcd: 11, s: "とても 強い いちげき／画めんの てきを はじく" },
+  solar: { p: 5, namae: "ソーラービーム", tp: "森", cd: 14, bcd: 13, s: "ためが 長いが とても 強い／前の てきと 岩を つらぬく" },
+  teleport: { p: 4, namae: "テレポート", tp: "エスパー", cd: 10, bcd: 10, s: "つぎの こうげきを よけて はんげき／前へ ワープして こうげき" },
+  crlush: { p: 4, namae: "クリスタルラッシュ", tp: "はがね", cd: 11, bcd: 10, s: "小さい ダメージ 6回・とどめで クリスタル 2ばい／まわりの てきを たおすと クリスタル 2ばい" },
+  jiware: { p: 5, namae: "じわれ", tp: "岩", cd: 11, bcd: 11, s: "当たると とても 強い（6わり 当たる）／じめんの てきを たおす" },
+  soratobu: { p: 4, namae: "そらをとぶ", tp: "空", cd: 12, bcd: 10, s: "とんで よけて 上から こうげき／しばらく 空を とぶ" },
+  parabola: { p: 5, namae: "パラボラチャージ", tp: "かみなり", cd: 12, bcd: 11, s: "ダメージの 半分 体力 かいふく／画めんの てきを たおす" },
+  dokudoku: { p: 4, namae: "どくどく", tp: "どく", cd: 11, bcd: 11, s: "どく：2びょうごとに ダメージ（12びょう）／どくの 水たまりを おく" },
+  ghostdive: { p: 4, namae: "ゴーストダイブ", tp: "ゴースト", cd: 10, bcd: 10, s: "もぐって よけて 下から こうげき／もぐって 通りぬける" },
+  fubuki: { p: 5, namae: "ふぶき", tp: "こおり", cd: 13, bcd: 11, s: "ダメージ＋あいてが おそく なる／画めんの てきを こおらせる" },
 };
 function wzP(id) { const p = (WZ[id] && WZ[id].p) || 3; return Math.min(15, Math.max(10, Math.round(10 + (p - 3) * 2.5))); } // わざを おぼえる そだてポイント：p 3/4/5 → 10/13/15（v30.58 ユーザー「多すぎる」「10-15に」。前は p×5＝15〜25）
 function wzPMae(id) { return ((WZ[id] && WZ[id].p) || 3) * IKU.PT; } // v30.57 までの ねだん（もどす 計算 用）
 function wzNamae(id, mon) { return id === "tokugi" ? ((TOKUGI[MONSTERS[mon.sp].taipu] || {}).namae || "とくぎ") : WZ[id].namae; }
 function wzTp(id, mon) { return id === "tokugi" ? MONSTERS[mon.sp].taipu : WZ[id].tp || null; }
 function wzOboeru(mon) { const tp = MONSTERS[mon.sp].taipu; ikuMon(mon); return Object.keys(WZ).filter(k => k !== "tokugi" && (!WZ[k].tp || WZ[k].tp === tp) && !mon.wz.includes(k)); } // まだ おぼえて いない、おぼえられる わざ
-const WZ_ICON = ["mamoru", "niramu", "suiyose", "kasoku", "kaen", "honokabe", "takinobori", "iyashi", "tsuru", "kogo", "denji", "denko", "koridzuke", "yoroi", "nadare", "katai", "kageuchi", "kieru", "tatsumaki", "hayate", "tackle", "dokukiba", "psycho", "hitodama"]; // img/ui_waza.webp の ならび（v29.34 チャッピーの わざ アイコン）
+const WZ_ICON = ["mamoru", "niramu", "suiyose", "kasoku", "kaen", "honokabe", "takinobori", "iyashi", "tsuru", "kogo", "denji", "denko", "koridzuke", "yoroi", "nadare", "katai", "kageuchi", "kieru", "tatsumaki", "hayate", "tackle", "dokukiba", "psycho", "hitodama", "hinoko", "kongen", "solar", "teleport", "crlush", "jiware", "soratobu", "parabola", "dokudoku", "ghostdive", "fubuki"]; // v30.82 息子さんの 新わざ 11こ（チャッピー waza_icons11_a、img/ui_waza2.webp） // img/ui_waza.webp の ならび（v29.34 チャッピーの わざ アイコン）
 function wzIcon(id, mon, s) { const wi = WZ_ICON.indexOf(id); if (wi >= 0) return `<i class="ti wi" style="--k:${wi}${s ? ";--s:" + s : ""}"></i>`;
   const tp = wzTp(id, mon), k = WZ[id] && WZ[id].ic != null ? WZ[id].ic : TP_K(tp); return k >= 0 ? `<i class="ti" style="--k:${k}${s ? ";--s:" + s : ""}"></i>` : `<b class="wzNm">${wzNamae(id, mon)}</b>`; }
 function ikuCourse(n) { // コースの けいけんち（TEST・DEMO は なし）
@@ -8182,11 +8224,18 @@ function wzOsu(i) {
   const tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255"; cutIn(WZ[id].namae, col); if (tp) se("w_" + TP_R[tp]); else se("baria");
   wzRun[id](mon, col);
 }
-function wzUtsuAll() { // 画めんの てき・いんせきに こうげき（強さが たりないと はじかれる）。え は わざの え（wzFx）だけ
-  const edge = camX + viewW, mae = e => e.alive && e.x > P.x - 40 && e.x < edge;
+function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげき（強さが たりないと はじかれる）。え は わざの え（wzFx）だけ。f＝ねらう てきを しぼる（じわれ）、x2＝たおすと クリスタル 2ばい（v30.82）
+  const edge = camX + viewW, mae = e => e.alive && e.x > P.x - 40 && e.x < edge && (!f || f(e));
+  if (x2) for (const e of teki) if (mae(e)) e.x2 = true;
+  if (f) { if (teki.some(mae)) impact(0.8, false, 0); WZ_UTSU = true; try { for (const e of teki) if (mae(e)) utsu(e, "teki"); } finally { WZ_UTSU = false; } return; }
   if (teki.some(mae)) impact(0.8, false, 0);
   WZ_UTSU = true; try { for (const e of teki) if (mae(e)) utsu(e, "teki"); for (const m of inseki) if (insekiMieru(m) && !m.uta) utsu(m, "inseki"); } finally { WZ_UTSU = false; }
 }
+function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(2 * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
+function hinokoAteru(e) { if (!e.alive || state !== "play") return; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), "255,150,60", 40, 0.25, 3); se("w_honoo");
+  if (e.hinoHp <= 0) tekiKorosu(e, "255,150,60"); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
+function tekiKorosu(e, col) { if (!e.alive) return; e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
+function tekiX2(x, h) { const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 80, "×2", "#ffe680", 34, true); } // v30.82 クリスタルラッシュ
 const wzGuard = (s, col) => { WAZA.guard = Math.max(WAZA.guard || 0, s); WAZA.wzGuard = true; doFlash(col, 0.15); };
 const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざごとの チャッピーの え、wzFx）
   mamoru: (m, c) => { wzGuard(2.5, c); wzFx("mamoru", { f: "me", dx: 34, dy: -55, S: 190, dur: 2.5, until: () => WAZA.guard > 0 }); },
@@ -8212,6 +8261,18 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   dokukiba: () => { wzFxTeki("dokukiba", { S: 170, dur: 0.6 }); wzUtsuAll(null); },
   psycho: () => { doFlash("255,70,170", 0.25); wzFxTeki("psycho", { S: 200, dur: 0.7 }); wzUtsuAll(null); shake = Math.max(shake, 0.3); },
   hitodama: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("hitodama", { x: ku.x + 30, h: ku.h, x1, h1, S: 150, dur: 0.5 }); setTimeout(() => wzUtsuAll(null), 480); },
+  // v30.82 新わざ
+  hinoko: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx("hinoko", { x: ku.x + 20, h: ku.h, x1, h1, S: 80, dur: 0.26 }); if (e) setTimeout(() => hinokoAteru(e), 250); },
+  kongen: () => { wzFx("kongen", { f: "aibou", dy: -30, S: 330, dur: 0.8 }); wzUtsuAll(null); shake = Math.max(shake, 0.25); },
+  solar: () => { wzFx("solar", { f: "kuchi", dx: 240, S: 220, dur: 0.75 }); wzUtsuAll(null); for (const r of rocks) if (!r.done && !r.meteor && r.x > P.x && r.x < camX + viewW) kowasu(r); doFlash("255,240,150", 0.2); },
+  teleport: () => { WAZA.kage = 0.8; WAZA.kageT0 = t; WAZA.wzKage = true; WAZA.dash = 0.25; WAZA.yoin = 0.2 + DASH_YOIN; doFlash("200,120,255", 0.2); wzFx("teleport", { f: "me", dy: -50, S: 170, dur: 0.6 }); setTimeout(() => { const e = wzMato()[0]; if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } wzFx("teleport", { x: e.x, h: e.b + 40, S: 150, dur: 0.5 }); } }, 280); },
+  crlush: () => { wzFx("crlush", { f: "aibou", dy: -20, S: 300, dur: 0.6 }); wzUtsuAll(null, true); },
+  jiware: () => { const x = P.x + 260; wzFx("jiware", { x, h: gh(x) + 30, S: 220, dur: 0.7 }); shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
+  soratobu: (m, c) => { WAZA.kaze = 3; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("soratobu", { f: "me", dy: -40, S: 180, dur: 3 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 1.15); P.onGround = false; lastGround = -9; } SND.jump(); },
+  parabola: () => { wzFx("parabola", { f: "aibou", dy: -20, S: 320, dur: 0.7 }); doFlash("230,255,120", 0.2); wzUtsuAll(null); },
+  dokudoku: () => { const x = P.x + 380; WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
+  ghostdive: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("ghostdive", { f: "me", dy: -30, S: 160, dur: 0.6 }); setTimeout(() => { if (state !== "play") return; const e = wzMato()[0]; wzFx("ghostdive", { f: "me", dy: -30, S: 160, dur: 0.6 }); if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } } }, 2300); },
+  fubuki: () => { WAZA.tome = 5; doFlash("220,245,255", 0.25); wzFx("fubuki", { f: "me", dx: 260, dy: -90, S: 380, dur: 1.6 }); wzFxTeki("koridzuke", { S: 190, dur: 5, until: () => WAZA.tome > 0 }); },
   hayate: (m, c) => { wzGuard(3, c); WAZA.kaze = 2.4; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: 2.4 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.6); P.onGround = false; lastGround = -9; } },
 };
 // v29.40 じてん車 5台（ユーザー：とくべつな のうりょくの じてん車を クリスタルで かう → てきが おとす アイテムで Lv3 まで 強く）
@@ -8312,7 +8373,9 @@ const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once
   honokabe: { n: 6, r: 1, m: "hold" }, takinobori: { n: 6, r: 1, m: "once" }, iyashi: { n: 12, r: 1, m: "once" }, tsuru: { n: 12, r: 1, m: "hold" }, kogo: { n: 12, r: 1, m: "once" },
   denji: { n: 6, r: 1, m: "loop" }, denko: { n: 6, r: 2, m: "once" }, koridzuke: { n: 12, r: 1, m: "hold" }, yoroi: { n: 6, r: 2, m: "hold" }, nadare: { n: 6, r: 2, m: "once" },
   katai: { n: 6, r: 2, m: "hold" }, kageuchi: { n: 6, r: 2, m: "once" }, kieru: { n: 6, r: 2, m: "once" }, tatsumaki: { n: 12, r: 1, m: "once" }, hayate: { n: 6, r: 2, m: "loop" },
-  tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" } };
+  tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" },
+  hinoko: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 1, m: "once" }, solar: { n: 6, r: 1, m: "once" }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 1, m: "once" },
+  soratobu: { n: 6, r: 1, m: "loop" }, parabola: { n: 6, r: 1, m: "once" }, dokudoku: { n: 6, r: 1, m: "loop" }, ghostdive: { n: 6, r: 1, m: "once" }, fubuki: { n: 6, r: 1, m: "loop" } }; // v30.82 新わざ（え は チャッピー、届いた ものから）
 const wzFxSrc = id => `img/fx_wz_${id}.webp`;
 function wzKoma(id, el, dur) { // 今の コマ
   const f = FXWZ[id], n = f.n;
