@@ -3921,7 +3921,7 @@ function fxE(f, e) { // え が ある エフェクト（ない 時は false で
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まん中が 当った ところ）
   else if (f.k.startsWith("hk_") || f.k === "hit_hb" || f.k === "crash_hb" || f.k === "tsubu") { S = f.S; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.k === "fukkatsu") { S = f.S || 260; L = x + 18 - 0.5 * S; T = y + 6 - 0.79 * S; } // v30.55 ふっかつ：足もとの 光の 輪（コマの たて 79%）から 光が 立ちのぼる（チャッピー）。ライダーに ついて いく
-  else if (f.k === "baku") { S = f.S || 170; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
+  else if (f.k === "baku") { S = 1.5 * (f.S || 170); /* v30.82 新しい 絵は コマの 内側で 小さめ */ L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.5 * S; }
   else if (f.ang) { // ななめに むけた わざ（あいぼう → いんせき）。あいぼうも いんせきも うごくので まいかい 今の いちに あわせる（v28.73、ユーザー「ぜんぜん ちがう ところに でてる」）
     if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
     const dx = f.x1 - f.x0, dh = f.h1 - f.h0, L = Math.hypot(dx, dh) * 1.08, H = (f.k === "nami" ? 150 : 170) * (f.sc || 1);
@@ -7331,7 +7331,7 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   if (sp) { // ひっさつわざ：タイプの わざの え を 大きく
     const fxk = tp ? TP_R[tp] : null, src = fxk && GAZOU.fx[{ mizu: "nami", mori: "tsuru" }[fxk] || fxk];
     if (fxk === "iwa") { const w = T.w * 1.2, h = w * 348 / 300; btAnim(GAZOU.fx.bt_iwa_sp, T.x, T.y + T.h * 0.5 - h * 0.45, w, 0.75, false, true); } // 岩：地めんから 岩の トゲ（すけない ように ふつうに かさねる）
-    else if (src) btAnim(src, T.x, T.y, T.w * 1.8, 0.7, dir < 0); else btAnim(GAZOU.fx.baku, T.x, T.y, T.w * 1.4, 0.6);
+    else if (src) btAnim(src, T.x, T.y, T.w * 1.8, 0.7, dir < 0); else btAnim(GAZOU.fx.baku, T.x, T.y, T.w * 2.1, 0.6);
     $(from.side === "L" ? "monL" : "monR").animate([{ translate: "0 0" }, { translate: `${dir * 30}px -20px` }, { translate: "0 0" }], { duration: 400 });
     setTimeout(hit, 380); return;
   }
@@ -7411,9 +7411,9 @@ function btHit(from, to, dmg, sp, kaunta, ak) {
   const T = btPos(to.side), el = $(to.side === "L" ? "monL" : "monR"), ftp = btTaipu(from), hj = ftp && (GAZOU.fx["bt_" + TP_R[ftp]] || GAZOU.fx["hj_" + TP_R[ftp]]);
   const HP = btAtariPos(from, T); /* v30.82 当たった 所＝相手の 体の うった がわ（ユーザー「体の 奥で 出るの 変」） */
   if (!sp) { if (hj) btAnim(hj, HP.x, HP.y, T.w * (HIT_SC[hj] || 1), 0.45, false); /* v30.82 どれも 正面に まん丸く はじける 絵 */
-    else if (from.teki && GAZOU.btTama[from.teki]) btAnim(GAZOU.fx.baku, HP.x, HP.y, T.w * 1.0, 0.45); // てきの 玉が はじける
+    else if (from.teki && GAZOU.btTama[from.teki]) btAnim(GAZOU.fx.baku, HP.x, HP.y, T.w * 1.5, 0.45); // てきの 玉が はじける
     else btAnim(GAZOU.fx.bt_hikkaki, HP.x, HP.y, T.w * 0.85, 0.42, to.side === "R"); } // てきは ひっかき
-  if (to === BT.me) btAnim(GAZOU.fx.hibana, HP.x, HP.y, T.w * 1.1, 0.42); // v30.35 当たった 火花と 衝撃リング（チャッピー）
+  if (to === BT.me) btAnim(GAZOU.fx.hibana, HP.x, HP.y, T.w * 1.4, 0.42); // v30.35 当たった 火花と 衝撃リング（チャッピー）
   el.classList.add("hit"); setTimeout(() => el.classList.remove("hit"), 160);
   el.animate([{ translate: "0 0" }, { translate: `${to.side === "L" ? -40 : 40}px -10px`, offset: 0.25 }, { translate: "0 0" }], { duration: 380, easing: "ease-out" });
   if (from === BT.me && !BT.renshu) { BT.cryP = (BT.cryP || 0) + dmg / BT_CRY; const g = Math.floor(BT.cryP); BT.cryP -= g; SAVE.wallet += g; SAVE.btCr = (SAVE.btCr || 0) + g; save(); $("btWal").textContent = SAVE.wallet; // 10ダメージ＝1クリスタル
