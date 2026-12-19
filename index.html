@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.84"; // ばんごう
+const BAN = "v30.85"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7319,7 +7319,7 @@ function btAnim(src, x, y, w, dur, flip, futsu, n = 6) { // 6（か 12）コマ�
   if (flip) d.style.scale = "-1 1"; if (!futsu) d.style.mixBlendMode = "screen";
   $("btFx").appendChild(d); setTimeout(() => d.remove(), dur * 1000 + 50);
 }
-const BT_JOGE = { UE_Y: 0.3, MEDAL: false, AURA: false, KAZE_USA: 0.45, /* よけた 時の 風の こさ（ユーザー「大げさで 当たったように 見える、もっと 薄く」） */ UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.1, 0.6], JUMP: [0.46, 125], SORA: [0.1, 0.6], NUKE: 0.15, TUT_JUMP: 1.1 }; /* SORA：とんでから 空中に いる 時間（びょう）、NUKE：波が 体を 通りぬける 時間。通りぬけた 後 波は すぐ 消える */ /* JUMP：とぶ 高さ＝あいての はば×0.46（さいてい 125px） */ // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
+const BT_JOGE = { UE_Y: 0.3, MEDAL: false, AURA: false, KAZE_USA: 0.45, /* よけた 時の 風の こさ（ユーザー「大げさで 当たったように 見える、もっと 薄く」） */ UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.1, 0.6], JUMP: [0.46, 125], SORA: [0.05, 0.65], NUKE: 0.1, TUT_JUMP: 1.1 }; /* SORA：とんでから 空中に いる 時間（びょう）、NUKE：波が 体を 通りぬける 時間。通りぬけた 後 波は すぐ 消える */ /* JUMP：とぶ 高さ＝あいての はば×0.46（さいてい 125px） */ // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
 const BT_TAMA = { "ほのお": 0, "水": 1, "こおり": 2 }, BT_TOBU = { "森": 0, "岩": 1, "やみ": 2, "空": 3 };
 const btBossSa = () => { const B = BATTLE.BOSS, lv = BT && BT.boss && BT.me.ref ? ikuMon(BT.me.ref).lv : B.meyasu; return lv >= B.meyasu ? 1 : Math.max(B.saMin, 1 - B.sa * (B.meyasu - lv)); }; // ボスは Lv25：レベルが 下だと こうげきが ききにくい
 function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わざ（まちに かんけい なく うてる、ダメージ この ばい）
