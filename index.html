@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.79"; // ばんごう
+const BAN = "v30.80"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7082,7 +7082,7 @@ const BATTLE = {
   CPU_BAI: [0, 2.3, 4.0, 5.0],  // v29.88 前は 3.2/4.6/5.4                 // コンピュータの こうげきは かまえる ぶん 強い（ダメージ この ばい。よけないと まける）
   KAMAE: [0.5, 0.9, 1.3], // v29.39 はやい・ふつう・おそい を ランダム（ユーザー「こうげき スピードに バリエーション」）                 // コンピュータは こうげきの 前に この びょう かまえて 光る（見て よけられる）
   // v29.60 あいての レベルが 上がるほど 速く なる（ユーザー「だんだん よけるの むずかしく、ひんども 高く」）。Lv30 で かまえ ×0.7・まよい ×0.5・休み ×0.75。Lv10 から 時どき 2回 つづけて こうげき（Lv10 15% → Lv30 35%）
-  HAYA: { KAMAE: 0.3, OSOSA: 0.3, MACHI: 0.15, REN_LV: 10, REN: [0.1, 0.25], REN_MA: 0.35, BOSS: 0.8 },
+  HAYA: { KAMAE: 0.45, OSOSA: 0.5, MACHI: 0.3, TAMA: 0.3, REN_LV: 8, REN: [0.15, 0.4], REN_MA: 0.3, BOSS: 0.55, BOSS_REN: 0.25 }, /* BOSS 0.8→0.55：ボスの かまえは 前と 同じ 速さ（ボスは Lv25 めやすで 調整ずみ） */ // v30.80 ユーザー「バトルが 簡単すぎる、レベルが 上がるに つれて 発動タイミングや 速さで 避けにくく」：Lv30 で かまえ ×0.55・まよい ×0.5・休み ×0.7・玉と 衝撃波の 速さ ×1/0.7・Lv8 から 2回 つづけて 15%→40%（前 KAMAE 0.3 OSOSA 0.3 MACHI 0.15 REN_LV 10 REN [0.1,0.25] REN_MA 0.35、TAMA なし）
   WZ_MAMORI: 1, // v29.88 0.35 → 1（まもる・かそくを くり返すと ほぼ 無敵・ずっと 2ばいだった） v29.87 ふせぐ・よける・止める・かそくの わざの 休み（bcd × これ。こうげきの わざは 0.35）。0.35 だと「まもる」を くり返して ほぼ 無敵だった
   YOKE: 0.7, YOKE_MACHI: 0, PINCH: 0.3, // 自分の 体力 3わり いかで ピンチの えんしゅつ   // 上 スワイプで よける：ジャンプして いる びょう・その あと うてない びょう
   // ボス（すがた3 の モンスターだけ いどめる。かつと 200。え は 今は さい後の てき を 大きく）
@@ -7193,7 +7193,7 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   const L = BATTLE.LV[lv], A = btAiteKime();
   const foe = boss ? { teki: B.teki, boss: true } : A.mon ? { mon: { sp: A.mon.sp, st: L.st } } : { teki: A.teki }; // えらぶ 前に みせた あいて（強さは あいぼうの すがたに あわせる）
   const fLv = boss ? 0 : btAiteLv(A, L.st, ikuMon(mon).lv), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB * BATTLE.TEKI_HP[L.st]);
-  const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.REN[1] : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
+  const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.BOSS_REN : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
   if (!boss && !tut) BT_AITE = null; // つぎは べつの あいて
   const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); wzKouIru(mon); const meLv = btMeLv(mon), hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon) * meLv); // そだてた 強さ（v30.05 レベルの ぶんも）
   BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon) * meLv, spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
@@ -7286,7 +7286,7 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   if (ak === "shita") { btNami(from, A, T, hit, sp); return; } // v30.35 地面を はう 衝撃波
   if (fxFn) { setTimeout(hit, fxFn(A, T, dir)); return; } // v29.35 わざの え
   const tk0 = !tp && from.teki ? GAZOU.btTama[from.teki] : tp === "かみなり" ? GAZOU.btTama.kumo : null;
-  if (sp && ak === "ue" && tk0) { const d = btTamaTobu(tk0, A, Tu, dir, "monR", true, true); setTimeout(() => { btTooru(d, to, ak); hit(); }, 520); return; } // v30.36 高い ひっさつは 大きい 玉（その場で ばくはつ だと ふせても 当たって 見える）
+  if (sp && ak === "ue" && tk0) { const d = btTamaTobu(tk0, A, Tu, dir, "monR", true, true, btSoku(from)); setTimeout(() => { btTooru(d, to, ak); hit(); }, 520 * btSoku(from)); return; } // v30.36 高い ひっさつは 大きい 玉（その場で ばくはつ だと ふせても 当たって 見える）
   if (sp) { // ひっさつわざ：タイプの わざの え を 大きく
     const fxk = tp ? TP_R[tp] : null, src = fxk && GAZOU.fx[{ mizu: "nami", mori: "tsuru" }[fxk] || fxk];
     if (fxk === "iwa") { const w = T.w * 1.2, h = w * 348 / 300; btAnim(GAZOU.fx.bt_iwa_sp, T.x, T.y + T.h * 0.5 - h * 0.45, w, 0.75, false, true); } // 岩：地めんから 岩の トゲ（すけない ように ふつうに かさねる）
@@ -7295,7 +7295,7 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
     setTimeout(hit, 380); return;
   }
   const tk = !tp && from.teki ? GAZOU.btTama[from.teki] : tp === "かみなり" ? GAZOU.btTama.kumo : null;
-  if (tk) { const d = btTamaTobu(tk, A, Tu, dir, from.side === "L" ? "monL" : "monR", from.boss, ak === "ue"); setTimeout(() => { btTooru(d, to, ak); hit(); }, 520); return; } // てき（と かみなり）：自分の 玉を とばす
+  if (tk) { const d = btTamaTobu(tk, A, Tu, dir, from.side === "L" ? "monL" : "monR", from.boss, ak === "ue", btSoku(from)); setTimeout(() => { btTooru(d, to, ak); hit(); }, 520 * btSoku(from)); return; } // てき（と かみなり）：自分の 玉を とばす
   if (!tp) { // てき：とびかかる（玉の え が ない 時）
     const el = $(from.side === "L" ? "monL" : "monR"), dist = Math.abs(T.x - A.x) * 0.55;
     el.animate([{ translate: "0 0" }, { translate: `${dir * dist}px -30px` }, { translate: "0 0" }], { duration: 560, easing: "ease-in-out" }); setTimeout(hit, 280); return;
@@ -7307,13 +7307,13 @@ function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わ�
   s.d.style.transition = "none"; const sx = parseFloat(s.d.style.left), sy = parseFloat(s.d.style.top), ex = Tu.x - parseFloat(s.d.style.width) / 2, ey = Tu.y - s.h / 2;
   if (!iwa) s.d.style.rotate = btKakudo(ex - sx, ey - sy, dir) + "rad"; // え は みぎむき → すすむ むきに
   { const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`; s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k) }], { duration: 500, easing: "linear", fill: "forwards" }); } // まっすぐ とんで いく（とちゅうも 見える）
-  if (from === BT.foe) { const K = 3.2; s.d.getAnimations().forEach(a => a.cancel()); const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`;
-    s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k), offset: 1 / K }, { translate: `${(ex - sx) * K}px ${(ey - sy) * (ak === "ue" ? 1 : K)}px`, scale: sc(Math.max(0.5, 1 + (k - 1) * K)) }], { duration: 500 * K, easing: "linear", fill: "forwards" });
-    setTimeout(() => s.d.remove(), 500 * K + 20); setTimeout(() => { btTooru(s.d, to, ak); hit(); }, 500); return; }
+  if (from === BT.foe) { const K = 3.2, D = 500 * btSoku(from); s.d.getAnimations().forEach(a => a.cancel()); const k = btOku(A, T), sc = v => `${dir < 0 ? -v : v} ${v}`;
+    s.d.animate([{ translate: "0 0", scale: sc(1) }, { translate: `${ex - sx}px ${ey - sy}px`, scale: sc(k), offset: 1 / K }, { translate: `${(ex - sx) * K}px ${(ey - sy) * (ak === "ue" ? 1 : K)}px`, scale: sc(Math.max(0.5, 1 + (k - 1) * K)) }], { duration: D * K, easing: "linear", fill: "forwards" });
+    setTimeout(() => s.d.remove(), D * K + 20); setTimeout(() => { btTooru(s.d, to, ak); hit(); }, D); return; }
   setTimeout(() => { s.d.remove(); hit(); }, 500);
 }
 function btNami(from, A, T, hit, big) { // v30.35 あいてが 地面を たたく → 衝撃波が 地面を はって くる（チャッピーの え fx_shogeki）
-  const J = BT_JOGE, el = $(from.side === "L" ? "monL" : "monR"), F = $("btField"), fw = F.clientWidth;
+  const J = Object.assign({}, BT_JOGE, { NAMI_T: BT_JOGE.NAMI_T * btSoku(from) }), el = $(from.side === "L" ? "monL" : "monR"), F = $("btField"), fw = F.clientWidth;
   el.animate([{ translate: "0 0" }, { translate: "0 -34px", offset: 0.55, easing: "ease-in" }, { translate: "0 8px", offset: 0.8 }, { translate: "0 0" }], { duration: J.TATAKU * 1000 + 120 });
   setTimeout(() => { if (!BT || BT.over) return; se("bt_nami") || se("iwa");
     const w = T.w * (big ? 2.6 : 2.1), h = w * 256 / 384, gy = T.y + T.h * 0.5, x0 = Math.min(fw + w * 0.2, Math.max(A.x, T.x + w * 0.9)), x1 = T.x - w * 0.55;
@@ -7323,9 +7323,10 @@ function btNami(from, A, T, hit, big) { // v30.35 あいてが 地面を たた�
   }, J.TATAKU * 1000);
   setTimeout(hit, (J.TATAKU + J.NAMI_T * J.NAMI_HIT) * 1000);
 }
+function btSoku(from) { return BT && !BT.tut && from === BT.foe ? 1 - BATTLE.HAYA.TAMA * (from.haya || 0) : 1; } // v30.80 あいての 玉・衝撃波が とどく 時間の ばい（レベルが 高いと 速い）
 function btOku(A, T) { return Math.max(0.6, Math.min(1.8, T.w / A.w)); } // うつ がわと うけた がわの 大きさの ひ（スマホは てきが おく）
 function btKakudo(dx, dy, dir) { return dir > 0 ? Math.atan2(dy, dx) : Math.atan2(-dy, -dx); } // ひだりむきの え（みぎむきは はんてん ずみ）を (dx,dy) に むける
-function btTamaTobu(tk, A, T, dir, elId, boss, taira) { // taira：よけたら まっすぐ よこへ（ふせた あいぼうに 下がって こない） // 6コマ ループの 玉を A から T へ 0.52びょうで とばす
+function btTamaTobu(tk, A, T, dir, elId, boss, taira, sk = 1) { // taira：よけたら まっすぐ よこへ（ふせた あいぼうに 下がって こない） // 6コマ ループの 玉を A から T へ 0.52びょうで とばす
   const w = Math.min(boss ? 300 : 240, A.w * (boss ? 1.1 : 0.9)) * (taira ? 0.72 : 1), h = w, d = document.createElement("div"); d.className = "pj";
   const sx = A.x + dir * A.w * 0.3, sy = A.y - A.h * 0.05;
   Object.assign(d.style, { width: w + "px", height: h + "px", left: (sx - w / 2) + "px", top: (sy - h / 2) + "px", backgroundImage: `url(${tk.src})`, backgroundSize: `${(tk.n || 6) * 100}% 100%`, animation: tk.n === 12 ? "btKoma12 .48s steps(12) infinite" : "btKoma .3s steps(6) infinite", transition: "none" });
@@ -7335,9 +7336,9 @@ function btTamaTobu(tk, A, T, dir, elId, boss, taira) { // taira：よけたら 
   $("btFx").appendChild(d);
   const k = btOku(A, T), sc = v => `${dir > 0 ? -v : v} ${v}`; // おくゆき：遠い あいて から 近づく ほど 大きく
   const K = 3.2, k2 = Math.max(0.5, 1 + (k - 1) * K); // よけられたら そのまま 画めんの そとへ（あいての いちの 3.2ばい 先 まで）
-  d.animate([{ translate: "0 0", opacity: 0.2, scale: sc(0.5) }, { opacity: 1, scale: sc(1 + (k - 1) * 0.15), offset: 0.15 / K }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: sc(k), offset: 1 / K }, { translate: `${(T.x - sx) * K}px ${(T.y - sy) * (taira ? 1 : K)}px`, opacity: 1, scale: sc(k2) }], { duration: 520 * K, easing: "linear", fill: "forwards" });
+  d.animate([{ translate: "0 0", opacity: 0.2, scale: sc(0.5) }, { opacity: 1, scale: sc(1 + (k - 1) * 0.15), offset: 0.15 / K }, { translate: `${T.x - sx}px ${T.y - sy}px`, opacity: 1, scale: sc(k), offset: 1 / K }, { translate: `${(T.x - sx) * K}px ${(T.y - sy) * (taira ? 1 : K)}px`, opacity: 1, scale: sc(k2) }], { duration: 520 * sk * K, easing: "linear", fill: "forwards" });
   $(elId).animate([{ translate: "0 0" }, { translate: `${-dir * 14}px 0`, offset: 0.3 }, { translate: "0 0" }], { duration: 300, easing: "ease-out" }); // うった はんどう
-  setTimeout(() => d.remove(), 520 * 3.2 + 20); return d;
+  setTimeout(() => d.remove(), 520 * sk * 3.2 + 20); return d;
 }
 function btYoketa(to, ak) { return to === BT.me && to.yoke > 0 && (!ak || to.yokeK === (ak === "ue" ? "fuse" : "jump")); } // v30.35 あって いる 方に よけたか
 function btTooru(d, to, ak) { if (!BT || !btYoketa(to, ak)) d.remove(); } // あたったら きえる・よけたら とおりすぎる
