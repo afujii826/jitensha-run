@@ -7754,7 +7754,7 @@ const BT_WZFX = { // atk：こうげきの え（あたるまでの ms を か�
   soratobu: { me: A => { $("monL").animate([{ translate: "0 0" }, { translate: "0 -140px", offset: 0.25 }, { translate: "0 -140px", offset: 0.8 }, { translate: "0 0" }], { duration: 1200, easing: "ease-out" }); btWzFx("soratobu", A.x, A.y, A.w * 1.3, { dur: 1.2 }); }, atk: (A, T) => { btWzFx("soratobu", T.x, T.y - T.h * 0.3, T.w * 1.2, { dur: 0.4 }); return 250; } },
   parabola: { atk: (A, T) => { btWzFx("parabola", T.x, T.y, T.w * 1.6, { dur: 0.6 }); return 300; } },
   dokudoku: { atk: (A, T) => { btWzFx("dokudoku", T.x, T.y + T.h * 0.25, T.w * 1.5, { dur: 0.7 }); return 300; } },
-  ghostdive: { me: A => { $("monL").animate([{ translate: "0 0", opacity: 1 }, { translate: "0 60px", opacity: 0, offset: 0.2 }, { translate: "0 60px", opacity: 0, offset: 0.85 }, { translate: "0 0", opacity: 1 }], { duration: 1600 }); btWzFx("ghostdive", A.x, A.y + A.h * 0.3, A.w * 1.2, { dur: 0.6 }); }, atk: (A, T) => { btWzFx("ghostdive", T.x, T.y + T.h * 0.2, T.w * 1.3, { dur: 0.6 }); return 300; } },
+  ghostdive: { me: A => { $("monL").animate([{ translate: "0 0", opacity: 1 }, { translate: "0 60px", opacity: 0, offset: 0.2 }, { translate: "0 60px", opacity: 0, offset: 0.85 }, { translate: "0 0", opacity: 1 }], { duration: 1600 }); btWzFx("ghostdive", A.x, A.y + A.h * 0.5 - 0.365 * A.w * 1.2 / FXWZ.ghostdive.r, A.w * 1.2, { dur: 0.6 }); /* v30.82 チャッピー 描き直し（地面＝え の 下 0.865） */ }, atk: (A, T) => { btWzFx("ghostdive", T.x, T.y + T.h * 0.5 - 0.365 * T.w * 1.3 / FXWZ.ghostdive.r, T.w * 1.3, { dur: 0.6 }); return 300; } },
   fubuki: { atk: (A, T) => { btWzFx("fubuki", T.x, T.y, T.w * 2.2, { dur: 0.8 }); return 400; } },
   takinobori: { atk: (A, T) => { btWzFx("takinobori", T.x, T.y - T.h * 0.1, T.w * 1.2, { dur: 0.75 }); return 320; } },
   nadare: { atk: (A, T) => { btWzFx("nadare", T.x, T.y - T.h * 0.15, T.w * 1.8, { dur: 0.75 }); return 420; } },
@@ -8273,7 +8273,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   soratobu: (m, c) => { WAZA.kaze = 3; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("soratobu", { f: "me", dy: -40, S: 180, dur: 3 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 1.15); P.onGround = false; lastGround = -9; } SND.jump(); },
   parabola: () => { wzFx("parabola", { f: "aibou", dy: -20, S: 320, dur: 0.7 }); doFlash("230,255,120", 0.2); wzUtsuAll(null); },
   dokudoku: () => { const x = P.x + 380; WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
-  ghostdive: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("ghostdive", { f: "me", dy: -30, S: 160, dur: 0.6 }); setTimeout(() => { if (state !== "play") return; const e = wzMato()[0]; wzFx("ghostdive", { f: "me", dy: -30, S: 160, dur: 0.6 }); if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } } }, 2300); },
+  ghostdive: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); setTimeout(() => { if (state !== "play") return; const e = wzMato()[0]; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } } }, 2300); },
   fubuki: () => { WAZA.tome = 5; WAZA.kori = true; doFlash("220,245,255", 0.25); wzFx("fubuki", { f: "me", dx: 140, dy: -80, S: 320, dur: 1.4, kake: 1 }); wzFxTeki("koridzuke", { S: 190, dur: 5, until: () => WAZA.tome > 0 }); },
   hayate: (m, c) => { wzGuard(3, c); WAZA.kaze = 2.4; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: 2.4 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 0.6); P.onGround = false; lastGround = -9; } },
 };
@@ -8377,7 +8377,7 @@ const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once
   katai: { n: 6, r: 2, m: "hold" }, kageuchi: { n: 6, r: 2, m: "once" }, kieru: { n: 6, r: 2, m: "once" }, tatsumaki: { n: 12, r: 1, m: "once" }, hayate: { n: 6, r: 2, m: "loop" },
   tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" },
   hinoko: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 1, m: "once" }, solar: { n: 6, r: 2.512, m: "once", ne: 0.18, saki: 0.85 }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 1.473, m: "once" },
-  soratobu: { n: 6, r: 1, m: "loop" }, parabola: { n: 6, r: 1, m: "once" }, dokudoku: { n: 6, r: 1, m: "loop" }, ghostdive: { n: 6, r: 1, m: "once" }, fubuki: { n: 6, r: 1, m: "loop" } }; // v30.82 新わざ（え は チャッピー、届いた ものから）
+  soratobu: { n: 6, r: 1, m: "loop" }, parabola: { n: 6, r: 1, m: "once" }, dokudoku: { n: 6, r: 1, m: "loop" }, ghostdive: { n: 6, r: 1.355, m: "once" }, fubuki: { n: 6, r: 1, m: "loop" } }; // v30.82 新わざ（え は チャッピー、届いた ものから）
 const wzFxSrc = id => `img/fx_wz_${id}.webp`;
 function wzKoma(id, el, dur) { // 今の コマ
   const f = FXWZ[id], n = f.n;
