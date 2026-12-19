@@ -2063,7 +2063,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.78"; // ばんごう
+const BAN = "v30.79"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3414,6 +3414,12 @@ function crUgokiSet(demo) { const a = STG + 1; if (a < CR_UGOKI.AREA) return; co
   let mae = -1e9, cph = 0, cw = 0; const C = CR_UGOKI;
   for (const it of items) { if (it.x - mae > C.KYORI * B) { cph = Math.random() * 6.28; cw = L(C.HAYASA) * (0.9 + Math.random() * 0.2); } mae = it.x;
     if (Math.random() >= L(C.WARIAI)) continue; it.h0 = it.h; it.gb = gh(it.x); it.amp = (C.UE - C.SHITA) / 2; it.w = cw * (1 + (Math.random() * 2 - 1) * 0.35 * L(C.ZURE)); it.ph = cph + (Math.random() * 2 - 1) * Math.PI * L(C.ZURE); } } // 後半は 速さも 1こずつ ちがう（組み合わせ）
+const SUIYOSE = { JIKAN: 2.5, USIRO: 10 }; // v30.79 わざ「すいよせ」：この びょう数 すいよせ つづける・画めんの 左はし より USIRO だけ 外まで（通りすぎた クリスタルも）
+function suiyoseHiku(oto) { // 画めんに 見えて いる クリスタルを ぜんぶ あいぼうに すいよせる（取りのがした 物も）
+  const a = aibouPos(); let n = 0;
+  for (const it of items) if (!it.got && it.x > camX - SUIYOSE.USIRO && it.x < camX + viewW + 20) { it.got = true; n++; crystals += it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1; parts.push({ x: it.x, h: it.h, b: 0, vx: (a.x - it.x) * 2, vh: (a.h - it.h) * 2, life: 0.5, kind: "cry" }); }
+  if (n) setKazu(crystals, "pop"); if (n || oto) SND.get();
+}
 const SUI = { T: 0.45, MODORI: 1.4, UKI: 26 }; // v30.01 すいよせの 動き：かかる 時間・さいしょに うしろへ もどる 強さ・上に 浮く 高さ
 function crUgoki() { const C = CR_UGOKI; for (const it of items) if (it.amp && !it.got) it.h = it.gb + (C.SHITA + C.UE) / 2 + it.amp * Math.max(-1, Math.min(1, C.TOMARI * Math.sin(t * it.w + it.ph))); }
 reset(0);
@@ -4380,6 +4386,7 @@ function update(dt) {
       // クリスタル
       if (WAZA.kaze > 0) WAZA.kazeSui = true; else if (P.onGround) WAZA.kazeSui = false; // おいかぜが 切れても、地めんに つくまでは すいよせる
       const pcx = P.x, pch = P.y + 45; crUgoki(); if (dt > 0 && P.x > AIBOU_PX && P.x - AIBOU_PX < 60) AIBOU_VX += ((P.x - AIBOU_PX) / dt - AIBOU_VX) * Math.min(1, dt * 4); AIBOU_PX = P.x;
+      if (WAZA.suiMade > t) suiyoseHiku(false); // v30.79 すいよせ 中は 新しく 見えた クリスタルも すいよせる
       for (const it of items) {
         if (it.got) continue;
         const mg = STG < JOBAN.AREA ? JOBAN.MG : 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
@@ -8145,7 +8152,7 @@ const wzGuard = (s, col) => { WAZA.guard = Math.max(WAZA.guard || 0, s); WAZA.wz
 const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざごとの チャッピーの え、wzFx）
   mamoru: (m, c) => { wzGuard(2.5, c); wzFx("mamoru", { f: "me", dx: 34, dy: -55, S: 190, dur: 2.5, until: () => WAZA.guard > 0 }); },
   niramu: () => { WAZA.tome = 3; doFlash("255,80,80", 0.2); wzFx("niramu", { f: "aibou", dx: 30, dy: -95, S: 190, dur: 0.75 }); },
-  suiyose: () => { const a = aibouPos(); wzFx("suiyose", { f: "aibou", dy: -10, S: 230, dur: 1 }); for (const it of items) if (!it.got && it.x > P.x - 50 && it.x < P.x + viewW) { it.got = true; crystals += it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1; parts.push({ x: it.x, h: it.h, b: 0, vx: (a.x - it.x) * 2, vh: (a.h - it.h) * 2, life: 0.5, kind: "cry" }); } setKazu(crystals, "pop"); SND.get(); },
+  suiyose: () => { wzFx("suiyose", { f: "aibou", dy: -10, S: 230, dur: SUIYOSE.JIKAN }); WAZA.suiMade = t + SUIYOSE.JIKAN; suiyoseHiku(true); }, // v30.79 ユーザー「通りすぎた クリスタルも」「2〜3びょう すいよせて」
   kasoku: (m, c) => { wzGuard(3, c); WAZA.dash = 0.3; WAZA.toppa = 0.8; wzFx("kasoku", { f: "me", dx: -95, dy: -50, S: 210, dur: 3 }); },
   kaen: () => { const ku = aibouKuchi(); wzFx("kaen", { f: "kuchi", dx: 150, S: 300, dur: 0.8 }); wzUtsuAll(null); for (const r of rocks) if (!r.done && r.x > P.x && r.x < camX + viewW) kowasu(r); },
   honokabe: (m, c) => { wzGuard(3, c); wzFx("honokabe", { f: "me", dx: 115, dy: -70, S: 220, dur: 3 }); },
