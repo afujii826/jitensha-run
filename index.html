@@ -7747,7 +7747,7 @@ const BT_WZFX = { // atk：こうげきの え（あたるまでの ms を か�
   // v30.82 新わざ
   hinoko: { atk: (A, T, dir) => { const sx = A.x + dir * A.w * 0.3, w = Math.min(110, A.w * 0.45); btWzFx("hinoko", sx, A.y - A.h * 0.1, w, { dur: 0.28, tobu: [T.x - sx, T.y - A.y + A.h * 0.1] }); return 280; } },
   kongen: { atk: (A, T) => { btWzFx("kongen", T.x, T.y - T.h * 0.05, T.w * 1.8, { dur: 0.7 }); return 320; } },
-  solar: { atk: (A, T) => { const L = btKyori(A, T); btWzFx("solar", (A.x + T.x) / 2, A.y - A.h * 0.1, L * 1.15, { h: Math.min(L * 0.5, A.h * 0.9), dur: 0.6 }); return 300; } },
+  solar: { atk: (A, T, dir) => { const F = FXWZ.solar, sx = A.x + dir * A.w * 0.32, W = Math.abs(T.x - sx) / (F.saki - F.ne - 0.05); btWzFx("solar", sx + dir * (0.5 - F.ne) * W, A.y - A.h * 0.12, W, { h: W / F.r, dur: 0.7 }); return 300; } }, /* v30.82 チャッピー 描き直し：口から 相手まで、はしは コマの 中で 消える */
   teleport: { me: A => btWzFx("teleport", A.x, A.y, A.w * 1.2, { dur: 0.5 }), atk: (A, T) => { $("monL").animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 600 }); btWzFx("teleport", T.x, T.y, T.w * 1.4, { dur: 0.6 }); return 320; } },
   crlush: { /* v30.82 あいての 所だけ（ユーザー「どっちかに」） */ atk: (A, T) => { btWzFx("crlush", T.x, T.y - T.h * 0.05, T.w * 1.2, { dur: 0.3 }); return 150; } },
   jiware: { atk: (A, T) => { const L = btKyori(A, T); btWzFx("jiware", (A.x + T.x) / 2, T.y + T.h * 0.3, L * 1.1, { h: T.h * 0.6, dur: 0.6 }); return 420; } },
@@ -8266,7 +8266,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   // v30.82 新わざ
   hinoko: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx("hinoko", { x: ku.x + 20, h: ku.h, x1, h1, S: 80, dur: 0.26 }); if (e) setTimeout(() => hinokoAteru(e), 250); },
   kongen: () => { wzFx("kongen", { f: "aibou", dy: -30, S: 330, dur: 0.8 }); wzUtsuAll(null); shake = Math.max(shake, 0.25); },
-  solar: () => { wzFx("solar", { f: "kuchi", dx: 270, S: 150, dur: 0.75 }); wzUtsuAll(null); for (const r of rocks) if (!r.done && !r.meteor && r.x > P.x && r.x < camX + viewW) kowasu(r); doFlash("255,240,150", 0.2); },
+  solar: () => { wzFx("solar", { f: "kuchi", beam: 1, S: 170, dur: 0.75 }); wzUtsuAll(null); for (const r of rocks) if (!r.done && !r.meteor && r.x > P.x && r.x < camX + viewW) kowasu(r); doFlash("255,240,150", 0.2); },
   teleport: () => { WAZA.kage = 0.8; WAZA.kageT0 = t; WAZA.wzKage = true; WAZA.dash = 0.25; WAZA.yoin = 0.2 + DASH_YOIN; doFlash("200,120,255", 0.2); wzFx("teleport", { f: "me", dy: -50, S: 170, dur: 0.6 }); setTimeout(() => { const e = wzMato()[0]; if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } wzFx("teleport", { x: e.x, h: e.b + 40, S: 150, dur: 0.5 }); } }, 280); },
   crlush: () => { wzFx("crlush", { f: "aibou", dy: -20, S: 300, dur: 0.6 }); wzUtsuAll(null, true); },
   jiware: () => { const x = P.x + 270; wzFx("jiware", { x, h: gh(x) + 22, S: 140, dur: 0.9, kake: 1 }); shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
@@ -8376,7 +8376,7 @@ const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once
   denji: { n: 6, r: 1, m: "loop" }, denko: { n: 6, r: 2, m: "once" }, koridzuke: { n: 12, r: 1, m: "hold" }, yoroi: { n: 6, r: 2, m: "hold" }, nadare: { n: 6, r: 2, m: "once" },
   katai: { n: 6, r: 2, m: "hold" }, kageuchi: { n: 6, r: 2, m: "once" }, kieru: { n: 6, r: 2, m: "once" }, tatsumaki: { n: 12, r: 1, m: "once" }, hayate: { n: 6, r: 2, m: "loop" },
   tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" },
-  hinoko: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 1, m: "once" }, solar: { n: 6, r: 3.6, m: "once" }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 3, m: "once" },
+  hinoko: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 1, m: "once" }, solar: { n: 6, r: 2.512, m: "once", ne: 0.18, saki: 0.85 }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 3, m: "once" },
   soratobu: { n: 6, r: 1, m: "loop" }, parabola: { n: 6, r: 1, m: "once" }, dokudoku: { n: 6, r: 1, m: "loop" }, ghostdive: { n: 6, r: 1, m: "once" }, fubuki: { n: 6, r: 1, m: "loop" } }; // v30.82 新わざ（え は チャッピー、届いた ものから）
 const wzFxSrc = id => `img/fx_wz_${id}.webp`;
 function wzKoma(id, el, dur) { // 今の コマ
@@ -8397,7 +8397,8 @@ function drawWzFx() {
     if (f.f === "me") { x = P.x - camX + f.dx; y = sy(P.y) + f.dy; }
     else if (f.f === "aibou" || f.f === "kuchi") { const a = f.f === "kuchi" ? aibouKuchi() : aibouPos(); x = a.x - camX + f.dx; y = sy(a.h) + f.dy; }
     else { let wx = f.x, wh = f.h; if (f.x1 !== undefined) { const u = Math.min(1, el / f.dur); wx += (f.x1 - f.x) * u; wh += (f.h1 - f.h) * u; } if (f.e && f.e.alive) { wx = f.e.x; wh = f.e.b + 40; } x = wx - camX; y = sy(wh); }
-    const H = f.S, W = H * F.r, fw = im.naturalWidth / F.n, k = wzKoma(f.id, el, f.dur), nok = f.dur - el;
+    let H = f.S, W = H * F.r; const fw = im.naturalWidth / F.n, k = wzKoma(f.id, el, f.dur), nok = f.dur - el;
+    if (f.beam) { W = Math.max(220, viewW - 12 - x) / (F.saki - F.ne); H = Math.min(f.S, W / F.r); x += (0.5 - F.ne) * W; } /* v30.82 ビーム：根もと＝口、先＝画面の 右はし（ユーザー「画面の 端まで」） */
     if (f.kake) { const u = Math.min(1, el / f.dur), e = u * u * (3 - 2 * u); x += (viewW + W * 0.5 - x) * e; } // v30.82 画面の はしまで かけぬける（ユーザー「前の 同じ 位置で 動くのは 変」）
     let a = Math.min(1, el / 0.08, F.m === "once" ? 1 : nok / 0.25); if (f.a2 && el > 1) a *= f.a2 + (1 - f.a2) * Math.max(0, 1.5 - el) * 2;
     ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, x - W / 2, y - H / 2, W, H); ctx.restore();
