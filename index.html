@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.87"; // ばんごう
+const BAN = "v30.88"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3426,11 +3426,11 @@ function crUgokiSet(demo) { const a = STG + 1; if (a < CR_UGOKI.AREA) return; co
   let mae = -1e9, cph = 0, cw = 0; const C = CR_UGOKI;
   for (const it of items) { if (it.x - mae > C.KYORI * B) { cph = Math.random() * 6.28; cw = L(C.HAYASA) * (0.9 + Math.random() * 0.2); } mae = it.x;
     if (Math.random() >= L(C.WARIAI)) continue; it.h0 = it.h; it.gb = gh(it.x); it.amp = (C.UE - C.SHITA) / 2; it.w = cw * (1 + (Math.random() * 2 - 1) * 0.35 * L(C.ZURE)); it.ph = cph + (Math.random() * 2 - 1) * Math.PI * L(C.ZURE); } } // 後半は 速さも 1こずつ ちがう（組み合わせ）
-const SUIYOSE = { JIKAN: 2.5, USIRO: 10 }; // v30.79 わざ「すいよせ」：この びょう数 すいよせ つづける・画めんの 左はし より USIRO だけ 外まで（通りすぎた クリスタルも）
+const SUIYOSE = { JIKAN: 2.5, USIRO: 10, TOBU: 1.0, BARA: 0.3 }; /* TOBU＝あいぼうまで 飛ぶ びょう、BARA＝飛び始めを ばらけさせる */ // v30.79 わざ「すいよせ」：この びょう数 すいよせ つづける・画めんの 左はし より USIRO だけ 外まで（通りすぎた クリスタルも）
 function suiyoseHiku(oto) { // 画めんに 見えて いる クリスタルを ぜんぶ あいぼうに すいよせる（取りのがした 物も）
   const a = aibouPos(); let n = 0;
-  for (const it of items) if (!it.got && it.x > camX - SUIYOSE.USIRO && it.x < camX + viewW + 20) { it.got = true; n++; crystals += it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1; parts.push({ x: it.x, h: it.h, b: 0, vx: (a.x - it.x) * 2, vh: (a.h - it.h) * 2, life: 0.5, kind: "cry" }); }
-  if (n) setKazu(crystals, "pop"); if (n || oto) SND.get();
+  for (const it of items) if (!it.got && !it.sui && it.x > camX - SUIYOSE.USIRO && it.x < camX + viewW + 20) { it.amp = 0; it.sui = { t: -Math.random() * SUIYOSE.BARA, p: 0, x0: it.x, h0: it.h, ai: 1 }; n++; } /* v30.88 ユーザー「引き寄せられて くる 所が 見たい、早すぎて 見えない」→ その場で 消さず、クリスタルの まま あいぼうへ 飛ばす（TOBU びょう） */
+  if (n || oto) SND.get();
 }
 const SUI = { T: 0.45, MODORI: 1.4, UKI: 26 }; // v30.01 すいよせの 動き：かかる 時間・さいしょに うしろへ もどる 強さ・上に 浮く 高さ
 function crUgoki() { const C = CR_UGOKI; for (const it of items) if (it.amp && !it.got) it.h = it.gb + (C.SHITA + C.UE) / 2 + it.amp * Math.max(-1, Math.min(1, C.TOMARI * Math.sin(t * it.w + it.ph))); }
@@ -4409,9 +4409,10 @@ function update(dt) {
         const mg = STG < JOBAN.AREA ? JOBAN.MG : 42, R = bikeK("jishaku"); // じしゃくの じてん車：遠くの クリスタルも すいよせる
         const kz = WAZA.kazeSui && Math.abs(it.x - pcx) < KAZE_SUI && it.h < pch + 60; // v29.67 おいかぜ：とんで いる 間、下の クリスタルを 風で すいよせる（ユーザー「全部 取り逃がす」）
         if (it.sui) { // v30.01 じしゃく・おいかぜ：ふよんと うしろに 浮いてから、すいこまれる ように 飛んで くる（ユーザー「急に 消える だけで 引き寄せた 感が 0」）
-          const s = it.sui; s.t += dt; const p = Math.min(1, s.t / SUI.T), e = (SUI.MODORI + 1) * p * p * p - SUI.MODORI * p * p;
-          it.x = s.x0 + (pcx - s.x0) * e; it.h = s.h0 + (pch - s.h0) * e + Math.sin(Math.min(1, p / 0.6) * Math.PI) * SUI.UKI; s.p = p;
-          if (p < 1) continue; it.x = pcx; it.h = pch;
+          const s = it.sui; s.t += dt; const p = Math.max(0, Math.min(1, s.t / (s.ai ? SUIYOSE.TOBU : SUI.T))), e = (SUI.MODORI + 1) * p * p * p - SUI.MODORI * p * p, ta = s.ai ? aibouPos() : null, tx = ta ? ta.x : pcx, th = ta ? ta.h : pch;
+          it.x = s.x0 + (tx - s.x0) * e; it.h = s.h0 + (th - s.h0) * e + Math.sin(Math.min(1, p / 0.6) * Math.PI) * SUI.UKI; s.p = p;
+          if (p < 1) continue; it.x = tx; it.h = th;
+          if (s.ai) { it.got = true; crystals += it.big ? STAGES[STG].ooki * (has("ooki2") ? 2 : 1) : 1; setKazu(crystals, "pop"); continue; } /* v30.88 わざ すいよせ：あいぼうに 着いたら 取れる */
         } else if ((kz || R) && !(Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55) && (kz || Math.hypot(it.x - pcx, it.h - pch) < R)) { it.amp = 0; it.sui = { t: 0, p: 0, x0: it.x, h0: it.h }; continue; }
         if (Math.abs(it.x - pcx) < mg + 120) it.gap = Math.min(it.gap ?? 1e9, Math.hypot(Math.max(0, Math.abs(it.x - pcx) - mg), Math.max(0, Math.abs(it.h - pch) - (55 + (mg - 42))))); // v30.22 ユーザー「斜めも 見ないと」：取れる 四角から クリスタルまでの きょり（ななめも） // v30.21 主人公が 取れる 高さから どれだけ はずれて 通ったか（あいぼうは「おしい」ものだけ 拾う）
         if (Math.abs(it.x - pcx) < mg && Math.abs(it.h - pch) < 55 + (mg - 42)) {
