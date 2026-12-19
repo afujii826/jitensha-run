@@ -8269,7 +8269,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   solar: () => { wzFx("solar", { f: "kuchi", beam: 1, S: 170, dur: 0.75 }); wzUtsuAll(null); for (const r of rocks) if (!r.done && !r.meteor && r.x > P.x && r.x < camX + viewW) kowasu(r); doFlash("255,240,150", 0.2); },
   teleport: () => { WAZA.kage = 0.8; WAZA.kageT0 = t; WAZA.wzKage = true; WAZA.dash = 0.25; WAZA.yoin = 0.2 + DASH_YOIN; doFlash("200,120,255", 0.2); wzFx("teleport", { f: "me", dy: -50, S: 170, dur: 0.6 }); setTimeout(() => { const e = wzMato()[0]; if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } wzFx("teleport", { x: e.x, h: e.b + 40, S: 150, dur: 0.5 }); } }, 280); },
   crlush: () => { wzFxTeki("crlush", { S: 240, dur: 0.7 }); /* v30.82 チャッピー 描き直し、相手に ささって はじける（ユーザー「しょぼい」） */ wzUtsuAll(null, true); },
-  jiware: () => { const x = P.x + 230; wzFx("jiware", { x, h: gh(x) + 92, S: 210, dur: 1.0, kake: 1 }); /* v30.82 チャッピー 描き直し（大きく 割れて 岩が ふき上がる、地面＝え の 下 9わり） */ shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
+  jiware: () => { for (let k = 0, x = P.x + 170; x < camX + viewW + 80 && k < 9; k++, x += 140) wzFx("jiware", { x, h: gh(x) + 75, S: 170, dur: 0.85, t0: t + k * 0.09 }); /* v30.82 チャッピー 描き直し。割れ目が 地面を 前へ 走る：その場で 割れて 残る（すべらせない、ユーザー「横に 進むの 変」）、地面＝え の 下 9わり */ shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
   soratobu: (m, c) => { WAZA.kaze = 3; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("soratobu", { f: "me", dy: -40, S: 180, dur: 3 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 1.15); P.onGround = false; lastGround = -9; } SND.jump(); },
   parabola: () => { wzFx("parabola", { f: "aibou", dy: -20, S: 320, dur: 0.7 }); doFlash("230,255,120", 0.2); wzUtsuAll(null); },
   dokudoku: () => { const x = P.x + 380; WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
@@ -8392,7 +8392,7 @@ function wzFxTeki(id, o) { const L = wzMato(); if (!L.length) { wzFx(id, Object.
 function drawWzFx() {
   WZFX = WZFX.filter(f => t - f.t0 < f.dur && (!f.until || f.until()) && state === "play");
   for (const f of WZFX) {
-    const im = loadImg(wzFxSrc(f.id)); if (!imgOK(im)) continue; const F = FXWZ[f.id], el = t - f.t0;
+    const im = loadImg(wzFxSrc(f.id)); if (!imgOK(im)) continue; const F = FXWZ[f.id], el = t - f.t0; if (el < 0) continue;
     let x, y;
     if (f.f === "me") { x = P.x - camX + f.dx; y = sy(P.y) + f.dy; }
     else if (f.f === "aibou" || f.f === "kuchi") { const a = f.f === "kuchi" ? aibouKuchi() : aibouPos(); x = a.x - camX + f.dx; y = sy(a.h) + f.dy; }
