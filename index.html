@@ -1987,7 +1987,7 @@ const SOUSA = { tap2: "くうちゅうで タップ", tap3: "くうちゅうで 
 //   ookisa：monster は え の よこはば（すがた 1・2・3 の じゅん。しんかすると 大きく なる）、rider は 高さ
 // ---------- ランキング（Firebase。apiKey は こうかい ぜんていの せつぞく ID。かきこみは ルールで 自分の ぶんだけ） ----------
 const RANKING = { apiKey: "AIzaSyCewLG0HfwYQ3PKB4PmZ4wPunCdZm1Spjg", projectId: "jitensha-run", kazu: 100 };
-const HJ_MARU = new Set(["hj_mizu"]); // v30.82 チャッピー 描き直し（正面に まん丸く はじける、はしで 切れない）
+const HJ_MARU = new Set(["hj_mizu", "hj_honoo", "hj_kami", "hj_kori"]); // v30.82 チャッピー 描き直し（正面に まん丸く はじける、はしで 切れない）
 const GAZOU = {
   monster: {
     "1-1": "img/mon1_1.webp", "1-2": "img/mon1_2.webp", "1-3": "img/mon1_3.webp",
@@ -3916,7 +3916,6 @@ function fxE(f, e) { // え が ある エフェクト（ない 時は false で
   if (f.k === "slide") { S = 270; L = x + 10 - 0.9 * S; T = y - 0.86 * S; }
   else if (f.k === "dash") { S = 270; L = x - 0.62 * S; T = y - 50 - 0.5 * S; }
   else if (f.k === "rocket") { S = 240; L = f.x0 - camX - 0.5 * S; T = sy(f.h0) - 0.82 * S; }
-  else if (f.k === "hj_kami") { const H = 300 * (f.sc || 1), W = H * (im.naturalWidth / 6) / im.naturalHeight; drawFxKoma(im, e, f.x0 + 26 - camX - 0.5 * W, sy(f.h0 + 40) - 0.89 * H, W, H); return true; } // いなずまは 上から おちて てきの 頭で とまり、ななめ 上へ はねかえる（チャッピー 案B）
   else if (f.k.startsWith("hj_")) { const maru = HJ_MARU.has(f.k), H = (maru ? 210 : 250) * (f.sc || 1), W = H * (im.naturalWidth / 6) / im.naturalHeight; drawFxKoma(im, e, f.x0 - camX - (maru ? 0.75 : 0.9) * W, sy(f.h0) - 0.5 * H, W, H); return true; } /* v30.82 HJ_MARU＝まん丸に はじける 新しい 絵（まん中が 当たった 所） */ // はじかれた（タイプごとの チャッピーの え、コマの よこ 90%・たて まん中が 当った めん）
   else if (f.k === "wareru") { const S = 190; drawKomaIro(im, Math.min(5, Math.floor(e * 6)), f.x0 - camX - 0.6 * S, sy(f.h0) - 0.5 * S, S, S, f.col); return true; } // はじかれて われる（当った ところ＝コマの よこ 60%・たて まん中）
   else if (f.k === "hajiku") { const H = 220, W = H * 1.25; drawFxKoma(im, e, f.x0 - camX - W * 0.625, sy(f.h0) - 0.5 * H, W, H); return true; } // はじかれた（チャッピーの え、コマの よこ 62.5%・たて まん中が 当った ところ）
