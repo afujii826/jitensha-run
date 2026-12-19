@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.83"; // ばんごう
+const BAN = "v30.84"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7318,7 +7318,7 @@ function btAnim(src, x, y, w, dur, flip, futsu, n = 6) { // 6（か 12）コマ�
   if (flip) d.style.scale = "-1 1"; if (!futsu) d.style.mixBlendMode = "screen";
   $("btFx").appendChild(d); setTimeout(() => d.remove(), dur * 1000 + 50);
 }
-const BT_JOGE = { UE_Y: 0.3, MEDAL: false, AURA: false, KAZE_USA: 0.45, /* よけた 時の 風の こさ（ユーザー「大げさで 当たったように 見える、もっと 薄く」） */ UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.1, 0.6] }; // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
+const BT_JOGE = { UE_Y: 0.3, MEDAL: false, AURA: false, KAZE_USA: 0.45, /* よけた 時の 風の こさ（ユーザー「大げさで 当たったように 見える、もっと 薄く」） */ UE_P: 0.45, NAMI_T: 0.8, NAMI_HIT: 0.45, TATAKU: 0.26, STOP: 0.08, FUSE: [1.1, 0.6], JUMP: [0.46, 125] }; /* JUMP：とぶ 高さ＝あいての はば×0.46（さいてい 125px） */ // v30.35 よけ方 上下（ユーザー 12-15）：地面を はう 衝撃波＝上スワイプで とぶ、高い 玉＝下スワイプで ふせる
 const BT_TAMA = { "ほのお": 0, "水": 1, "こおり": 2 }, BT_TOBU = { "森": 0, "岩": 1, "やみ": 2, "空": 3 };
 const btBossSa = () => { const B = BATTLE.BOSS, lv = BT && BT.boss && BT.me.ref ? ikuMon(BT.me.ref).lv : B.meyasu; return lv >= B.meyasu ? 1 : Math.max(B.saMin, 1 - B.sa * (B.meyasu - lv)); }; // ボスは Lv25：レベルが 下だと こうげきが ききにくい
 function btAttack(from, sp, bai, fxFn) { // from：BT.me か BT.foe。bai＝わざ（まちに かんけい なく うてる、ダメージ この ばい）
@@ -7516,11 +7516,12 @@ function btYokeru(k = "jump") { // 上 スワイプ：ジャンプして よけ�
   { const A = btPos("L"), w = A.w * 1.4, h = w * 267 / 300; btAnim(GAZOU.fx.bt_yoke, A.x, A.y + A.h * 0.5 - h * 0.38, w, 0.6, false, true, 12); $("btFx").lastChild.style.opacity = BT_JOGE.KAZE_USA; // あしもとから 風（チャッピーの え）
     const el = $("monL"), g = el.cloneNode(true); g.removeAttribute("id"); g.classList.add("btZanzo"); el.after(g); // ざんぞう：もとの いちに うすく のこって きえる
     g.animate([{ opacity: 0.55, filter: "brightness(1.8) saturate(0.3)" }, { opacity: 0, filter: "brightness(2.2) saturate(0)" }], { duration: 380, easing: "ease-out", fill: "forwards" }); setTimeout(() => g.remove(), 400); }
+  const jT = btPos("R"), jTop = $("monL").getBoundingClientRect().top, jH = Math.round(Math.max(BT_JOGE.JUMP[1], Math.min(jT.w * BT_JOGE.JUMP[0], jTop - 40))); /* v30.84 とぶ 高さを 地面の 波の 高さ（あいての はば×0.36）より 上に（ユーザー「下攻撃 よけた 時、攻撃が キャラに 重なって 見える」）。大きい 画面ほど 高く、画面の 上で 切れない */
   $("monL").style.transformOrigin = "50% 100%"; // ほうぶつせん：かがむ → ふわっと 上（だんだん おそく）→ だんだん はやく おりる → ちゃくちで 少し つぶれる
   $("monL").animate([
     { translate: "0 0", scale: "1 1", rotate: "0deg", easing: "ease-out" },
     { translate: "0 4px", scale: "1.06 0.92", rotate: "0deg", offset: 0.08, easing: "cubic-bezier(.25,.8,.45,1)" },
-    { translate: "0 -125px", scale: "0.97 1.04", rotate: "-5deg", offset: 0.5, easing: "cubic-bezier(.55,0,.75,.45)" },
+    { translate: `0 -${jH}px`, scale: "0.97 1.04", rotate: "-5deg", offset: 0.5, easing: "cubic-bezier(.55,0,.75,.45)" },
     { translate: "0 0", scale: "1.05 0.94", rotate: "0deg", offset: 0.9, easing: "ease-out" },
     { translate: "0 0", scale: "1 1", rotate: "0deg" }], { duration: BATTLE.YOKE * 1000 });
 }
