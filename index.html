@@ -5085,7 +5085,7 @@ function monNuri(m, st, anim, run, nuri, akari = 0) { // あいぼうを 色で 
   if (akari > 0) { const go = ctx.globalCompositeOperation, ga = ctx.globalAlpha; ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = ga * Math.min(1, akari * 1.1);
     for (let i = 0; i < 2; i++) ctx.drawImage(MONCV, 0, 0, bw, bh, -bw / 2 / S, -fy / S, bw / S, bh / S); ctx.globalCompositeOperation = go; ctx.globalAlpha = ga; }
 }
-const RAIUN = { DAEN: { CX: 0.5, CY: 0.5, RX: 0.48, RY: 0.46, HANTEI: 0.92 }, KIERU: 0.45, BIRI: 0.45, /* v30.85 DAEN＝え の 中の だ円（まん中・半径 を え の はば・高さ の わりあいで）、HANTEI＝当たりは 見た目の 9わり */ LO: [20, 112], HI: [124, 222], SITA: 10, HABA: 22, SE: 70, KANKAKU: 30, HI_WARIAI: 0.35, W: 165, YURE: 4, UGOKI: { KARA: 13, HABA: 55, HAYA: 1.1 } }; // UGOKI＝v30.82 エリア14・15（STG 13〜）は ゆっくり 上下（ユーザー「後半は 上下に ゆっくり」）：低い 雲は 上へ・高い 雲は 下へ HABA まで、HAYA ラジアン/びょう
+const RAIUN = { DAEN: { CX: 0.5, CY: 0.5, RX: 0.48, RY: 0.46, HANTEI: 0.92 }, KIERU: 0.45, BIRI: 0.45, /* v30.85 DAEN＝え の 中の だ円（まん中・半径 を え の はば・高さ の わりあいで）、HANTEI＝当たりは 見た目の 9わり */ LO: [20, 112], HI: [124, 222], SITA: 10, HABA: 22, SE: 70, KANKAKU: 30, HI_WARIAI: 0.35, W: 132, TATE: 1.2, /* v30.87 ユーザー「まだ 大きい、特に 横はば」→ はば 165→132、高さは 少し だけ 低く（え を たて 1.2ばい） */ YURE: 4, UGOKI: { KARA: 13, HABA: 55, HAYA: 1.1 } }; // UGOKI＝v30.82 エリア14・15（STG 13〜）は ゆっくり 上下（ユーザー「後半は 上下に ゆっくり」）：低い 雲は 上へ・高い 雲は 下へ HABA まで、HAYA ラジアン/びょう
 function raiunUgoki(r) { const U = RAIUN.UGOKI; if (STG < U.KARA) return 0; return (r.kumo === "hi" ? -1 : 1) * U.HABA * (1 - Math.cos(t * U.HAYA + r.x * 0.011)) / 2; } // v30.81 空の コース（雲の 上・天くう）の 雷雲（ユーザー「空に 岩は 変、雷雲に」「地面から 少し 浮かせる」「ジャンプした 高さにも、クリスタルを 取る 時に じゃまで いい」）。LO＝低い 雲（とびこえる）・HI＝ジャンプの 高さ（とぶと 当たる）、あしもと からの 高さ［下, 上］。SE＝ライダーの せの 高さ
 function raiunSora() { const k = STAGES[STG] && STAGES[STG].keshiki; return k === "kumo" || k === "tenku"; } // function に する（起動の さいしょの reset は この 行より 前に 走る）
 function raiunOku(demo) { // 空の コース：岩（#）を 低い 雷雲に して、あいて いる 所に 低い・高い 雷雲を 足す（MAP から いつも 同じ 置き方）
@@ -5107,14 +5107,14 @@ function drawRaiun(r) { // 雷雲の え（チャッピー）。ふわっと 上
   if (!raiunCv || raiunCv.src !== im.src) { // ふちの 光は 1回だけ 作って ためる（毎コマ filter を 使わない）
     const P2 = 24, c = document.createElement("canvas"); c.width = im.naturalWidth + P2 * 2; c.height = im.naturalHeight + P2 * 2; const g = c.getContext("2d");
     g.filter = "drop-shadow(0 0 10px rgba(255,225,130,.45))"; /* v30.82 リアルな 絵（岩の トンマナ）なので 黒い ふちは なし */ g.drawImage(im, P2, P2); raiunCv = { cv: c, p: P2, src: im.src }; }
-  const D = raiunDaen(r), Dn = RAIUN.DAEN, W = RAIUN.W, k = W / im.naturalWidth, H = im.naturalHeight * k, p = raiunCv.p * k;
+  const D = raiunDaen(r), Dn = RAIUN.DAEN, W = RAIUN.W, k = W / im.naturalWidth, H = im.naturalHeight * k * RAIUN.TATE, p = raiunCv.p * k;
   const ki = r.kieru ? Math.min(1, (t - r.kieru) / RAIUN.KIERU) : 0, sc = 1 + ki * 0.35, cy = sy(r.b + D.hc) + Math.sin(t * 2.2 + r.x * 0.01) * RAIUN.YURE; /* だ円の まん中を 当たりの まん中に 合わせて 描く */
   const dw = (W + p * 2) * sc, dh = (H + p * 2) * sc, dx = x - (W * Dn.CX + p) * sc, dy = cy - (H * Dn.CY + p) * sc;
   if (ki) { ctx.save(); ctx.globalAlpha = 1 - ki; ctx.drawImage(raiunCv.cv, dx, dy, dw, dh); ctx.restore(); return; }
   ctx.drawImage(raiunCv.cv, dx, dy, dw, dh);
   if (r.biri && t - r.biri < RAIUN.BIRI) { const a = 1 - (t - r.biri) / RAIUN.BIRI; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = a * (0.55 + 0.45 * Math.abs(Math.sin((t - r.biri) * 40))); ctx.drawImage(raiunCv.cv, dx, dy, dw, dh); ctx.restore(); } /* v30.85 当たった 時：雲が バチバチ 光る（同じ え を 足して 明るく） */
 }
-function raiunDaen(r) { const Dn = RAIUN.DAEN, im = loadImg(GAZOU.raiun), W = RAIUN.W, H = imgOK(im) ? W * im.naturalHeight / im.naturalWidth : W * 0.62, rx = W * Dn.RX * Dn.HANTEI, ry = H * Dn.RY * Dn.HANTEI, lo = RAIUN[r.kumo === "hi" ? "HI" : "LO"][0] + raiunUgoki(r); return { x: r.x, rx, ry, hc: lo + H * Dn.RY, lo }; } /* v30.85 雷雲の 当たり＝え の だ円（ユーザー「当たり判定が 微妙で わかりにくい」）。lo＝雲の 下はし の 高さ */
+function raiunDaen(r) { const Dn = RAIUN.DAEN, im = loadImg(GAZOU.raiun), W = RAIUN.W, H = (imgOK(im) ? W * im.naturalHeight / im.naturalWidth : W * 0.48) * RAIUN.TATE, rx = W * Dn.RX * Dn.HANTEI, ry = H * Dn.RY * Dn.HANTEI, lo = RAIUN[r.kumo === "hi" ? "HI" : "LO"][0] + raiunUgoki(r); return { x: r.x, rx, ry, hc: lo + H * Dn.RY, lo }; } /* v30.85 雷雲の 当たり＝え の だ円（ユーザー「当たり判定が 微妙で わかりにくい」）。lo＝雲の 下はし の 高さ */
 function raiunAtaru(D, px, yo, mae) { const qx = Math.max(px - RAIUN.HABA, Math.min(px + RAIUN.HABA + mae, D.x)), qh = Math.max(yo, Math.min(yo + RAIUN.SE, D.hc)), a = (qx - D.x) / D.rx, b = (qh - D.hc) / D.ry; return a * a + b * b < 1; } /* ライダーの 四角（よこ ±HABA、高さ yo〜yo+SE）が だ円に 入ったら 当たる。mae＝前に のばす（ダッシュ） */
 const IWA_Y = 16; // 岩の あしもと：てつの はしらと おなじ 道の まん中（v28.65、ユーザー「道の まん中に」）
 function drawIwaImg(im, cx, f) { // 岩の え：あしもとに こい かげ、黒い ふち＋あかるい ふちで はいけいから うかせる
