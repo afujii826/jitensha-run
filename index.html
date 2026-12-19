@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.93"; // ばんごう
+const BAN = "v30.94"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -8257,7 +8257,7 @@ function wzOsu(i) {
   if (id === "tokugi") { waza("two"); return; }
   if (wzCd(id) > 0) return;
   WAZA.wcd = WAZA.wcd || {}; WAZA.wcd[id] = wzCdMax(id, mon);
-  const tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255"; cutIn(WZ[id].namae, col); if (tp) se("w_" + TP_R[tp]); else se("baria");
+  const tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255"; if ((BT_WZ[id] || {}).osu !== "renda") cutIn(WZ[id].namae, col); /* v30.94 ユーザー「連打の わざは コースで わざ名を 出さなくて いい」 */ if (tp) se("w_" + TP_R[tp]); else se("baria");
   wzRun[id](mon, col);
 }
 const SEN = { HABA: 22, SE: 45, KAEN: { L: 0.98, LO: 0.23, HI: 0.28 }, SOLAR: { LO: 0.19, HI: 0.25 }, BREATH: { LO: 0.22, HI: 0.36 } }; /* v30.92 まっすぐ 飛ぶ わざは え が かかる 所の てきだけ（ユーザー「炎と 関係 ない 所の 敵も 撃破する」）。LO・HI＝え の 高さに たいする 上下の はば（絵を 測った） */
@@ -8270,6 +8270,7 @@ function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげ�
   if (teki.some(mae)) impact(0.8, false, 0);
   WZ_UTSU = true; try { for (const e of teki) if (mae(e)) utsu(e, "teki"); for (const m of inseki) if (insekiMieru(m) && !m.uta) utsu(m, "inseki"); } finally { WZ_UTSU = false; }
 }
+const HINOKO_S = 170; /* v30.94 ユーザー「さすがに 小さい、見えない」コースの ひのこの 絵の 大きさ 80→170（玉は 絵の 約0.57） */
 function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(2 * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
 function hinokoAteru(e) { if (!e.alive || state !== "play") return; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), "255,150,60", 40, 0.25, 3); se("w_honoo");
   if (e.hinoHp <= 0) tekiKorosu(e, "255,150,60"); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
@@ -8302,7 +8303,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   psycho: () => { doFlash("255,70,170", 0.25); wzFxTeki("psycho", { S: 200, dur: 0.7 }); wzUtsuAll(null); shake = Math.max(shake, 0.3); },
   hitodama: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("hitodama", { x: ku.x + 30, h: ku.h, x1, h1, S: 150, dur: 0.5 }); setTimeout(() => wzUtsuAll(null), 480); },
   // v30.82 新わざ
-  hinoko: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx("hinoko", { x: ku.x + 20, h: ku.h, x1, h1, S: 80, dur: 0.26 }); if (e) setTimeout(() => hinokoAteru(e), 250); },
+  hinoko: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx("hinoko", { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S, dur: 0.26, fade: 0.05, fadeIn: 0.03 }); if (e) setTimeout(() => hinokoAteru(e), 250); },
   kongen: () => { wzFx("kongen", { f: "aibou", dy: -30, S: 330, dur: 0.8 }); wzUtsuAll(null); shake = Math.max(shake, 0.25); },
   solar: () => { const ku = aibouKuchi(), x1 = camX + viewW, lo = ku.h - 170 * SEN.SOLAR.LO, hi = ku.h + 170 * SEN.SOLAR.HI; wzFx("solar", { f: "kuchi", beam: 1, S: 170, dur: 0.75 }); wzUtsuAll(senMae(ku.x - 40, x1, lo, hi)); for (const r of rocks) if (r.x > P.x && senIwa(r, P.x, x1, lo, hi)) kowasu(r); doFlash("255,240,150", 0.2); },
   teleport: () => { WAZA.kage = 0.8; WAZA.kageT0 = t; WAZA.wzKage = true; WAZA.dash = 0.25; WAZA.yoin = 0.2 + DASH_YOIN; doFlash("200,120,255", 0.2); wzFx("teleport", { f: "me", dy: -50, S: 170, dur: 0.6 }); setTimeout(() => { const e = wzMato()[0]; if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } wzFx("teleport", { x: e.x, h: e.b + 40, S: 150, dur: 0.5 }); } }, 280); },
@@ -8438,7 +8439,7 @@ function drawWzFx() {
     let H = f.S, W = H * F.r; const fw = im.naturalWidth / F.n, k = wzKoma(f.id, el, f.dur), nok = f.dur - el;
     if (f.beam) { W = Math.max(220, viewW - 12 - x) / (F.saki - F.ne); H = Math.min(f.S, W / F.r); x += (0.5 - F.ne) * W; } /* v30.82 ビーム：根もと＝口、先＝画面の 右はし（ユーザー「画面の 端まで」） */
     if (f.kake) { const u = Math.min(1, el / f.dur), e = u * u * (3 - 2 * u); x += (viewW + W * 0.5 - x) * e; } // v30.82 画面の はしまで かけぬける（ユーザー「前の 同じ 位置で 動くのは 変」）
-    let a = Math.min(1, el / 0.08, F.m === "once" ? 1 : nok / 0.25); if (f.a2 && el > 1) a *= f.a2 + (1 - f.a2) * Math.max(0, 1.5 - el) * 2;
+    let a = Math.min(1, el / (f.fadeIn || 0.08), F.m === "once" ? 1 : nok / (f.fade || 0.25)); /* v30.94 fade：みじかい 絵（ひのこ）は 最後だけ 消す（前は 飛ぶ 間 ずっと うすかった） */ if (f.a2 && el > 1) a *= f.a2 + (1 - f.a2) * Math.max(0, 1.5 - el) * 2;
     ctx.save(); ctx.globalAlpha = Math.max(0, a); ctx.drawImage(im, k * fw, 0, fw, im.naturalHeight, x - W / 2, y - H / 2, W, H); ctx.restore();
   }
 }
