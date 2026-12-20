@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.95"; // ばんごう
+const BAN = "v30.96"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3696,7 +3696,7 @@ let KAKUSU_TAMA = false, WZ_UTSU = false; // WZ_UTSU：わざ（20こ）の こ�
  const BURESU_MAE = 62; const TAMA_TP = ["ほのお", "水", "こおり"]; const KOUGEKI_TP = ["ほのお", "水", "こおり", "かみなり"], TP_FX = { "ほのお": "honoo", "水": "nami", "こおり": "kori" };
 function wazaFx(tp, e, st) { // わざ そのものを その てきに むけて 出す（チャッピーの え）
   const a = aibouKuchi(), sc = SUGATA_OOKISA[st] || 1, tsuyoi = aibouPower() >= tekiTsuyosa();
-  if (tp === "ほのお") fx("honoo", { x0: a.x - 10, h0: a.h, follow: true, usiro: true, x1: e.x + 40, dur: 0.6, sc });
+  if (tp === "ほのお") fx("honoo", { x0: a.x - 10, h0: a.h, usiro: true, aim: e, len: Math.max(300, e.x + 40 - a.x), dur: 0.6, sc }); /* v30.96 その てきに むける */
   else if (tp === "水") e.nami = fx("nami", { x0: P.x - 60, x1: e.x, dur: 0.7, sc });
   else if (tp === "こおり") fx("kori", { x0: P.x + 40, x1: e.x - 40, dur: 0.7, sc });
   else if (tp === "かみなり" && tsuyoi) fx("kami", { x0: e.x, h0: e.b, dur: 0.6, sc, w: KAMI_W[st] });
@@ -3945,6 +3945,7 @@ function fxE(f, e) { // え が ある エフェクト（ない 時は false で
     if (f.m) { const a = aibouKuchi(); f.x0 = a.x; f.h0 = a.h; if (f.m.ph === "fall") { f.x1 = f.m.cx; f.h1 = f.m.ch; } }
     const dx = f.x1 - f.x0, dh = f.h1 - f.h0, L = Math.hypot(dx, dh) * 1.08, H = (f.k === "nami" ? 150 : 170) * (f.sc || 1);
     ctx.save(); ctx.translate(f.x0 - camX, sy(f.h0)); ctx.rotate(-Math.atan2(dh, dx)); drawFxKoma(im, e, -0.03 * L, -0.54 * H, L, H); ctx.restore(); return true; }
+  else if (f.k === "honoo" && f.len) { const ang = honoMuki(f), W = Math.max(300, f.len), H = 230 * (f.sc || 1); ctx.save(); ctx.translate(f.x0 - camX, sy(f.h0)); ctx.rotate(-ang); drawFxKoma(im, e, -0.03 * W, -0.54 * H, W, H); ctx.restore(); return true; } /* v30.96 ねらった てきに むけた ほのお */
   else if (f.k === "honoo") { if (f.follow) { const a = aibouKuchi(), d = a.x - 10 - f.x0; f.x0 += d; f.x1 += d; f.h0 = a.h; } /* 口から 出して ライダーの 後ろに かく＝顔に かぶらない（v28.80） */ const W = Math.max(300, f.x1 - f.x0), H = 230 * (f.sc || 1); drawFxKoma(im, e, f.x0 - camX - 0.03 * W, sy(f.h0) - 0.54 * H, W, H); return true; }
   else if (f.k === "nami") { const cx = f.x0 + (f.x1 - f.x0) * Math.min(1, e / 0.75); S = 320 * (f.sc || 1); drawKomaFade(im, Math.min(5, Math.floor(e * 6)), cx - camX - 0.6 * S, sy(gh(cx)) - 0.83 * S, S, S); return true; } // 右の ふちが まっすぐ きれて みえるので ぼかす
   else if (f.k === "tsuru") { const W = Math.max(300, f.x1 - f.x0), H = 230; drawFxKoma(im, e, f.x0 - camX, sy(gh(f.x0)) - 0.73 * H, W, H); return true; }
@@ -4135,9 +4136,8 @@ function tokugi(tp) { // すがた（1〜3）が あがるほど 強い
   const edge = Math.max(far, camX + viewW), mae = e => e.alive && e.x > P.x - 40 && e.x < edge; // 画めんに みえている てきは ぜんぶ ねらう
   if (teki.some(mae) || inseki.some(m => m.ph !== "gone" && m.ph !== "hajiku" && m.x > P.x - 40 && m.x < edge)) impact(0.8, false, 0); // ねらう あいてが いる 時だけ はつどうで 少し スロー（からうちは スロー なし）
   const tooku = Math.max(far, ...teki.filter(mae).map(e => e.x + 40)); // わざ そのものが いちばん 遠い てきまで とどく
-  if (tp === "ほのお") { const ku = aibouKuchi(), Hb = 230 * sc, lo = ku.h - Hb * SEN.BREATH.LO, hi = ku.h + Hb * SEN.BREATH.HI, nai = senMae(ku.x - 40, tooku, lo, hi); fx("honoo", { x0: ku.x - 10, h0: ku.h, follow: true, usiro: true, x1: tooku, dur: 0.75, sc });
-    for (const e of teki) if (mae(e) && nai(e)) utsu(e, "teki"); /* v30.92 ほのおの 高さに いる てきだけ */
-    for (const r of rocks) if (r.x > P.x && senIwa(r, P.x, far, lo, hi)) kowasu(r);
+  if (tp === "ほのお") { const ku = aibouKuchi(), aim = teki.filter(mae).sort((p, q) => p.x - q.x)[0]; /* v30.96 いちばん 近い てきに むける */
+    const f = fx("honoo", { x0: ku.x - 10, h0: ku.h, usiro: true, aim, len: Math.max(300, tooku - ku.x), dur: 0.75, sc }); WAZA.hono = f; honoKoshin(); /* v30.92 ほのおが かかる てきだけ → v30.96 むきも あわせ、出て いる 間 ずっと 判定 */
   } else if (tp === "水") { const nm = fx("nami", { x0: P.x - 60, x1: tooku, dur: 0.9, sc });
     for (const e of teki) if (mae(e)) { e.nami = nm; utsu(e, "teki"); }
     hashi("cool", true, maxN);
@@ -4185,6 +4185,7 @@ function wazaTick(dt) {
   }
   if (WAZA.dokugiri > 0) WAZA.dokugiri -= dt;
   if (WAZA.nenriki > 0) { WAZA.nenriki -= dt; for (const m of inseki) if (insekiMieru(m) && !m.sup) { m.sup = true; m.tried = true; m.uta = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; wzFx("psycho", { x: m.cx, h: m.ch, S: 170, dur: 0.6 }); } } // v29.55 エスパーの ねんりき
+  honoKoshin();
   if (WAZA.nerai > 0) { WAZA.nerai -= dt; const edge = camX + viewW;
     for (const e of teki) if (WAZA.neraiN > 0 && e.alive && !e.uta && e.x > P.x - 40 && e.x < edge) { utsu(e, "teki"); WAZA.neraiN--; }
     for (const m of inseki) if (insekiMieru(m) && !m.uta) { utsu(m, "inseki"); const mon = aibouMon(); if (mon && MONSTERS[mon.sp].taipu === "かみなり" && fxImg("kami")) fx("kami", { x0: m.cx, h0: m.ch, dur: 0.6, sc: SUGATA_OOKISA[mon.st || 1] || 1 }); } }
@@ -8265,8 +8266,19 @@ function wzOsu(i) {
   const tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255"; if ((BT_WZ[id] || {}).osu !== "renda") cutIn(WZ[id].namae, col); /* v30.94 ユーザー「連打の わざは コースで わざ名を 出さなくて いい」 */ if (tp) se("w_" + TP_R[tp]); else se("baria");
   wzRun[id](mon, col);
 }
-const SEN = { HABA: 22, SE: 45, KAEN: { L: 0.98, LO: 0.23, HI: 0.28 }, SOLAR: { LO: 0.19, HI: 0.25 }, BREATH: { LO: 0.22, HI: 0.36 } }; /* v30.92 まっすぐ 飛ぶ わざは え が かかる 所の てきだけ（ユーザー「炎と 関係 ない 所の 敵も 撃破する」）。LO・HI＝え の 高さに たいする 上下の はば（絵を 測った） */
+const SEN = { HABA: 22, SE: 45, KAEN: { L: 0.98, LO: 0.23, HI: 0.28 }, SOLAR: { LO: 0.19, HI: 0.25 }, BREATH: { LO: 0.22, HI: 0.36 }, MUKI: 0.6, MUKI_Y: 30 }; /* v30.92 まっすぐ 飛ぶ わざは え が かかる 所の てきだけ（ユーザー「炎と 関係 ない 所の 敵も 撃破する」）。LO・HI＝え の 高さに たいする 上下の はば（絵を 測った） */
 function senMae(x0, x1, lo, hi) { return e => e.x + SEN.HABA > x0 && e.x - SEN.HABA < x1 && e.b + (e.h || 0) < hi && e.b + (e.h || 0) + SEN.SE > lo; }
+function honoMuki(f) { /* v30.96 ほのおの ブレスを ねらった てきに むける（ユーザー「ジャンプ中は 炎が まっすぐ 空を 通り、着地点の 敵に 当たらない」）。口に ついて いき、てきが 生きて いる 間は むきを あわせる */
+  const a = aibouKuchi(); f.x0 = a.x - 10; f.h0 = a.h; const g = f.aim;
+  if (g && g.alive) f.ang2 = Math.max(-SEN.MUKI, Math.min(SEN.MUKI, Math.atan2(g.b + (g.h || 0) + SEN.MUKI_Y - f.h0, g.x - f.x0))); return f.ang2 || 0; }
+function honoNai(f) { /* v30.96 ななめの ほのおの 中に いる てき（足〜体の 上まで 3点 どれか） */
+  const ang = honoMuki(f), c = Math.cos(ang), sn = Math.sin(ang), Hb = 230 * (f.sc || 1), lo = Hb * SEN.BREATH.LO, hi = Hb * SEN.BREATH.HI;
+  return (x, y0, tk = [10, 40, 70]) => tk.some(k => { const dx = x - f.x0, dy = y0 + k - f.h0, u = dx * c + dy * sn, v = -dx * sn + dy * c; return u > -40 - SEN.HABA && u < f.len + SEN.HABA && v > -lo && v < hi; }); }
+function honoKoshin() { /* v30.96 ほのおが 出て いる 間（0.75びょう）は 毎コマ 判定：あとから ほのおに 入った てきも たおれる */
+  const f = WAZA.hono; if (!f) return; if (t - f.t0 > f.dur || state !== "play") { WAZA.hono = null; return; }
+  const nai = honoNai(f), edge = camX + viewW;
+  for (const e of teki) if (e.alive && !e.uta && e.x > P.x - 40 && e.x < edge && nai(e.x, e.b + (e.h || 0))) utsu(e, "teki");
+  for (const r of rocks) if (!r.done && !r.meteor && r.x > P.x && r.x < edge) { const y = r.kumo ? r.b + raiunDaen(r).hc - 40 : r.b; if (nai(r.x, y)) kowasu(r); } }
 function senIwa(r, x0, x1, lo, hi) { if (r.done || r.meteor || r.x < x0 || r.x > x1 + 30) return false; if (!r.kumo) return r.b < hi; const D = raiunDaen(r), c = r.b + D.hc; return c - D.ry < hi && c + D.ry > lo; }
 function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげき（強さが たりないと はじかれる）。え は わざの え（wzFx）だけ。f＝ねらう てきを しぼる（じわれ）、x2＝たおすと クリスタル 2ばい（v30.82）
   const edge = camX + viewW, mae = e => e.alive && e.x > P.x - 40 && e.x < edge && (!f || f(e));
