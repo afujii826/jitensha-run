@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.96"; // ばんごう
+const BAN = "v30.97"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -8291,7 +8291,7 @@ const RENDA_K = { shadow: 0.55, ishitsubute: 0.55 }; /* v30.95 玉が 大きく 
 const HINOKO_S = 170; /* v30.94 ユーザー「さすがに 小さい、見えない」コースの ひのこの 絵の 大きさ 80→170（玉は 絵の 約0.57） */
 function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(2 * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
 const RENDA_IRO = { hinoko: "255,150,60", hiyamizu: "120,200,255", dokuzuki: "190,90,240", shadow: "150,90,220", ishitsubute: "205,170,120" };
-function rendaUtsu(id) { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + 40 : ku.h; wzFx(id, { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S * (RENDA_K[id] || 1), dur: 0.26, fade: 0.05, fadeIn: 0.03 }); if (e) setTimeout(() => hinokoAteru(e, id), 250); } /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
+function rendaUtsu(id) { const ku = aibouKuchi(), e = teki.filter(e => e.alive && e.x > P.x - 40 && e.x < camX + viewW).sort((p, q) => p.x - q.x)[0], x1 = e ? e.x : ku.x + 520, h1 = e ? e.b + (e.h || 0) + 40 : ku.h; /* v30.97 いちばん 近い てきへ（ユーザー）。空の てきは その 高さへ */ wzFx(id, { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S * (RENDA_K[id] || 1), dur: 0.26, fade: 0.05, fadeIn: 0.03 }); if (e) setTimeout(() => hinokoAteru(e, id), 250); } /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
 function hinokoAteru(e, id = "hinoko") { if (!e.alive || state !== "play") return; const col = RENDA_IRO[id] || "255,255,255", tp = WZ[id] && WZ[id].tp; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), col, 40, 0.25, 3); se("w_" + (TP_R[tp] || "honoo"));
   if (e.hinoHp <= 0) tekiKorosu(e, col); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
 function tekiKorosu(e, col) { if (!e.alive) return; e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
