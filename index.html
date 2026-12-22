@@ -2763,7 +2763,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .gkCry{display:flex;align-items:center;gap:10px;padding:8px 22px 8px 14px;border-radius:14px;border:1px solid rgba(230,190,100,.75);background:linear-gradient(180deg,rgba(45,80,145,.8),rgba(15,30,70,.88));box-shadow:inset 0 0 14px rgba(120,170,255,.25),0 4px 12px rgba(0,0,0,.3)}
 .gkCry img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(140,200,255,.6))}
 .gkCry div{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}.gkCry small{font-size:13px;font-weight:800;color:#cfe6ff}.gkCry b{font-size:36px;color:#fff;font-weight:900;text-align:left;font-variant-numeric:tabular-nums}
-.gkTags{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center}
+.gkTags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .gkTags span,.gkItm span{opacity:0;animation:kkIn .4s cubic-bezier(.2,1.6,.4,1) forwards}
 .gkTags span{white-space:nowrap;font-size:13px;font-weight:900;font-style:italic;color:#fff;padding:5px 6px 6px 4px;border:solid transparent;border-width:0 .75em 0 2.1em;border-image:url(img/ui_ribbon_chk.webp) 0 95 0 215 fill/0 .75em 0 2.1em stretch;text-shadow:0 1px 2px rgba(0,0,0,.6)} /* v30.56 チェッカーフラッグの 札（ユーザー「これが いいね」） */
 .gkGot{font-size:15px;font-weight:700;color:#dbe9ff}.gkGot b{color:#fff;font-size:17px;margin-left:4px}.gkGot i{font-style:normal;font-size:13px;color:#ffb0a0;margin-left:10px}
@@ -2836,7 +2836,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .ikuWz{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:1px solid rgba(var(--c,255,255,255),.6);background:rgba(10,20,40,.6);color:#fff;font:inherit;text-align:left;cursor:pointer;position:relative}
 .ikuWz span{display:flex;flex-direction:column;min-width:0}.ikuWz b{font-size:14px}.ikuWz small{font-size:11px;opacity:.8;line-height:1.25}.ikuWz .wzNm{font-size:11px;width:34px;text-align:center;flex:0 0 34px}
 .ikuWz.set{background:rgba(var(--c),.22);box-shadow:0 0 8px rgba(var(--c),.5)}.ikuWz.kara{justify-content:center;opacity:.4;border-style:dashed;min-height:46px}
-.ikuWz.dame{opacity:.55}#btIkuX.dame{opacity:.45}.ikuWz small.ikuTame{opacity:1;color:#9fe6ff;font-weight:700}.ikuChu{display:block;font-size:12px;opacity:.8;line-height:1.4;margin:2px 4px 0}.ikuCost{font-style:normal;font-size:11px;font-weight:800;color:#ffd54a;margin-top:2px}.ikuNoIc{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}.ikuH small{white-space:normal}
+.ikuWz.dame{opacity:.55}#btIkuX.dame{opacity:.45}.ikuWz small.ikuTame{opacity:1;color:#9fe6ff;font-weight:700}.ikuFuri{display:block;margin:6px auto 2px;font-size:14px;padding:6px 14px}.ikuFuri small{display:block;font-size:12px;opacity:.85}.ikuFuri.mou{border-color:#ffd54a;color:#ffd54a}.ikuChu{display:block;font-size:12px;opacity:.8;line-height:1.4;margin:2px 4px 0}.ikuCost{font-style:normal;font-size:11px;font-weight:800;color:#ffd54a;margin-top:2px}.ikuNoIc{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,255,255,.35)}.ikuH small{white-space:normal}
 .ikuMsg{min-height:18px;margin:0;text-align:center;color:#ffb0b0;font-size:13px}
 .btAura{position:absolute;pointer-events:none;background-repeat:no-repeat;background-size:600% 100%;mix-blend-mode:screen;animation:btKoma .5s steps(6) infinite}
 .btWarn{position:absolute;pointer-events:none;z-index:3;background-repeat:no-repeat;background-size:1200% 100%;mix-blend-mode:screen}
@@ -4299,10 +4299,17 @@ function crash(why) {
   endGame(why);
 }
 function endGame(why) {
+  if (!TEST && !DEMO && state === "play") pfRenKazoe(false);
   state = "end"; endTimer = 1.0; if (TEST) TEST.kekka = "ミス：" + why;
   $("overWhy").innerHTML = why;
 }
 
+const PF_REN = { KAZU: 5, PT: 5 }; /* v31.01 息子さん「Lv100 の あとに 新しい わざが 来たら 使えない → ステージ 5回 れんぞく パーフェクトで ポイント」：Lv100 の あいぼうで 5回 れんぞく → そだてポイント +PT（ptPlus＝レベル いがいで もらった ぶん） */
+function pfRenKazoe(pf) { if (TEST || DEMO) return; const am = aibouMon(); GOAL_PFREN = null;
+  if (!pf || !am || !am.st || am.lv < IKU.LV_MAX) { SAVE.pfRen = 0; return; }
+  SAVE.pfRen = (SAVE.pfRen || 0) + 1; GOAL_PFREN = { n: SAVE.pfRen, pt: 0 };
+  if (SAVE.pfRen >= PF_REN.KAZU) { SAVE.pfRen = 0; ikuMon(am); am.pt += PF_REN.PT; am.ptPlus = (am.ptPlus || 0) + PF_REN.PT; GOAL_PFREN.pt = PF_REN.PT; pop(P.x, 370, "そだてポイント +" + PF_REN.PT, "#ffd54a", 44); } }
+var GOAL_PFREN = null;
 function goal() {
   if (TEST) { state = "goalrun"; SND.goal(); endTimer = 1.6; TEST.kekka = "ゴール　クリスタル " + crystals + (gateMiss ? "　ゲート ミス " + gateMiss : ""); return; }
   state = "goalrun"; SND.goal();
@@ -4313,6 +4320,7 @@ function goal() {
   if (hb > 0) { pop(P.x, 250, "★ +" + hb, "#ffd54a", 48); crystals += hb; setKazu(crystals, "pop"); }
   const akiMae = STAGES.map((_, a) => areaOpen(a)); // ◆・クリアを 書く 前に ひらいて いた エリア
   const perfect = items.length > 0 && items.every(it => it.got) && gateMiss === 0, pb = perfect ? Math.round(S.PERFECT_BONUS * stageMax(STG, SUB)) : 0;
+  pfRenKazoe(perfect);
   if (perfect) {
     pop(P.x, 310, "PERFECT +" + pb, "#7ff0ff", 50); if (fxImg("tsubu")) fx("tsubu", { x0: P.x, h0: gh(P.x) + 310, dur: 0.7, S: 300 }); else { ring(P.x, 120, "127,240,255", 160, 0.7, 8); ring(P.x, 120, "255,255,255", 100, 0.5, 4); doFlash("127,240,255", 0.3); } // v30.55 リボンの 左右に 金の 粒（画面の 色は 変えない）
     crystals += pb; setKazu(crystals, "pop"); SAVE.perfect = SAVE.perfect || {}; SAVE.perfect[STG + "-" + SUB] = true;
@@ -7587,7 +7595,7 @@ function goalPg(n) {
   const o = GOAL_O, P = $("goalPg"), h1 = $("goal").querySelector("h1"); if (!o) return; GK_PG = n; P.className = "gkPg" + n;
   if (n === 1) {
     h1.textContent = "ステージ クリア";
-    const tags = [o.hb && `はじめて クリア +${o.hb}`, o.pf && `PERFECT +${o.pf}`].filter(Boolean); // ユーザー「はじめて★ ボーナスは 意味 わからない」→ 何の 分か と 数を 書く（ボーナスは v25 から 0）
+    const pr = GOAL_PFREN, tags = [o.hb && `はじめて クリア +${o.hb}`, o.pf && `PERFECT +${o.pf}`, pr && (pr.pt ? `れんぞく ${PF_REN.KAZU}回　そだてポイント +${pr.pt}` : `れんぞく パーフェクト ${pr.n}/${PF_REN.KAZU}`)].filter(Boolean); // ユーザー「はじめて★ ボーナスは 意味 わからない」→ 何の 分か と 数を 書く（ボーナスは v25 から 0）
     P.innerHTML = `<div class="gkCry"><img src="${GAZOU.crystal}" alt=""><div><small>クリスタル</small><b>+0</b></div></div><div class="gkMigi">` /* よこ画面は 右の 列を クリスタルの 箱と 同じ 高さに */
       + (tags.length ? `<div class="gkTags">${tags.map(s => `<span>${s}</span>`).join("")}</div>` : "")
       + `<div class="gkGot">とった クリスタル <b>${o.gotN} / ${o.itemsN}</b>${o.gateMiss ? `<i>ゲート ミス ${o.gateMiss}</i>` : ""}</div>`
@@ -7901,6 +7909,7 @@ function ikuOpen(mon) {
     ${msHtml(mon).replace('class="msL"', 'class="msL ikuMs"')}
     <div class="ikuSec">強さ（そだてポイント 1で +2%）</div>
     ${stat("hpU", "体力", D.hp)}${stat("atU", "こうげき", D.atk)}${stat("spU", "すばやさ", D.spd)}
+    ${(mon.hpU || mon.atU || mon.spU) ? `<button class="btn2 ikuFuri" id="ikuFuri">タイムマシン（強さの ふり直し）<small>クリスタル ${FURI.KANE}</small></button>` : ""}
     <small class="ikuChu">バトルの こうげきは わざ ボタンを おしつづける。すばやさを 上げると ため（おしつづける 時間）と 休みが みじかく なる。ひっさつわざの ため ${btOsuT("sp", mon).toFixed(1)}びょう</small>
     <div class="ikuSec">セット ちゅうの わざ（${W}つまで・タップで はずす。すがた${Math.min(3, st + 1)}で ${Math.min(3, W + 1)}つ）</div>
     <div class="ikuSet">${[0, 1, 2].map(i => i >= W ? `<div class="ikuWz kara lock">すがた${i + 1}</div>` : mon.set[i] ? wzB(mon.set[i], "set") : `<div class="ikuWz kara">あき</div>`).join("")}</div>
@@ -7912,6 +7921,10 @@ function ikuOpen(mon) {
   el.querySelectorAll(".ikuWz.set").forEach(b => b.onclick = () => { mon.set = mon.set.filter(x => x !== b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.nai").forEach(b => b.onclick = () => { if (mon.set.length >= ikuWaku(mon)) { msg(ikuWaku(mon) < 3 ? `セットが いっぱい（すがた${mon.st}は ${ikuWaku(mon)}つ）。先に 1つ はずす` : "セットが いっぱい。先に 1つ はずす"); return; } mon.set.push(b.dataset.id); save(); ikuOpen(mon); });
   el.querySelectorAll(".ikuWz.oboe").forEach(b => b.onclick = () => { const p = wzP(b.dataset.id); if (mon.pt < p) { msg(`そだてポイントが たりない（あと ${p - mon.pt}）。バトルで レベルを あげると たまる`); return; } mon.pt -= p; mon.wz.push(b.dataset.id); if (mon.set.length < ikuWaku(mon)) mon.set.push(b.dataset.id); save(); ikuOpen(mon); oboeEnshutsu(mon, b.dataset.id); });
+  if ($("ikuFuri")) $("ikuFuri").onclick = () => { const b = $("ikuFuri"), n = (mon.hpU || 0) + (mon.atU || 0) + (mon.spU || 0);
+    if (SAVE.wallet < FURI.KANE) { msg(`クリスタルが たりない（あと ${FURI.KANE - SAVE.wallet}）`); return; }
+    if (!b.classList.contains("mou")) { b.classList.add("mou"); b.innerHTML = `もう一回 おすと ふり直す<small>体力・こうげき・すばやさの ${n}ポイントが もどる</small>`; return; }
+    SAVE.wallet -= FURI.KANE; mon.pt += n; mon.hpU = mon.atU = mon.spU = 0; save(); se("get"); ikuOpen(mon); $("ikuMsg").textContent = `${n}ポイント もどった。もう一度 ふりなおせる`; };
   $("ikuNn").onclick = () => { $("btIku").hidden = true; nnOpen(mon, () => ikuOpen(mon)); }; // modal は btIku より 下の 重なり → いったん かくす
   const kou = mon.set.some(wzKou); $("btIkuX").classList.toggle("dame", !kou); // v29.88 ユーザー「外しても いいけど 確定できない ように して、入れかえ 可能に」：はずすのは 自由、こうげきの わざが ない 間は とじられない
   if (!kou) msg(mon.set.length ? "こうげきの わざを 1つ セット すると とじられる" : "わざを 1つ セット すると とじられる");
@@ -7920,6 +7933,7 @@ function ikuOpen(mon) {
 }
 $("btIku").onclick = e => { if (e.target.id === "btIku") $("btIkuX").click(); };
 // v30.14 宣伝動画 スレッド経由 ユーザー「覚える 瞬間の 操作か アニメーションが 欲しい。必要なら エフェクトを 作る ところから」：わざを おぼえた 瞬間の 演出。絵は チャッピーの もの（fx_atsumaru・fx_goko・その わざの fx_wz_*）を 使い、コードは 位置・動き・光だけ
+const FURI = { KANE: 1000 }; /* v31.01 息子さん「タイムマシン」→ ユーザー：課金は やめて クリスタルで。強さ（体力・こうげき・すばやさ）に ふった ポイントを ぜんぶ もどす。わざは そのまま */
 const OBOE = { ATSUME: 0.75, DON: 0.75, WZ: 1.5, JIDOU: 3.6, TAP: 0.9 }; // 光が 集まる → ぱっと 光る → わざの 絵 → 自動で とじる（びょう）
 function oboeEnshutsu(mon, id) {
   let ov = $("obOv"); if (ov) ov.remove();
@@ -8176,7 +8190,7 @@ function ikuMon(m) { if (!m) return m; if (m.lv == null) Object.assign(m, { lv: 
     if (hiki > 0 && m.st > 0 && !(m.hpU || m.atU || m.spU) && m.pt > 0) { const P = Math.min(m.pt, hiki), e = Math.floor(P / 3), r = P - e * 3; m.hpU = e + (r > 0 ? 1 : 0); m.atU = e + (r > 1 ? 1 : 0); m.spU = e; m.pt -= P; m.hkN = P; } }
  if (!m.wz) m.wz = ["tokugi"]; if (!m.wz3) { m.wz3 = 1; m.pt = (m.pt || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + Math.max(0, wzPMae(id) - wzP(id)), 0); } // v30.58 前に 高い ねだんで おぼえた わざの さを そだてポイントに もどす（1回だけ）
  if (!m.set) m.set = ["tokugi"]; for (const id of m.set) if (!m.wz.includes(id)) m.wz.push(id); if (m.st > 0 && m.set.length > ikuWaku(m)) m.set = m.set.slice(0, ikuWaku(m));
-  { const kei = IKU.PT * (Math.max(1, m.lv) - 1), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta);
+  { const kei = IKU.PT * (Math.max(1, m.lv) - 1) + (m.ptPlus || 0), tsukatta = (m.hpU || 0) + (m.atU || 0) + (m.spU || 0) + m.wz.filter(id => id !== "tokugi" && WZ[id]).reduce((a, id) => a + wzP(id), 0); if (m.pt > kei - tsukatta) m.pt = Math.max(0, kei - tsukatta);
     if (!m.hk2) { m.hk2 = 1; const hiki = IKU.PT * ((SHINKA_LV[(m.st || 1) - 1] || 1) - 1), P = Math.min(m.pt, Math.max(0, hiki - tsukatta)); // v30.07 前に 少し ふって いた 子も、引き上げ ぶん（すがた3＝95）に 足りない ぶんを 均等に ふる（ユーザー「いくつか 振った 子が 余って いる」）
       if (m.st > 0 && P > 0) { const e = Math.floor(P / 3), r = P - e * 3; m.hpU = (m.hpU || 0) + e + (r > 0 ? 1 : 0); m.atU = (m.atU || 0) + e + (r > 1 ? 1 : 0); m.spU = (m.spU || 0) + e; m.pt -= P; m.hkN = (m.hkN || 0) + P; } } } // v30.06 そだてポイントは ぜんぶで 5×（Lv−1）。多すぎる「のこり」だけ へらす（ふった ぶん・おぼえた わざは そのまま。ユーザーが カードで「正しい 数に もどす」）
   return m; }
