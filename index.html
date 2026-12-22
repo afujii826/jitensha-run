@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v30.99"; // ばんごう
+const BAN = "v31.00"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -7189,7 +7189,10 @@ let BT_AITE = null; // つぎの あいて（先に きまって いて、それ
 const BT_AITE_LV = [null, [1, 10], [10, 20], [20, 30]], BT_LV_BAI = 0.03; // v29.58 あいての レベル：すがたごとの はんいで ランダム（ユーザー）。1レベルで 体力・ダメージ +3%
 const BT_AITE_HABA = 2; // v30.36 あいての Lv は あいぼうの Lv ±2（ユーザー「こっちの レベルに 近い 相手」）。前は すがたごとの はんいで ランダム
 const btAiteLv = (A, st, lv) => { if (lv == null) { const [a, b] = BT_AITE_LV[st] || [1, 10]; return a + Math.round((A.r == null ? 0.5 : A.r) * (b - a)); } return Math.max(1, Math.min(IKU.LV_MAX, lv + Math.round(((A.r == null ? 0.5 : A.r) - 0.5) * 2 * BT_AITE_HABA))); };
-const btLvBai = lv => 1 + (BATTLE.AITE_LV != null ? BATTLE.AITE_LV : BT_LV_BAI) * (lv - 1);
+const BT_UE = { PT_WZ: 40 }; /* v31.00 Lv30 より 上の あいて＝あいぼうが そだてポイントを わざに 約40（3つ）、のこりを 体力・こうげき・すばやさに 同じだけ ふった 時と 同じ 伸び */
+const btUeU = lv => Math.max(0, IKU.PT * (lv - 1) - BT_UE.PT_WZ) / 3;
+const btLvBai = lv => { const L = Math.min(lv, IKU.LV_HAYA), b = 1 + (BATTLE.AITE_LV != null ? BATTLE.AITE_LV : BT_LV_BAI) * (L - 1); return lv <= IKU.LV_HAYA ? b : b + IKU.HP * (IKU.PT / 3) * (lv - IKU.LV_HAYA); }; /* Lv30 までは 前の まま（1Lv +3%）、その 上は 1Lv +3.3%（あいぼうと 同じ） */
+const btUeSpd = lv => lv <= IKU.LV_HAYA ? 1 : Math.min(IKU.SPD_MAX, 1 + IKU.SPD * btUeU(lv)) / Math.min(IKU.SPD_MAX, 1 + IKU.SPD * btUeU(IKU.LV_HAYA)); /* Lv30 より 上：休みが みじかく なる（あいぼうの すばやさと 同じ、2ばいまで） */
 const btMeLv = m => BATTLE.ME_LV ? 1 + BATTLE.ME_LV * (Math.max(1, (m && m.lv) || 1) - 1) : 1; // v30.05 あいぼうも レベルで 体力・こうげきが 上がる（ユーザー「Lv20 で Lv24 に 勝てる わけ ない」→ カードで「あいぼうも Lv で 強く なる」）
 function btAiteKime() { if (!BT_AITE) { BT_AITE = Math.random() < 0.5 ? { mon: { sp: Math.floor(Math.random() * MONSTERS.length) } } : { teki: BT_TEKI[Math.floor(Math.random() * (BT_TEKI.length - 1))] }; BT_AITE.r = Math.random(); } return BT_AITE; } // さい後の てき は ボス なので のぞく
 const BT_TEKI_NAMAE = { chika: "どうくつの てき", magma: "マグマの てき", fukamori: "森の てき", kumo: "雲の てき", tenku: "天くうの てき", yami: "やみの てき", saigo: "さい後の てき" };
@@ -7263,10 +7266,10 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   const L = BATTLE.LV[lv], A = btAiteKime();
   const foe = boss ? { teki: B.teki, boss: true } : A.mon ? { mon: { sp: A.mon.sp, st: L.st } } : { teki: A.teki }; // えらぶ 前に みせた あいて（強さは あいぼうの すがたに あわせる）
   const fLv = boss ? 0 : btAiteLv(A, L.st, ikuMon(mon).lv), fB = boss ? 1 : btLvBai(fLv), fHp = boss ? B.hp : Math.round(BATTLE.HP[L.st] * fB * BATTLE.TEKI_HP[L.st]);
-  const HY = BATTLE.HAYA, fHaya = boss ? HY.BOSS : (fLv - 1) / (IKU.LV_MAX - 1), fRen = boss ? HY.BOSS_REN : fLv >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLv - HY.REN_LV) / (IKU.LV_MAX - HY.REN_LV) : 0; // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
+  const HY = BATTLE.HAYA, fLvH = Math.min(fLv, IKU.LV_HAYA), fHaya = boss ? HY.BOSS : (fLvH - 1) / (IKU.LV_HAYA - 1), fRen = boss ? HY.BOSS_REN : fLvH >= HY.REN_LV ? HY.REN[0] + (HY.REN[1] - HY.REN[0]) * (fLvH - HY.REN_LV) / (IKU.LV_HAYA - HY.REN_LV) : 0; /* v31.00 かまえ・玉の 速さは Lv30 で 止める（よけられる 速さ） */ // v29.60 あいての 速さ（0〜1）・2回 つづける かくりつ
   if (!boss && !tut) BT_AITE = null; // つぎは べつの あいて
   const me = { mon: { sp: mon.sp, st: mon.st } }; ikuMon(mon); wzKouIru(mon); const meLv = btMeLv(mon), hp0 = Math.round(BATTLE.HP[mon.st] * ikuHp(mon) * meLv); // そだてた 強さ（v30.05 レベルの ぶんも）
-  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon) * meLv, spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
+  BT = { lv, me: { ...me, st: mon.st, hp: hp0, max: hp0, tame: 0, side: "L", cd: 0, machi: BATTLE.MACHI[mon.st] * ikuSpd(mon), atk: ikuAtk(mon) * meLv, spd: ikuSpd(mon), ref: mon, set: wzList(mon), wcd: {} }, foe: { ...foe, st: L.st, lv: fLv, hp: fHp, max: fHp, tame: 0, side: "R", cd: 0, machi: boss ? B.machi : BATTLE.MACHI[L.st] * (1 - HY.MACHI * fHaya) / btUeSpd(fLv), dmg: boss ? B.dmg : 0, atk: fB, haya: fHaya, renP: fRen, ren: 0 }, boss, next: 1.2, t0: performance.now(), over: false, renshu: BT_RENSHU || !!tut };
   if (tut) { const f = BT.foe, need = BATTLE.SP_TAME[mon.st]; // チュートリアルの あいて：ゆっくり・弱い・ひっさつわざが たまる くらいの 体力
     f.hp = f.max = Math.round(need * 1.15 + BATTLE.SP_DMG[mon.st] * ikuAtk(mon) * 0.8); f.atk = 1; f.dmg = Math.max(1, Math.round(hp0 * 0.03 / BATTLE.CPU_BAI[L.st])); f.haya = 0; f.renP = 0; f.machi = 2.2; f.lv = 1;
     BT.tut = { ...tut, step: 0, stop: null, atk: 0, wait: 0.7 }; }
@@ -8157,7 +8160,7 @@ let trail = [];
 // わざは 3つまで セット（mon.set）。ランでは わざ ボタン、バトルでも わざ ボタン。しんか しても レベルは そのまま。
 const WZ_TAIPU = TYPES;
 // v29.55（おにいちゃんと 決めた）：1レベルで 5ポイント・強さは 1ポイントずつ（上がる 量は まえの 1/5）・わざは 15〜25。レベルは バトル 2勝で 1つ（どの レベルも 同じ）
-const IKU = { LV_MAX: 30, PT: 5, HP: 0.02, ATK: 0.02, SPD: 0.02, SPD_MAX: 2, POW3: 15 }; // v29.58 1ポイントで 3つとも +2%（すばやさは 2ばい まで）。 // ランの 強さは こうげき 15ポイントで +1
+const IKU = { LV_MAX: 100, LV_HAYA: 30, /* v31.00 上限 30→100（ユーザー「レベル100で、敵と 同じくらいの 強さに」）。LV_HAYA＝あいての 速さ（かまえ・玉）は Lv30 で いちばん 速い まま */ PT: 5, HP: 0.02, ATK: 0.02, SPD: 0.02, SPD_MAX: 2, POW3: 15 }; // v29.58 1ポイントで 3つとも +2%（すばやさは 2ばい まで）。 // ランの 強さは こうげき 15ポイントで +1
 const IKU_EXP = { KATSU: 30, BOSS: 60, MAKE: 10, TEKI: 4, GOAL: 10 }; // v30.57 ゴール 6→10（ユーザー「走る ことに よる 経験値を もう少し」「4と 10」） // v30.40 ユーザー「負けたら 10・勝ったら 30」（前 勝ち 20・負け 0、ボスは 2ばい）「コースは バトルと 一緒で なくて いい」。コース：あいぼうの わざで てき 4・ゴール 6（v30.38 ユーザー「1コースで バトル1回ぶん くらい」。ライダーの わざで たおした 時は なし）
 const ikuNeed = lv => 40; // つぎの レベルまで（バトル 2勝）
 const SHINKA_LV = [0, 10, 20]; // この レベルで しんか できる（ミッションも いる）
