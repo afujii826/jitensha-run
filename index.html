@@ -2065,7 +2065,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.01"; // ばんごう
+const BAN = "v31.02"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -8404,9 +8404,10 @@ function bikeNeed(id, lv) { // lv → lv+1 に ひつような アイテム
   return lv === 0 ? { [own]: K[0] } : lv === 1 ? { [own]: K[1] } : lv === 2 ? { [own]: K[2], [next]: BIKE_TONARI } : null;
 }
 function itemIc(k, px = 28) { return `<i class="itIc" style="--k:${ITEM_IDS.indexOf(k)};width:${px}px;height:${px}px" title="${BIKE_ITEM[k]}"></i>`; }
+const ITEM_UE = { MOJI: 125, E: 185 }; /* v31.02 ユーザー「たおした 時の クリスタルの 数と アイテムの 表示が 近すぎる」：アイテムの 字と え を 上へ（クリスタルの 数は h+40） */
 function itemGet(k, x, h) { // アイテムを ひろう
   const b = bikeSave(); if (!(TEST || DEMO)) { b.items[k] = (b.items[k] || 0) + 1; save(); }
-  if (x != null) { pop(x, h + 80, BIKE_ITEM[k] + " ゲット", "#ffe08a", 30, true); ITEM_POP.push({ k, x, h, t0: t }); ITEM_GOT[k] = (ITEM_GOT[k] || 0) + 1; } // ITEM_GOT：この コースで 手に 入れた 数（クリアの 画めんに 出す）
+  if (x != null) { pop(x, h + ITEM_UE.MOJI, BIKE_ITEM[k] + " ゲット", "#ffe08a", 30, true); ITEM_POP.push({ k, x, h, t0: t }); ITEM_GOT[k] = (ITEM_GOT[k] || 0) + 1; } // ITEM_GOT：この コースで 手に 入れた 数（クリアの 画めんに 出す）
   se("get");
 }
 // v29.43 てきごとに おとす アイテム（7わり その てきの もの、3わり ランダム）
@@ -8421,7 +8422,7 @@ function itemBattle() { // v29.62 バトル：まだ 行けない エリアの �
 function itemDrop(x, h) { if (state !== "play" || Math.random() > ITEM_DROP) return; itemGet(itemErabu(STAGES[STG].keshiki), x, h); }
 function drawItemPop() { // ひろった アイテムの え が 上に あがって きえる
   const im = loadImg("img/ui_item.webp"); ITEM_POP = ITEM_POP.filter(p => t - p.t0 < 1.1); if (!imgOK(im)) return;
-  for (const p of ITEM_POP) { const e = (t - p.t0) / 1.1, S = 60, fw = im.naturalWidth / ITEM_IDS.length, x = p.x - camX, y = sy(p.h) - 40 - e * 90;
+  for (const p of ITEM_POP) { const e = (t - p.t0) / 1.1, S = 60, fw = im.naturalWidth / ITEM_IDS.length, x = p.x - camX, y = sy(p.h) - ITEM_UE.E - e * 50;
     ctx.save(); ctx.globalAlpha = Math.min(1, (1 - e) * 2.5); ctx.drawImage(im, ITEM_IDS.indexOf(p.k) * fw, 0, fw, im.naturalHeight, x - S / 2, y - S / 2, S, S); ctx.restore(); }
 }
 function bikeRevive(fix, naze) { // ふっかつの じてん車：ゲームオーバーの かわりに 1回 たすかる
