@@ -7794,7 +7794,7 @@ const btKyori = (A, T) => Math.abs(T.x - A.x);
 const BT_WZFX = { // atk：こうげきの え（あたるまでの ms を かえす）／ me：つかった 時の え
   // v30.82 新わざ
   hinoko: { atk: (A, T, dir) => btRendaAtk("hinoko", A, T, dir) }, hiyamizu: { atk: (A, T, dir) => btRendaAtk("hiyamizu", A, T, dir) }, dokuzuki: { atk: (A, T, dir) => btRendaAtk("dokuzuki", A, T, dir) }, shadow: { atk: (A, T, dir) => btRendaAtk("shadow", A, T, dir) }, ishitsubute: { atk: (A, T, dir) => btRendaAtk("ishitsubute", A, T, dir) },
-  kongen: { atk: (A, T) => { btWzFx("kongen", T.x, T.y - T.h * 0.05, T.w * 1.8, { dur: 0.7 }); return 320; } },
+  kongen: { atk: (A, T, dir) => { const F = FXWZ.kongen, sx = A.x + dir * A.w * 0.32, sy = A.y - A.h * 0.12, dx = T.x - sx, dy = T.y - T.h * 0.05 - sy, L = Math.hypot(dx, dy), W = L / (F.saki - F.ne - 0.05), k = (0.5 - F.ne) * W / L; const d = btWzFx("kongen", sx + dx * k, sy + dy * k, W, { h: W / F.r, dur: 0.7 }); d.style.rotate = Math.atan2(dy, dx) + "rad"; return 320; } }, /* v31.02 光線：口から 相手まで（ソーラービームと 同じ） */
   solar: { atk: (A, T, dir) => { const F = FXWZ.solar, sx = A.x + dir * A.w * 0.32, sy = A.y - A.h * 0.12, dx = T.x - sx, dy = T.y - T.h * 0.05 - sy, L = Math.hypot(dx, dy), W = L / (F.saki - F.ne - 0.05), k = (0.5 - F.ne) * W / L; const d = btWzFx("solar", sx + dx * k, sy + dy * k, W, { h: W / F.r, dur: 0.7 }); d.style.rotate = Math.atan2(dy, dx) + "rad"; return 300; } }, /* v30.82 チャッピー 描き直し：口から 相手まで（たて画面は ななめ）、はしは コマの 中で 消える */
   teleport: { me: A => btWzFx("teleport", A.x, A.y, A.w * 1.2, { dur: 0.5 }), atk: (A, T) => { $("monL").animate([{ opacity: 1 }, { opacity: 0, offset: 0.3 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 600 }); btWzFx("teleport", T.x, T.y, T.w * 1.4, { dur: 0.6 }); return 320; } },
   crlush: { /* v30.82 あいぼうから 四方八方に クリスタル（ユーザー「四方八方に 攻撃する わざ」）。相手は ふつうの 当たりだけ */ me: A => btWzFx("crlush", A.x, A.y - A.h * 0.05, Math.min(A.w * 2, innerHeight * 0.95), { dur: 0.75 }), atk: () => 170 },
@@ -8285,7 +8285,7 @@ function wzOsu(i) {
   const tp = wzTp(id, mon), col = TAIPU_IRO[tp] || "255,255,255"; if ((BT_WZ[id] || {}).osu !== "renda") cutIn(WZ[id].namae, col); /* v30.94 ユーザー「連打の わざは コースで わざ名を 出さなくて いい」 */ if (tp) se("w_" + TP_R[tp]); else se("baria");
   wzRun[id](mon, col);
 }
-const SEN = { HABA: 22, SE: 45, KAEN: { L: 0.98, LO: 0.23, HI: 0.28 }, SOLAR: { LO: 0.19, HI: 0.25 }, BREATH: { LO: 0.22, HI: 0.36 }, MUKI: 0.6, MUKI_Y: 30 }; /* v30.92 まっすぐ 飛ぶ わざは え が かかる 所の てきだけ（ユーザー「炎と 関係 ない 所の 敵も 撃破する」）。LO・HI＝え の 高さに たいする 上下の はば（絵を 測った） */
+const SEN = { HABA: 22, SE: 45, KAEN: { L: 0.98, LO: 0.23, HI: 0.28 }, SOLAR: { LO: 0.19, HI: 0.25 }, KONGEN: { LO: 0.19, HI: 0.25 }, BREATH: { LO: 0.22, HI: 0.36 }, MUKI: 0.6, MUKI_Y: 30 }; /* v30.92 まっすぐ 飛ぶ わざは え が かかる 所の てきだけ（ユーザー「炎と 関係 ない 所の 敵も 撃破する」）。LO・HI＝え の 高さに たいする 上下の はば（絵を 測った） */
 function senMae(x0, x1, lo, hi) { return e => e.x + SEN.HABA > x0 && e.x - SEN.HABA < x1 && e.b + (e.h || 0) < hi && e.b + (e.h || 0) + SEN.SE > lo; }
 function honoMuki(f) { /* v30.96 ほのおの ブレスを ねらった てきに むける（ユーザー「ジャンプ中は 炎が まっすぐ 空を 通り、着地点の 敵に 当たらない」）。口に ついて いき、てきが 生きて いる 間は むきを あわせる */
   const a = aibouKuchi(); f.x0 = a.x - 10; f.h0 = a.h; const g = f.aim;
@@ -8358,7 +8358,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   hitodama: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("hitodama", { x: ku.x + 30, h: ku.h, x1, h1, S: 150, dur: 0.5 }); setTimeout(() => wzUtsuAll(null), 480); },
   // v30.82 新わざ
   hinoko: () => rendaUtsu("hinoko"), hiyamizu: () => rendaUtsu("hiyamizu"), dokuzuki: () => rendaUtsu("dokuzuki"), shadow: () => rendaUtsu("shadow"), ishitsubute: () => rendaUtsu("ishitsubute"),
-  kongen: () => { wzFx("kongen", { f: "aibou", dy: -30, S: 330, dur: 0.8 }); wzUtsuAll(null); shake = Math.max(shake, 0.25); },
+  kongen: () => { const ku = aibouKuchi(), x1 = camX + viewW, lo = ku.h - 170 * SEN.KONGEN.LO, hi = ku.h + 170 * SEN.KONGEN.HI; wzFx("kongen", { f: "kuchi", beam: 1, S: 170, dur: 0.8 }); wzUtsuAll(senMae(ku.x - 40, x1, lo, hi)); shake = Math.max(shake, 0.25); }, /* v31.02 ユーザー「光線 なのに 波動 みたい」→ チャッピーの 光線（口から 画面の はしまで、ソーラービームと 同じ 出し方）。当たるのは 光線が かかる てきだけ */
   solar: () => { const ku = aibouKuchi(), x1 = camX + viewW, lo = ku.h - 170 * SEN.SOLAR.LO, hi = ku.h + 170 * SEN.SOLAR.HI; wzFx("solar", { f: "kuchi", beam: 1, S: 170, dur: 0.75 }); wzUtsuAll(senMae(ku.x - 40, x1, lo, hi)); for (const r of rocks) if (r.x > P.x && senIwa(r, P.x, x1, lo, hi)) kowasu(r); doFlash("255,240,150", 0.2); },
   teleport: () => { WAZA.kage = 0.8; WAZA.kageT0 = t; WAZA.wzKage = true; doFlash("200,120,255", 0.2); wzFx("teleport", { x: P.x, h: P.y + 50, S: 170, dur: 0.6 }); setTimeout(teleIku, TELE.MACHI * 1000); }, // v31.01 息子さん「前に 敵が いなければ 穴の ちょっと 前まで、いれば 次の 敵へ」＋ユーザー「間の クリスタルは 取る」
   crlush: () => { wzFx("crlush", { f: "aibou", dy: -10, S: 330, dur: 0.75 }); /* v30.82 あいぼうから 四方八方に はじける（ユーザー「四方八方に 攻撃する わざ」） */ wzUtsuAll(null, true); },
@@ -8470,9 +8470,9 @@ const FXWZ = { mamoru: { n: 6, r: 1, m: "hold" }, niramu: { n: 6, r: 1, m: "once
   denji: { n: 6, r: 1, m: "loop" }, denko: { n: 6, r: 2, m: "once" }, koridzuke: { n: 12, r: 1, m: "hold" }, yoroi: { n: 6, r: 2, m: "hold" }, nadare: { n: 6, r: 2, m: "once" },
   katai: { n: 6, r: 2, m: "hold" }, kageuchi: { n: 6, r: 2, m: "once" }, kieru: { n: 6, r: 2, m: "once" }, tatsumaki: { n: 12, r: 1, m: "once" }, hayate: { n: 6, r: 2, m: "loop" },
   tackle: { n: 6, r: 1, m: "once" }, dokukiba: { n: 6, r: 1, m: "once" }, psycho: { n: 6, r: 1, m: "once" }, hitodama: { n: 6, r: 1, m: "once" }, dokugiri: { n: 6, r: 1, m: "loop" },
-  hinoko: { n: 6, r: 1, m: "loop" }, hiyamizu: { n: 6, r: 1, m: "loop" }, dokuzuki: { n: 6, r: 1, m: "loop" }, shadow: { n: 6, r: 1, m: "loop" }, ishitsubute: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 1, m: "once" }, solar: { n: 6, r: 2.512, m: "once", ne: 0.18, saki: 0.85 }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 1.473, m: "once" },
+  hinoko: { n: 6, r: 1, m: "loop" }, hiyamizu: { n: 6, r: 1, m: "loop" }, dokuzuki: { n: 6, r: 1, m: "loop" }, shadow: { n: 6, r: 1, m: "loop" }, ishitsubute: { n: 6, r: 1, m: "loop" }, kongen: { n: 6, r: 2.641, m: "once", ne: 0.19, saki: 0.88 }, solar: { n: 6, r: 2.512, m: "once", ne: 0.18, saki: 0.85 }, teleport: { n: 6, r: 1, m: "once" }, crlush: { n: 6, r: 1, m: "once" }, jiware: { n: 6, r: 1.473, m: "once" },
   soratobu: { n: 6, r: 1, m: "loop" }, parabola: { n: 6, r: 1, m: "once" }, dokudoku: { n: 6, r: 1, m: "loop" }, ghostdive: { n: 6, r: 1.355, m: "once" }, fubuki: { n: 6, r: 1, m: "loop" } }; // v30.82 新わざ（え は チャッピー、届いた ものから）
-const wzFxSrc = id => `img/fx_wz_${id}.webp`;
+const wzFxSrc = id => `img/fx_wz_${id === "kongen" ? "kongen2" : id}.webp`; /* v31.02 げんしのこうせんは 新しい 絵（スマホの キャッシュ よけに 名前を かえた） */
 function wzKoma(id, el, dur) { // 今の コマ
   const f = FXWZ[id], n = f.n;
   if (f.m === "once") return Math.min(n - 1, Math.floor(el / dur * n));
