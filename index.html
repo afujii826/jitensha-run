@@ -3804,7 +3804,7 @@ function updateTeki(dt) {
   for (const m of inseki) {
     if (m.ph === "wait" && m.x - P.x < HAYASA * (1.15 + m.ft + m.yk)) { // よこく：おちる 場しょと 空が 光る
       m.ph = "yokoku"; m.t = 0; m.tx = P.x + HAYASA * (m.ft + m.yk) * (state === "goalrun" ? 0.6 : 1); m.tb = gh(m.tx); m.x = m.tx; m.b = m.tb;
-      if (m.tsu) { const { H } = tsuraraWH(m); m.top = Math.max(NETSU.H0 + 100, Math.min(650, GROUND_Y + syOff - topV - m.tb - 45 - (H - TSURARA.SAKI * m.sc) + 8)); } /* v31.03 つららの ねもとが 画面の 上の はしに くる 高さ */
+      if (m.tsu) { const { H } = tsuraraWH(m); m.top = Math.max(NETSU.H0 + 100, Math.min(1000, GROUND_Y + syOff + oy - topV - m.tb - 45 - (H - TSURARA.SAKI * m.sc) + 8)); } /* v31.03 つららの ねもとが 画面の 上の はしに くる 高さ */
       beep(520, 380, 0.18, "triangle", 0.07); setTimeout(() => beep(520, 380, 0.18, "triangle", 0.07), 260);
     }
     if (m.ph === "yokoku") { m.t += dt; if (m.t >= m.yk) { m.ph = "fall"; m.t = 0; } continue; } // じてん車を めがけて おちて くる
@@ -5103,7 +5103,7 @@ function drawKumori() { // v31.03 つらら・冷気に 当たると 画面の �
   const [A, B, C] = TSURARA.KUMORI, e = t - KUMORI_T; if (e < 0 || e > A + B + C) return;
   const a = e < A ? e / A : e < A + B ? 1 : 1 - (e - A - B) / C, im = GAZOU.kumori && loadImg(GAZOU.kumori);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
-  if (imgOK(im)) ctx.drawImage(im, 0, 0, cv.width, cv.height);
+  if (imgOK(im)) { if (cv.height > cv.width) { ctx.translate(cv.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(im, 0, 0, cv.height, cv.width); } else ctx.drawImage(im, 0, 0, cv.width, cv.height); } /* たて 画面は え を 90ど まわす（のびない ように） */
   else { const w = cv.width, h = cv.height, g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) / 2); g.addColorStop(0, "rgba(235,248,255,0)"); g.addColorStop(1, "rgba(235,248,255,.85)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
   ctx.restore();
 }
