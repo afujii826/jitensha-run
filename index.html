@@ -2041,7 +2041,7 @@ const GAZOU = {
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
   teki: { gake: "img/teki_chika.webp", kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
-  tsurara: "img/tsurara1.webp", reiki: "img/fx_reiki1.webp", /* v31.03 洞窟の つらら・冷気の 帯（チャッピー） */
+  tsurara: "img/tsurara1.webp", /* v31.03 洞窟の つらら・冷気の 帯（チャッピー） */
   netsu: "img/fx_netsu.webp", // いんせきの 通った あとに のこる ねっせん（よこ むき・たてに 4コマ、チャッピー）
   kabe: "img/kabe.webp",
   hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。上の はしが 道の 高さ）
@@ -3759,12 +3759,13 @@ const INSEKI_YOKOKU = 1.1; // いんせきが おちて くる 前の よこく�
 const netsuHani = m => { const kE = m.nkE != null ? m.nkE : Math.min(1, m.nt / m.ft); return [Math.max(0, (m.nt - m.nk) / m.ft), Math.min(kE, insK0(m))]; }; // ねっせんが のこって いる はんい（0＝空の 上、1＝地めん）
 function netsuUgoku(dt) { // ねっせん：いんせきが 通った 所に nk びょう のこる。さわると ダメージ（1こに つき 1回、いんせきに 当たった 時は なし）
   for (const m of inseki) {
+    if (m.tsu) continue; /* つららは 冷気を 残さない */
     if (m.ph === "fall") { m.nOn = true; m.nt = m.t; m.nkE = null; }
     else if (m.nOn) { if (m.nkE == null) m.nkE = Math.min(1, m.nt / m.ft); m.nt += dt; if (m.nt - m.nkE * m.ft > m.nk) m.nOn = false; }
     if (!m.nOn || m.yaketa || m.atatta || P.crashed || P.falling || mamori() || WAZA.kage > 0) continue;
     const [lo, hi] = netsuHani(m); if (lo >= hi) continue;
     for (let i = 0; i <= 16; i++) { const q = lo + (hi - lo) * i / 16, x = m.tx + insDx(m) * (1 - q), y = m.tb + 45 + insTop(m) * (1 - q * q), cy = Math.max(P.y + 20, Math.min(P.y + 90, y));
-      if (Math.hypot(x - P.x, y - cy) < NETSU.R * m.sc) { m.yaketa = true; tekiHit(P.x, m.tsu ? "つららの 冷気" : "いんせきの あつい 線"); break; } }
+      if (Math.hypot(x - P.x, y - cy) < NETSU.R * m.sc) { m.yaketa = true; tekiHit(P.x, "いんせきの あつい 線"); break; } }
   }
 }
 function updateTeki(dt) {
@@ -5054,19 +5055,15 @@ function drawTeki(e) {
 }
 function drawNetsu(m) { // ねっせん：チャッピーの え（よこ むきの 1本）を 通った 道に そって 少しずつ まわして ならべる。空の 上から 先に きえる
   if (!m.nOn) return; const [lo, hi] = netsuHani(m); if (lo >= hi) return;
-  if (m.tsu) { /* v31.03 つららの 冷気：まっすぐ なので 1まいの 帯を たてに して はる（はしは え の 中で 消えて いる） */
-    const im = GAZOU.reiki && loadImg(GAZOU.reiki); if (!imgOK(im)) return; const fh = im.naturalHeight / 4, fr = Math.floor(t * 12) % 4, th = NETSU.FUTOSA * m.sc * 1.3;
-    const ya = sy(m.tb + 45 + insTop(m) * (1 - lo * lo)), yb = sy(m.tb + 45 + insTop(m) * (1 - hi * hi)), len = yb - ya; if (len < 4) return;
-    ctx.save(); ctx.globalAlpha = Math.min(1, len / 60) * Math.min(1, (m.nk - (m.nt - hi * m.ft)) / 0.35 + 0.3); ctx.translate(m.tx - camX, (ya + yb) / 2); ctx.rotate(Math.PI / 2);
-    ctx.drawImage(im, 0, fr * fh, im.naturalWidth, fh, -len / 2 - th * 0.3, -th / 2, len + th * 0.6, th); ctx.restore(); return; }
-  const gz = m.tsu ? GAZOU.reiki : GAZOU.netsu, im = gz && loadImg(gz), ok = imgOK(im), n = Math.max(2, Math.ceil((hi - lo) * 30)), th = NETSU.FUTOSA * m.sc, fh = ok ? im.naturalHeight / 4 : 0, fr = Math.floor(t * 12) % 4;
+  if (m.tsu) return; /* つららは 通った あとを 残さない（12-27 ユーザー「つららの 通った あとは なくて いい、ジャンプで こえるの むずい」） */
+  const gz = GAZOU.netsu, im = gz && loadImg(gz), ok = imgOK(im), n = Math.max(2, Math.ceil((hi - lo) * 30)), th = NETSU.FUTOSA * m.sc, fh = ok ? im.naturalHeight / 4 : 0, fr = Math.floor(t * 12) % 4;
   const pos = q => [m.tx + insDx(m) * (1 - q) - camX, sy(m.tb + 45 + insTop(m) * (1 - q * q))]; let acc = (m.x * 0.37) % 400; for (let j = 0; j < 12; j++) { const [xa, ya] = pos(lo * j / 12), [xb, yb] = pos(lo * (j + 1) / 12); acc += Math.hypot(xb - xa, yb - ya); } // えが 道に はりついて 見える ように、空の 上からの きょりで え の 場しょを きめる
   ctx.save();
   for (let i = 0; i < n; i++) { const q0 = lo + (hi - lo) * i / n, q1 = lo + (hi - lo) * (i + 1) / n, [x0, y0] = pos(q0), [x1, y1] = pos(q1), len = Math.hypot(x1 - x0, y1 - y0), qm = (q0 + q1) / 2;
     const a = Math.max(0, Math.min(1, (m.nk - (m.nt - qm * m.ft)) / 0.35)) * Math.min(1, 0.2 + (insK0(m) - qm) / 0.05); if (a <= 0.01) { acc += len; continue; }
     ctx.save(); ctx.globalAlpha = a; ctx.translate((x0 + x1) / 2, (y0 + y1) / 2); ctx.rotate(Math.atan2(y1 - y0, x1 - x0));
     if (ok) { const sw = len * fh / th, sx = (acc * fh / th) % (im.naturalWidth - sw - 1); ctx.drawImage(im, sx, fr * fh, sw, fh, -len / 2 - 1, -th / 2, len + 2, th); }
-    else { ctx.fillStyle = m.tsu ? "rgba(200,240,255,.7)" : "rgba(255,150,60,.9)"; ctx.fillRect(-len / 2, -4 * m.sc, len, 8 * m.sc); }
+    else { ctx.fillStyle = "rgba(255,150,60,.9)"; ctx.fillRect(-len / 2, -4 * m.sc, len, 8 * m.sc); }
     ctx.restore(); acc += len; }
   ctx.restore();
 }
