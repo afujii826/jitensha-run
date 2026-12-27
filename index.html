@@ -2041,7 +2041,7 @@ const GAZOU = {
   tekiUgoki: { gake: "img/ugoki_chika.webp", kougen: "img/ugoki_chika.webp", chika: "img/ugoki_chika.webp", kazan: "img/ugoki_magma.webp", magma: "img/ugoki_magma.webp", fukamori: "img/ugoki_fukamori.webp", tenku: "img/ugoki_tenku.webp", yami: "img/ugoki_yami.webp", saigo: "img/ugoki_saigo.webp" }, // てきの うごきの 6コマ（よこ ならび、チャッピー、v28.70〜）。ない てきは teki の 1まいえ
   teki: { gake: "img/teki_chika.webp", kougen: "img/teki_chika.webp", kazan: "img/teki_magma.webp", chika: "img/teki_chika.webp", magma: "img/teki_magma.webp", fukamori: "img/teki_fukamori.webp", kumo: "img/teki_kumo.webp", tenku: "img/teki_tenku.webp", yami: "img/teki_yami.webp", saigo: "img/teki_saigo.webp" }, // てきの え（keshiki: "img/teki_xx.webp"、ひだりむき・とうか、きりぬき ずみ）
   inseki: "img/inseki.webp",
-  tsurara: "img/tsurara1.webp", reiki: "img/fx_reiki1.webp", kumori: "img/fx_kumori1.webp", /* v31.03 洞窟の つらら・冷気の 帯・画面の はしが 白く くもる（チャッピー） */
+  tsurara: "img/tsurara1.webp", reiki: "img/fx_reiki1.webp", /* v31.03 洞窟の つらら・冷気の 帯（チャッピー） */
   netsu: "img/fx_netsu.webp", // いんせきの 通った あとに のこる ねっせん（よこ むき・たてに 4コマ、チャッピー）
   kabe: "img/kabe.webp",
   hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。上の はしが 道の 高さ）
@@ -3390,13 +3390,11 @@ const INSEKI_SHURUI = { // sc 大きさ・hs 当たる はば・ft おちる び
 const NETSU = { H0: 230, R: 26, FUTOSA: 84 }; // ねっせん：地めんから H0 より 上だけ 当たる（下は くぐれる）・当たる はば・えの 太さ
 NETSU.K0 = Math.sqrt(1 - (NETSU.H0 - 45) / 650);
 /* v31.03 洞窟は いんせきを やめて 天じょうから まっすぐ おちる つらら（ユーザー「洞窟で 隕石は おかしい」「早い 遅いは つららの サイズ」「熱線は 冷気に、触れると ÷2 の あと 画面の はしが 白く くもる」）。W＝つららの はば、SAKI＝先から 当たりの まん中まで、YURE＝よこくで ゆれる はば、KUMORI＝くもる びょう数 [出る, そのまま, きえる] */
-const TSURARA = { W: 62, SAKI: 34, YURE: 3, KUMORI: [0.18, 1.2, 1.4] };
-let KUMORI_T = -99;
+const TSURARA = { W: 62, SAKI: 34, YURE: 3 }; /* 12-27 ユーザー「周りが 白く なるの 要らない」→ くもる 演出は 外した（当たった 時は ほかと 同じ 赤い 光） */
 function tsuraraNai() { const st = STAGES[STG]; return !!st && st.keshiki === "chika"; }
 function insDx(m) { return m.tsu ? 0 : 300; }
 function insTop(m) { return m.tsu && m.top ? m.top : 650; } /* おち始める 高さ（地めん＋45 から）。つららは 画面の 上の はしに ぶら下がって 見える 高さ */
 function insK0(m) { return m.tsu && m.top ? Math.sqrt(1 - (NETSU.H0 - 45) / m.top) : NETSU.K0; } /* いんせきは 右上から ななめ、つららは まっすぐ 下 */
-function kumoru() { KUMORI_T = t; }
 function insekiShurui(r) { let k = "chu"; for (const [id, v] of Object.entries(INSEKI_SHURUI)) { if (r < v.p) { k = id; break; } r -= v.p; } return { kd: k, ...INSEKI_SHURUI[k] }; }
 // v29.90 序盤（エリア1〜3）は パーフェクトを 取りやすく（ユーザー「序盤は ほんの ちょっぴり 判定 甘く」「取りにくい 配置を 減らす」）：取れる はば 42→48、^ の となりの c を ジャンプの 山なりに 合わせる 105→120
 const JOBAN = { AREA: 3, MG: 48, YAMA: 120 };
@@ -3404,7 +3402,7 @@ function reset(i = STG, k = SUB, demoMap = null) {
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
   MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa; buildGH(); camY = 0;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
-  items = []; gates = []; pops = []; parts = []; rocks = []; teki = []; inseki = []; orbs = []; flash = null; KUMORI_T = -99; gateMiss = 0; lastCell = -1; gliding = false; glideUsed = false; glideA = 0;
+  items = []; gates = []; pops = []; parts = []; rocks = []; teki = []; inseki = []; orbs = []; flash = null; gateMiss = 0; lastCell = -1; gliding = false; glideUsed = false; glideA = 0;
   for (let i = 0; i < MAP.length; i++) {
     const ch = MAP[i], cx = i * B + B / 2;
     const b = gh(cx);
@@ -3766,7 +3764,7 @@ function netsuUgoku(dt) { // ねっせん：いんせきが 通った 所に nk 
     if (!m.nOn || m.yaketa || m.atatta || P.crashed || P.falling || mamori() || WAZA.kage > 0) continue;
     const [lo, hi] = netsuHani(m); if (lo >= hi) continue;
     for (let i = 0; i <= 16; i++) { const q = lo + (hi - lo) * i / 16, x = m.tx + insDx(m) * (1 - q), y = m.tb + 45 + insTop(m) * (1 - q * q), cy = Math.max(P.y + 20, Math.min(P.y + 90, y));
-      if (Math.hypot(x - P.x, y - cy) < NETSU.R * m.sc) { m.yaketa = true; tekiHit(P.x, m.tsu ? "つららの 冷気" : "いんせきの あつい 線"); if (m.tsu) kumoru(); break; } }
+      if (Math.hypot(x - P.x, y - cy) < NETSU.R * m.sc) { m.yaketa = true; tekiHit(P.x, m.tsu ? "つららの 冷気" : "いんせきの あつい 線"); break; } }
   }
 }
 function updateTeki(dt) {
@@ -3826,7 +3824,7 @@ function updateTeki(dt) {
       m.ph = "gone"; m.atatta = true;
       if (mamori()) { tekiTaosu(m.cx, m.ch, "127,240,255"); continue; }
       if (WAZA.kage > 0) continue;
-      tekiHit(m.cx, m.tsu ? "つらら" : "いんせき"); if (P.crashed) continue; if (m.tsu) { kumoru(); tsuraraKudaku(m, m.cx, m.ch); } else ring(m.cx, m.ch - gh(m.cx), "255,150,60", 100, 0.5, 7);
+      tekiHit(m.cx, m.tsu ? "つらら" : "いんせき"); if (P.crashed) continue; if (m.tsu) tsuraraKudaku(m, m.cx, m.ch); else ring(m.cx, m.ch - gh(m.cx), "255,150,60", 100, 0.5, 7);
       continue;
     }
     if (k >= 1 && m.tsu) { m.ph = "gone"; shake = 0.2 * m.sc; tsuraraKudaku(m, m.tx, m.tb + TSURARA.SAKI * m.sc); continue; } // v31.03 つららは 地めんで くだける
@@ -5099,14 +5097,6 @@ function drawTsurara(m) { // v31.03 つらら：よこくは 天じょうで ふ
   rel(m.b, () => { const k = Math.min(1, m.t / 1.4); ctx.strokeStyle = `rgba(150,225,255,${0.4 + 0.5 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(gx, GROUND_Y - 2, (14 + 20 * k) * m.sc, (4 + 4 * k) * m.sc, 0, 0, 7); ctx.stroke(); });
   tsuraraImg(m, m.cx - camX, sy(m.ch));
 }
-function drawKumori() { // v31.03 つらら・冷気に 当たると 画面の はしが 白く くもる（チャッピーの え、なければ 白い ぼかし）
-  const [A, B, C] = TSURARA.KUMORI, e = t - KUMORI_T; if (e < 0 || e > A + B + C) return;
-  const a = e < A ? e / A : e < A + B ? 1 : 1 - (e - A - B) / C, im = GAZOU.kumori && loadImg(GAZOU.kumori);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a;
-  if (imgOK(im)) { if (cv.height > cv.width) { ctx.translate(cv.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(im, 0, 0, cv.height, cv.width); } else ctx.drawImage(im, 0, 0, cv.width, cv.height); } /* たて 画面は え を 90ど まわす（のびない ように） */
-  else { const w = cv.width, h = cv.height, g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) / 2); g.addColorStop(0, "rgba(235,248,255,0)"); g.addColorStop(1, "rgba(235,248,255,.85)"); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
-  ctx.restore();
-}
 function drawInseki(m) {
   if (m.tsu) return drawTsurara(m);
   if (m.ph === "yokoku") { // よこく：おちる 場しょが てんめつし、空から くる 道が うすく 見える
@@ -5802,7 +5792,6 @@ function draw() {
   }
   ctx.globalAlpha = 1;
   if (flash && flash.a > 0.01) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${flash.col},${flash.a})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
-  drawKumori();
   drawProgress();
   drawCutIn();
 }
