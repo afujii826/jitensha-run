@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.03"; // ばんごう
+const BAN = "v31.04"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -4096,6 +4096,11 @@ function kudakeE(src, x0, h0, W, H, n, ix, iy, sp, kage) { // え を わって 
       a: 0, va: (Math.random() - 0.5) * 14, fl: Math.random() * 6, vf: (Math.random() - 0.5) * 12, life: 1.2 + Math.random() * 0.5, hane: 0 });
   }
 }
+const TOKE = { JIKAN: 1.1, GIRI: [40, 430] }; /* v31.04 毒の わざで 鉄の 柱が とける（ユーザー「毒の 技で 鉄の 柱 溶かせる ように」）。JIKAN＝しずむ びょう数、GIRI＝どくぎりが とかす 主人公の 前の はんい */
+function kabeTokasu(r) { if (!r || !r.kabe || r.broken) return false; r.broken = true; r.done = true; r.toke = t; se("w_doku") || beep(300, 120, 0.4, "sawtooth", 0.08);
+  for (let i = 0; i < 16; i++) parts.push({ x: r.x + (Math.random() - .5) * 40, h: 10 + Math.random() * S.KABE_TAKASA * 0.8, b: 0, vx: (Math.random() - .5) * 80, vh: 30 + Math.random() * 90, life: 0.5 + Math.random() * 0.3, kind: "kemuri", s: 10 + Math.random() * 12 });
+  return true; }
+function kabeTokasuHani(x0, x1) { let n = 0; for (const r of rocks) if (r.kabe && !r.broken && r.x > x0 && r.x < x1) n += kabeTokasu(r) ? 1 : 0; return n; }
 function kabeKudaku(r) { // てつの はしらが くだける：え が ギザギザの はへんに わかれて とぶ＋ひばな・はへん・けむり
   impact(1); doFlash("255,236,200", 0.3);
   const hit = Math.min(P.y - r.b + 60, S.KABE_TAKASA * 0.6); // ぶつかった 高さ
@@ -4194,7 +4199,7 @@ function wazaTick(dt) {
     for (const e of teki) if (e.alive && !e.sup && e.x - P.x < viewW * 0.8 && e.x > P.x - 50) { e.sup = true; e.tried = true; shoot(e, "teki"); orbs[orbs.length - 1].super = true; }
     for (const m of inseki) if (insekiMieru(m) && !m.sup) { m.sup = true; m.tried = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; }
   }
-  if (WAZA.dokugiri > 0) WAZA.dokugiri -= dt;
+  if (WAZA.dokugiri > 0) { WAZA.dokugiri -= dt; kabeTokasuHani(P.x + TOKE.GIRI[0], P.x + TOKE.GIRI[1]); } /* v31.04 どくぎりの きりに 入った 鉄の 柱も とける */
   if (WAZA.nenriki > 0) { WAZA.nenriki -= dt; for (const m of inseki) if (insekiMieru(m) && !m.sup) { m.sup = true; m.tried = true; m.uta = true; shoot(m, "inseki"); orbs[orbs.length - 1].super = true; wzFx("psycho", { x: m.cx, h: m.ch, S: 170, dur: 0.6 }); } } // v29.55 エスパーの ねんりき
   honoKoshin(); kaenKoshin();
   if (WAZA.nerai > 0) { WAZA.nerai -= dt; const edge = camX + viewW;
@@ -5656,6 +5661,11 @@ function drawBike() {
   ctx.restore();
 }
 
+function drawKabeToke(x, k) { /* v31.04 とける 柱：毒の 水たまりの 中へ しずむ */
+  const BY = GROUND_Y + 16, H = BY - sy(S.KABE_TAKASA), e = k * k;
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 200, BY - H - 60, 400, H + 60); ctx.clip(); ctx.translate(0, H * e); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.7) / 0.3); drawKabe(x); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, k * 3) * (1 - Math.max(0, k - 0.8) / 0.2);
+  const g = ctx.createRadialGradient(x, BY - 4, 0, x, BY - 4, 80); g.addColorStop(0, "rgba(180,80,240,.85)"); g.addColorStop(1, "rgba(180,80,240,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, BY - 4, 80, 18, 0, 0, 7); ctx.fill(); ctx.restore(); }
 function drawKabe(x) {
   const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
   if (imgOK(ki)) { // え：あしもとに かげ、少し 地めんに うめる
@@ -5732,7 +5742,7 @@ function draw() {
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "back")); }
   ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore(); drawDashGauge();
   if (WAZA.guard > 0) drawPartner();
-  for (const r of rocks) if (r.kabe && !r.broken) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => drawKabe(x)); } // てつの はしらは 道の まん中（ライダーより てまえ）
+  for (const r of rocks) if (r.kabe && (!r.broken || (r.toke && t - r.toke < TOKE.JIKAN))) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => r.toke ? drawKabeToke(x, (t - r.toke) / TOKE.JIKAN) : drawKabe(x)); } // てつの はしらは 道の まん中（ライダーより てまえ）
   drawWaza(); drawFX(); drawWzFx(); drawItemPop();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "front")); }
   rel(gh(GOAL_X), () => drawGoal("front"));
@@ -8402,7 +8412,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   kieru: () => { WAZA.kage = 4; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("kieru", { f: "me", dy: -55, S: 150, dur: 0.6 }); },
   tatsumaki: () => { wzFxTeki("tatsumaki", { S: 210, dur: 1.2 }); wzUtsuAll(null); },
   tackle: (m, c) => { wzGuard(1.2, c); WAZA.toppaDash = false; WAZA.dash = 0.35; WAZA.yoin = 0.2 + DASH_YOIN; WAZA.toppa = 0.9; se("dash"); wzFx("tackle", { f: "me", dx: 60, dy: -50, S: 200, dur: 0.6 }); for (const r of rocks) if (!r.done && r.x > P.x && r.x < P.x + 420) kowasu(r); if (!P.onGround && P.vy < 0) P.vy = 0; },
-  dokukiba: () => { wzFxTeki("dokukiba", { S: 170, dur: 0.6 }); wzUtsuAll(null); },
+  dokukiba: () => { wzFxTeki("dokukiba", { S: 170, dur: 0.6 }); wzUtsuAll(null); kabeTokasuHani(P.x + 40, camX + viewW); }, /* v31.04 画面の 鉄の 柱も とける */
   psycho: () => { doFlash("255,70,170", 0.25); wzFxTeki("psycho", { S: 200, dur: 0.7 }); wzUtsuAll(null); shake = Math.max(shake, 0.3); },
   hitodama: () => { const ku = aibouKuchi(), e = wzMato()[0], x1 = e ? e.x : camX + viewW - 60, h1 = e ? e.b + 40 : ku.h; wzFx("hitodama", { x: ku.x + 30, h: ku.h, x1, h1, S: 150, dur: 0.5 }); setTimeout(() => wzUtsuAll(null), 480); },
   // v30.82 新わざ
@@ -8414,7 +8424,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   jiware: () => { for (let k = 0, x = P.x + 170; x < camX + viewW + 80 && k < 9; k++, x += 140) wzFx("jiware", { x, h: gh(x) + 75, S: 170, dur: 0.85, t0: t + k * 0.09 }); /* v30.82 チャッピー 描き直し。割れ目が 地面を 前へ 走る：その場で 割れて 残る（すべらせない、ユーザー「横に 進むの 変」）、地面＝え の 下 9わり */ shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
   soratobu: (m, c) => { WAZA.kaze = 3; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("soratobu", { f: "me", dy: -40, S: 180, dur: 3 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 1.15); P.onGround = false; lastGround = -9; } SND.jump(); },
   parabola: () => { wzFx("parabola", { f: "aibou", dy: -20, S: 320, dur: 0.7 }); doFlash("230,255,120", 0.2); wzUtsuAll(null); },
-  dokudoku: () => { const x = P.x + 380; WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
+  dokudoku: () => { const kb = rocks.find(r => r.kabe && !r.broken && r.x > P.x + 120 && r.x < camX + viewW), x = kb ? kb.x : P.x + 380; if (kb) kabeTokasu(kb); /* v31.04 前に 鉄の 柱が あれば その 足もとに 水たまりを おいて とかす */ WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
   ghostdive: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); setTimeout(() => { if (state !== "play") return; const e = wzMato()[0]; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } } }, 2300); },
   fubuki: () => { WAZA.tome = 5; WAZA.kori = true; doFlash("220,245,255", 0.25); wzFx("fubuki", { f: "me", dx: 140, dy: -80, S: 320, dur: 1.4, kake: 1 }); wzFxTeki("koridzuke", { S: 190, dur: 5, until: () => WAZA.tome > 0 }); },
   hayate: (m, c) => { wzGuard(HAYATE.JIKAN, c); WAZA.hayate = HAYATE.JIKAN; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: HAYATE.JIKAN }); }, /* v31.03 はやて＝とばずに 地面を 風を まとって 走る（ガード）。上の クリスタルも 風で 下へ すいよせる（息子さん「はやてと おいかぜが ほぼ 同じ」）。前は おいかぜと 同じく ふわっと とんだ */
