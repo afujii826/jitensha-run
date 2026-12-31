@@ -2043,7 +2043,7 @@ const GAZOU = {
   inseki: "img/inseki.webp",
   tsurara: "img/tsurara1.webp", /* v31.03 洞窟の つらら・冷気の 帯（チャッピー） */
   netsu: "img/fx_netsu.webp", // いんせきの 通った あとに のこる ねっせん（よこ むき・たてに 4コマ、チャッピー）
-  kabe: "img/kabe.webp",
+  kabe: "img/kabe.webp", kabeToke: "img/fx_kabe_toke1.webp", /* v31.04 毒で とける 柱（チャッピー 6コマ） */
   hashi: { vine: { src: "img/hashi_tsuru.webp", k: 0.85 }, ice: { src: "img/hashi_kori.webp", k: 0.85 }, cool: { src: "img/hashi_magma.webp", k: 0.85 } }, // とくぎで できる はし（チャッピー、よこに つなげられる え。上の はしが 道の 高さ）
   bane: "img/bane.webp",      // ジャンプだい      // てつの はしら（ダッシュで こわす）
   tobu: "img/tobu.webp", tobu_bt: "img/tobu_bt.webp",
@@ -2845,7 +2845,8 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMedal{position:absolute;pointer-events:none;z-index:6;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 .btLog{position:absolute;left:50%;top:34%;translate:-50% -100%;z-index:4;font-weight:900;font-size:30px;font-style:italic;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 6px #000;pointer-events:none;opacity:0}
 .btLog.show{animation:btLogA 1s ease-out forwards}
-.btLog.red{color:#ff8080}.btLog.blue{color:#bff3ff}.btLog.yel{color:#ffe27a}
+.btLog.red{color:#ff8080}.btLog.blue{color:#bff3ff}.btLog.yel{color:#ffe27a}.btLog.doku{color:#d58cff}
+.btDokuMark{position:absolute;z-index:3;pointer-events:none;width:44px;height:44px;left:-50px;top:50%;margin-top:-22px;background:url(img/ui_doku1.webp) center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(200,110,255,.9));animation:btDokuFuwa 1.2s ease-in-out infinite}@keyframes btDokuFuwa{0%,100%{translate:0 0;scale:1}50%{translate:0 -6px;scale:1.08}}
 .btLog.hs{font-style:normal;letter-spacing:0;text-shadow:none}.btLog.hs img{display:block}.btLog.hs.show{animation:btLogH .8s ease-out forwards}
 @keyframes btLogH{0%{opacity:0;scale:.55;translate:-50% -100%}16%{opacity:1;scale:1.12;translate:-50% -108%}28%{scale:1}70%{opacity:1}100%{opacity:0;scale:1;translate:-50% -125%}} /* はずんで 少し 上へ 消える */
 @keyframes btLogA{0%{opacity:0;scale:1.3}12%{opacity:1;scale:1}75%{opacity:1}100%{opacity:0}}
@@ -4096,7 +4097,7 @@ function kudakeE(src, x0, h0, W, H, n, ix, iy, sp, kage) { // え を わって 
       a: 0, va: (Math.random() - 0.5) * 14, fl: Math.random() * 6, vf: (Math.random() - 0.5) * 12, life: 1.2 + Math.random() * 0.5, hane: 0 });
   }
 }
-const TOKE = { JIKAN: 1.1, GIRI: [40, 430] }; /* v31.04 毒の わざで 鉄の 柱が とける（ユーザー「毒の 技で 鉄の 柱 溶かせる ように」）。JIKAN＝しずむ びょう数、GIRI＝どくぎりが とかす 主人公の 前の はんい */
+const TOKE = { JIKAN: 1.3, GIRI: [40, 430], YOKO: 1.3 }; /* v31.04 毒の わざで 鉄の 柱が とける（ユーザー「毒の 技で 鉄の 柱 溶かせる ように」）。JIKAN＝とける びょう数、YOKO＝とける 絵を よこに のばす（ふつうの 柱の 太さに あわせる）、GIRI＝どくぎりが とかす 主人公の 前の はんい */
 function kabeTokasu(r) { if (!r || !r.kabe || r.broken) return false; r.broken = true; r.done = true; r.toke = t; se("w_doku") || beep(300, 120, 0.4, "sawtooth", 0.08);
   for (let i = 0; i < 16; i++) parts.push({ x: r.x + (Math.random() - .5) * 40, h: 10 + Math.random() * S.KABE_TAKASA * 0.8, b: 0, vx: (Math.random() - .5) * 80, vh: 30 + Math.random() * 90, life: 0.5 + Math.random() * 0.3, kind: "kemuri", s: 10 + Math.random() * 12 });
   return true; }
@@ -5661,11 +5662,12 @@ function drawBike() {
   ctx.restore();
 }
 
-function drawKabeToke(x, k) { /* v31.04 とける 柱：毒の 水たまりの 中へ しずむ */
-  const BY = GROUND_Y + 16, H = BY - sy(S.KABE_TAKASA), e = k * k;
-  ctx.save(); ctx.beginPath(); ctx.rect(x - 200, BY - H - 60, 400, H + 60); ctx.clip(); ctx.translate(0, H * e); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.7) / 0.3); drawKabe(x); ctx.restore();
-  ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = Math.min(1, k * 3) * (1 - Math.max(0, k - 0.8) / 0.2);
-  const g = ctx.createRadialGradient(x, BY - 4, 0, x, BY - 4, 80); g.addColorStop(0, "rgba(180,80,240,.85)"); g.addColorStop(1, "rgba(180,80,240,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, BY - 4, 80, 18, 0, 0, 7); ctx.fill(); ctx.restore(); }
+function drawKabeToke(x, k) { /* v31.04 とける 柱：チャッピーの 6コマ（3×2、1コマ 256、柱の 足もと＝コマの y 236・x 130、上 9） */
+  const im = GAZOU.kabeToke && loadImg(GAZOU.kabeToke), BY = GROUND_Y + 16, H = BY - sy(S.KABE_TAKASA);
+  if (!imgOK(im)) { ctx.save(); ctx.globalAlpha = 1 - k; drawKabe(x); ctx.restore(); return; }
+  const c = im.naturalWidth / 3, f = Math.min(5, Math.floor(k * 6.6)), sc = (H - 4) / ((236 - 9) * c / 256), sx = sc * TOKE.YOKO;
+  ctx.save(); ctx.globalAlpha = k > 0.85 ? Math.max(0, 1 - (k - 0.85) / 0.15) : 1;
+  ctx.drawImage(im, (f % 3) * c, Math.floor(f / 3) * c, c, c, x - 130 * c / 256 * sx, BY - 4 - 236 * c / 256 * sc, c * sx, c * sc); ctx.restore(); }
 function drawKabe(x) {
   const ki = GAZOU.kabe && loadImg(GAZOU.kabe);
   if (imgOK(ki)) { // え：あしもとに かげ、少し 地めんに うめる
@@ -7340,7 +7342,7 @@ function btStart(lv, boss, tut) { // tut＝チュートリアル（{ kara, then 
   $("btNmL").textContent += " Lv" + mon.lv;
   $("btTitle").textContent = tut ? "チュートリアル" : BT_RENSHU ? (boss ? "れんしゅう ボス" : "れんしゅう バトル") : boss ? "ボス バトル" : "バトル";
   if (tut) $("btNmR").textContent = $("btNmR").textContent.replace(/ Lv\d+$/, "");
-  btOsu = null; btNokori = {}; btOsuDraw(); document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); btWzDraw();
+  btOsu = null; btNokori = {}; btOsuDraw(); document.querySelectorAll("#btWz .wz").forEach(b => b.dataset.k = ""); $("btWz").style.display = ""; $("monL").style.opacity = ""; $("monL").classList.remove("katai"); $("monR").classList.remove("tome", "doku"); { const dm = $("btDokuMark"); if (dm) dm.remove(); } btWzDraw();
   btSomeJunbi(); btDraw(); se("bt_start"); cancelAnimationFrame(BT.raf); let prev = performance.now();
   const loop = now => { if (!BT || BT.over) return; const dt = Math.min(0.1, (now - prev) / 1000); prev = now; if (BT.stopT > 0) { BT.stopT -= dt; BT.raf = requestAnimationFrame(loop); return; } btOsuTick(dt); if (!BT || BT.over) return; if (BT.tut && btTutTick(dt)) { BT.raf = requestAnimationFrame(loop); return; } btCpu(dt); if (BT && !BT.over) { btGauge(); btPinch(dt); } BT.raf = requestAnimationFrame(loop); };
   BT.raf = requestAnimationFrame(loop);
@@ -7382,6 +7384,11 @@ function btTutOwaru(T, saigo) { // おわり・とばす：はじめての 人�
   if (T.kara) { if (saigo) { btTutStart(T.kara); return; } $("battle").classList.remove("show"); $("btTitle").textContent = "バトル"; showMenu(); renshuOpen(); return; }
   if (T.then) T.then(); else openBattle();
 }
+const BT_DOKU = { KIBA: 0.042 }; /* v31.04 毒：どくのきば 1びょうの わりあい（3%→4.2%） */
+function btDokuMark(f) { /* 相手が 毒の 間は 相手の HP バーの 左に 毒マーク（チャッピー）（ユーザー「毒 状態が 分かりにくい、毒マークを」） */
+  let el = $("btDokuMark"); const on = !!(BT && !BT.over && (f.dokuT > 0 || f.doku2T > 0));
+  if (!el) { if (!on) return; el = document.createElement("div"); el.id = "btDokuMark"; el.className = "btDokuMark"; document.querySelector(".btBar.R").appendChild(el); }
+  if (el.hidden === on) el.hidden = !on; }
 function btDraw() {
   for (const [k, s] of [["me", "L"], ["foe", "R"]]) { const f = BT[k]; $("hp" + s).style.setProperty("--p", Math.max(0, f.hp / f.max).toFixed(3)); $("hpN" + s).textContent = `${Math.max(0, f.hp)} / ${f.max}`; }
   const need = BATTLE.SP_TAME[BT.me.st], ok = BT.me.tame >= need;
@@ -7561,7 +7568,7 @@ function btTameFx(on) { // ため中の 光：地面＝足もとの 金白の �
   if (ue) mk("tama", T.x - T.w * 0.3, T.y - T.h * 0.18, T.w * 0.4, 0, d * 0.5); // ユーザー「ための 方が 大きいと 攻撃が しょぼく 見える」→ 飛ぶ 玉より 小さく // 頭の 前
   else { mk("hikari", T.x, ft, T.w * 1.45, 0, d * 0.6); mk("hibi", T.x, ft + T.h * 0.02, T.w * 1.25, d * 0.3, d * 0.6); }
 }
-const BT_LOG_IRO = { red: AKA_MOJI, yel: "#ffd36a", blue: "#9fe8ff" }, BT_LOG_URL = {};
+const BT_LOG_IRO = { red: AKA_MOJI, yel: "#ffd36a", blue: "#9fe8ff", doku: "#d58cff" }, BT_LOG_URL = {};
 function btLogImg(t, c) { // v30.55 バトルの 文字も コースと 同じ 宝石風（hosekiMoji を 1回 作って ためる）
   if (!HOSEKI.on) return null; const big = / big/.test(c), sz = /^[−+]?[0-9 +−]+$/.test(t) ? (big ? 54 : 42) : 30, col = BT_LOG_IRO[c.split(" ")[0]] || "#ffffff", k = t + "|" + col + "|" + sz;
   if (!BT_LOG_URL[k]) { try { const cv = hosekiMoji(t, col, sz); BT_LOG_URL[k] = { u: cv.toDataURL(), w: cv.width / HOSEKI.r, h: cv.height / HOSEKI.r }; } catch (e) { return null; } }
@@ -7728,7 +7735,7 @@ function btKieru(el) { setTimeout(() => se("bt_kieru"), BT_KIERU.MACHI * 1000);
   el.animate([{ filter: "brightness(1)", opacity: 1 }, { filter: "brightness(2.6)", opacity: 1, offset: 0.25 }, { filter: "brightness(3)", opacity: 0 }], { duration: K.T * 450, delay: K.MACHI * 1000, fill: "forwards", easing: "ease-in" }); // 白く 光って 体が 消える → 粒が のこって 上へ（scale は さわらない：あいては scale で 左右 はんてん して いる、ユーザー「消える 瞬間に 反対 向くの 変」）
   setTimeout(() => d.remove(), (K.T + K.MACHI) * 1000 + 100);
 }
-function btEnd(win) {
+function btEnd(win) { { const dm = $("btDokuMark"); if (dm) dm.hidden = true; }
   BT.over = true; cancelAnimationFrame(BT.raf); btTameOtoKiru(); btWarn(false); btWzFxAll(); $("btWz").style.display = "none"; $("btField").classList.remove("pinch");
   const loser = $(win ? "monR" : "monL"), F = $("btField");
   if (win) { // とどめ：まっしろ・ズーム・あいてが ふっとぶ
@@ -7778,7 +7785,7 @@ const BT_WZ = { // bai＝ダメージの ばい（BATTLE.DMG の 何ばいか）
   // v30.82 新わざ：renda＝ため 0.12びょう・休み 0.16びょう（10びょうで ふつうの わざの 約9わり）、mei＝当たる わりあい、muteki＋ato＝その びょう数 当たらず、あとで こうげき、tele＝つぎの こうげきを よけて はんげき、kyuu＝ダメージの この わりあい かいふく、doku2＝[何びょうごと, 体力の わりあい, 何びょう]、x2＝とどめなら 勝ちの クリスタル 2ばい
   hinoko: { bai: 0.28, osu: "renda" }, hiyamizu: { bai: 0.28, osu: "renda" }, dokuzuki: { bai: 0.28, osu: "renda" }, shadow: { bai: 0.28, osu: "renda" }, ishitsubute: { bai: 0.28, osu: "renda" }, /* v31.02 れんだ 0.2→0.28（ユーザー「ダメージ 低すぎ、バトルで 使えない」：10びょう おしつづけて かえんほうしゃ・ソーラーと 同じ くらい） */ kongen: { bai: 4 }, solar: { bai: 5.6, osu: "nagai" }, teleport: { dodge: 1, tele: 3.2 },
   crlush: { bai: 0.65, n: 6, x2: 1 }, jiware: { bai: 6, mei: 0.6 }, soratobu: { muteki: 1.2, ato: 3 }, parabola: { bai: 3, kyuu: 0.5 },
-  dokudoku: { bai: 0.5, doku2: [2, 0.6, 12] }, ghostdive: { muteki: 1.6, ato: 2.8 }, fubuki: { bai: 2.4, slow: 5 },
+  dokudoku: { bai: 0.5, doku2: [2, 0.85, 12] } /* v31.04 ユーザー「毒の ダメージ もう少し 増やそう」0.6→0.85 */, ghostdive: { muteki: 1.6, ato: 2.8 }, fubuki: { bai: 2.4, slow: 5 },
 };
 const wzKou = id => !!(BT_WZ[id] || {}).bai; // こうげきの わざ
 function wzKouIru(mon) { // v29.88 セットに こうげきの わざが 1つも ないと 何も できない → とくぎを 入れる
@@ -7888,11 +7895,13 @@ function btWzTick(dt) { // わざの まち・こうかの じかん
   for (const k of ["slowT", "tomeT"]) if (f[k] > 0) { f[k] -= dt; if (f[k] <= 0) { f[k] = 0; if (k === "tomeT") { $("monR").classList.remove("tome"); btWzFxEnd("tome"); } } }
   if (me.mutekiT > 0) me.mutekiT = Math.max(0, me.mutekiT - dt);
   if (f.doku2T > 0 && !BT.over) { f.doku2T -= dt; f.doku2Acc = (f.doku2Acc || 0) + dt; // v30.82 どくどく：doku2Ma びょうごとに ふつうの 1こうげきの doku2W ばい（体力の わりあい だと ボスに 強すぎ・ふつうの 敵に 弱すぎた）
-    if (f.doku2Acc >= f.doku2Ma) { f.doku2Acc -= f.doku2Ma; const me = BT.me, n = Math.max(1, Math.round((me.dmg || BATTLE.DMG[me.st]) * (me.atk || 1) * f.doku2W * btBai(btTp(me), btTp(f)))); f.hp = Math.max(1, f.hp - n); btLog(`−${n}`, "yel", "R"); btDraw(); }
+    if (f.doku2Acc >= f.doku2Ma) { f.doku2Acc -= f.doku2Ma; const me = BT.me, n = Math.max(1, Math.round((me.dmg || BATTLE.DMG[me.st]) * (me.atk || 1) * f.doku2W * btBai(btTp(me), btTp(f)))); f.hp = Math.max(1, f.hp - n); btLog(`−${n}`, "doku", "R"); btDraw(); }
     if (f.doku2T <= 0) { f.doku2T = 0; if (!(f.dokuT > 0)) $("monR").classList.remove("doku"); } }
-  if (f.dokuT > 0 && !BT.over) { const d0 = Math.min(dt, f.dokuT); f.dokuT -= dt; f.dokuAcc = (f.dokuAcc || 0) + f.max * 0.03 * d0; // どくのきば：1びょうに 体力の 3%
-    if (f.dokuAcc >= 1) { const n = Math.floor(f.dokuAcc); f.dokuAcc -= n; f.hp = Math.max(1, f.hp - n); btDraw(); }
+  if (f.dokuT > 0 && !BT.over) { const d0 = Math.min(dt, f.dokuT); f.dokuT -= dt; f.dokuAcc = (f.dokuAcc || 0) + f.max * BT_DOKU.KIBA * d0; // どくのきば：1びょうに 体力の BT_DOKU.KIBA（v31.04 3%→4.2%）
+    if (f.dokuAcc >= 1) { const n = Math.floor(f.dokuAcc); f.dokuAcc -= n; f.hp = Math.max(1, f.hp - n); f.dokuMie = (f.dokuMie || 0) + n; btDraw(); }
+    f.dokuMieT = (f.dokuMieT || 0) + dt; if (f.dokuMieT >= 1 || f.dokuT <= 0) { f.dokuMieT = 0; if (f.dokuMie > 0) { btLog(`−${f.dokuMie}`, "doku", "R"); f.dokuMie = 0; } } /* v31.04 毒の ダメージを 1びょうごとに むらさきの 数で 見せる */
     if (f.dokuT <= 0) { f.dokuT = 0; $("monR").classList.remove("doku"); } }
+  btDokuMark(f);
   btWzDraw();
 }
 // v29.83 ボタンは タップでは 出ない。おしつづけて 出す（ユーザー「ボタンタップで 攻撃 出るの やめよう。長押しじゃないと ダメに」）
