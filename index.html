@@ -2726,7 +2726,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.hit{filter:brightness(2.2) saturate(.4)}
 .btMon.fuwa{animation:btRun .6s steps(6) infinite,btFuwa 2.6s ease-in-out infinite}@keyframes btFuwa{0%,100%{margin-bottom:9%}50%{margin-bottom:15%}}.btMon.down{opacity:.25;filter:grayscale(1);animation:none}.btMon.L.down{opacity:1;filter:none} /* v30.55 まけた あいぼうは 消さない */
 @keyframes btRun{from{background-position:0 0}to{background-position:120% 0}}
-@keyframes btFuyo{50%{translate:0 -10px}}
+@keyframes btFuyo{50%{translate:0 -10px}}.btMon.tomaru{background-position:0 0;animation:btFuyo 1.6s ease-in-out infinite}
 .btFxL{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .btFxL .pj{position:absolute;background-repeat:no-repeat;transition:left .4s linear,top .4s linear}
 .btFxL .sp{position:absolute;background-repeat:no-repeat;animation-timing-function:steps(6);animation-fill-mode:forwards}
@@ -7267,10 +7267,11 @@ setInterval(() => { const L = document.querySelectorAll(".yaB"); if (!L.length) 
 function btYasumi(m) { const t = TEST || BT_RENSHU ? 0 : (m.btKyu || 0) - Date.now(); return t > 0 ? Math.ceil(t / 60000) : 0; } // のこり なんぷん 休み
 function btMons() { return TEST ? (aibouMon() ? [aibouMon()] : []) : SAVE.mons.filter(m => m.st >= 1 && MONSTERS[m.sp]); }
 function btSelMon() { const l = btMons(); return l.find(m => m.id === BT_MON) || l.find(m => m === aibouMon()) || l[0] || null; }
+const BT_TOMARU = [9]; /* v31.04 バトルで 走る 絵を 動かさない モンスター（ドクケロ＝はねる 絵で ずっと 走って 見えた、ユーザー「たぶん これだな」）。1コマ目で ふわふわ */
 function btMonDiv(el, side, f) { // f：{ mon: {sp,st} } か { teki: keshiki }
   el.getAnimations().forEach(a => a.cancel()); el.className = "btMon " + side; el.style.backgroundImage = ""; el.style.aspectRatio = "";
   let src, n = 6;
-  if (f.mon) { const m = MONSTERS[f.mon.sp]; src = (GAZOU.hashiru || {})[(f.mon.sp + 1) + "-" + f.mon.st]; if (!src) { src = GAZOU.monster[(f.mon.sp + 1) + "-" + f.mon.st]; n = 1; } if (side === "R") el.classList.add("flip"); if (m.taipu === "ゴースト") el.classList.add("fuwa"); }
+  if (f.mon) { const m = MONSTERS[f.mon.sp]; src = (GAZOU.hashiru || {})[(f.mon.sp + 1) + "-" + f.mon.st]; if (!src) { src = GAZOU.monster[(f.mon.sp + 1) + "-" + f.mon.st]; n = 1; } if (side === "R") el.classList.add("flip"); if (m.taipu === "ゴースト") el.classList.add("fuwa"); if (n > 1 && BT_TOMARU.includes(f.mon.sp)) el.classList.add("tomaru"); }
   else { src = (GAZOU.tekiUgoki || {})[f.teki]; if (!src) { src = GAZOU.teki[f.teki]; n = 1; } }
   if (n === 1) el.classList.add("one");
   el.style.backgroundImage = `url(${src})`;
