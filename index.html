@@ -8029,10 +8029,11 @@ function ikuOpen(mon) {
 $("btIku").onclick = e => { if (e.target.id === "btIku") $("btIkuX").click(); };
 // v30.14 宣伝動画 スレッド経由 ユーザー「覚える 瞬間の 操作か アニメーションが 欲しい。必要なら エフェクトを 作る ところから」：わざを おぼえた 瞬間の 演出。絵は チャッピーの もの（fx_atsumaru・fx_goko・その わざの fx_wz_*）を 使い、コードは 位置・動き・光だけ
 const DOGU = { /* v31.06 ユーザー「けいけん飴的な もの S・M・L（10・20・30）」「バトルの 待ち時間を 短く できる アイテム」「クリスタルで 交換」。ねだんは Claude の 判断（バトル 1回 かち＝経験値 30・クリスタル 30〜100） */
-  ameS: { namae: "けいけんアメ S", exp: 10, nedan: 40, s: "あいぼうの 経験値 +10" },
-  ameM: { namae: "けいけんアメ M", exp: 20, nedan: 70, s: "あいぼうの 経験値 +20" },
-  ameL: { namae: "けいけんアメ L", exp: 30, nedan: 100, s: "あいぼうの 経験値 +30" },
+  ameS: { namae: "けいけんアメ S", exp: 10, nedan: 200, s: "あいぼうの 経験値 +10" },
+  ameM: { namae: "けいけんアメ M", exp: 20, nedan: 380, s: "あいぼうの 経験値 +20" },
+  ameL: { namae: "けいけんアメ L", exp: 30, nedan: 550, s: "あいぼうの 経験値 +30" },
   kyuu: { namae: "元気ドリンク", fun: 10, nedan: 100, s: "バトルの 休みが 10分 へる" } }; /* v31.07 ユーザー「元気ドリンク 100円に」30→100 */
+/* v31.07 ユーザー「走るより いいって なったら まずい」→ アメ 40/70/100 → 200/380/550 */
 const DOGU_IDS = Object.keys(DOGU), AME_IDS = ["ameS", "ameM", "ameL"];
 function doguIc(k, px = 30) { return `<i class="dgIc" style="--k:${DOGU_IDS.indexOf(k)};width:${px}px;height:${px}px"></i>`; } /* 絵 img/ui_dogu1.webp（チャッピー、よこ 4つ：S・M・L・ドリンク） */
 function doguN(k) { return (SAVE.dogu || {})[k] || 0; }
