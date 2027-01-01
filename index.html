@@ -4559,9 +4559,9 @@ function update(dt) {
 // ---------- v31.08 コースの ボス戦（1体目：どうくつの 岩の ゴーレム） ----------
 // 走りながら：右上の ボスが 物を 落とす → ダッシュ・あいぼうの わざで はね返す → ボスが 落ちて ダウン → ウイリー（タップ）・ダッシュ・下アタック・わざ・ライドで 集中攻撃。絵は ぜんぶ チャッピー
 var RB = null; // ボス戦の じょうたい（ふつうの コースは null）。var：さいしょの reset(0) は ここより 前に 走る
-const RBK = { HP: 130, DAN: [1, 2, 2, 3], DOWN: 6, OCHI: 0.55, FURI: 0.6, // DAN＝落ちるまでに はね返す 数（1回目・2回目…）、DOWN＝ダウンの びょう
+const RBK = { HP: 160, DAN: [1, 2, 2, 3], DOWN: 6, OCHI: 0.55, FURI: 0.6, // DAN＝落ちるまでに はね返す 数（1回目・2回目…）、DOWN＝ダウンの びょう
   MA: [2.7, 2.3, 1.9], // 落とす 間（体力が へるほど 短い）
-  DMG: { hane: 7, waza: [1.6, 5], renda: [0.3, 1.2], dash: [0, 6], drill: [0, 6], tap: [0, 0.6], ride: [0, 0.9] }, // [空中, ダウン中]
+  DMG: { hane: 7, waza: [1.3, 3.5], renda: [0.3, 1], dash: [0, 4], drill: [0, 4], tap: [0, 0.7], ride: [0, 0.6] }, // [空中, ダウン中]
   MONO: { toge: { W: 92, H: 99, r: 40, ta: 66, v: 110, mawaru: 1 }, kabe: { W: 84, H: 132, r: 36, ta: 92, v: 0 }, iwa: { W: 74, H: 84, r: 34, ta: 58, v: 170, mawaru: 1 }, kobushi: { W: 104, H: 98, r: 44, ta: 68, v: 260, mate: 0.35 } }, // ta＝当たる 高さ、v＝左へ 進む 速さ
   E: { uki: [386, 291], furi: [351, 318], itai: [392, 277], down: [464, 197] } };
 const rbSrc = k => "img/boss_golem_" + k + ".webp", rbMono = k => "img/rb_" + k + ".webp";
@@ -4599,7 +4599,7 @@ function rbTick(dt) {
   else if (R.ph === "down") {
     if (!R.se && R.x - P.x <= rbKyori() && !P.falling) { R.se = true; rbIu("tap", "タップ 連打で ウイリー アタック", 3); }
     if (R.se) { P.x = Math.min(P.x, R.x - rbKyori()); WAZA.yoin = 0; for (const q of trail) q.y += (0 - q.y) * Math.min(1, dt * 7); // 止まって いる 間に あいぼうも 地めんに おりる
-      if (WAZA.noru > 0) { R.rideT = (R.rideT || 0) - dt; if (R.rideT <= 0) { R.rideT = 0.2; rbAtari("ride"); shake = Math.max(shake, 0.18); } } // ライドの 間は 時間が へらない
+      if (WAZA.noru > 0) { WAZA.drill = false; R.dr = null; R.nokori -= dt * 0.5; R.rideT = (R.rideT || 0) - dt; if (R.rideT <= 0) { R.rideT = 0.2; rbAtari("ride"); shake = Math.max(shake, 0.18); } } // ライドの 間は 時間が 半分だけ へる
       else R.nokori -= dt;
       if (WAZA.toppa > 0 && !R.dashZ) { R.dashZ = true; R.toT = t; rbAtari("dash"); } if (!(WAZA.toppa > 0)) R.dashZ = false;
       if (R.dr != null && t - R.dr > 0.26) { R.dr = null; WAZA.drill = true; P.vy = -1900; se("dash"); ghost(); }
