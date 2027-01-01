@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.06"; // ばんごう
+const BAN = "v31.07"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2183,7 +2183,7 @@ body.wzOn #wzBar{display:grid}
 .roomHide{display:none}
 .backBtn{margin:0!important;padding:8px 14px!important;font-size:16px!important}
 #nextStageBtn{margin:0 0 0 auto;flex:1;max-width:520px}
-#shopBtn{font-size:20px;padding:12px 22px}
+#shopBtn,#itemShopBtn{font-size:20px;padding:12px 22px}#itemShopBtn{display:inline-flex;align-items:center;gap:4px}.itKaku{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}.itKaku b{font-size:20px}.itKaku p{font-size:18px;margin:8px 0 2px}.itMsg{color:#ffe08a;font-weight:700;font-size:16px;margin:4px 0}.itMochi{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 6px}.itMochi span{display:flex;flex-direction:column;align-items:center;min-width:70px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 6px}.itMochi small{font-size:11px;line-height:1.2}.itMochi b{font-size:15px}.shopItemGo{display:flex;align-items:center;gap:6px;margin:12px auto 0;font-size:17px}
 .roomBtns .btn,.roomBtns .btn2{margin:0}
 .roomBtns .btn{font-size:22px;padding:12px 26px}
 #monGrid,#dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1100px;margin:16px auto 0}
@@ -2226,12 +2226,12 @@ body.wzOn #wzBar{display:grid}
 .shB{display:flex;align-items:center;gap:10px;margin-top:12px}.shIku{flex:1;margin:0!important;font-size:20px!important;padding:10px!important;display:flex;align-items:center;justify-content:center}.shB .nigasu{flex:0 0 auto;margin:0!important;font-size:13px;padding:8px 14px;opacity:.65;border-color:rgba(255,120,120,.4)}
 .shTama{text-align:center;margin:10px 0 0;font-size:16px;font-weight:700}.shTama b{color:#7ff0ff;font-size:20px}
 .shH.aiPop{z-index:2}
-@media (orientation:portrait){.roomFoot{flex-direction:column;gap:6px;padding:8px 10px 10px}#roomAi{text-align:center;padding:0;flex:none;width:100%}#room #nextStageBtn{width:100%;font-size:22px}#room #shopBtn{font-size:16px;padding:7px 18px}}
+@media (orientation:portrait){.roomFoot{flex-direction:column;gap:6px;padding:8px 10px 10px}#roomAi{text-align:center;padding:0;flex:none;width:100%}#room #nextStageBtn{width:100%;font-size:22px}#room #shopBtn,#room #itemShopBtn{font-size:16px;padding:7px 18px}}
 @media (max-width:380px){#room .roomTop{gap:8px;flex-wrap:nowrap}#room .roomTop h2{font-size:19px}#room .wallet{font-size:18px;padding:4px 10px;gap:4px}#room .wallet svg{width:20px;height:20px}#room .backBtn{padding:6px 10px!important;font-size:14px!important}}
 .shB{position:sticky;bottom:-1px;padding:6px 0 2px;background:linear-gradient(transparent,rgba(12,22,44,.95) 30%)}
 @media (orientation:landscape){#monShosai{display:block;flex:0 0 min(400px,40%)}#room #monGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#roomModoru{display:none!important}
  .shH{flex-direction:row;align-items:center;text-align:left;gap:10px}.shH canvas{width:46%;height:130px;flex-shrink:0}.shNm{align-items:flex-start;min-width:0}.shNm .rkN b{font-size:22px}.shNm .rkN .bkLv{font-size:18px}}
-@media (orientation:landscape) and (max-height:520px){#room.show{padding-top:calc(6px + var(--st))!important;padding-bottom:6px}#room .roomTop h2{font-size:22px}#room .wallet{font-size:20px;padding:4px 12px}#room .roomBtns{position:absolute;right:calc(16px + var(--sr));top:calc(6px + var(--st));margin:0;width:auto}#room .roomBtns #shopBtn{font-size:16px;padding:7px 16px}#room .roomTop{padding-right:120px}
+@media (orientation:landscape) and (max-height:520px){#room.show{padding-top:calc(6px + var(--st))!important;padding-bottom:6px}#room .roomTop h2{font-size:22px}#room .wallet{font-size:20px;padding:4px 12px}#room .roomBtns{position:absolute;right:calc(16px + var(--sr));top:calc(6px + var(--st));margin:0;width:auto}#room .roomBtns #shopBtn,#room .roomBtns #itemShopBtn{font-size:16px;padding:7px 16px}#room .roomTop{padding-right:240px}
  .roomBody{margin-top:6px}#room #monGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rk{padding:6px 4px}.rk canvas{height:62px}.rkYa{top:44px}.rkN b{font-size:14px}.rkN .bkLv{font-size:13px}.rkT{font-size:12px}
  #monShosai{padding:8px 12px;flex-basis:44%}.shH canvas{height:90px}.shSt{margin:6px 0 2px;gap:6px}.shSt b{font-size:20px}.shWzH{margin:4px 0 2px;font-size:14px}.shWz{gap:4px}.shWz>div{padding:2px 10px;font-size:14px}.shB{margin-top:6px}.shIku{font-size:17px!important;padding:6px!important}.shShinka{margin-top:6px!important;font-size:16px!important;padding:6px!important}
  .roomFoot{margin-top:6px;padding:4px 8px}#room #nextStageBtn{font-size:17px;padding:7px 20px}#roomAi{font-size:15px}
@@ -3026,7 +3026,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
   <div class="roomBtns">
     <!-- ずかん・ステータス・のうりょく・ステージ えらびは メニューから（ボタンは うごきの ために かくして のこす） -->
     <button class="btn2" id="roomModoru">‹ もどる</button>
-    <button class="btn2" id="shopBtn">ショップ</button>
+    <button class="btn2" id="shopBtn">ショップ</button><button class="btn2" id="itemShopBtn">アイテム</button>
     <span class="roomHide"><button id="dexBtn"></button><button id="jimanBtn"></button><button id="nouBtn"></button><button id="stageSelBtn"></button></span>
   </div>
   <div class="roomBody"><div id="monGrid"></div><div id="monShosai" class="glass"></div></div>
@@ -6614,6 +6614,7 @@ function tamagoTaipu(tk) { // v30.29 出る 3タイプの アイコン。まだ 
   return `<span class="tgTp">${tk.sp.filter(i => MONSTERS[i]).map(i => { const t = MONSTERS[i].taipu, nai = !SAVE.mons.some(m => m.sp === i && m.st > 0);
     return `<span class="tgT${nai ? " nai" : ""}"><i class="ti" style="--k:${TP_K(t)};--s:22px"></i>${nai ? "？？" : t}</span>`; }).join("")}</span>`; // v30.31 まだの タイプは グレーの アイコンと ？？（ユーザー「まだ わからない ことに」）
 }
+$("itemShopBtn").onclick = () => { itemShop.sc = 0; itemShop(); };
 $("shopBtn").onclick = () => {
   showModal(c => drawEgg(c, { iro: "#888" }, performance.now() / 1000), "ショップ", "", [["とじる", closeModal]]);
   const box = document.createElement("div");
@@ -6633,14 +6634,26 @@ $("shopBtn").onclick = () => {
     };
     row.appendChild(b); box.appendChild(row);
   });
-  { const h = document.createElement("p"); h.className = "small shopSec"; h.textContent = "アイテム（バトルの 前や そだてる で つかう）"; box.appendChild(h); } // v31.06
+  { const b = document.createElement("button"); b.className = "btn2 shopItemGo"; b.innerHTML = `${doguIc("ameM", 30)}アイテムショップへ`; b.onclick = () => itemShop(); box.appendChild(b); } // v31.07 ユーザー「アイテムショップを 作って、アイテムだけを 買える ように」
+  $("mText").appendChild(box);
+};
+function itemShop(msg) { // v31.07 アイテムだけの ショップ：上に もちもの、かう 前に たしかめる（ユーザー「買いますかの 確認も ない」「自分の アイテム 一覧 ほしい」）
+  const kaku = k => { const d = DOGU[k]; $("mTitle").textContent = "アイテムショップ"; // かう？
+    $("mText").innerHTML = `<div class="itKaku">${doguIc(k, innerHeight < 480 ? 52 : 96)}<b>${d.namae}</b><small>${d.s}</small><p>クリスタル ${d.nedan} で かいますか？</p><small>もって いる クリスタル ${SAVE.wallet} → ${SAVE.wallet - d.nedan}</small></div>`;
+    setBtns([["かう", () => { if (SAVE.wallet < d.nedan) { itemShop("クリスタルが たりない"); return; } SAVE.wallet -= d.nedan; doguTasu(k, 1); renderRoom(); SND.good(); itemShop(`${d.namae} を かった（もって いる ${doguN(k)}）`, k); }], ["やめる", () => itemShop()]]); };
+  const sc = itemShop.sc || 0; if (!$("modal").classList.contains("show") || $("mTitle").textContent !== "アイテムショップ") showModal(() => {}, "アイテムショップ", "", []);
+  $("mcv").style.display = "none"; $("mTitle").textContent = "アイテムショップ"; setBtns([["とじる", () => { itemShop.sc = 0; closeModal(); }]]);
+  const mine = DOGU_IDS.filter(k => doguN(k) > 0), bk = (SAVE.bike && SAVE.bike.items) || {}, mats = ITEM_NARABI.filter(k => bk[k] > 0);
+  $("mText").innerHTML = (msg ? `<p class="itMsg">${msg}</p>` : "") + `<p class="small">もって いる クリスタル ${SAVE.wallet}</p>`
+    + `<div class="shopSec small">もちもの</div><div class="itMochi">${mine.length || mats.length ? mine.map(k => `<span>${doguIc(k, 34)}<small>${DOGU[k].namae}</small><b>${doguN(k)}</b></span>`).join("") + mats.map(k => `<span>${itemIc(k, 34)}<small>${BIKE_ITEM[k]}</small><b>${bk[k]}</b></span>`).join("") : `<small>まだ なにも ない</small>`}</div>`
+    + `<div class="shopSec small">かう（アメは「そだてる・わざ」、ドリンクは バトルで 休み中の 子を えらぶと つかえる）</div><div id="itList"></div>`;
   DOGU_IDS.forEach(k => { const d = DOGU[k], row = document.createElement("div"); row.className = "shopRow";
     row.innerHTML = `<div class="shopDg">${doguIc(k, 50)}<div><b>${d.namae}</b><small>${d.s}　もって いる ${doguN(k)}</small></div></div>`;
     const b = document.createElement("button"), ok = SAVE.wallet >= d.nedan; b.className = ok ? "btn" : "btn2"; b.textContent = ok ? `かう ${d.nedan}` : `${d.nedan}（あと ${d.nedan - SAVE.wallet}）`; b.disabled = !ok;
-    b.onclick = () => { if (SAVE.wallet < d.nedan) return; SAVE.wallet -= d.nedan; doguTasu(k, 1); renderRoom(); SND.good(); closeModal(); $("shopBtn").onclick(); };
-    row.appendChild(b); box.appendChild(row); });
-  $("mText").appendChild(box);
-};
+    b.onclick = () => { itemShop.sc = itemSc().scrollTop; kaku(k); itemSc().scrollTop = 0; }; row.appendChild(b); $("itList").appendChild(row); });
+  requestAnimationFrame(() => { itemSc().scrollTop = msg ? 0 : sc; });
+}
+function itemSc() { let e = $("mText"); while (e && e !== document.body) { if (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return e; e = e.parentElement; } return $("mText"); }
 
 // ゆびの うごきの アニメ（のうりょくの せつめいで つかう）
 const GCV = new Set(); let gAnim = 0;
@@ -8019,7 +8032,7 @@ const DOGU = { /* v31.06 ユーザー「けいけん飴的な もの S・M・L�
   ameS: { namae: "けいけんアメ S", exp: 10, nedan: 40, s: "あいぼうの 経験値 +10" },
   ameM: { namae: "けいけんアメ M", exp: 20, nedan: 70, s: "あいぼうの 経験値 +20" },
   ameL: { namae: "けいけんアメ L", exp: 30, nedan: 100, s: "あいぼうの 経験値 +30" },
-  kyuu: { namae: "げんきドリンク", fun: 10, nedan: 30, s: "バトルの 休みが 10分 へる" } };
+  kyuu: { namae: "元気ドリンク", fun: 10, nedan: 100, s: "バトルの 休みが 10分 へる" } }; /* v31.07 ユーザー「元気ドリンク 100円に」30→100 */
 const DOGU_IDS = Object.keys(DOGU), AME_IDS = ["ameS", "ameM", "ameL"];
 function doguIc(k, px = 30) { return `<i class="dgIc" style="--k:${DOGU_IDS.indexOf(k)};width:${px}px;height:${px}px"></i>`; } /* 絵 img/ui_dogu1.webp（チャッピー、よこ 4つ：S・M・L・ドリンク） */
 function doguN(k) { return (SAVE.dogu || {})[k] || 0; }
