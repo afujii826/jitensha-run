@@ -9280,7 +9280,7 @@ const RENSHU = [ // v29.72 ユーザー「むずかしすぎる。やる人は �
     map: () => "------------------m------------------m------------------m---------c-c-c---------m------------------m------------------m---------c-c-c-----" },
   { id: "mix", namae: "ぜんぶ", s: "ゲート・あな・てき・いんせきが じゅんに 出る", a: 5, ins: ["chu", "chu"],
     map: () => "------------c-c-c------------A------------oo------------c-c------------e------------#------------c-c-c------------S------------m----------------oo------------e------------c-c-c------------M------------m------------c-c-c-----" },
-  { id: "boss", namae: "ボス", s: "落ちて くる 物を はね返して ボスを 落とす", a: 5, map: () => "--------------------" }, // v31.08 走りながら たたかう ボス戦（ためし）
+  { id: "boss", namae: "ボス", s: () => has("kabe") ? "落ちて くる 物を はね返して ボスを 落とす" : "ダッシュを おぼえると あそべる（レベル " + nouLv(NOURYOKU.findIndex(n => n.id === "kabe")) + "）", mada: () => !has("kabe"), a: 5, map: () => "--------------------" }, // v31.08 走りながら たたかう ボス戦（ためし）
 ];
 const RENSHU_HINT = [["o", "あな：ジャンプで とびこえる"], ["#", "岩：ジャンプで とびこえる"], ["|", "かべ：ダッシュで こわす"], ["e", "てき：ジャンプで よける"], ["m", "いんせき：赤い しるしから はなれる"], ["^", "高い クリスタル：ジャンプで 取る"], ["ao", "青 ゲート：通ると クリスタルが ふえる"], ["aka", "赤 ゲート：ジャンプで とびこえる"]];
 function renshuIu(text, sec = 2.8) { const el = $("renHint"); el.textContent = text; el.classList.add("on"); clearTimeout(renshuIu.t); renshuIu.t = setTimeout(() => el.classList.remove("on"), sec * 1000); }
@@ -9290,14 +9290,14 @@ function renshuOpen() { // v30.12 ユーザー「チュートリアルは タブ
   const box = document.createElement("div");
   box.innerHTML = `<p class="small" style="margin:0 0 4px">何回でも ためせる。クリスタル・レベル・クリアの きろくは かわらない</p>`;
   const mi = (t, c) => { const h = document.createElement("p"); h.className = "renMi" + (c ? " " + c : ""); h.textContent = t; box.appendChild(h); };
-  const row = (namae, s, lab, fn, tut) => { const r = document.createElement("div"); r.className = "shopRow" + (tut ? " renTut" : ""); r.innerHTML = `<div><b>${namae}</b><small>${s}</small></div>`; const b = document.createElement("button"); b.className = "btn"; b.textContent = lab; b.onclick = fn; r.appendChild(b); box.appendChild(r); };
+  const row = (namae, s, lab, fn, tut) => { const r = document.createElement("div"); r.className = "shopRow" + (tut ? " renTut" : ""); r.innerHTML = `<div><b>${namae}</b><small>${s}</small></div>`; const b = document.createElement("button"); b.className = "btn"; b.textContent = lab; b.onclick = fn; r.appendChild(b); box.appendChild(r); return b; };
   const btGo = f => () => { $("modal").classList.remove("show"); cancelAnimationFrame(modalAnim); $("mcv").style.display = ""; f(); };
   const v = x => typeof x === "function" ? x() : x;
   mi("チュートリアル", "renMiT");
   row("コース", "止まって 1つずつ せつめい する", "走る", () => { closeModal(); renshuStart("tut", "ren"); }, true); // v29.78 ユーザー「練習の メニューにも チュートリアルを 置いて」
   row("バトル", "止まって 1つずつ せつめい する", "たたかう", btGo(() => btTutStart("ren")), true);
   mi("コース");
-  RENSHU.filter(R => !R.kakusu).forEach(R => row(v(R.namae), v(R.s), "走る", () => { closeModal(); renshuStart(R.id); }));
+  RENSHU.filter(R => !R.kakusu).forEach(R => row(v(R.namae), v(R.s), "走る", () => { closeModal(); renshuStart(R.id); }).disabled = !!(R.mada && R.mada()));
   mi("バトル");
   row("バトル", "休み なしで 何回でも。ボスとも たたかえる", "たたかう", btGo(() => { BT_RENSHU = true; openBattle(); }));
   $("mText").appendChild(box);
