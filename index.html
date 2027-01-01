@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.07"; // ばんごう
+const BAN = "v31.08"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3261,7 +3261,7 @@ const BGM_VOL = 0.5;
 let bgmNow = null; // { name, el, g }
 function bgmWant() {
   if (!otoOn || document.hidden) return null;
-  if (!DEMO && (state === "play" || state === "pause")) return BGM[STG + 1] || BGM[((STG % 20) + 1)] || null;
+  if (!DEMO && (state === "play" || state === "pause")) return RB && !RB.owari ? "bgm_boss" : BGM[STG + 1] || BGM[((STG % 20) + 1)] || null;
   const btO = $("battle"); if (btO && btO.classList.contains("show")) { if (!$("btField").hidden) return BT && BT.boss ? "bgm_boss" : "bgm_battle"; if (!$("btEnd").hidden) return null; } // v29.30 バトルの きょく（Suno）、おわりの 画めんは むおん
   if (!DEMO && (state === "goalrun" || state === "end" || $("goal").classList.contains("show") || $("over").classList.contains("show"))) return null;
   return BGM.title;
@@ -3402,6 +3402,7 @@ function insekiShurui(r) { let k = "chu"; for (const [id, v] of Object.entries(I
 // v29.90 序盤（エリア1〜3）は パーフェクトを 取りやすく（ユーザー「序盤は ほんの ちょっぴり 判定 甘く」「取りにくい 配置を 減らす」）：取れる はば 42→48、^ の となりの c を ジャンプの 山なりに 合わせる 105→120
 const JOBAN = { AREA: 3, MG: 48, YAMA: 120 };
 function reset(i = STG, k = SUB, demoMap = null) {
+  RB = null;
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
   MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa; buildGH(); camY = 0;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
@@ -3478,6 +3479,7 @@ function tryJump() {
     fukkatsuLeft--; P.falling = false; P.vy = S.JUMP * 1.35; jumpsLeft = airJumps(); SND.jump(); if (fxImg("fukkatsu")) { fx("fukkatsu", { dur: 0.9 }); shake = 0.15; } else { doFlash("255,213,74", 0.5); ring(P.x, -10, "255,213,74", 160, 0.6, 9); fx("rays", { dur: 0.8 }); spark(P.x, P.y + 40, "255,213,74", 40, 600); shake = 0.3; } return; // v30.55 画面の 色は 変えない
   }
   if (state !== "play" || P.falling || P.crashed) return;
+  if (rbTap()) return;
   if (tutMatsu()) return; // v30.03 チュートリアル：説明の すぐ 手前では 自分で とばない（とんで しまうと 説明が とびこえた 後に 出た、ユーザー）
   const canGround = P.onGround || (t - lastGround < 0.1 && P.vy <= 0 && P.y - gh(P.x) > -5);
   if (canGround) { doJump(); jumpsLeft = airJumps(); }
@@ -3775,6 +3777,7 @@ function updateTeki(dt) {
   const ap = aibouMon();
   for (const e of teki) {
     if (!e.alive) continue;
+    if (e.rb) { if (e.rb === "mono") rbMonoTick(e, dt); continue; }
     if (e.x - P.x < viewW) {
       if (e.xmin == null) e.xmin = e.kind === "aruku" || e.kind === "katai" || e.kind === "jump" || e.kind === "fuyo" ? e.x0 - 150 : tekiXmin(e);
       const d = e.x - P.x, TJ = S.TEKI_JUMP || 1; let v = e.kind === "fuyo" ? 60 : 90;
@@ -3849,6 +3852,7 @@ function updateTeki(dt) {
       o.done = true;
       const alive = o.kind === "teki" ? tg.alive : tg.ph === "fall";
       if (!alive) continue;
+      if (tg.rb) { if (tg.rb === "boss") rbAtari("waza", o.col); else { if (o.kind !== "teki") { tg.ph = "gone"; tg.alive = true; } rbHane(tg, tx, th); } continue; }
       if (o.ok || o.super) { if (o.kind === "teki") { tg.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); } else tg.ph = "gone"; tekiTaosu(tx, th, o.col); if (tg.x2) tekiX2(tx, th); if (o.kind === "teki") impact(1.9, false, 0.3); } // あいぼうが たおした：はっきり スロー（ライダーは のけぞらない）
       else { hajikare(tx, th, o.col, o.kind === "teki" ? tg : null, o.tp, SUGATA_OOKISA[o.st || 1]); impact(1.6, false, 0.18); } // はじかれた：その ばで はじける だけ（やまなりに はねかえるのは やめた v28.92、ユーザー「弧を描くのが嫌」）
     }
@@ -4212,10 +4216,11 @@ function wazaTick(dt) {
   if (WAZA.shield <= 0) WAZA.sup = 0;
   if (P.onGround) { WAZA.rocketAir = false; if (WAZA.drill) { WAZA.drill = false; shake = 0.5; if (fxImg("kyukouka")) fx("kyukouka", { x0: P.x, h0: P.y, dur: 0.5 }); else { fx("slide", { dur: 0.55 }); ring(P.x, 0, "255,255,255", 170, 0.55, 9); ring(P.x, 0, "255,213,74", 110, 0.45, 6); ring(P.x, 0, "255,255,255", 60, 0.3, 4); } doFlash("255,255,255", 0.3); if (se("inseki")) se("smash"); else beep(180, 60, 0.25, "sawtooth", 0.1); /* ちゃくち：おもい ずどん（v28.89、ユーザー「しょぼい」） */
     spark(P.x, P.y + 5, "255,220,150", 30, 650, 250); if (!fxImg("kyukouka")) for (let i = 0; i < 18; i++) parts.push({ x: P.x, h: P.y + 5, b: 0, vx: (Math.random() - .5) * 600, vh: 200 + Math.random() * 400, life: 0.9, kind: "iron" });
-    for (const e of teki) if (e.alive && e.kind !== "katai" && Math.abs(e.x - P.x) < 110 && (e.h || 0) < 60) { e.alive = false; tekiTaosu(e.x, e.b + (e.h || 0) + 20, "255,255,255"); impact(0.8, false); } } }
+    for (const e of teki) if (e.alive && e.kind !== "katai" && Math.abs(e.x - P.x) < (e.rb ? 210 : 110) && (e.h || 0) < 60) { if (e.rb) { if (e.rb === "boss") rbAtari("drill"); else rbHane(e, e.x, e.h + 40); continue; } e.alive = false; tekiTaosu(e.x, e.b + (e.h || 0) + 20, "255,255,255"); impact(0.8, false); } } }
 }
 function waza(kind) {
   if (state !== "play" || P.crashed || DEMO) return false;
+  if (kind === "two_circle") kind = "two_tap"; if (rbWaza(kind)) return true;
   if (kind === "down") {
     if (false) { WAZA.slide = 0.55; WAZA.cdSlide = 0.8; fx("slide", { dur: 0.55 }); beep(500, 200, 0.2, "sawtooth", 0.08); if (!fxImg("slide")) ring(P.x, 10, "255,213,74", 90, 0.35, 6); spark(P.x + 20, P.y + 8, "255,200,80", 22, 450, 150); doFlash("255,213,74", 0.15); shake = Math.max(shake, 0.15); return true; }
     if (!P.onGround && !P.falling && has("drill") && !WAZA.drill) { WAZA.drill = true; P.vy = -1900; se("dash") || beep(900, 200, 0.25, "square", 0.08); ring(P.x, P.y - gh(P.x) + 60, "255,255,255", 70, 0.3, 5); ghost(); return true; }
@@ -4399,7 +4404,7 @@ function update(dt) {
   shake = Math.max(0, shake - dt);
   if (state === "play" || state === "goalrun") {
     if ((WAZA.dash > 0 || WAZA.yoin > 0) && anaHaba(P.x + 10) > DASH_ANA) WAZA.dash = WAZA.yoin = 0; // 広い あなは ダッシュで こえられない（ジャンプで）
-    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : WAZA.yoin > 0 ? 1 + 2.2 * yoinK() : 1); // ダッシュの あとは じわっと もとの はやさへ（v28.66）
+    if (!P.falling && !P.crashed) P.x += HAYASA * dt * (RB && RB.se ? 0 : state === "goalrun" ? 0.6 : WAZA.dash > 0 ? 3.2 : WAZA.yoin > 0 ? 1 + 2.2 * yoinK() : 1); // ダッシュの あとは じわっと もとの はやさへ（v28.66）
     { const ci = Math.floor((P.x + 14) / B); if (MAP[ci] === "k" && P.y < GH[ci] - 4 && !P.falling && !P.crashed) { // 高い がけに ぶつかる
       if (WAZA.noru > 0 || state === "goalrun") P.y = GH[ci];
       else if (P.y >= GH[ci] - GAKE_OMAKE) { P.y = GH[ci]; P.vy = Math.max(P.vy, 0); spark(P.x + 10, GH[ci] + 4, "255,240,200", 10, 220, 120); } // あと 少しで とどく 時は のぼらせる（v28.71、ユーザー「がけに のぼる はんていが きびしい」）
@@ -4521,6 +4526,7 @@ function update(dt) {
         if (WAZA.toppa > 0 && r.x - P.x < 70 && r.x > P.x - 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; kowasu(r); se("smash"); impact(0.7); doFlash("255,255,255", 0.2); continue; } // ダッシュで 岩を くだく
         if (Math.abs(P.x - r.x) < 26 && P.y - r.b < S.IWA_TAKASA - 4) { r.done = true; tekiHit(r.x, "岩"); if (!P.crashed) kowasu(r); } // 岩：クリスタル 半分（0 なら ゲームオーバー）
       }
+      if (RB) rbTick(dt);
       updateTeki(dt); wazaTick(dt);
       if (P.x >= GOAL_X && !P.crashed) goal();
     }
@@ -4549,6 +4555,133 @@ function update(dt) {
   }
   parts = parts.filter(p => p.life > 0);
 }
+
+// ---------- v31.08 コースの ボス戦（1体目：どうくつの 岩の ゴーレム） ----------
+// 走りながら：右上の ボスが 物を 落とす → ダッシュ・あいぼうの わざで はね返す → ボスが 落ちて ダウン → ウイリー（タップ）・ダッシュ・下アタック・わざ・ライドで 集中攻撃。絵は ぜんぶ チャッピー
+var RB = null; // ボス戦の じょうたい（ふつうの コースは null）。var：さいしょの reset(0) は ここより 前に 走る
+const RBK = { HP: 130, DAN: [1, 2, 2, 3], DOWN: 6, OCHI: 0.55, FURI: 0.6, // DAN＝落ちるまでに はね返す 数（1回目・2回目…）、DOWN＝ダウンの びょう
+  MA: [2.7, 2.3, 1.9], // 落とす 間（体力が へるほど 短い）
+  DMG: { hane: 7, waza: [1.6, 5], renda: [0.3, 1.2], dash: [0, 6], drill: [0, 6], tap: [0, 0.6], ride: [0, 0.9] }, // [空中, ダウン中]
+  MONO: { toge: { W: 92, H: 99, r: 40, ta: 66, v: 110, mawaru: 1 }, kabe: { W: 84, H: 132, r: 36, ta: 92, v: 0 }, iwa: { W: 74, H: 84, r: 34, ta: 58, v: 170, mawaru: 1 }, kobushi: { W: 104, H: 98, r: 44, ta: 68, v: 260, mate: 0.35 } }, // ta＝当たる 高さ、v＝左へ 進む 速さ
+  E: { uki: [386, 291], furi: [351, 318], itai: [392, 277], down: [464, 197] } };
+const rbSrc = k => "img/boss_golem_" + k + ".webp", rbMono = k => "img/rb_" + k + ".webp";
+const rbDan = () => RB.hp > RBK.HP * 0.66 ? 0 : RB.hp > RBK.HP * 0.33 ? 1 : 2, rbIru = () => RBK.DAN[Math.min(RBK.DAN.length - 1, RB.kai)];
+function rbHajime() { // reset の あとに よぶ
+  for (const k in RBK.E) loadImg(rbSrc(k)); for (const k in RBK.MONO) loadImg(rbMono(k));
+  const b = { rb: "boss", kind: "boss", x: P.x + viewW, x0: P.x, b: 0, h: 260, vh: 0, jt: 0, ph: 0, alive: true, suri: true, tried: true };
+  teki.push(b);
+  RB = { b, ph: "kuru", t: 0, hp: RBK.HP, hpMi: RBK.HP, rel: viewW, x: P.x + viewW, h: 300, n: 0, kai: 0, machi: 1.3, furi: 0, hitT: -9, whT: -9, tobuT: -9, drCd: 0, tama: [], se: false, bag: [], iu: {}, tigai: 0 };
+  WAZA.hissatsuN = 0; GOAL_X = 1e9; rbMichi();
+}
+function rbMichi() { // 道を 先へ 先へ つぎたす（あな・クリスタル。平らな 地めん）
+  while (MAP.length * B < P.x + 2600) { const a = ["------c-c-c------oo------", "--------c-c------oo-------", "-------^-^-^-----------", "------c-c-c---------"], s = a[RB.tigai++ % a.length], i0 = MAP.length;
+    MAP += s; for (let j = 0; j < s.length; j++) { GH[i0 + j] = 0; const x = (i0 + j) * B + B / 2; if (s[j] === "c") items.push({ x, h: 40, got: false }); if (s[j] === "^") items.push({ x, h: 165, got: false }); }
+    GH[MAP.length] = 0; }
+}
+const rbAna = (x0, x1) => { for (let i = Math.floor(x0 / B); i <= Math.floor(x1 / B); i++) if (MAP[i] === "o") return true; return false; }; // この はんいに あなが あるか
+function rbIu(k, text, sec) { if (RB.iu[k]) return; RB.iu[k] = true; $("renHint").style.top = innerWidth < innerHeight ? "calc(var(--st) + 128px)" : innerHeight - 66 + "px"; renshuIu(text, sec || 3); } // はじめての 時だけ
+function rbOkisa() { return Math.min(1, Math.max(0.78, viewW / 1000)) * 0.66; } // 絵の px → ゲームの 大きさ
+const rbKyori = () => RBK.E.down[0] * rbOkisa() * 0.5 + 20; // ダウン中に 止まる きょり（前の タイヤが こぶしに とどく）
+function rbTick(dt) {
+  const R = RB, b = R.b; R.t += dt; R.hpMi += (R.hp - R.hpMi) * Math.min(1, dt * 4); R.drCd = Math.max(0, R.drCd - dt);
+  if (!R.owari) rbMichi();
+  const ok = rbOkisa(), dx = Math.min(viewW - (P.x - camX) - 386 * ok * 0.57, 520), H0 = viewW < 700 ? 330 : 275, yure = Math.sin(t * 2.2) * 12;
+  const tomaru = WAZA.tome > 0;
+  if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "落ちて くる 物を ダッシュか わざで はね返す", 3.6); } }
+  else if (R.ph === "sora") { R.rel += (dx - R.rel) * Math.min(1, dt * 5); R.h += (H0 + yure - R.h) * Math.min(1, dt * 6);
+    if (R.furi > 0) { R.furi -= dt; if (R.furi <= 0) { R.furi = 0; rbOtosu(R.mono, 0); if (R.mono === "iwa") setTimeout(() => { if (RB === R && state === "play" && R.ph === "sora") rbOtosu("iwa", 60); }, 850); R.nageT = t; R.machi = RBK.MA[rbDan()]; } }
+    else if (!tomaru && (R.machi -= dt) <= 0) { const lx = P.x + HAYASA * (RBK.FURI + RBK.OCHI) + dx; // 落ちる 所と、とびこえて 着地する 所に あなが ない 時だけ 落とす
+      if (!R.bag.length) R.bag = [["toge", "kabe"], ["toge", "kabe", "tsurara", "iwa"], ["kobushi", "kabe", "iwa", "tsurara", "toge"]][rbDan()].slice(); R.mono = R.bag[0];
+      if (!rbAna(lx - 430, lx + (R.mono === "iwa" ? 640 : 300))) { R.bag.shift();
+        if (R.mono === "tsurara") { rbTsurara(); R.machi = RBK.MA[rbDan()] * 0.8; R.furiMi = t; } else { R.furi = RBK.FURI; beep(300, 520, 0.25, "triangle", 0.07); } } } }
+  else if (R.ph === "ochiru") { const u = Math.min(1, R.t / 0.6); R.x = R.x0 + (R.lx - R.x0) * u; R.h = R.h0 + (R.hd - R.h0) * u * u; if (u >= 1) { R.ph = "down"; R.t = 0; R.nokori = RBK.DOWN; R.kai++; R.n = 0; WAZA.hissatsuN = 1; shake = 0.6; impact(1.2, false, 0.6); fx("baku", { x0: R.x, h0: 50, dur: 0.6, S: 300 }); se("inseki") || kudakeOto(0.6);
+      for (let i = 0; i < 14; i++) parts.push({ kind: "kemuri", x: R.x + (Math.random() - .5) * 240, h: Math.random() * 30, vx: (Math.random() - .5) * 260, vh: 20 + Math.random() * 60, life: 0.8, s: 22 + Math.random() * 22 }); } }
+  else if (R.ph === "down") {
+    if (!R.se && R.x - P.x <= rbKyori() && !P.falling) { R.se = true; rbIu("tap", "タップ 連打で ウイリー アタック", 3); }
+    if (R.se) { P.x = Math.min(P.x, R.x - rbKyori()); WAZA.yoin = 0; for (const q of trail) q.y += (0 - q.y) * Math.min(1, dt * 7); // 止まって いる 間に あいぼうも 地めんに おりる
+      if (WAZA.noru > 0) { R.rideT = (R.rideT || 0) - dt; if (R.rideT <= 0) { R.rideT = 0.2; rbAtari("ride"); shake = Math.max(shake, 0.18); } } // ライドの 間は 時間が へらない
+      else R.nokori -= dt;
+      if (WAZA.toppa > 0 && !R.dashZ) { R.dashZ = true; R.toT = t; rbAtari("dash"); } if (!(WAZA.toppa > 0)) R.dashZ = false;
+      if (R.dr != null && t - R.dr > 0.26) { R.dr = null; WAZA.drill = true; P.vy = -1900; se("dash"); ghost(); }
+      if (R.nokori <= 0) rbAgaru(); }
+  }
+  else if (R.ph === "taoshi") { if ((R.bk = (R.bk || 0) - dt) <= 0 && R.t < 1.3) { R.bk = 0.16; fx("baku", { x0: R.x + (Math.random() - .5) * 200, h0: 30 + Math.random() * 110, dur: 0.5, S: 170 }); shake = 0.35; kudakeOto(0.3); }
+    if (R.t > 1.35 && !R.owari) { R.owari = true; b.alive = false; R.se = false; const [w, h] = RBK.E.down; kudakeE(rbSrc("down"), R.x, -4, w * ok, h * ok, 20, w * ok * 0.3, h * ok * 0.5, 620, false); shake = 0.7; impact(1.6, false, 0.7); doFlash("190,235,255", 0.35); se("inseki"); se("smash"); fx("baku", { x0: R.x, h0: 80, dur: 0.7, S: 380 });
+      for (let i = 0; i < 26; i++) parts.push({ x: R.x, h: 80, vx: (Math.random() - .6) * 700, vh: 250 + Math.random() * 500, life: 1.3, kind: "cry" }); const v = tekiHoubi() * 10; crystals += v; setKazu(crystals, "pop"); pop(R.x, 210, "+" + v, "#bff3ff", 56, true); GOAL_X = P.x + 1500; while (MAP.length * B < GOAL_X + 1800) { GH[MAP.length] = 0; MAP += "-"; } GH[MAP.length] = 0; } }
+  if (R.ph === "sora" || R.ph === "kuru" || R.ph === "agari") R.x = P.x + R.rel;
+  b.x = R.x; b.b = 0; b.h = R.ph === "down" || R.ph === "taoshi" ? 18 : R.h - 24;
+  if (b.uta || b.sup) { b.cd = (b.cd == null ? 0.55 : b.cd) - dt; if (b.cd <= 0) { b.uta = false; b.cd = null; } } b.sup = WAZA.hissatsuT > 0; // 同じ わざは 0.55びょうに 1回まで。ライドの ダメージは 上で 出す
+  for (const o of R.tama) { o.t += dt; const u = Math.min(1, o.t / 0.38); o.x = o.x0 + (R.x - o.x0) * u; o.h = o.h0 + ((R.ph === "down" ? 70 : R.h) - o.h0) * u; o.rot -= dt * 16; if (u >= 1) { o.done = true; rbHaneAtaru(o); } }
+  R.tama = R.tama.filter(o => !o.done);
+}
+function rbAgaru() { const R = RB; R.ph = "agari"; R.t = 0; R.r0 = R.x - P.x; R.se = false; R.dr = null; R.machi = 1.2; R.furi = 0; WAZA.hissatsuN = 0; WAZA.hissatsuT = 0; WAZA.noru = Math.min(WAZA.noru, 0.2); shake = Math.max(shake, 0.25); beep(140, 260, 0.45, "sawtooth", 0.07); spark(R.x, 20, "170,225,255", 18, 420, 200); }
+function rbOtosu(kd, zure) { const K = RBK.MONO[kd], dx = RB.x - P.x; se("iwa", 0.5); teki.push({ rb: "mono", kd, kind: "mono", x: RB.x, x0: RB.x, lx: P.x + HAYASA * RBK.OCHI + dx + zure, b: 0, h: RB.h + 60, h0: RB.h + 60, vh: 0, jt: 0, ph: 0, rot: 0, ot: 0, mt: K.mate || 0, hinoHp: 2, alive: true, tried: true, yokoku: true }); }
+function rbTsurara() { const x = P.x + HAYASA, m = { x, b: 0, ph: "wait", t: 0, tried: true, rb: "mono", ...insekiShurui(0.5), tsu: true }; inseki = inseki.filter(q => q.ph !== "gone"); inseki.push(m); }
+function rbMonoTick(e, dt) { // 落とした 物：落ちる → ころがる・立つ。主人公に 当たる 判定
+  const K = RBK.MONO[e.kd];
+  if (e.ot < RBK.OCHI) { e.ot += dt; const u = Math.min(1, e.ot / RBK.OCHI); e.x = e.x0 + (e.lx - e.x0) * u; e.h = e.h0 * (1 - u * u); if (u >= 1) { e.h = 0; shake = Math.max(shake, e.kd === "kabe" ? 0.3 : 0.18); se("iwa", 0.6); for (let i = 0; i < 6; i++) parts.push({ kind: "kemuri", x: e.x + (Math.random() - .5) * 70, h: Math.random() * 16, vx: (Math.random() - .5) * 160, vh: 15 + Math.random() * 40, life: 0.7, s: 14 + Math.random() * 14 }); } }
+  else if (e.mt > 0) e.mt -= dt;
+  else if (!(WAZA.tome > 0)) { const v = K.v * (1 + 0.2 * rbDan()); e.x -= v * dt; if (K.mawaru) e.rot -= v * dt / (K.H * 0.45); }
+  if (e.x < P.x - 400) { e.alive = false; return; }
+  if (e.suri || P.falling || P.crashed) return;
+  const semeru = WAZA.slide > 0 || WAZA.toppa > 0, drill = WAZA.drill && P.vy < 0, d = e.x - P.x;
+  if (d > K.r + (semeru ? 42 : 0) || d < -K.r || P.y - e.h >= K.ta || e.h - P.y > 78) return;
+  if (semeru || drill || mamoriMae()) { rbHane(e, e.x, e.h + K.H * 0.5); return; }
+  if (WAZA.kage > 0) { e.suri = true; return; }
+  e.alive = false; rbKudaku(e);
+  if (WAZA.shield > 0) { WAZA.shieldHit = t; WAZA.hitX = e.x; WAZA.hitH = e.h + 60; se("baria"); return; } // バリア：はね返さずに よけるだけ
+  tekiHit(e.x, "ボスの 岩");
+}
+function rbKudaku(e) { const K = RBK.MONO[e.kd]; kudakeE(rbMono(e.kd), e.x, e.h, K.W, K.H, 9, K.W * 0.2, K.H * 0.5, 380, false); }
+function rbHane(e, x, h) { // はね返した：ボスへ とんで いく（つららも）
+  if (!e.alive && e.rb !== "mono") return; e.alive = false; const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 50, "+" + v, "#bff3ff", 34, true);
+  const K = RBK.MONO[e.kd] || { W: 50, H: 150 }; RB.tama.push({ src: e.kd ? rbMono(e.kd) : GAZOU.tsurara, W: K.W, H: K.H, x, h, x0: x, h0: h, t: 0, rot: e.rot || 0 });
+  se("hajiku"); se("smash", 0.7); impact(0.7, false, 0.25); fx("hit_hb", { x0: x, h0: h, dur: 0.3, S: 260 }); ring(x, h, "255,255,255", 90, 0.4, 6);
+}
+function rbHaneAtaru(o) { const R = RB; if (R.owari || R.ph === "taoshi") return; fx("baku", { x0: R.x - 30, h0: R.ph === "down" ? 80 : R.h, dur: 0.55, S: 260 }); se("inseki"); shake = 0.4; for (let i = 0; i < 10; i++) parts.push({ kind: "rock", x: R.x - 20, h: R.ph === "down" ? 80 : R.h, b: 0, vx: (Math.random() - .5) * 420, vh: 60 + Math.random() * 360, life: 0.9, s: 5 + Math.random() * 8, rot: Math.random() * 6, sh: i % 3, iro: "#3b4454", fuchi: "rgba(120,200,255,.5)" });
+  rbHeru(RBK.DMG.hane); R.hitT = R.shiroT = t; if (R.ph !== "sora" || R.hp <= 0) return;
+  if (++R.n >= rbIru()) rbOtiru(); }
+function rbOtiru() { const R = RB; R.ph = "ochiru"; R.t = 0; R.x0 = R.x; R.h0 = R.h; R.hd = 60; R.furi = 0; impact(1.5, false, 0.4);
+  let lx = P.x + HAYASA * 0.6 + 200; while (rbAna(lx - 370, lx + 60)) lx += B / 2; R.lx = Math.max(lx, P.x + HAYASA * 0.6 + 200); // 下が あなで ない 所に 落ちる
+  for (const e of teki) if (e.alive && e.rb === "mono") { e.alive = false; rbKudaku(e); } for (const m of inseki) if (m.rb) m.ph = "gone"; }
+function rbHeru(n) { const R = RB; if (R.hp <= 0) return; R.hp = Math.max(0, R.hp - n); if (R.hp > 0) return; // たおした
+  if (R.ph === "down") { R.ph = "taoshi"; R.t = 0; WAZA.noru = Math.min(WAZA.noru, 0.1); WAZA.hissatsuT = 0; slowMo = slowLen = 0.5; } else { R.hp = 1; if (R.ph === "sora") rbOtiru(); } } // 空中では たおれない：落ちて とどめ
+function rbAtari(nani, col) { // ボスに 当たった。nani＝waza・renda・dash・drill・tap・ride
+  const R = RB; if (!R || R.ph === "kuru" || R.ph === "taoshi" || R.ph === "ochiru" || R.owari) return; const d = R.ph === "down", n = (RBK.DMG[nani] || [1, 2])[d ? 1 : 0]; if (!n) return;
+  const oki = nani !== "tap" && nani !== "ride" && nani !== "renda", x = R.x - (d ? rbKyori() * 0.55 : 30), h = d ? 45 + Math.random() * 60 : R.h + (Math.random() - .5) * 40; R.hitT = t; if (oki) R.shiroT = t;
+  fx("hit_hb", { x0: x, h0: h, dur: oki ? 0.34 : 0.22, S: oki ? 300 : 170 }); if (oki) { se("smash"); shake = Math.max(shake, 0.35); hitStop = Math.max(hitStop, 0.06); } else { if (nani !== "renda") se(R.oto = R.oto === "iwa" ? "hajiku" : "iwa", 0.45); shake = Math.max(shake, 0.1); }
+  for (let i = 0; i < (oki ? 8 : 3); i++) parts.push({ kind: "rock", x, h, b: 0, vx: (Math.random() - .6) * 380, vh: 80 + Math.random() * 300, life: 0.7, s: 3 + Math.random() * 6, rot: Math.random() * 6, sh: i % 3, iro: "#3b4454", fuchi: "rgba(120,200,255,.5)" });
+  rbHeru(n); }
+function rbTap() { // タップ：ダウンした ボスの 前では ウイリー アタック（ジャンプ しない）
+  if (!RB || !RB.se || RB.ph !== "down") return false; if (t - RB.whT < 0.07) return true; RB.whT = t; rbAtari("tap"); return true; }
+function rbWaza(kind) { // true＝ここで うけた
+  if (!RB) return false;
+  if (kind === "two_tap" && has("hissatsu") && RB.ph !== "down") { const a = aibouPos(); pop(a.x + 60, a.h + 90, "ボスが 落ちたら つかえる", "#c8c8d0", 24, true); return true; }
+  if (kind === "down" && RB.se && RB.ph === "down" && P.onGround) { if (has("drill") && RB.drCd <= 0) { RB.drCd = 1.9; RB.dr = t; P.vy = 820; P.onGround = false; lastGround = -9; SND.jump(); } return true; } // 下アタック：小さく とんで たたきつける
+  return false; }
+function rbMuki() { // drawBike の 中：後ろの タイヤを じくに 前を 持ち上げて たたきつける。ダッシュは 前へ つっこむ
+  if (!RB) return; const e = t - RB.whT, d = t - (RB.toT ?? -9);
+  if (d < 0.25) ctx.translate(50 * Math.sin(Math.PI * d / 0.25), 0);
+  if (e < 0.2) { const u = e / 0.2, a = -0.78 * (1 - u * u); ctx.translate(16 * Math.sin(Math.PI * Math.min(1, u * 1.2)), 0); ctx.translate(-30, 0); ctx.rotate(a); ctx.translate(30, 0); } }
+const rbRide = () => RB && RB.se && WAZA.noru > 0 ? 34 * Math.abs(Math.sin(t * 15.7)) : 0; // ライドで たたく 時の 前への つっこみ
+function rbDraw(e) { const x = e.x - camX; if (x < -260 || x > viewW + 320) return;
+  if (e.rb === "mono") { const K = RBK.MONO[e.kd], im = loadImg(rbMono(e.kd)); if (!imgOK(im)) return; const naka = e.ot < RBK.OCHI, u = Math.min(1, e.ot / RBK.OCHI);
+    ctx.fillStyle = "rgba(0,0,0," + (0.15 + 0.25 * u) + ")"; ctx.beginPath(); ctx.ellipse((naka ? e.lx : e.x) - camX, sy(0) + 2, K.W * 0.5 * (0.4 + 0.6 * u), 6, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(x, sy(e.h + K.H / 2 - 4)); ctx.rotate(e.rot); fDraw(im, "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(150,215,255,.55))", -K.W / 2, -K.H / 2, K.W, K.H); ctx.restore(); return; }
+  const R = RB, ok = rbOkisa(), d = R.ph === "down" || R.ph === "taoshi", it = t - R.hitT < 0.28, k = d ? "down" : R.ph === "ochiru" || it ? "itai" : R.furi > 0 || t - (R.nageT ?? -9) < 0.2 ? "furi" : "uki", im = loadImg(rbSrc(k)); if (!imgOK(im)) return;
+  const [w0, h0] = RBK.E[k], w = w0 * ok, h = h0 * ok, hk = it ? 1 - (t - R.hitT) / 0.28 : 0, by = d ? sy(-4) : sy(R.h) + h / 2;
+  ctx.fillStyle = `rgba(0,0,0,${d ? 0.4 : 0.18})`; ctx.beginPath(); ctx.ellipse(x, sy(0) + 2, w * (d ? 0.48 : 0.3), 8, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x + (d ? 7 : 16) * hk * Math.sin(t * 70) + (R.ph === "taoshi" ? Math.sin(t * 80) * 6 : 0), by); const ib = d && !it ? 1 + Math.sin(t * 5) * 0.012 : 1 - 0.05 * hk; ctx.scale(2 - ib, ib); if (R.ph === "ochiru") ctx.rotate(0.35 * Math.min(1, R.t / 0.3));
+  fDraw(im, t - (R.shiroT ?? -9) < 0.11 ? "brightness(1.9) drop-shadow(0 0 7px rgba(200,235,255,.9))" : "brightness(1.12) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(130,205,255,.5))", -w / 2, -h, w, h); ctx.restore();
+  if (R.furi > 0) { const K = RBK.MONO[R.mono], mi = K && loadImg(rbMono(R.mono)), u = 1 - R.furi / RBK.FURI, s = 0.35 + 0.65 * Math.min(1, u * 1.4); if (imgOK(mi)) ctx.drawImage(mi, x - K.W * s / 2, sy(R.h) - h * 0.42 - K.H * s * 0.5, K.W * s, K.H * s); } }
+function rbDrawMae() { for (const o of RB.tama) { const im = loadImg(o.src); if (!imgOK(im)) continue; ctx.save(); ctx.translate(o.x - camX, sy(o.h)); ctx.rotate(o.rot); ctx.drawImage(im, -o.W / 2, -o.H / 2, o.W, o.H); ctx.restore(); } }
+function rbBar(x, y, w) { // 体力バー＋「あと 何回 はね返すか」の しるし
+  const R = RB, f = R.hp / RBK.HP, g = R.hpMi / RBK.HP; ctx.fillStyle = "rgba(10,18,32,.72)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 20, 8); ctx.fill();
+  ctx.fillStyle = "#fff"; if (g > 0.005) { ctx.beginPath(); ctx.roundRect(x, y, w * g, 12, 5); ctx.fill(); }
+  if (f > 0.005) { const gr = ctx.createLinearGradient(0, y, 0, y + 12); const c = f > 0.66 ? ["#7fe0ff", "#1d86d8"] : f > 0.33 ? ["#ffd76a", "#e08a1a"] : ["#ff9a7a", "#d8321e"]; gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w * f, 12, 5); ctx.fill(); }
+  const fs = Math.max(15, 15 * dprNow() / sc); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.fillStyle = "#fff"; if (R.ph === "taoshi") return; const s = R.ph === "down" ? "チャンス" : "どうくつの ボス"; ctx.strokeText(s, x, y + 21); ctx.fillText(s, x, y + 21);
+  if (R.ph === "down" && R.nokori > 0) { const q = R.nokori / RBK.DOWN, x1 = x + ctx.measureText(s).width + 12, w1 = x + w - x1; ctx.fillStyle = "rgba(10,18,32,.72)"; ctx.fillRect(x1, y + 24, w1, 8); ctx.fillStyle = "#ffd54a"; ctx.fillRect(x1, y + 24, w1 * q, 8); }
+  else { const n = rbIru(), z = fs * 0.42; for (let i = 0; i < n; i++) { const cx = x + w - z - (n - 1 - i) * z * 2.8, cy = y + 22 + fs * 0.5; ctx.beginPath(); ctx.moveTo(cx, cy - z); ctx.lineTo(cx + z, cy); ctx.lineTo(cx, cy + z); ctx.lineTo(cx - z, cy); ctx.closePath(); ctx.fillStyle = i < R.n ? "#ffd54a" : "rgba(10,18,32,.72)"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } } }
 
 // ---------- かく ----------
 const sy = h => GROUND_Y - h + syOff;
@@ -4999,7 +5132,7 @@ const SUMAHO = Math.min(screen.width, screen.height) < 600; // スマホ（み�
 function drawTekiYokoku() { // 画めんの そとから くる てき：あいぼうが 気づいて 頭の 上に「!」（v30.67、前は みぎはしに ◀）
   if (state !== "play" || DEMO) return;
   const mae = SUMAHO && innerWidth <= innerHeight ? TEKI_YOKOKU : KEIKAI.YOKO; // たて スマホ＝少し 前（前の ◀ と 同じ）、よこ・タブレット・パソコン＝入る 寸前
-  for (const e of teki) { if (!e.alive || e.yokoku) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * mae) continue;
+  for (const e of teki) { if (!e.alive || e.yokoku || e.rb) continue; const out = e.x - (camX + viewW) + 30; if (out < 0 || out > HAYASA * mae) continue;
     e.yokoku = true; if (t - KEIKAI.t0 > KEIKAI.T * 0.6) { KEIKAI.t0 = t; beep(520, 660, 0.09, "triangle", 0.05); } } // つづけて 来た 時は 1回だけ
 }
 let kiraCv = null;
@@ -5025,6 +5158,7 @@ function tekiKoma(e) { // 今の コマ（0〜5）
   return Math.floor((e.ph || 0) * (e.kind === "dart" || e.kind === "tobikakaru" ? 1.6 : 0.9)) % 6;
 }
 function drawTeki(e) {
+  if (e.rb) { rbDraw(e); return; }
   const x = e.x - camX; if (x < -80 || x > viewW + 80) return;
   const ks = STAGES[STG].keshiki, C = TEKI_IRO[ks] || TEKI_IRO.yami, fly = ks === "kumo" || ks === "tenku";
   const usrc = (GAZOU.tekiUgoki || {})[ks], uim = usrc && loadImg(usrc), koma = imgOK(uim);
@@ -5614,7 +5748,7 @@ function drawBike() {
     ctx.save(); if (hk > 0 && Math.floor((t - P.hitT) / 0.07) % 2) ctx.globalAlpha *= 0.35;
     const rk = P.hanT != null && t - P.hanT < 0.4 ? (1 - (t - P.hanT) / 0.4) * (P.hanK || 1) : 0; // こわした はんどう：後ろに おされて のけぞる
     ctx.translate(x - 16 * hk * hk - 18 * rk * rk, y); ctx.rotate((P.crashed ? -0.5 : WAZA.slide > 0 ? 0.12 : WAZA.drill ? 0.35 : P.tilt) - 0.45 * hk * hk - 0.28 * rk * rk);
-    if (rk > 0) ctx.scale(1 + 0.07 * rk, 1 - 0.07 * rk);
+    rbMuki(); if (rk > 0) ctx.scale(1 + 0.07 * rk, 1 - 0.07 * rk);
     if (WAZA.slide > 0) ctx.scale(1.08, 0.86);
     if (hk > 0.5) fDraw(rim, `sepia(1) saturate(4) hue-rotate(-50deg) brightness(${(1 + Math.round((hk - 0.5) * 6) / 6).toFixed(2)})`, -w / 2, -Hh, w, Hh); // 明るさは 4だん（作り置き）
     else ctx.drawImage(rim, -w / 2, -Hh, w, Hh);
@@ -5708,6 +5842,7 @@ function drawProgress() {
   ctx.setTransform(sc, 0, 0, sc, 0, 0); ctx.translate(0, topV);
   const narrow = innerWidth < 700;
   const w = Math.min(340, viewW * (narrow ? 0.5 : 0.36)), x = (viewW - w) / 2, y = narrow ? (innerWidth < 480 ? 66 : 60) * dprNow() / sc : 26;
+  if (RB && !RB.owari) { rbBar(x, y, w); return; }
   ctx.fillStyle = "rgba(10,18,32,.5)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 14, 7); ctx.fill();
   const r = Math.max(0, Math.min(1, (P.x - 2 * B) / (GOAL_X - 2 * B)));
   const pg = ctx.createLinearGradient(x, 0, x + w, 0); pg.addColorStop(0, "#38d6ff"); pg.addColorStop(1, "#1d6fe0");
@@ -5741,10 +5876,10 @@ function draw() {
   for (const e of teki) if (e.alive) drawTeki(e);
   drawTekiYokoku();
   if (glideA > 0) drawGlider();
-  if (WAZA.guard <= 0) drawPartner();
+  if (WAZA.guard <= 0) { ctx.save(); ctx.translate(rbRide(), 0); drawPartner(); ctx.restore(); }
   drawGhosts(); drawFXusiro();
   for (const gt of gates) { const x = gt.x - camX; if (x > -80 && x < viewW + 80) rel(gt.b, () => drawGate(gt, "back")); }
-  ctx.save(); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore(); drawDashGauge();
+  ctx.save(); ctx.translate(rbRide(), 0); if (WAZA.kage > 0) ctx.globalAlpha = 0.45; drawBike(); ctx.restore(); drawDashGauge();
   if (WAZA.guard > 0) drawPartner();
   for (const r of rocks) if (r.kabe && (!r.broken || (r.toke && t - r.toke < TOKE.JIKAN))) { const x = r.x - camX; if (x > -60 && x < viewW + 60) rel(r.b, () => r.toke ? drawKabeToke(x, (t - r.toke) / TOKE.JIKAN) : drawKabe(x)); } // てつの はしらは 道の まん中（ライダーより てまえ）
   drawWaza(); drawFX(); drawWzFx(); drawItemPop();
@@ -5753,6 +5888,7 @@ function draw() {
   for (const m of inseki) drawNetsu(m);
   for (const m of inseki) drawInseki(m);
   for (const o of orbs) drawOrb(o);
+  if (RB) rbDrawMae();
   for (const p of parts) {
     const x = p.x - camX, y = sy(p.h);
     if (p.kind === "cry") drawCrystal(x, y, 0.7, Math.min(1, p.life), false);
@@ -8432,9 +8568,9 @@ function rendaUtsu(id) { const ku = aibouKuchi(), e = teki.filter(e => e.alive &
   wzFx(id, { x: ku.x + 20, h: ku.h, x1, h1, S: HINOKO_S * (RENDA_K[id] || 1), dur: 0.26, fade: 0.05, fadeIn: 0.03 });
   if (kb) setTimeout(() => rendaHajiku(kb, x1, id), 250); else if (e) setTimeout(() => hinokoAteru(e, id), 250); }
 function rendaHajiku(kb, x, id) { if (state !== "play") return; const col = RENDA_IRO[id] || "255,255,255"; ring(x, kb.h - gh(x), col, 30, 0.22, 3); if (kb.r.kumo) kb.r.biri = t; se("w_" + (TP_R[(WZ[id] || {}).tp] || "honoo")); } /* v30.98 当たって 消えるだけ */ /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
-function hinokoAteru(e, id = "hinoko") { if (!e.alive || state !== "play") return; const col = RENDA_IRO[id] || "255,255,255", tp = WZ[id] && WZ[id].tp; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), col, 40, 0.25, 3); se("w_" + (TP_R[tp] || "honoo"));
+function hinokoAteru(e, id = "hinoko") { if (!e.alive || state !== "play") return; if (e.rb === "boss") { rbAtari("renda"); return; } const col = RENDA_IRO[id] || "255,255,255", tp = WZ[id] && WZ[id].tp; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), col, 40, 0.25, 3); se("w_" + (TP_R[tp] || "honoo"));
   if (e.hinoHp <= 0) tekiKorosu(e, col); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
-function tekiKorosu(e, col) { if (!e.alive) return; e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
+function tekiKorosu(e, col) { if (!e.alive) return; if (e.rb) { if (e.rb === "boss") { if (!e.uta) { e.uta = true; rbAtari("renda", col); } } else rbHane(e, e.x, e.h + 40); return; } e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
 function tekiX2(x, h) { const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 80, "×2", "#ffe680", 34, true); } // v30.82 クリスタルラッシュ
 const HONOKABE = { DX: 115, S: 220, MAE: 115 + 220 * 0.47 + 22, USIRO: -30, TAKA: 150 }; /* ほのおのかべ：え は 主人公の 前 DX、はば S の 0.03〜0.97 が ほのお。MAE＝かべの 前の はし＋てきの 半はば、TAKA＝ほのおの 高さ */
 const wzGuard = (s, col) => { WAZA.guard = Math.max(WAZA.guard || 0, s); WAZA.wzGuard = true; doFlash(col, 0.15); };
@@ -8471,7 +8607,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   jiware: () => { for (let k = 0, x = P.x + 170; x < camX + viewW + 80 && k < 9; k++, x += 140) wzFx("jiware", { x, h: gh(x) + 75, S: 170, dur: 0.85, t0: t + k * 0.09 }); /* v30.82 チャッピー 描き直し。割れ目が 地面を 前へ 走る：その場で 割れて 残る（すべらせない、ユーザー「横に 進むの 変」）、地面＝え の 下 9わり */ shake = Math.max(shake, 0.35); const fly = ["kumo", "tenku"].includes(STAGES[STG].keshiki); wzUtsuAll(e => !fly && !(e.h > 20)); },
   soratobu: (m, c) => { WAZA.kaze = 3; WAZA.kazeT0 = t; WAZA.wzKaze = true; wzFx("soratobu", { f: "me", dy: -40, S: 180, dur: 3 }); if (!P.falling) { P.vy = Math.max(P.vy, S.JUMP * 1.15); P.onGround = false; lastGround = -9; } SND.jump(); },
   parabola: () => { wzFx("parabola", { f: "aibou", dy: -20, S: 320, dur: 0.7 }); doFlash("230,255,120", 0.2); wzUtsuAll(null); },
-  dokudoku: () => { const kb = rocks.find(r => r.kabe && !r.broken && r.x > P.x + 120 && r.x < camX + viewW), x = kb ? kb.x : P.x + 380; if (kb) kabeTokasu(kb); /* v31.04 前に 鉄の 柱が あれば その 足もとに 水たまりを おいて とかす */ WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
+  dokudoku: () => { const kb = rocks.find(r => r.kabe && !r.broken && r.x > P.x + 120 && r.x < camX + viewW), x = kb ? kb.x : RB && RB.ph === "down" ? RB.x : P.x + 380; if (kb) kabeTokasu(kb); /* v31.04 前に 鉄の 柱が あれば その 足もとに 水たまりを おいて とかす */ WAZA.numa = { x, made: t + 6 }; wzFx("dokudoku", { x, h: gh(x) + 20, S: 150, dur: 6 }); },
   ghostdive: () => { WAZA.kage = 2.5; WAZA.kageT0 = t; WAZA.wzKage = true; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); setTimeout(() => { if (state !== "play") return; const e = wzMato()[0]; wzFx("ghostdive", { f: "me", dy: -58, S: 160, dur: 0.6 }); if (e) { WZ_UTSU = true; try { utsu(e, "teki"); } finally { WZ_UTSU = false; } } }, 2300); },
   fubuki: () => { WAZA.tome = 5; WAZA.kori = true; doFlash("220,245,255", 0.25); wzFx("fubuki", { f: "me", dx: 140, dy: -80, S: 320, dur: 1.4, kake: 1 }); wzFxTeki("koridzuke", { S: 190, dur: 5, until: () => WAZA.tome > 0 }); },
   hayate: (m, c) => { wzGuard(HAYATE.JIKAN, c); WAZA.hayate = HAYATE.JIKAN; wzFx("hayate", { f: "me", dx: -40, dy: -50, S: 150, dur: HAYATE.JIKAN }); }, /* v31.03 はやて＝とばずに 地面を 風を まとって 走る（ガード）。上の クリスタルも 風で 下へ すいよせる（息子さん「はやてと おいかぜが ほぼ 同じ」）。前は おいかぜと 同じく ふわっと とんだ */
@@ -9144,6 +9280,7 @@ const RENSHU = [ // v29.72 ユーザー「むずかしすぎる。やる人は �
     map: () => "------------------m------------------m------------------m---------c-c-c---------m------------------m------------------m---------c-c-c-----" },
   { id: "mix", namae: "ぜんぶ", s: "ゲート・あな・てき・いんせきが じゅんに 出る", a: 5, ins: ["chu", "chu"],
     map: () => "------------c-c-c------------A------------oo------------c-c------------e------------#------------c-c-c------------S------------m----------------oo------------e------------c-c-c------------M------------m------------c-c-c-----" },
+  { id: "boss", namae: "ボス", s: "落ちて くる 物を はね返して ボスを 落とす", a: 5, map: () => "--------------------" }, // v31.08 走りながら たたかう ボス戦（ためし）
 ];
 const RENSHU_HINT = [["o", "あな：ジャンプで とびこえる"], ["#", "岩：ジャンプで とびこえる"], ["|", "かべ：ダッシュで こわす"], ["e", "てき：ジャンプで よける"], ["m", "いんせき：赤い しるしから はなれる"], ["^", "高い クリスタル：ジャンプで 取る"], ["ao", "青 ゲート：通ると クリスタルが ふえる"], ["aka", "赤 ゲート：ジャンプで とびこえる"]];
 function renshuIu(text, sec = 2.8) { const el = $("renHint"); el.textContent = text; el.classList.add("on"); clearTimeout(renshuIu.t); renshuIu.t = setTimeout(() => el.classList.remove("on"), sec * 1000); }
@@ -9184,9 +9321,10 @@ function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニュー
   ["start", "over", "goal", "pause"].forEach(k => $(k).classList.remove("show")); $("room").classList.remove("show"); $("dex").classList.remove("show");
   reset(na, 0, R.map()); state = "play"; KAKU.t0 = performance.now(); KAKU.n = KAKU.sum = KAKU.osoi = 0;
   crystals = 100; setKazu(crystals); // 0 だと 1回 当たった だけで おわるので、はじめから 持って いる
-  HAYASA = STAGES[0].hayasa; reviveLeft = 999; TEST.miss = 0; // 速さは エリア1。おちても ぶつかっても つづく
+  HAYASA = STAGES[0].hayasa; reviveLeft = 999; TEST.miss = 0; if (id === "boss") { HAYASA = STAGES[na].hayasa; reviveLeft = bikeK("fukkatsu") || 0; rbHajime(); } /* ボスは ほんばんと 同じ まけ方 */ // 速さは エリア1。おちても ぶつかっても つづく
   if (R.ins) inseki.forEach((m, j) => { const kd = R.ins[j % R.ins.length]; Object.assign(m, { kd }, INSEKI_SHURUI[kd]); });
   TEST.hints = id === "kihon" ? [["", "タップで ジャンプ", 3]] : []; RENSHU_HINT.forEach(([c, text]) => { const i = [...MAP].findIndex(ch => ch === c || (GATES[ch] && (c === "ao" ? GATES[ch].shiki !== "-" : c === "aka" && GATES[ch].shiki === "-"))); if (i >= 0) TEST.hints.push([c, text, i - 11]); });
+  if (id === "boss") TEST.hints = []; else $("renHint").style.top = "";
   TEST.hints = TEST.hints.map(([c, text, i]) => ({ x: i * B, text })).sort((a, b) => a.x - b.x);
   $("tutBox").classList.remove("on");
   if (id === "tut") { TEST.hints = []; const doko = c => [...MAP].findIndex(ch => ch === c || (GATES[ch] && (c === "ao" ? GATES[ch].shiki !== "-" : c === "aka" && GATES[ch].shiki === "-")));
@@ -9196,7 +9334,7 @@ function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニュー
 }
 function renshuOwari() {
   const id = TEST.renshu, k = TEST.kekka || "", gl = /^ゴール/.test(k);
-  const ms = (TEST.miss || 0) + gateMiss, why = gl ? (ms ? `ゴール。ミス ${ms}回` : "ノーミスで ゴール") : k; clearTimeout(renshuIu.t); $("renHint").classList.remove("on");
+  const ms = (TEST.miss || 0) + gateMiss, why = gl && id === "boss" ? "ボスを たおした" : gl ? (ms ? `ゴール。ミス ${ms}回` : "ノーミスで ゴール") : k; clearTimeout(renshuIu.t); $("renHint").classList.remove("on");
   const kara = TEST.kara;
   if (id === "tut" && !kara) { showModal(() => {}, "チュートリアル おわり", `<p>${why}</p><p class="small">つぎは ${stName(0, 0)}。クリスタルを あつめて ゴールを めざす</p>`,
     [[`${stName(0, 0)} を はじめる`, () => { closeModal(); tutOwaru(); }], ["もう 一回", () => { closeModal(); renshuStart(id); }]]); $("mcv").style.display = "none"; return; }
