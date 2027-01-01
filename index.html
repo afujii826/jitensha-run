@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.04"; // ばんごう
+const BAN = "v31.05"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2726,6 +2726,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btMon.hit{filter:brightness(2.2) saturate(.4)}
 .btMon.fuwa{animation:btRun .6s steps(6) infinite,btFuwa 2.6s ease-in-out infinite}@keyframes btFuwa{0%,100%{margin-bottom:9%}50%{margin-bottom:15%}}.btMon.down{opacity:.25;filter:grayscale(1);animation:none}.btMon.L.down{opacity:1;filter:none} /* v30.55 まけた あいぼうは 消さない */
 @keyframes btRun{from{background-position:0 0}to{background-position:120% 0}}
+@media (orientation:landscape){.btMon.fuwa{animation-name:btRun,btFuwaY}}@keyframes btFuwaY{0%,100%{margin-bottom:calc(min(34vw,300px) * .14)}50%{margin-bottom:calc(min(34vw,300px) * .22)}} /* v31.05 ゴーストの うく 高さ：% は 画面の 横はば 基準で、スマホの 横画面だと HP バーの 下まで 浮いた（ユーザー「ゴスペクタで ノーダメージ 勝ち できない」）→ たて画面と 同じ くらい（体の はばの 約2わり）。タブレットは btFuwaP */
 @keyframes btFuyo{50%{translate:0 -10px}}.btMon.tomaru{background-position:0 0;animation:btFuyo 1.6s ease-in-out infinite}
 .btFxL{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .btFxL .pj{position:absolute;background-repeat:no-repeat;transition:left .4s linear,top .4s linear}
