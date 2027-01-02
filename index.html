@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.14"; // ばんごう
+const BAN = "v31.15"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2976,7 +2976,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
   </div>
   <div hidden><!-- まとめた 先から よぶ（ボタンの はたらきは そのまま） -->
-    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button><button id="mLogin"></button><button id="mStamp"></button>
+    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button><button id="mLogin"></button>
   </div>
   <div id="titleStages" style="display:none"></div>
   <div class="copy mCopy">© aoto fujii</div>
@@ -7359,13 +7359,17 @@ function loginShoIma(d = kyou()) { // お正月の ようす：{ n＝今日が �
   return { n, masu: Array.from({ length: n + 1 + nokori }, (_, i) => [{ k: "cr", n: i ? S.MAI : S.HAJIME }].concat(i === S.SAN - 1 ? [{ k: "it", id: ITEM_IDS[+y % ITEM_IDS.length], n: S.ZAI }] : [])) };
 }
 const STAMP_KAZU = 10; // スタンプカード 1まいの マス
-const loginMada = () => LOGIN.on && kyou() > ((SAVE.login || {}).d || ""); // まだ 今日 もらって いない（時計を もどしても 2回は もらえない）
+const loginD = () => { const L = SAVE.login || {}, d = L.d || "", k = kyou(); return !/^\d{4}-\d\d-\d\d$/.test(d) || (d === k && loginSho(k) && !(L.shoY === k.slice(0, 4) && L.shoN > 0)) ? "" : d; }; // v31.14 前の 版で 日づけが へんな 形（2027/1/2）で 入った 人・お正月なのに お正月の 分を もらって いない 人は、まだ もらって いない ことに する
+const loginMada = () => LOGIN.on && kyou() > loginD(); // まだ 今日 もらって いない（時計を もどしても 2回は もらえない）
 function loginMorau() { // うけとる
-  const d = kyou(), L = SAVE.login = SAVE.login || {}, sho = loginSho(d); if (!(d > (L.d || ""))) return null;
+  const d = kyou(), L = SAVE.login = SAVE.login || {}, sho = loginSho(d); if (!loginMada()) return null;
   let mono; if (sho) { const I = loginShoIma(d); mono = I.masu[I.n]; L.shoY = d.slice(0, 4); L.shoN = I.n + 1; } else { mono = loginKuji(); L.n = (L.n || 0) + 1; L.rek = (L.rek && L.rek.length < STAMP_KAZU ? L.rek : []).concat([mono[0]]); } // rek＝今の スタンプカードの 中身
-  L.d = d; okIreru(mono); save(); return { mono, sho };
+  L.d = d; L.mono = mono; okIreru(mono); save(); return { mono, sho };
 }
+function loginKyouMono() { const L = SAVE.login || {}; return L.mono || (loginSho(L.d || "") && L.shoN ? loginShoIma(L.d).masu[L.shoN - 1] : []); } // さいごに もらった 中身
+const loginKyouBun = () => loginMada() ? "今日の ぶんを うけとる" : "今日は もらった：" + loginKyouMono().map(x => `${okNamae(x)} ×${x.n}`).join("・"); // きろくの 行（v31.14 ユーザー「ログインボーナスを 見れない」＝うけとると 行が 消えて いた → いつも 出す）
 function loginOpen() {
+  if (!loginMada()) { stampOpen(); return; }
   const sho = loginSho(kyou()), uke = () => { const r = loginMorau(), bx = $("mText").querySelector(".lgB,.okuri"); if (!r || !bx) { closeModal(); return; }
     bx.className = "kx okuri okFit"; okMorau(bx, r.mono, { ato: closeModal }); setBtns([["とじる", closeModal]]); };
   showModal(() => {}, sho ? "お正月ボーナス" : "ログインボーナス", "", [["とじる", uke]]); $("mcv").style.display = "none"; // Android の もどるでも うけとる
@@ -9427,8 +9431,8 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
   $("mText").appendChild(box);
 }
 $("mMise").onclick = () => menuMatome("ショップ", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車ショップ", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan", 1]] : []).concat([["おくりもの", "コードで プレゼントを うけとる", "mOkuri", !KOKAN.on]])); // v30.66 お店 → ショップ、じてん車や → じてん車ショップ、間を あけて こうかん・おくりもの（ユーザー） // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
-$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen(); $("mLogin").onclick = () => loginOpen(); $("mStamp").onclick = () => stampOpen();
-$("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"], ["スタンプカード", "ログインで もらえる もの", "mStamp"]].concat(loginMada() ? [["ログインボーナス", "今日の ぶんを うけとる", "mLogin"]] : []));
+$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen(); $("mLogin").onclick = () => loginOpen();
+$("mKiroku").onclick = () => menuMatome("きろく", (LOGIN.on ? [["スタンプカード", loginKyouBun(), "mLogin"]] : []).concat([["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]));
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
   const R = RENSHU.find(r => r.id === id); if (!R) return;
   TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, R.a); // けしきは きまった エリア（進んだ 人の 今の エリアだと 速すぎる）
