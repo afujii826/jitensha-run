@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.13"; // ばんごう
+const BAN = "v31.14"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2540,14 +2540,18 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 .lgM{position:relative;min-height:84px;box-sizing:border-box;border:2px solid rgba(92,200,255,.55);border-radius:12px;background:linear-gradient(180deg,rgba(30,70,140,.7),rgba(10,24,56,.9));padding:5px 8px;color:#fff}
 .lgM small{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#cfe6ff;height:20px}.lgM em{font-style:normal;font-size:12px;color:#06203f;background:#7fe6ff;border-radius:9px;padding:1px 8px}
 .lgM>div{display:flex;justify-content:center;gap:8px}.lgM span{display:flex;align-items:center;gap:4px}.lgM b{font-size:19px;color:#fff}.lgM .kkGem svg{width:34px;height:34px;display:block}
-.lgM.ima{border-color:#7fe6ff;box-shadow:0 0 14px rgba(90,210,255,.75)}.lgM.sumi>div{opacity:.4}.lgM.toku{border-color:#e8c15a}.lgM.toku.ima{box-shadow:0 0 14px rgba(255,214,110,.6)}
+.lgM.ima{border-color:#7fe6ff;box-shadow:0 0 14px rgba(90,210,255,.75)}.lgM.toku{border-color:#e8c15a}.lgM.toku.ima{box-shadow:0 0 14px rgba(255,214,110,.6)}
 .lgG>.lgM:last-child:nth-child(odd){grid-column:1/-1}
-.lgM .lgS{position:absolute;right:50%;top:50%;width:66px;height:66px;translate:50% -40%;rotate:-10deg}
-.lgB .lgT{text-align:center;margin:10px 0 0!important;color:#cfe6ff}
+.lgM .lgS{position:absolute;right:3px;top:3px;width:42px;height:42px;rotate:-10deg;pointer-events:none}.lgM.sumi em{margin-right:42px}
+.lgB .lgT,.stp .lgT{text-align:center;margin:10px 0 0!important;color:#cfe6ff}
 .lgE{flex:none;display:block;width:100%;height:120px;object-fit:cover;border-radius:12px;margin:0 0 10px}
-@media (orientation:landscape) and (max-height:520px){#modal#modal .card:has(.lgB){max-width:min(860px,94vw)}#modal#modal .card:has(.okFit){max-width:480px}#modal .card:has(.lgB) h1,#modal .card:has(.okFit) h1{font-size:24px;margin:0 0 6px}#modal .card:has(.lgB) h1{line-height:52px}.okFit .okHako{width:124px;height:108px;margin:4px auto 0}.okFit .kxScroll{padding-bottom:4px}.okFit .kxBot .btn{padding:7px}.okFit .okMidashi{font-size:20px!important;margin:0!important}.okFit .okSub{margin:0!important;font-size:14px!important}.lgG{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}.lgG>.lgM:last-child:nth-child(odd){grid-column:auto}.lgM{padding:4px;min-height:100px}.lgM small{flex-wrap:wrap;font-size:12px;height:34px;align-content:flex-start;justify-content:center;gap:0 4px}.lgM em{font-size:11px;padding:0 6px}.lgM>div{gap:4px}.lgM span{flex-direction:column;gap:0}.lgM b{font-size:15px}.lgM .lgS{width:54px;height:54px}.lgE{position:absolute;right:14px;top:10px;width:168px;height:56px;margin:0}.lgB .lgT{margin-top:6px!important}.lgB .kxBot{justify-content:center}.lgB .kxBot .btn{flex:0 1 320px;padding:7px}}
-.lgM>div:has(span+span){gap:4px}.lgM>div:has(span+span) b{font-size:15px}.lgM>div:has(span+span) .kkGem svg{width:26px;height:26px}.lgM>div:has(span+span) .itIc{width:32px!important;height:32px!important}.lgM.sumi>div{opacity:.22}
+@media (orientation:landscape) and (max-height:520px){#modal#modal .card:has(.lgB){max-width:min(860px,94vw)}#modal#modal .card:has(.okFit){max-width:480px}#modal .card:has(.lgB) h1,#modal .card:has(.okFit) h1{font-size:24px;margin:0 0 6px}#modal .card:has(.lgB) h1{line-height:52px}.okFit .okHako{width:124px;height:108px;margin:4px auto 0}.okFit .kxScroll{padding-bottom:4px}.okFit .kxBot .btn{padding:7px}.okFit .okMidashi{font-size:20px!important;margin:0!important}.okFit .okSub{margin:0!important;font-size:14px!important}.lgG{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}.lgG>.lgM:last-child:nth-child(odd){grid-column:auto}.lgM{padding:4px;min-height:100px}.lgM small{flex-wrap:wrap;font-size:12px;height:34px;align-content:flex-start;justify-content:center;gap:0 4px}.lgM em{font-size:11px;padding:0 6px}.lgM>div{gap:4px}.lgM span{flex-direction:column;gap:0}.lgM b{font-size:15px}.lgM .lgS{width:34px;height:34px;top:20px;right:2px}.lgM.sumi em{margin-right:0}.lgE{position:absolute;right:14px;top:10px;width:168px;height:56px;margin:0}.lgB .lgT{margin-top:6px!important}.lgB .kxBot{justify-content:center}.lgB .kxBot .btn{flex:0 1 320px;padding:7px}}
+.lgM>div:has(span+span){gap:4px}.lgM>div:has(span+span) b{font-size:15px}.lgM>div:has(span+span) .kkGem svg{width:26px;height:26px}.lgM>div:has(span+span) .itIc{width:32px!important;height:32px!important}
 @media (orientation:landscape) and (max-height:370px){.okFit .okHako{width:84px;height:70px}.okFit .okGot{margin-top:2px}.okFit .okG{padding:3px 6px}.okFit .okG .dgIc,.okFit .okG .itIc{width:36px!important;height:36px!important}}
+#modal#modal .card:has(.stp){height:auto;max-height:calc(100dvh - 24px)}#modal .card:has(.stp) h1{font-size:30px}.stp .kxBot{justify-content:center}.stp .kxBot .btn2{min-width:160px}
+.stG{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.stG .lgM{min-height:86px;padding:4px 2px}.stG .lgM small{padding-left:4px;height:16px}.stG .lgM span{flex-direction:column;gap:0}.stG .lgM b{font-size:14px}.stG .lgM .lgS{width:28px;height:28px;top:2px;right:2px}.stG .lgM .dgIc{width:36px!important;height:36px!important}.stG .lgM .itIc{width:34px!important;height:34px!important}.stG .lgM .kkGem svg{width:30px;height:36px}
+.stD{margin-top:10px;display:flex;flex-direction:column;gap:6px}.stD>div{background:rgba(0,0,0,.28);border:1px solid rgba(110,190,255,.3);border-radius:10px;padding:5px 10px;text-align:left}.stD small{font-size:13px;font-weight:800;color:#bfe3ff}.stD p{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 0!important}.stD span{display:flex;align-items:center;gap:2px}.stD b{font-size:15px;color:#fff}.stD .dgIc{width:32px!important;height:32px!important}.stD .kkGem svg{width:22px;height:22px;display:block}
+@media (orientation:landscape) and (max-height:520px){#modal#modal .card:has(.stp){max-width:min(860px,94vw)}#modal .card:has(.stp) h1{font-size:22px;margin:0 0 4px}.stp .kxTab{padding:5px 2px}.stp .lgT{margin-top:6px!important}.stG{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.stG .lgM{min-height:78px}.stG .lgM small{justify-content:flex-start;height:16px}.stD{flex-direction:row}.stD>div{flex:1;padding:4px 8px}.stp .kxBot{margin-top:6px}.stp .kxBot .btn2{padding:6px 16px}}
 /* v30.60 こうかん B レース案（チャッピー kokan_B_sousa.png）。kk の クラスは 結果画面と かぶる ので kx に */
 #modal .card:has(.kx){max-width:480px;height:min(820px,calc(100dvh - 24px));display:flex;flex-direction:column;padding:12px 14px 12px;box-sizing:border-box;background:linear-gradient(180deg,rgba(10,26,56,.35) 0,rgba(8,18,40,.93) 120px,rgba(6,14,32,.97)),url(img/bg_1.webp) center top/auto 170px no-repeat,#0a1630;border:1px solid rgba(110,190,255,.35);box-shadow:inset 0 0 24px rgba(60,150,255,.18)}
 #modal .card:has(.kx) #mcv{display:none}
@@ -2972,7 +2976,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
   </div>
   <div hidden><!-- まとめた 先から よぶ（ボタンの はたらきは そのまま） -->
-    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button><button id="mLogin"></button>
+    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button><button id="mLogin"></button><button id="mStamp"></button>
   </div>
   <div id="titleStages" style="display:none"></div>
   <div class="copy mCopy">© aoto fujii</div>
@@ -7352,10 +7356,11 @@ function loginShoIma(d = kyou()) { // お正月の ようす：{ n＝今日が �
   const L = SAVE.login || {}, y = d.slice(0, 4), S = LOGIN.SHO, n = L.shoY === y ? L.shoN || 0 : 0, nokori = hiNo(y + "-" + S.MADE) - hiNo(d);
   return { n, masu: Array.from({ length: n + 1 + nokori }, (_, i) => [{ k: "cr", n: i ? S.MAI : S.HAJIME }].concat(i === S.SAN - 1 ? [{ k: "it", id: ITEM_IDS[+y % ITEM_IDS.length], n: S.ZAI }] : [])) };
 }
+const STAMP_KAZU = 10; // スタンプカード 1まいの マス
 const loginMada = () => LOGIN.on && kyou() > ((SAVE.login || {}).d || ""); // まだ 今日 もらって いない（時計を もどしても 2回は もらえない）
 function loginMorau() { // うけとる
   const d = kyou(), L = SAVE.login = SAVE.login || {}, sho = loginSho(d); if (!(d > (L.d || ""))) return null;
-  let mono; if (sho) { const I = loginShoIma(d); mono = I.masu[I.n]; L.shoY = d.slice(0, 4); L.shoN = I.n + 1; } else mono = loginKuji();
+  let mono; if (sho) { const I = loginShoIma(d); mono = I.masu[I.n]; L.shoY = d.slice(0, 4); L.shoN = I.n + 1; } else { mono = loginKuji(); L.n = (L.n || 0) + 1; L.rek = (L.rek && L.rek.length < STAMP_KAZU ? L.rek : []).concat([mono[0]]); } // rek＝今の スタンプカードの 中身
   L.d = d; okIreru(mono); save(); return { mono, sho };
 }
 function loginOpen() {
@@ -7368,6 +7373,25 @@ function loginOpen() {
   box.innerHTML = `<img class="lgE" src="img/ui_shogatsu.webp" alt=""><div class="kxScroll"><div class="lgG" style="--n:${I.masu.length}">${I.masu.map((A, i) => `<div class="lgM${i < I.n ? " sumi" : i === I.n ? " ima" : ""}${i ? "" : " toku"}"><small>${i + 1}日目${i === I.n ? "<em>今日</em>" : ""}</small><div>${A.map(x => `<span>${kxIc(x)}<b>×${x.n}</b></span>`).join("")}</div>${i < I.n ? `<img class="lgS" src="img/ui_stamp.webp" alt="">` : ""}</div>`).join("")}</div>
     <p class="lgT">1月7日まで。1日 1回 もらえる</p></div><div class="kxBot"><button class="btn kxGo" id="lgGo">うけとる ›</button></div>`;
   $("lgGo").onclick = uke;
+}
+// ---------- スタンプカード（v31.13 ユーザー「何 もらえるか 見たいから スタンプカードを 作って、きろくから 見れる ように」。見た目は チャッピー soudan/login/login_an.png） ----------
+function stampOpen(tab) {
+  const d = kyou(), L = SAVE.login || {}, sho = loginSho(d), moratta = L.d === d, shoN = L.shoY === d.slice(0, 4) ? L.shoN || 0 : 0;
+  const shoAru = sho || (d.slice(5, 7) === "01" && shoN > 0); if (!shoAru) tab = "dly"; else if (!tab) tab = sho ? "sho" : "dly";
+  showModal(() => {}, "スタンプカード", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
+  const box = document.createElement("div"); box.className = "kx stp"; $("mText").appendChild(box);
+  const mono = A => A.map(x => `<span>${kxIc(x)}<b>×${x.n}</b></span>`).join(""), stamp = `<img class="lgS" src="img/ui_stamp.webp" alt="もらった">`;
+  let naka;
+  if (tab === "sho") { const masu = loginShoIma(d).masu.slice(0, shoN + (sho ? Math.max(0, hiNo(d.slice(0, 4) + "-" + LOGIN.SHO.MADE) - hiNo(d) + (moratta ? 0 : 1)) : 0));
+    naka = `<div class="lgG" style="--n:${masu.length}">${masu.map((A, i) => { const ima = moratta ? i === shoN - 1 : i === shoN; return `<div class="lgM${i < shoN ? " sumi" : ""}${ima && sho ? " ima" : ""}${i ? "" : " toku"}"><small>${i + 1}日目${ima && sho ? "<em>今日</em>" : ""}</small><div>${mono(A)}</div>${i < shoN ? stamp : ""}</div>`; }).join("")}</div>
+      <p class="lgT">${sho ? "1月7日まで。1日 1回 もらえる" : "お正月ボーナスは おわった"}</p>`;
+  } else { const R = L.rek || [];
+    const KURAI = [["よく 出る", q => q[0] >= 10], ["ときどき", q => q[0] >= 5 && q[0] < 10], ["めったに 出ない", q => q[0] < 5]];
+    naka = `<div class="stG">${Array.from({ length: STAMP_KAZU }, (_, i) => { const x = R[i], ima = moratta && !sho && i === R.length - 1; return `<div class="lgM${x ? " sumi" : ""}${ima ? " ima" : ""}"><small>${i + 1}</small><div>${x ? mono([x]) : ""}</div>${x ? stamp : ""}</div>`; }).join("")}</div>
+      <p class="lgT">${sho && !R.length ? "1月8日から。1日 1回 はこを あけて もらう" : "1日 1回 はこを あけて もらう"}</p>
+      <div class="stD">${KURAI.map(([t, f]) => `<div><small>${t}</small><p>${LOGIN.KUJI.filter(f).map(q => q[1] === "it" ? `<span class="stZ">${itemIc(ITEM_IDS[0], 30)}<b>ざいりょう ×${q[2]}</b></span>` : mono([q[1] === "dg" ? { k: "dg", id: q[3], n: q[2] } : { k: "cr", n: q[2] }])).join("")}</p></div>`).join("")}</div>`; }
+  box.innerHTML = (shoAru ? `<div class="kxTabs"><button class="kxTab${tab === "sho" ? " on" : ""}" data-t="sho">お正月</button><button class="kxTab${tab === "dly" ? " on" : ""}" data-t="dly">デイリー</button></div>` : "") + `<div class="kxScroll">${naka}</div><div class="kxBot"><button class="btn2" id="stX">とじる</button></div>`;
+  box.querySelectorAll(".kxTab").forEach(b => b.onclick = () => stampOpen(b.dataset.t)); $("stX").onclick = closeModal;
 }
 // かくし おくりもの：もらった 時に すぐ サイフへ 入れて（とちゅうで とじても なくならない）、見せるのは 画面が あいてから
 function okuriAgeru(mono, midashi, sub) { okIreru(mono); (SAVE.okQ = SAVE.okQ || []).push({ mono, midashi, sub }); save(); }
@@ -9387,8 +9411,8 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
   $("mText").appendChild(box);
 }
 $("mMise").onclick = () => menuMatome("ショップ", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車ショップ", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan", 1]] : []).concat([["おくりもの", "コードで プレゼントを うけとる", "mOkuri", !KOKAN.on]])); // v30.66 お店 → ショップ、じてん車や → じてん車ショップ、間を あけて こうかん・おくりもの（ユーザー） // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
-$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen(); $("mLogin").onclick = () => loginOpen();
-$("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]].concat(loginMada() ? [["ログインボーナス", "今日の ぶんを うけとる", "mLogin"]] : []));
+$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen(); $("mLogin").onclick = () => loginOpen(); $("mStamp").onclick = () => stampOpen();
+$("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"], ["スタンプカード", "ログインで もらえる もの", "mStamp"]].concat(loginMada() ? [["ログインボーナス", "今日の ぶんを うけとる", "mLogin"]] : []));
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
   const R = RENSHU.find(r => r.id === id); if (!R) return;
   TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, R.a); // けしきは きまった エリア（進んだ 人の 今の エリアだと 速すぎる）
