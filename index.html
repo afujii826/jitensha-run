@@ -4631,7 +4631,7 @@ function rbTick(dt) {
   if (!R.owari) rbMichi();
   const ok = rbOkisa(), dx = Math.min(viewW - (P.x - camX) - 386 * ok * 0.57, 520), H0 = viewW < 700 ? 330 : 275, yure = Math.sin(t * 2.2) * 12;
   const tomaru = WAZA.tome > 0;
-  if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "落ちて くる 物を ダッシュか わざで はね返す", 3.6); } }
+  if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "ダッシュか わざで はね返す", 3.6); } }
   else if (R.ph === "sora") { R.rel += (dx - R.rel) * Math.min(1, dt * 5); R.h += (H0 + yure - R.h) * Math.min(1, dt * 6);
     if (R.furi > 0 && (R.furi -= dt) <= 0) { R.furi = 0; R.nageT = t; if (R.fe) rbHikkake(R.mono); else { rbOtosu(R.mono, 0, R.aka); if (R.mono === "iwa" && !R.han && !R.aka) setTimeout(() => { if (RB === R && state === "play" && R.ph === "sora") rbOtosu("iwa", 60); }, 850); } }
     if (tomaru) { /* 時間が 止まって いる */ }
