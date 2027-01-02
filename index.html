@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.15"; // ばんごう
+const BAN = "v31.16"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2557,6 +2557,18 @@ code.k{background:#1b2740;border-radius:5px;padding:1px 6px;font-size:13px;color
 @media (orientation:portrait){#modal#modal .card:has(.stp) h1{font-size:28px}}
 @media (orientation:landscape) and (max-height:520px){#modal#modal .card:has(.stp) h1{padding-right:0}.stp .lgE{display:none}.stp .lgG .lgM.sumi>div,.stp .lgG .lgM.sumi em{margin-right:0}}
 @media (orientation:landscape) and (max-height:350px){#modal#modal .card:has(.stp){max-height:calc(100dvh - 8px);padding:5px 24px 10px;border-image-width:42px 20px 26px 20px}#modal#modal .card:has(.stp) h1{font-size:18px;margin:0 0 2px}.stp .kxTabs{margin-bottom:4px}.stp .kxTab{padding:3px 2px}.stG .lgM{min-height:68px;padding:1px 2px}.stG .lgM small{height:12px}.stG .lgM .kkGem svg{height:28px}.stG .lgM .dgIc,.stG .lgM .itIc{width:28px!important;height:28px!important}.stp .lgT{margin-top:3px!important;font-size:13px}.stD{margin-top:4px}.stD>div{padding:2px 8px}.stD p{gap:0 10px}.stp .kxBot{margin-top:4px}.stp .kxBot .btn2{padding:3px 16px;font-size:15px}}
+/* お正月カード（v31.16 ユーザー「お正月感が ない」→ 3案から「初日の出と 富士山（赤）」。台紙は チャッピー stampcard_sho_tate/yoko.png） */
+#modal#modal#modal .card:has(.shoC){height:auto;max-height:calc(100dvh - 24px);background:none;border:0 solid transparent;border-radius:0;box-shadow:none;backdrop-filter:none;border-image:url(img/ui_stampcard_sho_tate.webp) 340 24 100 24 fill/162px 12px 48px 12px stretch;padding:164px 20px 32px}
+#modal#modal#modal .card:has(.shoC) h1{font-size:28px;line-height:1.1;margin:0 0 6px;padding:0;background:none;color:#fff;text-shadow:0 2px 0 rgba(90,0,8,.6)}
+.shoC .lgE{display:none}.shoC .kxTab{background:rgba(70,0,8,.75);color:#ffe9d6;border-color:rgba(255,235,215,.55)}.shoC .kxTab.on{background:#fff3e2;color:#a80d1a;border-color:#fff}
+.shoC .lgM{background:#fff6ea;border-color:#f0d9bd;color:#14233f;min-height:80px}.shoC .lgM small{color:#14233f}.shoC .lgM b{color:#14233f}.shoC .lgM em{background:#c8141f;color:#fff}
+.shoC .lgM.toku{border-color:#e0b252}.shoC .lgM.ima{border-color:#ff5a3c;box-shadow:0 0 0 2px #ffb59a}
+.shoC .lgM img.lgS{width:36px;height:36px;object-position:-99px 0;background:#c8141f;-webkit-mask:url(img/ui_stamp.webp) center/100% 100% no-repeat;mask:url(img/ui_stamp.webp) center/100% 100% no-repeat}.shoC .lgM.sumi em{margin-right:36px}.shoC .lgM.sumi>div{margin-right:14px}
+.shoC .lgT{color:#fff!important}.shoC .kxBot{justify-content:center}.shoC .kxBot .btn2{background:#fff3e2;color:#14233f;border-color:#e0b252}.shoC .kxBot .btn{background:#fff3e2;color:#a80d1a;box-shadow:0 3px 0 rgba(60,0,6,.6);text-shadow:none}
+@media (orientation:portrait) and (max-height:720px){#modal#modal#modal .card:has(.shoC){border-image-width:128px 12px 40px 12px;padding:130px 20px 26px}#modal#modal#modal .card:has(.shoC) h1{font-size:25px;margin-bottom:4px}.shoC .lgM{min-height:72px;padding:3px 8px}.shoC .lgM img.lgS{width:28px;height:28px}.shoC .lgM.sumi em{margin-right:28px}.shoC .lgG{gap:6px}.shoC .lgT{margin-top:6px!important}.shoC .kxBot .btn2,.shoC .kxBot .btn{padding:8px 16px}}
+@media (orientation:landscape) and (max-height:520px){#modal#modal#modal .card:has(.shoC){max-width:min(860px,94vw);border-image:url(img/ui_stampcard_sho_yoko.webp) 166 48 96 48 fill/72px 21px 42px 21px stretch;padding:12px 26px 22px}#modal#modal#modal .card:has(.shoC) h1{font-size:27px;line-height:38px;height:38px;margin:0 0 22px;text-align:left;padding:0 0 0 14px}
+.shoC .lgM{min-height:92px;padding:4px}.shoC .lgM small{height:32px}.shoC .lgM img.lgS{width:32px;height:32px;top:20px;right:2px}.shoC .lgM.sumi em,.shoC .lgM.sumi>div{margin-right:0}}
+@media (orientation:landscape) and (max-height:350px){#modal#modal#modal .card:has(.shoC){max-height:calc(100dvh - 8px);border-image-width:56px 18px 32px 18px;padding:8px 24px 14px}#modal#modal#modal .card:has(.shoC) h1{font-size:22px;line-height:30px;height:30px;margin-bottom:16px}}
 /* v30.60 こうかん B レース案（チャッピー kokan_B_sousa.png）。kk の クラスは 結果画面と かぶる ので kx に */
 #modal .card:has(.kx){max-width:480px;height:min(820px,calc(100dvh - 24px));display:flex;flex-direction:column;padding:12px 14px 12px;box-sizing:border-box;background:linear-gradient(180deg,rgba(10,26,56,.35) 0,rgba(8,18,40,.93) 120px,rgba(6,14,32,.97)),url(img/bg_1.webp) center top/auto 170px no-repeat,#0a1630;border:1px solid rgba(110,190,255,.35);box-shadow:inset 0 0 24px rgba(60,150,255,.18)}
 #modal .card:has(.kx) #mcv{display:none}
@@ -7380,7 +7392,7 @@ function loginOpen() {
   showModal(() => {}, sho ? "お正月ボーナス" : "ログインボーナス", "", [["とじる", uke]]); $("mcv").style.display = "none"; // Android の もどるでも うけとる
   const box = document.createElement("div"); $("mText").appendChild(box);
   if (!sho) { box.className = "kx okuri okFit"; box.innerHTML = `<div class="kxScroll okMain"><div class="okHako"><img src="img/ui_okuri_a.webp" alt=""></div><p class="okT">今日の おくりもの。何が 出るかな</p></div><div class="kxBot"><button class="btn kxGo" id="lgGo">あける ›</button></div>`; $("lgGo").onclick = uke; return; }
-  const I = loginShoIma(); box.className = "kx lgB";
+  const I = loginShoIma(); box.className = "kx lgB shoC";
   box.innerHTML = `<img class="lgE" src="img/ui_shogatsu.webp" alt=""><div class="kxScroll"><div class="lgG" style="--n:${I.masu.length}">${I.masu.map((A, i) => `<div class="lgM${i < I.n ? " sumi" : i === I.n ? " ima" : ""}${i ? "" : " toku"}"><small>${i + 1}日目${i === I.n ? "<em>今日</em>" : ""}</small><div>${A.map(x => `<span>${kxIc(x)}<b>×${x.n}</b></span>`).join("")}</div>${i < I.n ? `<img class="lgS" src="img/ui_stamp.webp" alt="">` : ""}</div>`).join("")}</div>
     <p class="lgT">1月7日まで。1日 1回 もらえる</p></div><div class="kxBot"><button class="btn kxGo" id="lgGo">うけとる ›</button></div>`;
   $("lgGo").onclick = uke;
@@ -7390,7 +7402,7 @@ function stampOpen(tab) {
   const d = kyou(), L = SAVE.login || {}, sho = loginSho(d), moratta = L.d === d, shoN = L.shoY === d.slice(0, 4) ? L.shoN || 0 : 0;
   const shoAru = sho || (d.slice(5, 7) === "01" && shoN > 0); if (!shoAru) tab = "dly"; else if (!tab) tab = sho ? "sho" : "dly";
   showModal(() => {}, "スタンプカード", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
-  const box = document.createElement("div"); box.className = "kx stp"; $("mText").appendChild(box);
+  const box = document.createElement("div"); box.className = "kx stp" + (tab === "sho" ? " shoC" : ""); $("mText").appendChild(box);
   const mono = A => A.map(x => `<span>${kxIc(x)}<b>×${x.n}</b></span>`).join(""), stamp = `<img class="lgS" src="img/ui_stamp.webp" alt="もらった">`;
   let naka;
   if (tab === "sho") { const masu = loginShoIma(d).masu.slice(0, shoN + (sho ? Math.max(0, hiNo(d.slice(0, 4) + "-" + LOGIN.SHO.MADE) - hiNo(d) + (moratta ? 0 : 1)) : 0));
