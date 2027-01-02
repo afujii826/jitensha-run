@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.12"; // ばんごう
+const BAN = "v31.13"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2972,7 +2972,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
     <button class="mt" id="mSet"><b>せってい</b><small>画めん・音</small></button>
   </div>
   <div hidden><!-- まとめた 先から よぶ（ボタンの はたらきは そのまま） -->
-    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button>
+    <button id="mShop"></button><button id="mDex"><small id="mDexN"></small></button><button id="mStat"></button><button id="mNou"><small id="mNouN"></small></button><button id="mBike"></button><button id="mRank"></button><button id="mKokan"></button><button id="mOkuri"></button><button id="mLogin"></button>
   </div>
   <div id="titleStages" style="display:none"></div>
   <div class="copy mCopy">© aoto fujii</div>
@@ -7341,7 +7341,7 @@ const LOGIN = { on: true,
   KUJI: [[20, "cr", 30], [20, "cr", 50], [8, "cr", 100], [2, "cr", 300], [18, "dg", 1, "ameS"], [10, "dg", 2, "ameS"], [7, "dg", 1, "ameM"], [3, "dg", 1, "ameL"], [9, "it", 1], [3, "dg", 1, "kyuu"]], // [出やすさ, しゅるい, 数, id]
   SHO: { KARA: "01-01", MADE: "01-07", HAJIME: 1000, MAI: 300, SAN: 3, ZAI: 5 } }; // お正月：さいしょの 日 1000、あとは 300、3日目に 自転車の ざいりょう
 const KAKUSHI = { PF_KAZU: 6, PF: 1000, ZERO: 500, PITA: 77, PITA_CR: 777, NADE: 10, NADE_CR: 100 }; // かくし：ちがう 面で れんぞく パーフェクト・じぶんで 1こも とらずに ゴール・ぴったり 77 で ゴール・モンスター画面の あいぼうを 10回 タップ
-const kyou = () => QS.get("hi") && /^(127\.|localhost)/.test(location.hostname) ? QS.get("hi") : new Date().toLocaleDateString("sv"); // 2027-01-03（?hi= は 手元の ためし だけ）
+const kyou = () => QS.get("hi") && /^(127\.|localhost)/.test(location.hostname) ? QS.get("hi") : (d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"))(new Date()); // 2027-01-03（?hi= は 手元の ためし だけ）
 const hiNo = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5);
 const loginSho = d => d.slice(5) >= LOGIN.SHO.KARA && d.slice(5) <= LOGIN.SHO.MADE;
 function loginKuji() { // くじを 1回 ひく
@@ -7352,7 +7352,7 @@ function loginShoIma(d = kyou()) { // お正月の ようす：{ n＝今日が �
   const L = SAVE.login || {}, y = d.slice(0, 4), S = LOGIN.SHO, n = L.shoY === y ? L.shoN || 0 : 0, nokori = hiNo(y + "-" + S.MADE) - hiNo(d);
   return { n, masu: Array.from({ length: n + 1 + nokori }, (_, i) => [{ k: "cr", n: i ? S.MAI : S.HAJIME }].concat(i === S.SAN - 1 ? [{ k: "it", id: ITEM_IDS[+y % ITEM_IDS.length], n: S.ZAI }] : [])) };
 }
-const loginMada = () => LOGIN.on && kyou() > ((SAVE.login || {}).d || "") && Object.keys(SAVE.done || {}).length > 0; // まだ 今日 もらって いない（時計を もどしても 2回は もらえない）。はじめての 人は 1面 クリアの 後から
+const loginMada = () => LOGIN.on && kyou() > ((SAVE.login || {}).d || ""); // まだ 今日 もらって いない（時計を もどしても 2回は もらえない）
 function loginMorau() { // うけとる
   const d = kyou(), L = SAVE.login = SAVE.login || {}, sho = loginSho(d); if (!(d > (L.d || ""))) return null;
   let mono; if (sho) { const I = loginShoIma(d); mono = I.masu[I.n]; L.shoY = d.slice(0, 4); L.shoN = I.n + 1; } else mono = loginKuji();
@@ -7387,8 +7387,10 @@ function kakushiGoal(perfect, moto) { // moto＝ボーナスを 足す 前の �
 }
 function kakushiNade(mon) { const K = SAVE.kakushi = SAVE.kakushi || {}; if (K.nade || mon.id !== SAVE.partner || !(mon.st > 0)) return; kakushiNade.n = kakushiNade.id === mon.id ? (kakushiNade.n || 0) + 1 : 1; kakushiNade.id = mon.id;
   if (kakushiNade.n >= KAKUSHI.NADE) { K.nade = 1; okuriAgeru([{ k: "cr", n: KAKUSHI.NADE_CR }], "ひみつの おくりもの", "あいぼうも うれしそう"); okuriMiseru(); } }
-function loginMiru() { // メニューに 来た 時：まだなら ログインボーナス → のこって いる おくりもの
-  if (DEMO && $("start").classList.contains("show") && !$("modal").classList.contains("show") && !$("splash")) { if (loginMada()) loginOpen(); else okuriMiseru(); }
+function loginMiru(kai = 0) { // メニューに 来た 時：まだなら ログインボーナス → のこって いる おくりもの。ほかの 画面が 出て いる 時は 待って もう 一度
+  clearTimeout(loginMiru.t); if (!$("start").classList.contains("show") || !DEMO) return;
+  if ($("modal").classList.contains("show") || $("splash")) { if (kai < 60) loginMiru.t = setTimeout(() => loginMiru(kai + 1), 1000); return; }
+  if (loginMada()) loginOpen(); else okuriMiseru();
 }
 let KK_MITA = 0;
 async function kkShiraseMiru() { // メニューに もどった 時：とどいた もうしこみ・へんじを 1回だけ 知らせる（本物の 時だけ）
@@ -9385,8 +9387,8 @@ function menuMatome(title, rows) { // メニューの まとめ：えらぶと �
   $("mText").appendChild(box);
 }
 $("mMise").onclick = () => menuMatome("ショップ", [["たまごの ショップ", "たまごを 買う", "mShop"], ["じてん車ショップ", "とくべつな じてん車を 作る・強く する", "mBike"]].concat(KOKAN.on ? [["こうかん" + (kkBadge() ? '<i class="mBadge in">!</i>' : ""), "友だちと アイテム・たまご・モンスターを こうかん", "mKokan", 1]] : []).concat([["おくりもの", "コードで プレゼントを うけとる", "mOkuri", !KOKAN.on]])); // v30.66 お店 → ショップ、じてん車や → じてん車ショップ、間を あけて こうかん・おくりもの（ユーザー） // v29.82 こうかんは まだ かくして ある（?kokan=mock／1）
-$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen();
-$("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]]);
+$("mKokan").onclick = kkOpen; $("mOkuri").onclick = () => okOpen(); $("mLogin").onclick = () => loginOpen();
+$("mKiroku").onclick = () => menuMatome("きろく", [["ステータス", "レベル・クリスタルなどの きろく", "mStat"], ["ずかん", "見つけた 数 " + $("mDexN").textContent, "mDex"], ["のうりょく", "おぼえた わざ " + $("mNouN").textContent, "mNou"], ["ランキング", "友だちと レベル・クリスタルを くらべる", "mRank"]].concat(loginMada() ? [["ログインボーナス", "今日の ぶんを うけとる", "mLogin"]] : []));
 function renshuStart(id, kara) { // kara "ren"＝れんしゅうの メニューから（おわったら メニューに もどる）
   const R = RENSHU.find(r => r.id === id); if (!R) return;
   TEST = null; const mon = SAVE.mons.find(x => x.id === SAVE.partner) || null, na = Math.min(STAGES.length - 1, R.a); // けしきは きまった エリア（進んだ 人の 今の エリアだと 速すぎる）
