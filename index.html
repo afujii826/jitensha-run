@@ -8558,8 +8558,8 @@ function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげ�
 }
 const RENDA_K = { shadow: 0.55, ishitsubute: 0.55 }; /* v30.95 玉が 大きく 描かれた 絵は 小さく して ほかと そろえる */
 const HINOKO_S = 170; /* v30.94 ユーザー「さすがに 小さい、見えない」コースの ひのこの 絵の 大きさ 80→170（玉は 絵の 約0.57） */
-const RENDA_KB = { V: 420, GEN: 1400, KAZU: 1.3 }; /* v31.09 息子さん「コースで ひやみずの ダメージが ない」（2〜4発 いる 間に 敵が 来て ぶつかる）→ 1発ごとに はじく（V＝はじく 速さ、GEN＝止まる はやさ）＋光る、KAZU＝当てる 数の きめ（前 2） */
-function hinokoKazu() { return Math.max(2, Math.min(4, Math.ceil(RENDA_KB.KAZU * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
+const RENDA_KB = { V: 420, GEN: 1400, KAZU: 2 }; /* v31.09 息子さん「コースで ひやみずの ダメージが ない」（2〜4発 いる 間に 敵が 来て ぶつかる）→ 1発ごとに はじく（V＝はじく 速さ、GEN＝止まる はやさ）＋光る、KAZU＝当てる 数の きめ（1-2 ユーザー「手ごたえだけ」→ 数は 前の まま 2〜6） */
+function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(RENDA_KB.KAZU * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
 const RENDA_IRO = { hinoko: "255,150,60", hiyamizu: "120,200,255", dokuzuki: "190,90,240", shadow: "150,90,220", ishitsubute: "205,170,120" };
 const RENDA_IWA = 60; /* v30.98 岩の 見た目の 高さ（連打の 玉が 当たる はんい） */
 function rendaKabe(sx, sh, tx, th) { /* v30.98 玉の 通り道に ある 鉄の柱・岩・雷雲（いちばん 手前）。ユーザー「連打わざは 当たるけど 壊せない」 */
