@@ -3771,7 +3771,7 @@ function tekiTaosu(x, h, col) {
   for (let i = 0; i < 18; i++) parts.push({ x, h, b: 0, vx: (Math.random() - .5) * 420, vh: Math.random() * 420, life: 0.9, kind: "star" });
 }
 function tekiHit(x, nani = "しょうがいぶつ") { // てき・岩・いんせきが 当った：クリスタルが 半分（0 の 時は ゲームオーバー）
-  gateMiss++;
+  gateMiss++; rbMiss();
   if (crystals <= 0) { if (!bikeRevive()) crash("クリスタル 0 で<br>" + nani + "に ぶつかった"); return; }
   const dv = bikeK("mamori") || 2, before = crystals; crystals = Math.floor(crystals / dv); const lost = before - crystals; // まもりの じてん車 ÷1.8〜1.4
   if (nani !== "雷雲" || !se("raiun")) SND.kurau(); setKazu(crystals, "ouch"); /* v30.82 雷雲は ビリッ（ユーザー「ドカッ でなく ビリッ・バチッ」） */ shake = 0.5; if (HAJIKE.on && fxImg("hit_hb")) { fx("hit_hb", { x0: P.x + 34, h0: P.y + 66, dur: 0.32, S: 300 }); } else doFlash("255,60,60", 0.22); pop(P.x, 150, "÷" + dv, AKA_MOJI, 52);
@@ -4597,18 +4597,24 @@ function update(dt) {
 // ---------- v31.08 コースの ボス戦（1体目：どうくつの 岩の ゴーレム） ----------
 // 走りながら：右上の ボスが 物を 落とす → ダッシュ・あいぼうの わざで はね返す → ボスが 落ちて ダウン → ウイリー（タップ）・ダッシュ・下アタック・わざ・ライドで 集中攻撃。絵は ぜんぶ チャッピー
 var RB = null; // ボス戦の じょうたい（ふつうの コースは null）。var：さいしょの reset(0) は ここより 前に 走る
-const RBK = { HP: 160, DAN: [1, 2, 2, 3], DOWN: 6, OCHI: 0.55, FURI: 0.6, // DAN＝落ちるまでに はね返す 数（1回目・2回目…）、DOWN＝ダウンの びょう
-  MA: [2.7, 2.3, 1.9], // 落とす 間（体力が へるほど 短い）
+const RBK = { HP: 200, DAN: 2, DOWN: 6, OCHI: 0.55, FURI: 0.6, // DAN＝落ちるまでに はね返す 数、DOWN＝ダウンの びょう
+  MA: [2.1, 1], // 落とす 間（体力 半分まで・半分から）
+  HAN: 0.5, // 体力が ここまで へったら 後半（よろい・れんぞく・起き上がり。ユーザー 1/2「半分切るまでは 2と3、半分切ると 4・5・6」）
+  JUN: ["toge", "-toge", "~kabe", "-kabe", "~toge", "tsurara", "-iwa", "~iwa", "kobushi"], // 前半の 順番：-＝はね返せない 赤い 岩、~＝ひっかけ（空中で 止まってから 落ちる）
+  REN: [["-toge", "-kabe", "o", "toge"], ["-iwa", "-toge", "kabe"], ["-kabe", "o", "-toge", "kobushi"]], GAP: 1.25, // 後半の れんぞく：さいごの 1こだけ はね返せる。o＝あな、GAP＝つぎが 来るまでの びょう
+  HIKKAKE: { IKU: 0.45, MATSU: 0.75, OTI: 0.28, MAE: 215, H: 175 }, // ひっかけ：空中で 止まる 時間・主人公の どれだけ 前か
+  OKI: { T: 1.2, ATO: 0.55, KATAMARU: 0.3 }, // 起き上がり：T＝地めんを たたくまで、KATAMARU＝こうげきした あと ジャンプ できない びょう（よくばると 当たる）
   DMG: { hane: 7, waza: [1.3, 3.5], renda: [0.3, 1], dash: [0, 4], drill: [0, 4], tap: [0, 0.7], ride: [0, 0.6] }, // [空中, ダウン中]
-  MONO: { toge: { W: 92, H: 99, r: 40, ta: 66, v: 110, mawaru: 1 }, kabe: { W: 84, H: 132, r: 36, ta: 92, v: 0 }, iwa: { W: 74, H: 84, r: 34, ta: 58, v: 170, mawaru: 1 }, kobushi: { W: 104, H: 98, r: 44, ta: 68, v: 260, mate: 0.35 } }, // ta＝当たる 高さ、v＝左へ 進む 速さ
-  E: { uki: [386, 291], furi: [351, 318], itai: [392, 277], down: [464, 197] } };
-const rbSrc = k => "img/boss_golem_" + k + ".webp", rbMono = k => "img/rb_" + k + ".webp";
-const rbDan = () => RB.hp > RBK.HP * 0.66 ? 0 : RB.hp > RBK.HP * 0.33 ? 1 : 2, rbIru = () => RBK.DAN[Math.min(RBK.DAN.length - 1, RB.kai)];
+  MONO: { toge: { W: 92, H: 99, r: 40, ta: 66, v: 110, mawaru: 1 }, kabe: { W: 84, H: 132, r: 36, ta: 92, v: 0 }, iwa: { W: 74, H: 84, r: 34, ta: 58, v: 170, mawaru: 1 }, kobushi: { W: 104, H: 98, r: 44, ta: 68, v: 260, mate: 0.35 }, nami: { W: 262, H: 70, r: 42, ta: 52, v: 420 } }, // ta＝当たる 高さ、v＝左へ 進む 速さ
+  E: { uki: [386, 291], furi: [351, 318], itai: [392, 277], down: [464, 197], yuki: [414, 307], yfuri: [402, 352], yitai: [434, 308], okiru: [451, 324] } };
+const rbSrc = k => "img/boss_golem_" + k + ".webp", rbMono = (k, aka) => "img/rb_" + (aka ? "aka_" : "") + k + ".webp";
+const rbDan = () => RB.han ? 1 : 0, rbIru = () => RBK.DAN, rbNeru = () => RB.ph === "down" || RB.ph === "okiru"; // rbNeru＝地めんに いる（こうげきが よく きく）
+const rbV = kd => RBK.MONO[kd].v * (1 + 0.2 * rbDan()), rbTabi = (kd, dx) => { const m = RBK.MONO[kd].mate || 0; return RBK.OCHI + m + (dx - HAYASA * m) / (HAYASA + rbV(kd)); }; // 落としてから 主人公に とどくまでの びょう
 function rbHajime() { // reset の あとに よぶ
-  for (const k in RBK.E) loadImg(rbSrc(k)); for (const k in RBK.MONO) loadImg(rbMono(k));
+  for (const k in RBK.E) loadImg(rbSrc(k)); for (const k in RBK.MONO) if (k !== "nami") loadImg(rbMono(k)); for (const k of ["toge", "kabe", "iwa", "nami"]) loadImg(rbMono(k, true));
   const b = { rb: "boss", kind: "boss", x: P.x + viewW, x0: P.x, b: 0, h: 260, vh: 0, jt: 0, ph: 0, alive: true, suri: true, tried: true };
   teki.push(b);
-  RB = { b, ph: "kuru", t: 0, hp: RBK.HP, hpMi: RBK.HP, rel: viewW, x: P.x + viewW, h: 300, n: 0, kai: 0, machi: 1.3, furi: 0, hitT: -9, whT: -9, tobuT: -9, drCd: 0, tama: [], se: false, bag: [], iu: {}, tigai: 0 };
+  RB = { b, ph: "kuru", t: 0, hp: RBK.HP, hpMi: RBK.HP, rel: viewW, x: P.x + viewW, h: 300, n: 0, kai: 0, machi: 1.3, furi: 0, hitT: -9, whT: -9, tobuT: -9, drCd: 0, tama: [], se: false, bag: [], iu: {}, tigai: 0, han: false, ren: null, renN: 0 };
   WAZA.hissatsuN = 0; GOAL_X = 1e9; rbMichi();
 }
 function rbMichi() { // 道を 先へ 先へ つぎたす（あな・クリスタル。平らな 地めん）
@@ -4627,11 +4633,10 @@ function rbTick(dt) {
   const tomaru = WAZA.tome > 0;
   if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "落ちて くる 物を ダッシュか わざで はね返す", 3.6); } }
   else if (R.ph === "sora") { R.rel += (dx - R.rel) * Math.min(1, dt * 5); R.h += (H0 + yure - R.h) * Math.min(1, dt * 6);
-    if (R.furi > 0) { R.furi -= dt; if (R.furi <= 0) { R.furi = 0; rbOtosu(R.mono, 0); if (R.mono === "iwa") setTimeout(() => { if (RB === R && state === "play" && R.ph === "sora") rbOtosu("iwa", 60); }, 850); R.nageT = t; R.machi = RBK.MA[rbDan()]; } }
-    else if (!tomaru && (R.machi -= dt) <= 0) { const lx = P.x + HAYASA * (RBK.FURI + RBK.OCHI) + dx; // 落ちる 所と、とびこえて 着地する 所に あなが ない 時だけ 落とす
-      if (!R.bag.length) R.bag = [["toge", "kabe"], ["toge", "kabe", "tsurara", "iwa"], ["kobushi", "kabe", "iwa", "tsurara", "toge"]][rbDan()].slice(); R.mono = R.bag[0];
-      if (!rbAna(lx - 430, lx + (R.mono === "iwa" ? 640 : 300))) { R.bag.shift();
-        if (R.mono === "tsurara") { rbTsurara(); R.machi = RBK.MA[rbDan()] * 0.8; R.furiMi = t; } else { R.furi = RBK.FURI; beep(300, 520, 0.25, "triangle", 0.07); } } } }
+    if (R.furi > 0 && (R.furi -= dt) <= 0) { R.furi = 0; R.nageT = t; if (R.fe) rbHikkake(R.mono); else { rbOtosu(R.mono, 0, R.aka); if (R.mono === "iwa" && !R.han && !R.aka) setTimeout(() => { if (RB === R && state === "play" && R.ph === "sora") rbOtosu("iwa", 60); }, 850); } }
+    if (tomaru) { /* 時間が 止まって いる */ }
+    else if (R.ren) { R.renT += dt; const q = R.ren[0]; if (q && R.renT >= q.t - 0.4 && R.furi <= 0) { R.ren.shift(); R.mono = q.kd; R.aka = q.aka; R.fe = false; R.furi = 0.4; beep(q.aka ? 180 : 300, q.aka ? 300 : 520, 0.2, "triangle", 0.07); } if (!q && R.renT > R.renE) { R.ren = null; R.machi = RBK.MA[1]; } }
+    else if (R.furi <= 0 && (R.machi -= dt) <= 0) { if (R.han) rbRen(dx); else rbTsugi(dx); } }
   else if (R.ph === "ochiru") { const u = Math.min(1, R.t / 0.6); R.x = R.x0 + (R.lx - R.x0) * u; R.h = R.h0 + (R.hd - R.h0) * u * u; if (u >= 1) { R.ph = "down"; R.t = 0; R.nokori = RBK.DOWN; R.kai++; R.n = 0; WAZA.hissatsuN = 1; shake = 0.6; impact(1.2, false, 0.6); fx("baku", { x0: R.x, h0: 50, dur: 0.6, S: 300 }); se("inseki") || kudakeOto(0.6);
       for (let i = 0; i < 14; i++) parts.push({ kind: "kemuri", x: R.x + (Math.random() - .5) * 240, h: Math.random() * 30, vx: (Math.random() - .5) * 260, vh: 20 + Math.random() * 60, life: 0.8, s: 22 + Math.random() * 22 }); } }
   else if (R.ph === "down") {
@@ -4641,57 +4646,87 @@ function rbTick(dt) {
       else R.nokori -= dt;
       if (WAZA.toppa > 0 && !R.dashZ) { R.dashZ = true; R.toT = t; rbAtari("dash"); } if (!(WAZA.toppa > 0)) R.dashZ = false;
       if (R.dr != null && t - R.dr > 0.26) { R.dr = null; WAZA.drill = true; P.vy = -1900; se("dash"); ghost(); }
-      if (R.nokori <= 0) rbAgaru(); }
+      if (R.nokori <= 0) { if (R.han) rbOkiru(); else rbAgaru(); } }
   }
+  else if (R.ph === "okiru") { P.x = Math.min(P.x, R.x - rbKyori()); WAZA.yoin = 0; for (const q of trail) q.y += (0 - q.y) * Math.min(1, dt * 7); // 起き上がり：光る → こぶしで 地めんを たたく → 岩の なみ
+    if (!R.tataku && R.t >= RBK.OKI.T) { R.tataku = true; shake = 0.6; impact(0.8, false, 0.4); se("inseki") || kudakeOto(0.6); fx("baku", { x0: R.x - 40, h0: 30, dur: 0.5, S: 240 }); teki.push({ rb: "mono", kd: "nami", aka: true, kind: "mono", x: R.x - 20, x0: R.x, lx: R.x, b: 0, h: 0, h0: 0, vh: 0, jt: 0, ph: 0, rot: 0, ot: 9, mt: 0, alive: true, tried: true, suri: false, yokoku: true }); for (let i = 0; i < 10; i++) parts.push({ kind: "kemuri", x: R.x - 60 + (Math.random() - .5) * 180, h: Math.random() * 20, vx: (Math.random() - .7) * 260, vh: 20 + Math.random() * 60, life: 0.7, s: 18 + Math.random() * 18 }); }
+    if (R.t >= RBK.OKI.T + RBK.OKI.ATO) { rbAgaru(); R.yoroiT = t; rbIu("yoroi", "岩の よろい　2回 つづけて はね返す", 3.4); } }
   else if (R.ph === "taoshi") { if ((R.bk = (R.bk || 0) - dt) <= 0 && R.t < 1.3) { R.bk = 0.16; fx("baku", { x0: R.x + (Math.random() - .5) * 200, h0: 30 + Math.random() * 110, dur: 0.5, S: 170 }); shake = 0.35; kudakeOto(0.3); }
     if (R.t > 1.35 && !R.owari) { R.owari = true; b.alive = false; R.se = false; const [w, h] = RBK.E.down; kudakeE(rbSrc("down"), R.x, -4, w * ok, h * ok, 20, w * ok * 0.3, h * ok * 0.5, 620, false); shake = 0.7; impact(1.6, false, 0.7); doFlash("190,235,255", 0.35); se("inseki"); se("smash"); fx("baku", { x0: R.x, h0: 80, dur: 0.7, S: 380 });
       for (let i = 0; i < 26; i++) parts.push({ x: R.x, h: 80, vx: (Math.random() - .6) * 700, vh: 250 + Math.random() * 500, life: 1.3, kind: "cry" }); const v = tekiHoubi() * 10; crystals += v; setKazu(crystals, "pop"); pop(R.x, 210, "+" + v, "#bff3ff", 56, true); GOAL_X = P.x + 1500; while (MAP.length * B < GOAL_X + 1800) { GH[MAP.length] = 0; MAP += "-"; } GH[MAP.length] = 0; } }
   if (R.ph === "sora" || R.ph === "kuru" || R.ph === "agari") R.x = P.x + R.rel;
-  b.x = R.x; b.b = 0; b.h = R.ph === "down" || R.ph === "taoshi" ? 18 : R.h - 24;
+  b.x = R.x; b.b = 0; b.h = rbNeru() || R.ph === "taoshi" ? 18 : R.h - 24;
   if (b.uta || b.sup) { b.cd = (b.cd == null ? 0.55 : b.cd) - dt; if (b.cd <= 0) { b.uta = false; b.cd = null; } } b.sup = WAZA.hissatsuT > 0; // 同じ わざは 0.55びょうに 1回まで。ライドの ダメージは 上で 出す
-  for (const o of R.tama) { o.t += dt; const u = Math.min(1, o.t / 0.38); o.x = o.x0 + (R.x - o.x0) * u; o.h = o.h0 + ((R.ph === "down" ? 70 : R.h) - o.h0) * u; o.rot -= dt * 16; if (u >= 1) { o.done = true; rbHaneAtaru(o); } }
+  for (const o of R.tama) { o.t += dt; const u = Math.min(1, o.t / 0.38); o.x = o.x0 + (R.x - o.x0) * u; o.h = o.h0 + ((rbNeru() ? 70 : R.h) - o.h0) * u; o.rot -= dt * 16; if (u >= 1) { o.done = true; rbHaneAtaru(o); } }
   R.tama = R.tama.filter(o => !o.done);
 }
 function rbAgaru() { const R = RB; R.ph = "agari"; R.t = 0; R.r0 = R.x - P.x; R.se = false; R.dr = null; R.machi = 1.2; R.furi = 0; WAZA.hissatsuN = 0; WAZA.hissatsuT = 0; WAZA.noru = Math.min(WAZA.noru, 0.2); shake = Math.max(shake, 0.25); beep(140, 260, 0.45, "sawtooth", 0.07); spark(R.x, 20, "170,225,255", 18, 420, 200); }
-function rbOtosu(kd, zure) { const K = RBK.MONO[kd], dx = RB.x - P.x; se("iwa", 0.5); teki.push({ rb: "mono", kd, kind: "mono", x: RB.x, x0: RB.x, lx: P.x + HAYASA * RBK.OCHI + dx + zure, b: 0, h: RB.h + 60, h0: RB.h + 60, vh: 0, jt: 0, ph: 0, rot: 0, ot: 0, mt: K.mate || 0, hinoHp: 2, alive: true, tried: true, yokoku: true }); }
+function rbTsugi(dx) { // 前半：つぎに 落とす 物。落ちる 所と、とびこえて 着地する 所に あなが ない 時だけ
+  const R = RB, K = RBK.HIKKAKE; if (!R.bag.length) R.bag = RBK.JUN.slice(); const s = R.bag[0], fe = s[0] === "~", aka = s[0] === "-", kd = s.replace(/[-~]/, "");
+  const lx = fe ? P.x + HAYASA * (RBK.FURI + K.IKU + K.MATSU + K.OTI) + Math.min(K.MAE, dx * 0.75) : P.x + HAYASA * (RBK.FURI + RBK.OCHI) + dx;
+  if (rbAna(lx - 430, lx + (kd === "iwa" ? 640 : 300))) return; R.bag.shift(); R.machi = RBK.MA[0] + (fe ? 0.5 : 0);
+  if (kd === "tsurara") { rbTsurara(); R.machi *= 0.8; return; }
+  R.mono = kd; R.fe = fe; R.aka = aka; R.furi = RBK.FURI; beep(aka ? 180 : 300, aka ? 300 : 520, 0.25, "triangle", 0.07);
+  if (aka) rbIu("aka", "赤い 岩は ジャンプで よける", 3.4); if (fe) rbIu("fe", "ひっかけ　落ちて くるまで まつ", 3); }
+function rbRen(dx) { // 後半：れんぞく こうげき。とどく 時こくを GAP ずつ ずらして、さいごの 1こだけ はね返せる。あなは 画面の 外に ほる
+  const R = RB, ptn = RBK.REN[R.renN % RBK.REN.length], sg = ptn.map((q, i) => ({ q, i })), mn = sg.filter(o => o.q !== "o").map(o => ({ kd: o.q.replace("-", ""), aka: o.q[0] === "-", i: o.i }));
+  const T0 = 0.4 + Math.max(...mn.map(o => rbTabi(o.kd, dx) - o.i * RBK.GAP)), soto = camX + viewW + 60, X = i => P.x + HAYASA * (T0 + i * RBK.GAP);
+  if (rbAna(X(0) - 430, soto)) return; // 見えて いる あなを こえてから
+  const c0 = Math.ceil(soto / B), c1 = Math.ceil((X(ptn.length - 1) + 760) / B), a = MAP.split(""); for (let i = c0; i < c1; i++) if (a[i] === "o") a[i] = "-";
+  for (const o of sg) if (o.q === "o") { const c = Math.round(X(o.i) / B) - 1; if (c <= c0) return; a[c] = a[c + 1] = "o"; for (const it of items) if (!it.got && it.x > (c - 0.5) * B && it.x < (c + 2.5) * B) it.h = 165; }
+  MAP = a.join(""); R.renN++; R.ren = mn.map(o => ({ kd: o.kd, aka: o.aka, t: T0 + o.i * RBK.GAP - rbTabi(o.kd, dx) })).sort((p, q) => p.t - q.t); R.renT = 0; R.renE = T0 + (ptn.length - 1) * RBK.GAP;
+  rbIu("ren", "青い 岩だけ はね返せる", 3.4); }
+function rbHikkake(kd) { se("iwa", 0.4); teki.push({ rb: "mono", kd, kind: "mono", fe: 1, ft: 0, x: RB.x, x0: RB.x - P.x, lx: RB.x, b: 0, h: RB.h + 60, h0: RB.h + 60, vh: 0, jt: 0, ph: 0, rot: 0, ot: 0, mt: 0, hinoHp: 2, alive: true, tried: true, yokoku: true }); }
+function rbOkiru() { const R = RB; R.ph = "okiru"; R.t = 0; R.okiT = t; R.tataku = false; R.dr = null; WAZA.hissatsuN = 0; WAZA.hissatsuT = 0; WAZA.noru = Math.min(WAZA.noru, 0.2); shake = Math.max(shake, 0.25); beep(110, 420, 1.1, "sawtooth", 0.07); ring(R.x, 90, "255,90,50", 200, 0.5, 8); rbIu("oki", "光ったら 手を 止めて ジャンプ", 2.6); }
+function rbMiss() { const R = RB; if (!R || !R.han || R.n < 1 || R.ph !== "sora") return; R.n = 0; R.missT = t; beep(420, 160, 0.3, "triangle", 0.08); pop(R.x, R.h + 70, "よろいが もどった", "#ffb199", 26, true); }
+function rbKikanai(e) { if (t - (e.kkT ?? -9) < 0.7) return; e.kkT = t; se("hajiku", 0.7); ring(e.x, e.h + 50, "255,110,70", 70, 0.3, 5); pop(e.x, e.h + 130, "きかない", "#ffb199", 24, true); }
+function rbOtosu(kd, zure, aka) { const K = RBK.MONO[kd], dx = RB.x - P.x; se("iwa", 0.5); teki.push({ rb: "mono", kd, aka: !!aka, kind: "mono", x: RB.x, x0: RB.x, lx: P.x + HAYASA * RBK.OCHI + dx + zure, b: 0, h: RB.h + 60, h0: RB.h + 60, vh: 0, jt: 0, ph: 0, rot: 0, ot: 0, mt: K.mate || 0, hinoHp: 2, alive: true, tried: true, yokoku: true }); }
 function rbTsurara() { const x = P.x + HAYASA, m = { x, b: 0, ph: "wait", t: 0, tried: true, rb: "mono", ...insekiShurui(0.5), tsu: true }; inseki = inseki.filter(q => q.ph !== "gone"); inseki.push(m); }
 function rbMonoTick(e, dt) { // 落とした 物：落ちる → ころがる・立つ。主人公に 当たる 判定
   const K = RBK.MONO[e.kd];
-  if (e.ot < RBK.OCHI) { e.ot += dt; const u = Math.min(1, e.ot / RBK.OCHI); e.x = e.x0 + (e.lx - e.x0) * u; e.h = e.h0 * (1 - u * u); if (u >= 1) { e.h = 0; shake = Math.max(shake, e.kd === "kabe" ? 0.3 : 0.18); se("iwa", 0.6); for (let i = 0; i < 6; i++) parts.push({ kind: "kemuri", x: e.x + (Math.random() - .5) * 70, h: Math.random() * 16, vx: (Math.random() - .5) * 160, vh: 15 + Math.random() * 40, life: 0.7, s: 14 + Math.random() * 14 }); } }
+  if (e.fe) { // ひっかけ：主人公の 前の 空中で ふるえて 止まる → ストンと 落ちる
+    if (WAZA.tome > 0) return; const Q = RBK.HIKKAKE, mae = Math.min(Q.MAE, (RB.x - P.x) * 0.75); e.ft += dt; const k = e.ft - Q.IKU - Q.MATSU;
+    if (k < 0) { const u = Math.min(1, e.ft / Q.IKU), w = 1 - (1 - u) * (1 - u); e.x = P.x + e.x0 + (mae - e.x0) * w + (u >= 1 ? Math.sin(t * 60) * 2.5 : 0); e.h = e.h0 + (Q.H - e.h0) * w; e.lx = P.x + mae; e.ot = 0; return; }
+    e.fe = 0; e.x0 = e.x; e.h0 = e.h; e.lx = P.x + mae + HAYASA * Q.OTI; e.ot = RBK.OCHI - 0.001; e.oti = 0; }
+  if (e.oti != null) { const Q = RBK.HIKKAKE; e.oti += dt; const u = Math.min(1, e.oti / Q.OTI); e.x = e.x0 + (e.lx - e.x0) * u; e.h = e.h0 * (1 - u * u); if (u >= 1) { e.oti = null; e.x0 = e.lx; e.h0 = 0; } }
+  else if (e.ot < RBK.OCHI) { e.ot += dt; const u = Math.min(1, e.ot / RBK.OCHI); e.x = e.x0 + (e.lx - e.x0) * u; e.h = e.h0 * (1 - u * u); if (u >= 1) { e.h = 0; shake = Math.max(shake, e.kd === "kabe" ? 0.3 : 0.18); se("iwa", 0.6); for (let i = 0; i < 6; i++) parts.push({ kind: "kemuri", x: e.x + (Math.random() - .5) * 70, h: Math.random() * 16, vx: (Math.random() - .5) * 160, vh: 15 + Math.random() * 40, life: 0.7, s: 14 + Math.random() * 14 }); } }
   else if (e.mt > 0) e.mt -= dt;
-  else if (!(WAZA.tome > 0)) { const v = K.v * (1 + 0.2 * rbDan()); e.x -= v * dt; if (K.mawaru) e.rot -= v * dt / (K.H * 0.45); }
-  if (e.x < P.x - 400) { e.alive = false; return; }
+  else if (!(WAZA.tome > 0)) { const v = rbV(e.kd); e.x -= v * dt; if (K.mawaru) e.rot -= v * dt / (K.H * 0.45); }
+  if (e.x < P.x - 400) { e.alive = false; return; } if (!e.aka && !e.sugi && e.x < P.x - 70) { e.sugi = true; rbMiss(); } // はね返さずに 通りすぎた
   if (e.suri || P.falling || P.crashed) return;
   const semeru = WAZA.slide > 0 || WAZA.toppa > 0, drill = WAZA.drill && P.vy < 0, d = e.x - P.x;
   if (d > K.r + (semeru ? 42 : 0) || d < -K.r || P.y - e.h >= K.ta || e.h - P.y > 78) return;
+  if (e.aka) { if (WAZA.kage > 0) { e.suri = true; return; } e.alive = false; rbKudaku(e); if (mamoriMae() || WAZA.shield > 0) { WAZA.shieldHit = t; WAZA.hitX = e.x; WAZA.hitH = e.h + 60; se("baria"); return; } tekiHit(e.x, e.kd === "nami" ? "岩の なみ" : "赤い 岩"); return; } // 赤い 物は ダッシュでも はね返せない
   if (semeru || drill || mamoriMae()) { rbHane(e, e.x, e.h + K.H * 0.5); return; }
   if (WAZA.kage > 0) { e.suri = true; return; }
   e.alive = false; rbKudaku(e);
-  if (WAZA.shield > 0) { WAZA.shieldHit = t; WAZA.hitX = e.x; WAZA.hitH = e.h + 60; se("baria"); return; } // バリア：はね返さずに よけるだけ
+  if (WAZA.shield > 0) { WAZA.shieldHit = t; WAZA.hitX = e.x; WAZA.hitH = e.h + 60; se("baria"); rbMiss(); return; } // バリア：はね返さずに よけるだけ
   tekiHit(e.x, "ボスの 岩");
 }
-function rbKudaku(e) { const K = RBK.MONO[e.kd]; kudakeE(rbMono(e.kd), e.x, e.h, K.W, K.H, 9, K.W * 0.2, K.H * 0.5, 380, false); }
+function rbKudaku(e) { const K = RBK.MONO[e.kd]; kudakeE(rbMono(e.kd, e.aka), e.x, e.h, K.W, K.H, 9, K.W * 0.2, K.H * 0.5, 380, false); }
 function rbHane(e, x, h) { // はね返した：ボスへ とんで いく（つららも）
-  if (!e.alive && e.rb !== "mono") return; e.alive = false; const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 50, "+" + v, "#bff3ff", 34, true);
+  if (!e.alive && e.rb !== "mono") return; if (e.aka) { rbKikanai(e); return; } e.alive = false; const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 50, "+" + v, "#bff3ff", 34, true);
   const K = RBK.MONO[e.kd] || { W: 50, H: 150 }; RB.tama.push({ src: e.kd ? rbMono(e.kd) : GAZOU.tsurara, W: K.W, H: K.H, x, h, x0: x, h0: h, t: 0, rot: e.rot || 0 });
   se("hajiku"); se("smash", 0.7); impact(0.7, false, 0.25); fx("hit_hb", { x0: x, h0: h, dur: 0.3, S: 260 }); ring(x, h, "255,255,255", 90, 0.4, 6);
 }
-function rbHaneAtaru(o) { const R = RB; if (R.owari || R.ph === "taoshi") return; fx("baku", { x0: R.x - 30, h0: R.ph === "down" ? 80 : R.h, dur: 0.55, S: 260 }); se("inseki"); shake = 0.4; for (let i = 0; i < 10; i++) parts.push({ kind: "rock", x: R.x - 20, h: R.ph === "down" ? 80 : R.h, b: 0, vx: (Math.random() - .5) * 420, vh: 60 + Math.random() * 360, life: 0.9, s: 5 + Math.random() * 8, rot: Math.random() * 6, sh: i % 3, iro: "#3b4454", fuchi: "rgba(120,200,255,.5)" });
+function rbHaneAtaru(o) { const R = RB; if (R.owari || R.ph === "taoshi") return; fx("baku", { x0: R.x - 30, h0: rbNeru() ? 80 : R.h, dur: 0.55, S: 260 }); se("inseki"); shake = 0.4; for (let i = 0; i < 10; i++) parts.push({ kind: "rock", x: R.x - 20, h: rbNeru() ? 80 : R.h, b: 0, vx: (Math.random() - .5) * 420, vh: 60 + Math.random() * 360, life: 0.9, s: 5 + Math.random() * 8, rot: Math.random() * 6, sh: i % 3, iro: "#3b4454", fuchi: "rgba(120,200,255,.5)" });
   rbHeru(RBK.DMG.hane); R.hitT = R.shiroT = t; if (R.ph !== "sora" || R.hp <= 0) return;
   if (++R.n >= rbIru()) rbOtiru(); }
-function rbOtiru() { const R = RB; R.ph = "ochiru"; R.t = 0; R.x0 = R.x; R.h0 = R.h; R.hd = 60; R.furi = 0; impact(1.5, false, 0.4);
+function rbOtiru() { const R = RB; R.ph = "ochiru"; R.t = 0; R.x0 = R.x; R.h0 = R.h; R.hd = 60; R.furi = 0; R.ren = null; R.fe = false; impact(1.5, false, 0.4);
   let lx = P.x + HAYASA * 0.6 + 200; while (rbAna(lx - 370, lx + 60)) lx += B / 2; R.lx = Math.max(lx, P.x + HAYASA * 0.6 + 200); // 下が あなで ない 所に 落ちる
   for (const e of teki) if (e.alive && e.rb === "mono") { e.alive = false; rbKudaku(e); } for (const m of inseki) if (m.rb) m.ph = "gone"; }
-function rbHeru(n) { const R = RB; if (R.hp <= 0) return; R.hp = Math.max(0, R.hp - n); if (R.hp > 0) return; // たおした
-  if (R.ph === "down") { R.ph = "taoshi"; R.t = 0; WAZA.noru = Math.min(WAZA.noru, 0.1); WAZA.hissatsuT = 0; slowMo = slowLen = 0.5; } else { R.hp = 1; if (R.ph === "sora") rbOtiru(); } } // 空中では たおれない：落ちて とどめ
+function rbHeru(n) { const R = RB; if (R.hp <= 0) return; const ha = RBK.HP * RBK.HAN;
+  if (!R.han && R.hp - n <= ha) { R.hp = ha; R.han = true; R.yoroiT = t; if (R.ph === "down") R.nokori = Math.min(R.nokori, 0.15); else { R.ren = null; shake = 0.5; se("inseki"); ring(R.x, R.h, "255,110,70", 220, 0.5, 9); R.furi = 0; R.machi = 1.8; rbIu("yoroi", "岩の よろい　2回 つづけて はね返す", 3); } return; } // 半分：かならず 後半に 入る（1回の ダウンで とばさない）
+  R.hp = Math.max(0, R.hp - n); if (R.hp > 0) return; // たおした
+  if (rbNeru()) { R.ph = "taoshi"; R.t = 0; WAZA.noru = Math.min(WAZA.noru, 0.1); WAZA.hissatsuT = 0; slowMo = slowLen = 0.5; } else { R.hp = 1; if (R.ph === "sora") rbOtiru(); } } // 空中では たおれない：落ちて とどめ
 function rbAtari(nani, col) { // ボスに 当たった。nani＝waza・renda・dash・drill・tap・ride
-  const R = RB; if (!R || R.ph === "kuru" || R.ph === "taoshi" || R.ph === "ochiru" || R.owari) return; const d = R.ph === "down", n = (RBK.DMG[nani] || [1, 2])[d ? 1 : 0]; if (!n) return;
+  const R = RB; if (!R || R.ph === "kuru" || R.ph === "taoshi" || R.ph === "ochiru" || R.owari) return; const d = rbNeru(), n = (RBK.DMG[nani] || [1, 2])[d ? 1 : 0] * (R.han && !d ? 0.4 : 1); if (!n) return;
   const oki = nani !== "tap" && nani !== "ride" && nani !== "renda", x = R.x - (d ? rbKyori() * 0.55 : 30), h = d ? 45 + Math.random() * 60 : R.h + (Math.random() - .5) * 40; R.hitT = t; if (oki) R.shiroT = t;
   fx("hit_hb", { x0: x, h0: h, dur: oki ? 0.34 : 0.22, S: oki ? 300 : 170 }); if (oki) { se("smash"); shake = Math.max(shake, 0.35); hitStop = Math.max(hitStop, 0.06); } else { if (nani !== "renda") se(R.oto = R.oto === "iwa" ? "hajiku" : "iwa", 0.45); shake = Math.max(shake, 0.1); }
   for (let i = 0; i < (oki ? 8 : 3); i++) parts.push({ kind: "rock", x, h, b: 0, vx: (Math.random() - .6) * 380, vh: 80 + Math.random() * 300, life: 0.7, s: 3 + Math.random() * 6, rot: Math.random() * 6, sh: i % 3, iro: "#3b4454", fuchi: "rgba(120,200,255,.5)" });
   rbHeru(n); }
 function rbTap() { // タップ：ダウンした ボスの 前では ウイリー アタック（ジャンプ しない）
-  if (!RB || !RB.se || RB.ph !== "down") return false; if (t - RB.whT < 0.07) return true; RB.whT = t; rbAtari("tap"); return true; }
+  if (!RB || !RB.se || !rbNeru()) return false; if (RB.ph === "okiru" && t - Math.max(RB.whT, RB.okiT) > RBK.OKI.KATAMARU) return false; /* 手を 止めたら ジャンプ できる */ if (t - RB.whT < 0.07) return true; RB.whT = t; rbAtari("tap"); return true; }
 function rbWaza(kind) { // true＝ここで うけた
   if (!RB) return false;
   if (kind === "two_tap" && has("hissatsu") && RB.ph !== "down") { const a = aibouPos(); pop(a.x + 60, a.h + 90, "ボスが 落ちたら つかえる", "#c8c8d0", 24, true); return true; }
@@ -4703,23 +4738,24 @@ function rbMuki() { // drawBike の 中：後ろの タイヤを じくに 前�
   if (e < 0.2) { const u = e / 0.2, a = -0.78 * (1 - u * u); ctx.translate(16 * Math.sin(Math.PI * Math.min(1, u * 1.2)), 0); ctx.translate(-30, 0); ctx.rotate(a); ctx.translate(30, 0); } }
 const rbRide = () => RB && RB.se && WAZA.noru > 0 ? 34 * Math.abs(Math.sin(t * 15.7)) : 0; // ライドで たたく 時の 前への つっこみ
 function rbDraw(e) { const x = e.x - camX; if (x < -260 || x > viewW + 320) return;
-  if (e.rb === "mono") { const K = RBK.MONO[e.kd], im = loadImg(rbMono(e.kd)); if (!imgOK(im)) return; const naka = e.ot < RBK.OCHI, u = Math.min(1, e.ot / RBK.OCHI);
+  if (e.rb === "mono") { const K = RBK.MONO[e.kd], im = loadImg(rbMono(e.kd, e.aka)); if (!imgOK(im)) return; const naka = e.ot < RBK.OCHI, u = Math.min(1, e.ot / RBK.OCHI);
     ctx.fillStyle = "rgba(0,0,0," + (0.15 + 0.25 * u) + ")"; ctx.beginPath(); ctx.ellipse((naka ? e.lx : e.x) - camX, sy(0) + 2, K.W * 0.5 * (0.4 + 0.6 * u), 6, 0, 0, 7); ctx.fill();
-    ctx.save(); ctx.translate(x, sy(e.h + K.H / 2 - 4)); ctx.rotate(e.rot); fDraw(im, "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(150,215,255,.55))", -K.W / 2, -K.H / 2, K.W, K.H); ctx.restore(); return; }
-  const R = RB, ok = rbOkisa(), d = R.ph === "down" || R.ph === "taoshi", it = t - R.hitT < 0.28, k = d ? "down" : R.ph === "ochiru" || it ? "itai" : R.furi > 0 || t - (R.nageT ?? -9) < 0.2 ? "furi" : "uki", im = loadImg(rbSrc(k)); if (!imgOK(im)) return;
-  const [w0, h0] = RBK.E[k], w = w0 * ok, h = h0 * ok, hk = it ? 1 - (t - R.hitT) / 0.28 : 0, by = d ? sy(-4) : sy(R.h) + h / 2;
+    ctx.save(); ctx.translate(x + (e.kd === "nami" ? K.W * 0.24 : 0), sy(e.h + K.H / 2 - 4)); ctx.rotate(e.rot); fDraw(im, e.aka ? "brightness(1.15) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(255,80,40,.7))" : "drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(150,215,255,.55))", -K.W / 2, -K.H / 2, K.W, K.H); ctx.restore(); return; }
+  const R = RB, ok = rbOkisa(), d = R.ph === "down" || R.ph === "taoshi", it = t - R.hitT < 0.28, oki = R.ph === "okiru", yo = R.han && (R.ph !== "agari" || R.t > 0.35) ? "y" : "", k = d ? "down" : oki ? (R.tataku ? "down" : "okiru") : R.ph === "ochiru" || it ? yo + "itai" : R.furi > 0 || t - (R.nageT ?? -9) < 0.2 ? yo + "furi" : yo + "uki", im = loadImg(rbSrc(k)); if (!imgOK(im)) return;
+  const [w0, h0] = RBK.E[k], w = w0 * ok, h = h0 * ok, hk = it ? 1 - (t - R.hitT) / 0.28 : 0, by = d || oki ? sy(-4) : sy(R.h) + h / 2;
   ctx.fillStyle = `rgba(0,0,0,${d ? 0.4 : 0.18})`; ctx.beginPath(); ctx.ellipse(x, sy(0) + 2, w * (d ? 0.48 : 0.3), 8, 0, 0, 7); ctx.fill();
-  ctx.save(); ctx.translate(x + (d ? 7 : 16) * hk * Math.sin(t * 70) + (R.ph === "taoshi" ? Math.sin(t * 80) * 6 : 0), by); const ib = d && !it ? 1 + Math.sin(t * 5) * 0.012 : 1 - 0.05 * hk; ctx.scale(2 - ib, ib); if (R.ph === "ochiru") ctx.rotate(0.35 * Math.min(1, R.t / 0.3));
-  fDraw(im, t - (R.shiroT ?? -9) < 0.11 ? "brightness(1.9) drop-shadow(0 0 7px rgba(200,235,255,.9))" : "brightness(1.12) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(130,205,255,.5))", -w / 2, -h, w, h); ctx.restore();
-  if (R.furi > 0) { const K = RBK.MONO[R.mono], mi = K && loadImg(rbMono(R.mono)), u = 1 - R.furi / RBK.FURI, s = 0.35 + 0.65 * Math.min(1, u * 1.4); if (imgOK(mi)) ctx.drawImage(mi, x - K.W * s / 2, sy(R.h) - h * 0.42 - K.H * s * 0.5, K.W * s, K.H * s); } }
+  ctx.save(); ctx.translate(x + (d ? 7 : 16) * hk * Math.sin(t * 70) + (R.ph === "taoshi" ? Math.sin(t * 80) * 6 : 0), by); const ib = d && !it ? 1 + Math.sin(t * 5) * 0.012 : 1 - 0.05 * hk; ctx.scale(2 - ib, ib); if (R.ph === "ochiru") ctx.rotate(0.35 * Math.min(1, R.t / 0.3)); if (oki && !R.tataku) { const u = R.t / RBK.OKI.T; ctx.translate(Math.sin(t * 60) * 3 * u, 0); ctx.rotate(u > 0.88 ? -0.3 * (u - 0.88) / 0.12 : 0.05 * u); }
+  fDraw(im, t - (R.shiroT ?? -9) < 0.11 ? "brightness(1.9) drop-shadow(0 0 7px rgba(200,235,255,.9))" : oki && !R.tataku && Math.sin(R.t * R.t * 26) > 0 ? "brightness(1.45) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(255,80,40,.95))" : yo && !d && !oki ? "brightness(1.12) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(255,130,70,.55))" : "brightness(1.12) drop-shadow(0 0 1.5px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(130,205,255,.5))", -w / 2, -h, w, h); ctx.restore();
+  if (R.furi > 0) { const K = RBK.MONO[R.mono], mi = K && loadImg(rbMono(R.mono, R.aka)), u = 1 - R.furi / (R.ren ? 0.4 : RBK.FURI), s = 0.35 + 0.65 * Math.min(1, u * 1.4); if (imgOK(mi)) ctx.drawImage(mi, x - K.W * s / 2, sy(R.h) - h * 0.42 - K.H * s * 0.5, K.W * s, K.H * s); } }
 function rbDrawMae() { for (const o of RB.tama) { const im = loadImg(o.src); if (!imgOK(im)) continue; ctx.save(); ctx.translate(o.x - camX, sy(o.h)); ctx.rotate(o.rot); ctx.drawImage(im, -o.W / 2, -o.H / 2, o.W, o.H); ctx.restore(); } }
 function rbBar(x, y, w) { // 体力バー＋「あと 何回 はね返すか」の しるし
   const R = RB, f = R.hp / RBK.HP, g = R.hpMi / RBK.HP; ctx.fillStyle = "rgba(10,18,32,.72)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 20, 8); ctx.fill();
   ctx.fillStyle = "#fff"; if (g > 0.005) { ctx.beginPath(); ctx.roundRect(x, y, w * g, 12, 5); ctx.fill(); }
-  if (f > 0.005) { const gr = ctx.createLinearGradient(0, y, 0, y + 12); const c = f > 0.66 ? ["#7fe0ff", "#1d86d8"] : f > 0.33 ? ["#ffd76a", "#e08a1a"] : ["#ff9a7a", "#d8321e"]; gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w * f, 12, 5); ctx.fill(); }
-  const fs = Math.max(15, 15 * dprNow() / sc); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.fillStyle = "#fff"; if (R.ph === "taoshi") return; const s = R.ph === "down" ? "チャンス" : "どうくつの ボス"; ctx.strokeText(s, x, y + 21); ctx.fillText(s, x, y + 21);
+  if (f > 0.005) { const gr = ctx.createLinearGradient(0, y, 0, y + 12); const c = !R.han ? ["#7fe0ff", "#1d86d8"] : f > 0.25 ? ["#ffd76a", "#e08a1a"] : ["#ff9a7a", "#d8321e"]; gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w * f, 12, 5); ctx.fill(); }
+  ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.fillRect(x + w * RBK.HAN - 1, y, 2, 12); // 半分の しるし
+  const fs = Math.max(15, 15 * dprNow() / sc); ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.7)"; ctx.fillStyle = "#fff"; if (R.ph === "taoshi") return; const s = R.ph === "down" ? "チャンス" : R.ph === "okiru" ? "あぶない" : "どうくつの ボス"; ctx.strokeText(s, x, y + 21); ctx.fillText(s, x, y + 21);
   if (R.ph === "down" && R.nokori > 0) { const q = R.nokori / RBK.DOWN, x1 = x + ctx.measureText(s).width + 12, w1 = x + w - x1; ctx.fillStyle = "rgba(10,18,32,.72)"; ctx.fillRect(x1, y + 24, w1, 8); ctx.fillStyle = "#ffd54a"; ctx.fillRect(x1, y + 24, w1 * q, 8); }
-  else { const n = rbIru(), z = fs * 0.42; for (let i = 0; i < n; i++) { const cx = x + w - z - (n - 1 - i) * z * 2.8, cy = y + 22 + fs * 0.5; ctx.beginPath(); ctx.moveTo(cx, cy - z); ctx.lineTo(cx + z, cy); ctx.lineTo(cx, cy + z); ctx.lineTo(cx - z, cy); ctx.closePath(); ctx.fillStyle = i < R.n ? "#ffd54a" : "rgba(10,18,32,.72)"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } } }
+  else { const n = rbIru(), z = fs * 0.42; for (let i = 0; i < n; i++) { const cx = x + w - z - (n - 1 - i) * z * 2.8, cy = y + 22 + fs * 0.5; ctx.beginPath(); ctx.moveTo(cx, cy - z); ctx.lineTo(cx + z, cy); ctx.lineTo(cx, cy + z); ctx.lineTo(cx - z, cy); ctx.closePath(); ctx.fillStyle = i < R.n ? "#ffd54a" : t - (R.missT ?? -9) < 0.6 ? "#e8402a" : "rgba(10,18,32,.72)"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); } } }
 
 // ---------- かく ----------
 const sy = h => GROUND_Y - h + syOff;
