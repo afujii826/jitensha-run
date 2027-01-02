@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.16"; // ばんごう
+const BAN = "v31.17"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -2218,7 +2218,7 @@ body.wzOn #wzBar{display:grid}
 #room #nextStageBtn{flex:0 1 auto;max-width:none;margin:0;font-size:20px;padding:10px 26px;white-space:nowrap}
 .shH{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.shH canvas{width:100%;max-width:340px;height:190px;display:block}
 .shNm{display:flex;flex-direction:column;align-items:center;gap:4px}.shNm .rkN b{font-size:26px}.shNm .rkN .bkLv{font-size:22px}.shNm .rkT{font-size:16px}
-.shAi{font-style:normal;font-size:14px;font-weight:900;padding:3px 16px;border-radius:10px;background:linear-gradient(#ffe08a,#d9a640);color:#3a2400}.shHashiru{margin:2px 0 0!important;font-size:16px!important;padding:6px 18px!important}
+.shAi{font-style:normal;font-size:14px;font-weight:900;padding:3px 16px;border-radius:10px;background:linear-gradient(#ffe08a,#d9a640);color:#3a2400;position:relative;cursor:pointer}.shAi::after{content:"";position:absolute;inset:-8px -24px -10px}.shHashiru{margin:2px 0 0!important;font-size:16px!important;padding:6px 18px!important}
 .shSt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.shSt>div{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(140,180,255,.25)}.shSt small{font-size:13px;font-weight:700;opacity:.85}.shSt b{font-size:26px;font-weight:900;color:#ffd54a;line-height:1.1}
 .shWzH{font-size:16px;font-weight:900;margin:10px 0 4px;text-align:left}.shWz{display:flex;flex-direction:column;gap:6px}.shWz>div{display:flex;align-items:center;gap:10px;padding:5px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(140,180,255,.25);font-size:16px;font-weight:800;text-align:left}
 .shYa{margin:10px 0 0;font-size:14px;font-weight:700;color:#cfe6ff;text-align:center}
@@ -6584,6 +6584,12 @@ function openRoom() {
 
 // v30.54 モンスター一覧（チャッピー 案 mock_room_a、ユーザー「位置が 変わっても いいから 全部 チャッピー案で」）：一覧は 絵・名前・Lv・すがた・タイプ・赤丸 だけ、タップで くわしい（たて＝べつの 画面、よこ＝右）、下に あいぼうと コースの ボタン
 let ROOM_SEL = null, ROOM_SHOSAI = false;
+// v31.17 「今の あいぼう」（くわしくの しるし・一らんの カード・下の 名前）を 2回 タップで 外す（ユーザー）。大きい 絵は 10回 タップの おくりもの なので 入れない
+const AI_TAP = { MS: 350, t: -1e9, lock: 0, tm: 0 };
+const aiLock = () => performance.now() < AI_TAP.lock; // 外した・えらんだ 直後の よぶんな タップは すてる
+function aiTap() { if (aiLock()) return true; const n = performance.now(); if (n - AI_TAP.t < AI_TAP.MS) { aiHazusu(); return true; } AI_TAP.t = n; return false; } // true＝もう すること なし
+function aiTapKesu(lock) { clearTimeout(AI_TAP.tm); AI_TAP.t = -1e9; if (lock) AI_TAP.lock = performance.now() + 500; }
+function aiHazusu() { aiTapKesu(true); SAVE.partner = -1; save(); renderRoom(); beep(600, 300, 0.25, "triangle", 0.08); }
 const roomYoko = () => matchMedia("(orientation:landscape)").matches;
 function roomJun() { const L = SAVE.mons, ai = L.filter(m => m.id === SAVE.partner && m.st > 0), ya = m => m.st > 0 && btYasumi(m) > 0; // あいぼう → ほか → 休み → たまご
   return ai.concat(L.filter(m => m.st > 0 && m.id !== SAVE.partner && !ya(m)), L.filter(m => m.id !== SAVE.partner && ya(m)), L.filter(m => m.st === 0)); }
@@ -6596,7 +6602,7 @@ function renderRoom() {
   const [na, nk] = playable();
   $("nextStageBtn").textContent = `${stName(na, nk)}　${STAGES[na].namae} へ`;
   $("nextStageBtn").onclick = () => start(na, nk);
-  const ai = SAVE.mons.find(x => x.id === SAVE.partner && x.st > 0); $("roomAi").innerHTML = ai ? `あいぼう：<b>${monYobi(ai)}</b>` : "";
+  const ai = SAVE.mons.find(x => x.id === SAVE.partner && x.st > 0); $("roomAi").innerHTML = ai ? `あいぼう：<b>${monYobi(ai)}</b>` : SAVE.mons.some(x => x.st > 0) ? "あいぼう：なし" : ""; $("roomAi").onclick = ai ? aiTap : null;
   if (!SAVE.mons.some(x => x.id === ROOM_SEL)) { ROOM_SEL = ai ? ai.id : SAVE.mons[0] ? SAVE.mons[0].id : null; ROOM_SHOSAI = false; }
   const yoko = roomYoko(); if (yoko) ROOM_SHOSAI = false;
   $("room").classList.toggle("shosai", ROOM_SHOSAI && !yoko);
@@ -6611,7 +6617,10 @@ function renderRoom() {
       + (mon.st === 0 ? (eggOK(mon) ? `<div class="rkT">たまご</div>` : `<div class="rkT">あと <b class="eggTimer" data-id="${mon.id}">${eggJikan(eggNokori(mon))}</b></div>`)
         : `<div class="rkT"><i class="keitai" style="--k:${mon.st - 1}"></i>${m.taipu || ""}</div>`)
       + (ya ? `<i class="rkYa">休み中</i>` : ""); // 休み中は バトル だけ 出られない（コースは 走れる）→ 小さい しるし だけ（ユーザー）
-    card.onclick = () => { ROOM_SEL = mon.id; ROOM_SHOSAI = true; renderRoom(); if (!roomYoko()) $("monShosai").scrollTop = 0; };
+    const hiraku = () => { ROOM_SEL = mon.id; ROOM_SHOSAI = true; renderRoom(); if (!roomYoko()) $("monShosai").scrollTop = 0; };
+    card.onclick = () => { if (aiLock()) return;
+      if (SAVE.partner !== mon.id || !(mon.st > 0)) { aiTapKesu(); hiraku(); return; }
+      if (aiTap()) return; if (roomYoko()) hiraku(); else AI_TAP.tm = setTimeout(() => { aiTapKesu(); if ($("room").classList.contains("show")) hiraku(); }, AI_TAP.MS); }; // たて画面は くわしくに かわるので、2回めを 少し 待つ
     grid.appendChild(card); const cv = card.querySelector("canvas"); roomMonDraw(cv, mon, idx);
     requestAnimationFrame(() => { const nm = card.querySelector(".rkN b"); let f = parseFloat(getComputedStyle(nm).fontSize); while (nm.scrollWidth > nm.clientWidth + 1 && f > 10) nm.style.fontSize = --f + "px"; });
     if (ROOM_SEL === mon.id) { selCard = card; selCv = cv; }
@@ -6632,7 +6641,8 @@ function renderRoom() {
     } else h += `<div class="shTama">${eggOK(mon) ? "かえせる" : `あと <b class="eggTimer" data-id="${mon.id}">${eggJikan(eggNokori(mon))}</b>`}</div>` + (eggOK(mon) ? `<button class="btn shShinka">かえす</button>` : "") + `<div class="shB"><button class="btn2 nigasu">にがす</button></div>`;
     S.innerHTML = h; const cv = S.querySelector("canvas"); roomMonDraw(cv, mon, 0); cv.addEventListener("click", () => kakushiNade(mon));
     const q = c => S.querySelector(c);
-    if (q(".shHashiru")) q(".shHashiru").onclick = () => { SAVE.partner = mon.id; save(); ROOM_POP = mon.id; renderRoom(); se("get"); };
+    if (q(".shAi")) q(".shAi").onclick = aiTap;
+    if (q(".shHashiru")) q(".shHashiru").onclick = () => { if (aiLock()) return; aiTapKesu(true); SAVE.partner = mon.id; save(); ROOM_POP = mon.id; renderRoom(); se("get"); };
     if (q(".shIku")) q(".shIku").onclick = () => ikuOpen(mon);
     if (q(".shShinka")) q(".shShinka").onclick = () => evolve(mon);
     q(".nigasu").onclick = () => nigasu(mon);
@@ -6683,7 +6693,7 @@ function evolve(mon) {
   SAVE.wallet -= cost;
   const m = MONSTERS[mon.sp], from = mon.st, before = monName(mon);
   mon.st++; mon.ms = {}; SAVE.dex[mon.sp] = Math.max(SAVE.dex[mon.sp] || 0, mon.st);
-  if (from === 0 && SAVE.partner < 0) SAVE.partner = mon.id;
+  if (from === 0 && SAVE.partner < 0 && !SAVE.mons.some(x => x !== mon && x.st > 0)) SAVE.partner = mon.id;
   save(); renderRoom();
   const title = from === 0 ? `${m.namae[0]} たんじょう` : "しんか";
   const text = from === 0 ? "たまごが かえった。" : `${before}　→　${m.namae[mon.st - 1]}`;
