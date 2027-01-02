@@ -3438,10 +3438,13 @@ function insK0(m) { return m.tsu && m.top ? Math.sqrt(1 - (NETSU.H0 - 45) / m.to
 function insekiShurui(r) { let k = "chu"; for (const [id, v] of Object.entries(INSEKI_SHURUI)) { if (r < v.p) { k = id; break; } r -= v.p; } return { kd: k, ...INSEKI_SHURUI[k] }; }
 // v29.90 序盤（エリア1〜3）は パーフェクトを 取りやすく（ユーザー「序盤は ほんの ちょっぴり 判定 甘く」「取りにくい 配置を 減らす」）：取れる はば 42→48、^ の となりの c を ジャンプの 山なりに 合わせる 105→120
 const JOBAN = { AREA: 3, MG: 48, YAMA: 120 };
+const RB_BA = { 8: "golem" }; // ボスが 出る 面：エリア番号（0から）の さいごの 面。ユーザー 1/2「地上・地下・森・空・闇・最後」＝いまは 地下（エリア 9）だけ
+const rbAru = (i, k) => !!RB_BA[i] && k === KU() - 1;
+var RB_YO = null; // ボスが 出る 前：{ x: ほんとうなら ゴールの 所 }。ゴールは 出さず、そのまま 走ると きゅうに ボスが 来る
 function reset(i = STG, k = SUB, demoMap = null) {
-  RB = null;
+  RB = RB_YO = null;
   STG = i; SUB = Math.min(k, KU() - 1); const stg = STAGES[i];
-  MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; HAYASA = stg.hayasa; buildGH(); camY = 0;
+  MAP = demoMap || subMaps(i)[SUB]; GOAL_X = (MAP.length + 1) * B; if (!demoMap && rbAru(i, SUB)) { RB_YO = { x: GOAL_X }; GOAL_X = 1e9; MAP += "-".repeat(45); } HAYASA = stg.hayasa; buildGH(); camY = 0;
   P = { x: 2 * B, y: 0, vy: 0, onGround: true, falling: false, crashed: false, dist: 0, tilt: 0 };
   items = []; gates = []; pops = []; parts = []; rocks = []; teki = []; inseki = []; orbs = []; flash = null; gateMiss = 0; lastCell = -1; gliding = false; glideUsed = false; glideA = 0;
   for (let i = 0; i < MAP.length; i++) {
@@ -4363,7 +4366,7 @@ function crash(why) {
 function endGame(why) {
   if (!TEST && !DEMO && state === "play") { pfRenKazoe(false); kakushiMiss(); kakushiOchita(); }
   state = "end"; endTimer = 1.0; if (TEST) TEST.kekka = "ミス：" + why;
-  $("overWhy").innerHTML = why;
+  $("overWhy").innerHTML = why + (!TEST && RB && SAVE.rbT ? "<br><span class='small'>リトライは ボスから</span>" : "");
 }
 
 const PF_REN = { KAZU: 5, PT: 5 }; /* v31.01 息子さん「Lv100 の あとに 新しい わざが 来たら 使えない → ステージ 5回 れんぞく パーフェクトで ポイント」：Lv100 の あいぼうで 5回 れんぞく → そだてポイント +PT（ptPlus＝レベル いがいで もらった ぶん） */
@@ -4381,7 +4384,7 @@ function goal() {
   const first = !isDone(STG, SUB), hb = first ? Math.round(S.HAJIME_BONUS * stageMax(STG, SUB)) : 0;
   if (hb > 0) { pop(P.x, 250, "★ +" + hb, "#ffd54a", 48); crystals += hb; setKazu(crystals, "pop"); }
   const akiMae = STAGES.map((_, a) => areaOpen(a)); // ◆・クリアを 書く 前に ひらいて いた エリア
-  const perfect = items.length > 0 && items.every(it => it.got) && gateMiss === 0, pb = perfect ? Math.round(S.PERFECT_BONUS * stageMax(STG, SUB)) : 0;
+  const KZ = rbKazu(), perfect = KZ.n > 0 && KZ.g >= KZ.n && gateMiss === 0, pb = perfect ? Math.round(S.PERFECT_BONUS * stageMax(STG, SUB)) : 0;
   pfRenKazoe(perfect);
   if (perfect) {
     pop(P.x, 310, "PERFECT +" + pb, "#7ff0ff", 50); if (fxImg("tsubu")) fx("tsubu", { x0: P.x, h0: gh(P.x) + 310, dur: 0.7, S: 300 }); else { ring(P.x, 120, "127,240,255", 160, 0.7, 8); ring(P.x, 120, "255,255,255", 100, 0.5, 4); doFlash("127,240,255", 0.3); } // v30.55 リボンの 左右に 金の 粒（画面の 色は 変えない）
@@ -4393,7 +4396,7 @@ function goal() {
   for (let i = nouKazu(before); i < Math.min(nouKazu(after), NOURYOKU.length); i++) nouQueue.push(i);
   SAVE.wallet += crystals;
   const nx = nextSub(STG, SUB), wasOpen = nx && subOpen(nx[0], nx[1], before);
-  SAVE.done[STG + "-" + SUB] = true; kakushiGoal(perfect, moto);
+  SAVE.done[STG + "-" + SUB] = true; SAVE.rbT = null; kakushiGoal(perfect, moto);
   if (SUB === KU() - 1) SAVE.clear = Math.max(SAVE.clear, STG + 1);
   save();
   let msg = "";
@@ -4414,8 +4417,8 @@ function goal() {
   const best = +(localStorage.getItem("jr_best") || 0);
   if (crystals > best) localStorage.setItem("jr_best", crystals);
   $("goalKazu").textContent = "クリスタル +" + crystals + (bonus > 0 ? "（ボーナス +" + bonus + " こみ）" : "") + "　もっている クリスタル " + SAVE.wallet;
-  const gotN = items.filter(it => it.got).length;
-  $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${items.length}　+${pb}` : `とった クリスタル ${gotN} / ${items.length}` + (gateMiss ? `　ゲート ミス ${gateMiss}` : "");
+  const gotN = KZ.g;
+  $("goalGot").textContent = perfect ? `PERFECT　${gotN} / ${KZ.n}　+${pb}` : `とった クリスタル ${gotN} / ${KZ.n}` + (gateMiss ? `　ゲート ミス ${gateMiss}` : "");
   $("goalGot").classList.toggle("pf", perfect);
   { const ks = ITEM_IDS.filter(k => ITEM_GOT[k]), el = $("goalItem"); // v29.78 ユーザー「コース クリアの 画めんで、ゲットした アイテムを 表示して」
     el.style.display = "none"; $("goal").classList.remove("item"); /* v30.54 アイテムは 1だんめ（手に 入れた もの）で 見せる */ el.innerHTML = ks.length ? `<span>手に 入れた アイテム</span>` + ks.map(k => `<b>${itemIc(k, 30)}${BIKE_ITEM[k]} ×${ITEM_GOT[k]}</b>`).join("") : ""; }
@@ -4429,7 +4432,7 @@ function goal() {
   $("goalNou").textContent = "のうりょく かいほう：" + got.join("・");
   if (got.length) setTimeout(() => [784, 988, 1175, 1568].forEach((f, i) => beep(f, f, 0.18, "triangle", 0.12, i * 0.1)), 2200);
   showLv("goalLv", "goalBar");
-  GOAL_O = { ai: GKK, kachi: crystals, pf: perfect ? pb : 0, hb, gotN, itemsN: items.length, gateMiss, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT }, eMae: before, eAto: after }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
+  GOAL_O = { ai: GKK, kachi: crystals, pf: perfect ? pb : 0, hb, gotN, itemsN: KZ.n, gateMiss, itm: ITEM_IDS.filter(k => ITEM_GOT[k]), itmN: { ...ITEM_GOT }, eMae: before, eAto: after }; // v30.54 ユーザー「ゲットした ものだけ 先に 見せて、タップしたら メニュー」「経験値も 増えてるの 言えてない」
   for (let i = 0; i < 120; i++) parts.push({ x: P.x + (Math.random() - .3) * viewW, h: 600 + Math.random() * 300, vx: (Math.random() - .5) * 80, vh: -Math.random() * 100, life: 4, kind: "conf", col: `hsl(${Math.random() * 360},90%,60%)`, rot: Math.random() * 6 });
   endTimer = 2.0;
 }
@@ -4566,6 +4569,7 @@ function update(dt) {
       }
       if (RB) rbTick(dt);
       updateTeki(dt); wazaTick(dt);
+      if (RB_YO && !DEMO && !P.crashed && P.x > RB_YO.x) rbYokan(dt);
       if (P.x >= GOAL_X && !P.crashed) goal();
     }
   } else if (state === "end") {
@@ -4617,9 +4621,15 @@ function rbHajime() { // reset の あとに よぶ
   RB = { b, ph: "kuru", t: 0, hp: RBK.HP, hpMi: RBK.HP, rel: viewW, x: P.x + viewW, h: 300, n: 0, kai: 0, machi: 1.3, furi: 0, hitT: -9, whT: -9, tobuT: -9, drCd: 0, tama: [], se: false, bag: [], iu: {}, tigai: 0, han: false, ren: null, renN: 0 };
   WAZA.hissatsuN = 0; GOAL_X = 1e9; rbMichi();
 }
+function rbKazu() { if (RB && RB.kk) return RB.kk; const L = items.filter(it => !it.rb); return { n: L.length, g: L.filter(it => it.got).length, z: L.some(it => it.got && !it.ai) }; } // 面の クリスタルの 数（ボス戦の 間の ぶんは 数えない）
+function rbYokan(dt) { // ほんばん：ゴールの はずの 所を すぎた → 地ひびき → ボス
+  const d = P.x - RB_YO.x; if (d > HAYASA * 0.9) { if (!RB_YO.goro) { RB_YO.goro = true; beep(70, 46, 1.0, "sawtooth", 0.09); se("iwa", 0.7); } shake = Math.max(shake, 0.22); }
+  if (d < HAYASA * 1.7 || P.falling) return; const kk = rbKazu(); RB_YO = null; rbHajime(); RB.kk = kk; se("inseki"); shake = 0.6; pop(P.x + 190, 250, "ボスが 来た", "#ffd54a", 54, true);
+  if (!TEST) { SAVE.rbT = { id: STG + "-" + SUB, c: crystals, m: gateMiss, kk }; save(); } } // ここから やり直せる
+function rbTsuzuki(T) { rbHajime(); RB.kk = T.kk; gateMiss = T.m || 0; crystals = Math.max(30, T.c || 0); setKazu(crystals); } // 負けた あと 同じ 面に もどった：ボス戦から（0 だと 1回で おわるので 30こは 持たせる）
 function rbMichi() { // 道を 先へ 先へ つぎたす（あな・クリスタル。平らな 地めん）
   while (MAP.length * B < P.x + 2600) { const a = ["------c-c-c------oo------", "--------c-c------oo-------", "-------^-^-^-----------", "------c-c-c---------"], s = a[RB.tigai++ % a.length], i0 = MAP.length;
-    MAP += s; for (let j = 0; j < s.length; j++) { GH[i0 + j] = 0; const x = (i0 + j) * B + B / 2; if (s[j] === "c") items.push({ x, h: 40, got: false }); if (s[j] === "^") items.push({ x, h: 165, got: false }); }
+    MAP += s; for (let j = 0; j < s.length; j++) { GH[i0 + j] = 0; const x = (i0 + j) * B + B / 2; if (s[j] === "c") items.push({ x, h: 40, got: false, rb: 1 }); if (s[j] === "^") items.push({ x, h: 165, got: false, rb: 1 }); }
     GH[MAP.length] = 0; }
 }
 const rbAna = (x0, x1) => { for (let i = Math.floor(x0 / B); i <= Math.floor(x1 / B); i++) if (MAP[i] === "o") return true; return false; }; // この はんいに あなが あるか
@@ -4631,7 +4641,7 @@ function rbTick(dt) {
   if (!R.owari) rbMichi();
   const ok = rbOkisa(), dx = Math.min(viewW - (P.x - camX) - 386 * ok * 0.57, 520), H0 = viewW < 700 ? 330 : 275, yure = Math.sin(t * 2.2) * 12;
   const tomaru = WAZA.tome > 0;
-  if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "落ちて くる 物を ダッシュか わざで はね返す", 3.6); } }
+  if (R.ph === "kuru" || R.ph === "agari") { const T = R.ph === "kuru" ? 1.1 : 0.75, u = Math.min(1, R.t / T), e = 1 - Math.pow(1 - u, 3); R.rel = R.r0 == null ? viewW + (dx - viewW) * e : R.r0 + (dx - R.r0) * e; R.h = R.ph === "kuru" ? H0 + 160 * (1 - e) : 60 + (H0 - 60) * e; if (u >= 1) { R.ph = "sora"; R.t = 0; rbIu("hane", "ダッシュか わざで はね返す", 3.6); } }
   else if (R.ph === "sora") { R.rel += (dx - R.rel) * Math.min(1, dt * 5); R.h += (H0 + yure - R.h) * Math.min(1, dt * 6);
     if (R.furi > 0 && (R.furi -= dt) <= 0) { R.furi = 0; R.nageT = t; if (R.fe) rbHikkake(R.mono); else { rbOtosu(R.mono, 0, R.aka); if (R.mono === "iwa" && !R.han && !R.aka) setTimeout(() => { if (RB === R && state === "play" && R.ph === "sora") rbOtosu("iwa", 60); }, 850); } }
     if (tomaru) { /* 時間が 止まって いる */ }
@@ -4662,7 +4672,7 @@ function rbTick(dt) {
 }
 function rbAgaru() { const R = RB; R.ph = "agari"; R.t = 0; R.r0 = R.x - P.x; R.se = false; R.dr = null; R.machi = 1.2; R.furi = 0; WAZA.hissatsuN = 0; WAZA.hissatsuT = 0; WAZA.noru = Math.min(WAZA.noru, 0.2); shake = Math.max(shake, 0.25); beep(140, 260, 0.45, "sawtooth", 0.07); spark(R.x, 20, "170,225,255", 18, 420, 200); }
 function rbTsugi(dx) { // 前半：つぎに 落とす 物。落ちる 所と、とびこえて 着地する 所に あなが ない 時だけ
-  const R = RB, K = RBK.HIKKAKE; if (!R.bag.length) R.bag = RBK.JUN.slice(); const s = R.bag[0], fe = s[0] === "~", aka = s[0] === "-", kd = s.replace(/[-~]/, "");
+  const R = RB, K = RBK.HIKKAKE; if (!R.bag.length) R.bag = RBK.JUN.filter(q => q !== "tsurara" || STAGES[STG].keshiki === "chika"); /* つららは どうくつだけ（マグマでは 出さない） */ const s = R.bag[0], fe = s[0] === "~", aka = s[0] === "-", kd = s.replace(/[-~]/, "");
   const lx = fe ? P.x + HAYASA * (RBK.FURI + K.IKU + K.MATSU + K.OTI) + Math.min(K.MAE, dx * 0.75) : P.x + HAYASA * (RBK.FURI + RBK.OCHI) + dx;
   if (rbAna(lx - 430, lx + (kd === "iwa" ? 640 : 300))) return; R.bag.shift(); R.machi = RBK.MA[0] + (fe ? 0.5 : 0);
   if (kd === "tsurara") { rbTsurara(); R.machi *= 0.8; return; }
@@ -5918,7 +5928,7 @@ function drawProgress() {
   const w = Math.min(340, viewW * (narrow ? 0.5 : 0.36)), x = (viewW - w) / 2, y = narrow ? (innerWidth < 480 ? 66 : 60) * dprNow() / sc : 26;
   if (RB && !RB.owari) { rbBar(x, y, w); return; }
   ctx.fillStyle = "rgba(10,18,32,.5)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, 14, 7); ctx.fill();
-  const r = Math.max(0, Math.min(1, (P.x - 2 * B) / (GOAL_X - 2 * B)));
+  const r = Math.max(0, Math.min(1, (P.x - 2 * B) / ((RB_YO ? RB_YO.x : GOAL_X) - 2 * B)));
   const pg = ctx.createLinearGradient(x, 0, x + w, 0); pg.addColorStop(0, "#38d6ff"); pg.addColorStop(1, "#1d6fe0");
   ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(x, y, Math.max(6, w * r), 6, 3); ctx.fill();
   ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x + w * r, y + 3, 5, 0, 7); ctx.fill();
@@ -7486,7 +7496,7 @@ document.querySelector(".mLogo").addEventListener("click", () => { if ((SAVE.kak
 function kakushiGoal(perfect, moto) { // moto＝ボーナスを 足す 前の クリスタル（画面に 出て いた 数）
   const K = SAVE.kakushi = SAVE.kakushi || {}, id = STG + "-" + SUB;
   if (!perfect || K.pf) K.ren = []; else { K.ren = K.ren || []; if (!K.ren.includes(id)) K.ren.push(id); if (K.ren.length >= KAKUSHI.PF_KAZU) { K.ren = []; if (kakushiHajimete("pf")) okuriAgeru([{ k: "cr", n: KAKUSHI.PF }], "ひみつの おくりもの", `${KAKUSHI.PF_KAZU}回 れんぞく パーフェクト`); } }
-  if (items.length && !items.some(it => it.got && !it.ai) && kakushiHajimete("zero")) okuriAgeru([{ k: "cr", n: KAKUSHI.ZERO }], "ひみつの おくりもの", "クリスタルを とらずに ゴール");
+  if (rbKazu().n && !rbKazu().z && kakushiHajimete("zero")) okuriAgeru([{ k: "cr", n: KAKUSHI.ZERO }], "ひみつの おくりもの", "クリスタルを とらずに ゴール");
   if (moto === KAKUSHI.PITA && kakushiHajimete("pita")) okuriAgeru([{ k: "cr", n: KAKUSHI.PITA_CR }], "ひみつの おくりもの", `ぴったり ${KAKUSHI.PITA}こで ゴール`);
   if (/^(\d)\1\1+$/.test(moto)) kakushiAgeru("zoro", { k: "cr", n: KAKUSHI.ZORO }, `ゾロ目の ${moto}こで ゴール`);
   if (K.ms && K.ms.id === id && K.ms.n >= KAKUSHI.MISU) kakushiAgeru("misu", { k: "dg", id: "ameL", n: 1 }, "あきらめないで クリア"); K.ms = null;
@@ -9442,7 +9452,8 @@ function start(i = STG, k = SUB) {
   DEMO = false; document.body.classList.remove("demo", "menuOn");
   ["start", "over", "goal", "pause"].forEach(id => $(id).classList.remove("show"));
   $("room").classList.remove("show"); $("dex").classList.remove("show");
-  reset(i, k); state = "play"; KAKU.t0 = performance.now(); KAKU.n = KAKU.sum = KAKU.osoi = 0;
+  const T = !TEST && SAVE.rbT, tsu = T && rbAru(i, k) && T.id === i + "-" + k; if (T && !tsu) { SAVE.rbT = null; save(); } // ユーザー 1/2「負けて ショップとか 行って、さっきと 同じ ステージに 行ったら ボス戦から。一回 別の ステージに 入ったら 最初から」
+  reset(i, k, tsu ? "-".repeat(45) : null); if (tsu) rbTsuzuki(T); state = "play"; KAKU.t0 = performance.now(); KAKU.n = KAKU.sum = KAKU.osoi = 0;
   pop(P.x + 150, 230, stName(STG, SUB), "#ffffff", 72); pop(P.x + 150, 175, STAGES[STG].namae, "#bff3ff", 26);
   const tk = STAGES[STG].teki;
   if (tk) { const ap = aibouPower(), ok = ap >= tk.tsuyosa; pop(P.x + 150, 135, "てき " + "★".repeat(tk.tsuyosa) + "　あいぼう " + (ap ? "★".repeat(ap) : "ー"), ok ? "#8fe3ff" : "#ffb0a0", 24); }
