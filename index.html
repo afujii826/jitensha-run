@@ -7335,7 +7335,7 @@ function okMorau(box, mono, o = {}) { // うけとった 画面：箱が ゆれ�
   $("okYatta").onclick = o.ato || (() => okOpen());
 }
 // ---------- ログイン ボーナス・かくし おくりもの（v31.11 息子さんと ユーザーの 案。見た目 チャッピー soudan/login/login_an.png） ----------
-// ユーザー「ランダムで 貰える ように」「貰える量が 多すぎると コースに 出ない人が 出てくる」→ 少なめの くじ。その 日に コースを 1回 クリアすると もう 1回 ひける
+// ユーザー「ランダムで 貰える ように」「貰える量が 多すぎると コースに 出ない人が 出てくる」→ 少なめの くじ。1日 1回、ログインした 時だけ（コースを クリアしても 2回目は なし）
 const LOGIN = { on: true,
   KUJI: [[20, "cr", 30], [20, "cr", 50], [8, "cr", 100], [2, "cr", 300], [18, "dg", 1, "ameS"], [10, "dg", 2, "ameS"], [7, "dg", 1, "ameM"], [3, "dg", 1, "ameL"], [9, "it", 1], [3, "dg", 1, "kyuu"]], // [出やすさ, しゅるい, 数, id]
   SHO: { KARA: "01-01", MADE: "01-07", HAJIME: 1000, MAI: 300, SAN: 3, ZAI: 5 } }; // お正月：さいしょの 日 1000、あとは 300、3日目に 自転車の ざいりょう
@@ -7355,11 +7355,11 @@ const loginMada = () => LOGIN.on && kyou() > ((SAVE.login || {}).d || "") && Obj
 function loginMorau() { // うけとる
   const d = kyou(), L = SAVE.login = SAVE.login || {}, sho = loginSho(d); if (!(d > (L.d || ""))) return null;
   let mono; if (sho) { const I = loginShoIma(d); mono = I.masu[I.n]; L.shoY = d.slice(0, 4); L.shoN = I.n + 1; } else mono = loginKuji();
-  L.d = d; L.mou = !sho; okIreru(mono); save(); return { mono, sho }; // mou＝コースを クリアしたら もう 1回 ひける
+  L.d = d; okIreru(mono); save(); return { mono, sho };
 }
 function loginOpen() {
   const sho = loginSho(kyou()), uke = () => { const r = loginMorau(), bx = $("mText").querySelector(".lgB,.okuri"); if (!r || !bx) { closeModal(); return; }
-    bx.className = "kx okuri okFit"; okMorau(bx, r.mono, { sub: r.sho ? "" : "コースを 1回 クリアすると もう 1回 もらえる", ato: closeModal }); setBtns([["とじる", closeModal]]); };
+    bx.className = "kx okuri okFit"; okMorau(bx, r.mono, { ato: closeModal }); setBtns([["とじる", closeModal]]); };
   showModal(() => {}, sho ? "お正月ボーナス" : "ログインボーナス", "", [["とじる", uke]]); $("mcv").style.display = "none"; // Android の もどるでも うけとる
   const box = document.createElement("div"); $("mText").appendChild(box);
   if (!sho) { box.className = "kx okuri okFit"; box.innerHTML = `<div class="kxScroll okMain"><div class="okHako"><img src="img/ui_okuri_a.webp" alt=""></div><p class="okT">今日の おくりもの。何が 出るかな</p></div><div class="kxBot"><button class="btn kxGo" id="lgGo">あける ›</button></div>`; $("lgGo").onclick = uke; return; }
@@ -7368,7 +7368,7 @@ function loginOpen() {
     <p class="lgT">1月7日まで。1日 1回 もらえる</p></div><div class="kxBot"><button class="btn kxGo" id="lgGo">うけとる ›</button></div>`;
   $("lgGo").onclick = uke;
 }
-// かくし おくりもの・コースの もう 1回：もらった 時に すぐ サイフへ 入れて（とちゅうで とじても なくならない）、見せるのは 画面が あいてから
+// かくし おくりもの：もらった 時に すぐ サイフへ 入れて（とちゅうで とじても なくならない）、見せるのは 画面が あいてから
 function okuriAgeru(mono, midashi, sub) { okIreru(mono); (SAVE.okQ = SAVE.okQ || []).push({ mono, midashi, sub }); save(); }
 function okuriMiseru() { // もどり：見せたか
   if (!(SAVE.okQ || []).length || $("modal").classList.contains("show")) return false;
@@ -7376,14 +7376,13 @@ function okuriMiseru() { // もどり：見せたか
   showModal(() => {}, "おくりもの", "", [["とじる", tojiru]]); $("mcv").style.display = "none";
   const box = document.createElement("div"); box.className = "kx okuri okFit"; $("mText").appendChild(box); okMorau(box, q.mono, { midashi: q.midashi, sub: q.sub, ato: tojiru }); return true;
 }
-const kakushiKyou = k => { const K = SAVE.kakushi = SAVE.kakushi || {}; if (K[k] && K[k] >= kyou()) return false; K[k] = kyou(); return true; }; // 1日 1回
+const kakushiHajimete = k => { const K = SAVE.kakushi = SAVE.kakushi || {}; if (K[k]) return false; K[k] = kyou(); return true; }; // 1人 1回だけ（ユーザー「二回目は 何も もらえない ように」）
 function kakushiMiss() { if (!TEST && !DEMO && SAVE.kakushi && (SAVE.kakushi.ren || []).length) { SAVE.kakushi.ren = []; save(); } }
 function kakushiGoal(perfect, moto) { // moto＝ボーナスを 足す 前の クリスタル（画面に 出て いた 数）
-  const K = SAVE.kakushi = SAVE.kakushi || {}, L = SAVE.login, id = STG + "-" + SUB;
-  if (L && L.mou && L.d === kyou()) { L.mou = false; okuriAgeru(loginKuji(), "もう 1回", "コースを クリアした ログインボーナス"); }
-  if (!perfect) K.ren = []; else { K.ren = K.ren || []; if (!K.ren.includes(id)) K.ren.push(id); if (K.ren.length >= KAKUSHI.PF_KAZU) { K.ren = []; if (kakushiKyou("pf")) okuriAgeru([{ k: "cr", n: KAKUSHI.PF }], "ひみつの おくりもの", `${KAKUSHI.PF_KAZU}回 れんぞく パーフェクト`); } }
-  if (items.length && !items.some(it => it.got && !it.ai) && kakushiKyou("zero")) okuriAgeru([{ k: "cr", n: KAKUSHI.ZERO }], "ひみつの おくりもの", "クリスタルを とらずに ゴール");
-  if (moto === KAKUSHI.PITA && kakushiKyou("pita")) okuriAgeru([{ k: "cr", n: KAKUSHI.PITA_CR }], "ひみつの おくりもの", `ぴったり ${KAKUSHI.PITA}こで ゴール`);
+  const K = SAVE.kakushi = SAVE.kakushi || {}, id = STG + "-" + SUB;
+  if (!perfect || K.pf) K.ren = []; else { K.ren = K.ren || []; if (!K.ren.includes(id)) K.ren.push(id); if (K.ren.length >= KAKUSHI.PF_KAZU) { K.ren = []; if (kakushiHajimete("pf")) okuriAgeru([{ k: "cr", n: KAKUSHI.PF }], "ひみつの おくりもの", `${KAKUSHI.PF_KAZU}回 れんぞく パーフェクト`); } }
+  if (items.length && !items.some(it => it.got && !it.ai) && kakushiHajimete("zero")) okuriAgeru([{ k: "cr", n: KAKUSHI.ZERO }], "ひみつの おくりもの", "クリスタルを とらずに ゴール");
+  if (moto === KAKUSHI.PITA && kakushiHajimete("pita")) okuriAgeru([{ k: "cr", n: KAKUSHI.PITA_CR }], "ひみつの おくりもの", `ぴったり ${KAKUSHI.PITA}こで ゴール`);
 }
 function kakushiNade(mon) { const K = SAVE.kakushi = SAVE.kakushi || {}; if (K.nade || mon.id !== SAVE.partner || !(mon.st > 0)) return; kakushiNade.n = kakushiNade.id === mon.id ? (kakushiNade.n || 0) + 1 : 1; kakushiNade.id = mon.id;
   if (kakushiNade.n >= KAKUSHI.NADE) { K.nade = 1; okuriAgeru([{ k: "cr", n: KAKUSHI.NADE_CR }], "ひみつの おくりもの", "あいぼうも うれしそう"); okuriMiseru(); } }
