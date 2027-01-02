@@ -7400,14 +7400,14 @@ function loginOpen() {
 // ---------- スタンプカード（v31.13 ユーザー「何 もらえるか 見たいから スタンプカードを 作って、きろくから 見れる ように」。見た目は チャッピー soudan/login/login_an.png） ----------
 function stampOpen(tab) {
   const d = kyou(), L = SAVE.login || {}, sho = loginSho(d), moratta = L.d === d, shoN = L.shoY === d.slice(0, 4) ? L.shoN || 0 : 0;
-  const shoAru = sho || (d.slice(5, 7) === "01" && shoN > 0); if (!shoAru) tab = "dly"; else if (!tab) tab = sho ? "sho" : "dly";
+  const shoAru = sho; /* 1月8日からは お正月を 出さない（ユーザー「1月8日になったら お正月ボーナスは 無くして」） */ if (!shoAru) tab = "dly"; else if (!tab) tab = sho ? "sho" : "dly";
   showModal(() => {}, "スタンプカード", "", [["とじる", closeModal]]); $("mcv").style.display = "none";
   const box = document.createElement("div"); box.className = "kx stp" + (tab === "sho" ? " shoC" : ""); $("mText").appendChild(box);
   const mono = A => A.map(x => `<span>${kxIc(x)}<b>×${x.n}</b></span>`).join(""), stamp = `<img class="lgS" src="img/ui_stamp.webp" alt="もらった">`;
   let naka;
   if (tab === "sho") { const masu = loginShoIma(d).masu.slice(0, shoN + (sho ? Math.max(0, hiNo(d.slice(0, 4) + "-" + LOGIN.SHO.MADE) - hiNo(d) + (moratta ? 0 : 1)) : 0));
     naka = `<img class="lgE" src="img/ui_shogatsu.webp" alt=""><div class="lgG" style="--n:${masu.length}">${masu.map((A, i) => { const ima = moratta ? i === shoN - 1 : i === shoN; return `<div class="lgM${i < shoN ? " sumi" : ""}${ima && sho ? " ima" : ""}${i ? "" : " toku"}"><small>${i + 1}日目${ima && sho ? "<em>今日</em>" : ""}</small><div>${mono(A)}</div>${i < shoN ? stamp : ""}</div>`; }).join("")}</div>
-      <p class="lgT">${sho ? "1月7日まで。1日 1回 もらえる" : "お正月ボーナスは おわった"}</p>`;
+      <p class="lgT">1月7日まで。1日 1回 もらえる</p>`;
   } else { const R = L.rek || [];
     const KURAI = [["よく 出る", q => q[0] >= 10], ["ときどき", q => q[0] >= 5 && q[0] < 10], ["めったに 出ない", q => q[0] < 5]];
     naka = `<div class="stG">${Array.from({ length: STAMP_KAZU }, (_, i) => { const x = R[i], ima = moratta && !sho && i === R.length - 1; return `<div class="lgM${x ? " sumi" : ""}${ima ? " ima" : ""}"><small>${i + 1}</small><div>${x ? mono([x]) : ""}</div>${x ? stamp : ""}</div>`; }).join("")}</div>
