@@ -2624,7 +2624,7 @@ body.menuOn #topR{display:none} /* メニューでは せってい から */
 .btAite img.kage{filter:brightness(0) drop-shadow(0 0 6px rgba(160,190,255,.55));opacity:.9}
 .btAite .t1{font-size:12px;opacity:.75}.btAite .t2{font-size:20px;font-weight:800}.btAite .t3{font-size:14px;margin-top:2px}
 .btVs{margin:0;font-size:13px;display:flex;align-items:center;gap:10px}
-.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1600% 100%;background-position:calc(var(--k) / 15 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza3.webp);background-size:3900% 100%;background-position:calc(var(--k) / 38 * 100%) 0}
+.ti{display:inline-block;width:var(--s,34px);height:var(--s,34px);background:url(img/ui_taipu.webp) no-repeat;background-size:1600% 100%;background-position:calc(var(--k) / 15 * 100%) 0;vertical-align:middle}.ti.wi{background-image:url(img/ui_waza4.webp);background-size:3900% 100%;background-position:calc(var(--k) / 38 * 100%) 0}
 .btHyoB{display:inline-flex;gap:4px;align-items:center;padding:4px 12px 4px 6px;border-radius:12px;border:1px solid rgba(255,211,107,.7);background:rgba(10,20,40,.7);--s:26px;color:#fff;font:800 14px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;cursor:pointer;vertical-align:middle;margin-left:6px}
 .btHyoW{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.btHyoW .btHyoB{margin:0;font-size:16px;padding:6px 16px 6px 8px;--s:30px;flex:1;max-width:230px;justify-content:center;min-height:46px}
 .btHyoM{display:flex;flex-direction:column;gap:6px;width:100%;--s:30px}.btHyoM>div{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:15px;white-space:nowrap}
@@ -8446,7 +8446,7 @@ const WZ = {
   kasoku: { p: 3, namae: "かそく", cd: 12, bcd: 12, s: "しばらく はやく なる" },
   kaen: { p: 4, namae: "かえんほうしゃ", tp: "ほのお", cd: 10, bcd: 9, s: "3回 つづけて ダメージ／前の てきを やく" },
   honokabe: { p: 4, namae: "ほのおのかべ", tp: "ほのお", cd: 10, bcd: 9, s: "ふせいで はんげき／ほのおの かべ" },
-  takinobori: { p: 5, namae: "たきのぼり", tp: "水", cd: 8, bcd: 9, s: "強い いちげき／大きく ジャンプ" },
+  takinobori: { p: 5, namae: "たきのぼり", tp: "水", cd: 8, bcd: 9, s: "強い いちげき／大きく ジャンプして 前の てきに 水の 柱" },
   iyashi: { p: 5, namae: "いやしのあめ", tp: "水", cd: 14, bcd: 14, s: "体力 かいふく／クリスタルが へらない" },
   tsuru: { p: 4, namae: "つるしばり", tp: "森", cd: 10, bcd: 10, s: "あいてが うごけない／てきを つかまえる" },
   kogo: { p: 5, namae: "こうごうせい", tp: "森", cd: 14, bcd: 14, s: "かいふく／わざの まちが おわる" },
@@ -8581,7 +8581,7 @@ const wzRun = { // ランでの こうか（v29.35：え は ぜんぶ わざご
   kasoku: (m, c) => { wzGuard(3, c); WAZA.toppaDash = false; WAZA.dash = 0.3; WAZA.toppa = 0.8; wzFx("kasoku", { f: "me", dx: -95, dy: -50, S: 210, dur: 3 }); },
   kaen: () => { const aim = teki.filter(e => e.alive && e.x > P.x - 40 && e.x < camX + viewW).sort((p, q) => p.x - q.x)[0], f = { t0: t, dur: 0.8, aim }; WAZA.kaen = f; wzFx("kaen", { f: "kuchi", dx: 150, S: 300, dur: 0.8, rot: () => kaenMuki(f) }); if (aim) impact(0.8, false, 0); kaenKoshin(); }, /* v30.99 */
   honokabe: (m, c) => { wzGuard(3, c); WAZA.honoMade = t + 3; wzFx("honokabe", { f: "me", dx: HONOKABE.DX, dy: -70, S: HONOKABE.S, dur: 3 }); },
-  takinobori: () => { if (!P.falling) { P.vy = S.JUMP * 1.45; P.onGround = false; lastGround = -9; } wzFx("takinobori", { x: P.x + 10, h: gh(P.x) + 110, S: 250, dur: 0.75 }); SND.jump(); },
+  takinobori: () => { if (!P.falling) { P.vy = S.JUMP * 1.45; P.onGround = false; lastGround = -9; } wzFx("takinobori", { x: P.x + 10, h: gh(P.x) + 110, S: 250, dur: 0.75 }); SND.jump(); /* v31.08 息子さん「たきのぼりが 攻撃 できない」→ 前で いちばん 近い てきに 水の 柱（強い いちげき） */ const e = wzMato().filter(e => e.x > P.x + 20).sort((a, b) => a.x - b.x)[0]; if (e) { wzFx("takinobori", { x: e.x, h: e.b + 60, S: 200, dur: 0.75, e }); setTimeout(() => { if (state === "play" && e.alive) wzUtsuAll(x => x === e); }, 250); } },
   iyashi: (m, c) => { wzGuard(5, c); wzFx("iyashi", { f: "me", dy: -75, S: 240, dur: 1.4 }); },
   tsuru: () => { WAZA.tome = 4; WAZA.kori = false; wzFxTeki("tsuru", { S: 180, dur: 4, until: () => WAZA.tome > 0 }); },
   kogo: () => { WAZA.cdTokugi = 0; for (const k in WAZA.wcd || {}) if (k !== "kogo") WAZA.wcd[k] = 0; doFlash("110,220,110", 0.2); wzFx("kogo", { f: "aibou", dy: -20, S: 230, dur: 1.4 }); },
