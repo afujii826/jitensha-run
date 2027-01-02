@@ -2066,7 +2066,7 @@ const GAZOU = {
   koki_hayasa: 22,    // こぐ え が かわる はやさ（ちいさいほど はやく かわる。すすんだ きょりで かわる）
 };
 
-const BAN = "v31.09"; // ばんごう
+const BAN = "v31.10"; // ばんごう
 </script>
 <style>
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:16px}/* v29.65：px で きめる。スマホの 文字の 大きさ せっていで 大きく ならない ように */
@@ -3777,6 +3777,7 @@ function updateTeki(dt) {
   const ap = aibouMon();
   for (const e of teki) {
     if (!e.alive) continue;
+    if (e.kb > 0) { e.x += e.kb * dt; e.kb = Math.max(0, e.kb - RENDA_KB.GEN * dt); } /* v31.09 れんだで はじかれる */
     if (e.rb) { if (e.rb === "mono") rbMonoTick(e, dt); continue; }
     if (e.x - P.x < viewW) {
       if (e.xmin == null) e.xmin = e.kind === "aruku" || e.kind === "katai" || e.kind === "jump" || e.kind === "fuyo" ? e.x0 - 150 : tekiXmin(e);
@@ -8557,7 +8558,8 @@ function wzUtsuAll(f, x2) { // 画めんの てき・いんせきに こうげ�
 }
 const RENDA_K = { shadow: 0.55, ishitsubute: 0.55 }; /* v30.95 玉が 大きく 描かれた 絵は 小さく して ほかと そろえる */
 const HINOKO_S = 170; /* v30.94 ユーザー「さすがに 小さい、見えない」コースの ひのこの 絵の 大きさ 80→170（玉は 絵の 約0.57） */
-function hinokoKazu() { return Math.max(2, Math.min(6, Math.ceil(2 * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
+const RENDA_KB = { V: 420, GEN: 1400, KAZU: 1.3 }; /* v31.09 息子さん「コースで ひやみずの ダメージが ない」（2〜4発 いる 間に 敵が 来て ぶつかる）→ 1発ごとに はじく（V＝はじく 速さ、GEN＝止まる はやさ）＋光る、KAZU＝当てる 数の きめ（前 2） */
+function hinokoKazu() { return Math.max(2, Math.min(4, Math.ceil(RENDA_KB.KAZU * (tekiTsuyosa() + 2) / Math.max(1, aibouPower())))); } // v30.82 ひのこで たおすのに 当てる 数（ユーザー「相手と 相棒の 強さで」）：強い あいぼうは 2発・弱いと 6発
 const RENDA_IRO = { hinoko: "255,150,60", hiyamizu: "120,200,255", dokuzuki: "190,90,240", shadow: "150,90,220", ishitsubute: "205,170,120" };
 const RENDA_IWA = 60; /* v30.98 岩の 見た目の 高さ（連打の 玉が 当たる はんい） */
 function rendaKabe(sx, sh, tx, th) { /* v30.98 玉の 通り道に ある 鉄の柱・岩・雷雲（いちばん 手前）。ユーザー「連打わざは 当たるけど 壊せない」 */
@@ -8569,7 +8571,7 @@ function rendaUtsu(id) { const ku = aibouKuchi(), e = teki.filter(e => e.alive &
   if (kb) setTimeout(() => rendaHajiku(kb, x1, id), 250); else if (e) setTimeout(() => hinokoAteru(e, id), 250); }
 function rendaHajiku(kb, x, id) { if (state !== "play") return; const col = RENDA_IRO[id] || "255,255,255"; ring(x, kb.h - gh(x), col, 30, 0.22, 3); if (kb.r.kumo) kb.r.biri = t; se("w_" + (TP_R[(WZ[id] || {}).tp] || "honoo")); } /* v30.98 当たって 消えるだけ */ /* v30.95 れんだの わざ（ひのこ・ひやみず・どくづき・シャドーボール・石つぶて） */
 function hinokoAteru(e, id = "hinoko") { if (!e.alive || state !== "play") return; if (e.rb === "boss") { rbAtari("renda"); return; } const col = RENDA_IRO[id] || "255,255,255", tp = WZ[id] && WZ[id].tp; if (e.hinoHp == null) e.hinoHp = hinokoKazu(); e.hinoHp--; ring(e.x, e.b + 40 - gh(e.x), col, 40, 0.25, 3); se("w_" + (TP_R[tp] || "honoo"));
-  if (e.hinoHp <= 0) tekiKorosu(e, col); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 26, true); } }
+  if (e.hinoHp <= 0) tekiKorosu(e, col); else { pop(e.x, e.b + 90, "あと " + e.hinoHp, "#ffd2a0", 30, true); e.kb = RENDA_KB.V; if (fxImg("hit_hb")) fx("hit_hb", { x0: e.x, h0: e.b + (e.h || 0) + 40, dur: 0.22, S: 150 }); } }
 function tekiKorosu(e, col) { if (!e.alive) return; if (e.rb) { if (e.rb === "boss") { if (!e.uta) { e.uta = true; rbAtari("renda", col); } } else rbHane(e, e.x, e.h + 40); return; } e.alive = false; msAdd(aibouMon(), "teki"); ikuCourse(IKU_EXP.TEKI); const h = e.b + (e.h || 0) + 24; tekiTaosu(e.x, h, col); if (e.x2) tekiX2(e.x, h); impact(1.4, false, 0.2); }
 function tekiX2(x, h) { const v = tekiHoubi(); crystals += v; setKazu(crystals, "pop"); pop(x, h + 80, "×2", "#ffe680", 34, true); } // v30.82 クリスタルラッシュ
 const HONOKABE = { DX: 115, S: 220, MAE: 115 + 220 * 0.47 + 22, USIRO: -30, TAKA: 150 }; /* ほのおのかべ：え は 主人公の 前 DX、はば S の 0.03〜0.97 が ほのお。MAE＝かべの 前の はし＋てきの 半はば、TAKA＝ほのおの 高さ */
